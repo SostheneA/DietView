@@ -273,7 +273,7 @@ prey-consumption estimates. When comparing strata, build a shared
 palette from the pooled data and pass it to every panel (see the article
 on covariates). For guidance on other sample types and denominators, see
 the [reporting
-guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.md).
+guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.html).
 
 ## 7. Digestion
 
