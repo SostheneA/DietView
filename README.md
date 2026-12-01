@@ -1,7 +1,6 @@
 # DietView <img src="man/figures/logo.png" align="right" height="130" alt="DietView logo" />
 
 <!-- badges: start -->
-[![r-universe status](https://sosthenea.r-universe.dev/badges/DietView)](https://sosthenea.r-universe.dev/DietView)
 [![R-CMD-check](https://github.com/SostheneA/DietView/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/SostheneA/DietView/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/SostheneA/DietView/actions/workflows/pkgdown.yaml/badge.svg)](https://sosthenea.github.io/DietView/)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
