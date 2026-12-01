@@ -25,8 +25,9 @@ dv_digestion_diagnostic(prep, by = NULL)
 
 ## Value
 
-A data.frame with columns `digestion`, optional `by`, `finest_rank`,
-`n_records`, `p_records`, `weight`, `p_weight`.
+A data.frame with columns `digestion`, the `by` column (named after the
+covariate, e.g. `period`) when `by` is given, `finest_rank`,
+`n_records`, `weight`, `p_records` and `p_weight`.
 
 ## See also
 

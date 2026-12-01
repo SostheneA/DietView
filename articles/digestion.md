@@ -131,18 +131,18 @@ including the predator:
 
 top <- c("Atlantic cod", "Whiting", "European plaice", "Atlantic mackerel")
 by_pred <- dv_digestion_diagnostic(prep, by = "predator_common")
-by_pred <- by_pred[by_pred$by %in% top, ]
+by_pred <- by_pred[by_pred$predator_common %in% top, ]
 fine <- by_pred[by_pred$finest_rank %in% c("Genus", "Species"), ]
-round(xtabs(p_records ~ by + digestion, data = fine), 1)   # % named to genus or species
+round(xtabs(p_records ~ predator_common + digestion, data = fine), 1)   # % named to genus or species
 #>                    digestion
-#> by                  0 pristine 1 affected 2 skeletal remains not recorded
+#> predator_common     0 pristine 1 affected 2 skeletal remains not recorded
 #>   Atlantic cod            73.0       63.7               21.1         21.0
 #>   Atlantic mackerel        1.5        9.9                0.0          0.1
 #>   European plaice         33.3       11.9                8.5          0.0
 #>   Whiting                 29.9       32.6               10.8          9.9
-xtabs(n_records ~ by + digestion, data = by_pred)          # records per cell
+xtabs(n_records ~ predator_common + digestion, data = by_pred)          # records per cell
 #>                    digestion
-#> by                  0 pristine 1 affected 2 skeletal remains not recorded
+#> predator_common     0 pristine 1 affected 2 skeletal remains not recorded
 #>   Atlantic cod             159       1237                393          515
 #>   Atlantic mackerel         66        262                 73         1192
 #>   European plaice            3        646               1003          238

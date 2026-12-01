@@ -123,6 +123,12 @@ cached and are retried on the next run,
 `getOption("DietView.gbif_retries", 3)` times per request with a 1, 2, 4
 ... second backoff.
 
+The GBIF Backbone Taxonomy is no longer updated: GBIF now uses the
+Catalogue of Life eXtended Release (COL XR) through its v2 species-match
+API. The Backbone and its keys remain available through the v1 API used
+here, so results are reproducible but may lag behind current taxonomy.
+Matching against COL XR may be added in a later version.
+
 ## See also
 
 [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.md)

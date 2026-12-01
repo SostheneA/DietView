@@ -678,12 +678,12 @@ advances?*
 dg <- dv_digestion_diagnostic(prep4, by = "predator_common")
 stages <- c("0 pristine", "1 affected", "2 skeletal remains", "not recorded")
 dg$digestion <- factor(dg$digestion, levels = stages)
-sp_tab <- xtabs(p_records ~ by + digestion, dg[dg$finest_rank == "Species", ])
-n_tab <- xtabs(n_records ~ by + digestion, dg)
+sp_tab <- xtabs(p_records ~ predator_common + digestion, dg[dg$finest_rank == "Species", ])
+n_tab <- xtabs(n_records ~ predator_common + digestion, dg)
 sp_tab[n_tab == 0] <- NA        # no record at that stage
 round(sp_tab[m4, ], 1)
 #>                    digestion
-#> by                  0 pristine 1 affected 2 skeletal remains not recorded
+#> predator_common     0 pristine 1 affected 2 skeletal remains not recorded
 #>   Atlantic mackerel        1.5        9.9                0.0          0.1
 #>   Atlantic cod            68.6       50.9               15.0         20.0
 #>   European plaice         33.3        2.2                0.4          0.0
@@ -1032,7 +1032,7 @@ dv_build_html(prep4, output = out,
 c(MB = round(file.size(out) / 1e6, 1),
   seconds = round(as.numeric(Sys.time() - t0, units = "secs")))
 #>      MB seconds 
-#>     3.9     4.0
+#>     3.9     3.0
 ```
 
 The file is written to
@@ -1108,4 +1108,4 @@ The limits are those of the data, and they bound every sentence above:
   and take percentile intervals of `pct_occ` and `pct_w`), or over hauls
   when fish from one haul share a meal.
 
-*This article ran in about 16 seconds.*
+*This article ran in about 15 seconds.*

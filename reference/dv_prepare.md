@@ -12,7 +12,8 @@ can come from:
   [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.md));
 
 - `"gbif"` - fetch the lineage from the GBIF Backbone Taxonomy by GBIF
-  taxon key/name (all kingdoms, terrestrial and freshwater prey; see
+  taxon key/name (all kingdoms, terrestrial and freshwater prey; a
+  frozen checklist, see
   [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_gbif.md));
 
 - `"table"` - join a lineage table you supply via `lineage`;
@@ -34,6 +35,7 @@ dv_prepare(
   lineage = NULL,
   fuzzy = TRUE,
   kingdom = NULL,
+  marine_only = TRUE,
   cache_dir = tools::R_user_dir("DietView", "cache"),
   cache_max_age = 180,
   strict_covariates = TRUE,
@@ -68,8 +70,8 @@ dv_prepare(
 - fuzzy:
 
   For `taxonomy = "worms"` or `"gbif"`: when the exact name fails, try
-  WoRMS TAXAMATCH fuzzy matching (default `TRUE`). Fuzzy hits are
-  flagged, never silent - review them with
+  fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching; default
+  `TRUE`). Fuzzy hits are flagged, never silent - review them with
   [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.md).
 
 - kingdom:
@@ -78,14 +80,21 @@ dv_prepare(
   See
   [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_gbif.md).
 
+- marine_only:
+
+  For `taxonomy = "worms"`: restrict name matching to marine taxa
+  (default `TRUE`). Set `FALSE` for freshwater or terrestrial prey; for
+  diets that are mostly non-marine, `taxonomy = "gbif"` is usually the
+  better source.
+
 - cache_dir:
 
   Cache directory for the WoRMS and GBIF paths. `NULL` disables caching.
 
 - cache_max_age:
 
-  For the WoRMS path: cached lookups older than this many days are
-  fetched again (default 180). See
+  For the WoRMS and GBIF paths: cached lookups older than this many days
+  are fetched again (default 180). See
   [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.md).
 
 - strict_covariates:
