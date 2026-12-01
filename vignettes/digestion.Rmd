@@ -125,15 +125,15 @@ the predator:
 ```{r by-predator}
 top <- c("Atlantic cod", "Whiting", "European plaice", "Atlantic mackerel")
 by_pred <- dv_digestion_diagnostic(prep, by = "predator_common")
-by_pred <- by_pred[by_pred$by %in% top, ]
+by_pred <- by_pred[by_pred$predator_common %in% top, ]
 fine <- by_pred[by_pred$finest_rank %in% c("Genus", "Species"), ]
-round(xtabs(p_records ~ by + digestion, data = fine), 1)   # % named to genus or species
-xtabs(n_records ~ by + digestion, data = by_pred)          # records per cell
+round(xtabs(p_records ~ predator_common + digestion, data = fine), 1)   # % named to genus or species
+xtabs(n_records ~ predator_common + digestion, data = by_pred)          # records per cell
 ```
 
 ```{r pred-values, include = FALSE}
-f <- xtabs(p_records ~ by + digestion, data = fine)
-n <- xtabs(n_records ~ by + digestion, data = by_pred)
+f <- xtabs(p_records ~ predator_common + digestion, data = fine)
+n <- xtabs(n_records ~ predator_common + digestion, data = by_pred)
 fp <- function(p, s) pct(f[p, s])
 mack <- dat[dat$predator_common == "Atlantic mackerel", ]
 mack_top <- sort(table(mack$prey_name), decreasing = TRUE)[1:4]

@@ -38,3 +38,12 @@
   or `dv_prepare()`: such entries are treated as expired and looked up again.
 * New article: "Beyond stomachs: DNA metabarcoding, scats and other
   compositional data".
+* `dv_prepare()` gains `marine_only`, passed to `dv_taxonomy_worms()`: set it
+  to `FALSE` to match freshwater or terrestrial prey names in WoRMS.
+* `dv_digestion_diagnostic(by = )` names the split column after the covariate
+  (e.g. `period`) instead of `by`.
+* Lineage gaps are described in the hover text as absent from "the reference
+  taxonomy", not from WoRMS, since they also arise with GBIF and lineage tables.
+* `taxonomy = "table"` matches numeric prey keys whatever their storage type
+  (a double `100000` now matches an integer `100000`).
+* Messages about sampling units follow `unit_label` ("scat", "sample"...).

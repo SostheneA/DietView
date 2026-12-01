@@ -92,6 +92,12 @@ lookups are cached to disk, in their own file next to the WoRMS cache, with
 the same expiry rules (\code{cache_max_age}); failed lookups are never cached and
 are retried on the next run, \code{getOption("DietView.gbif_retries", 3)} times
 per request with a 1, 2, 4 ... second backoff.
+
+The GBIF Backbone Taxonomy is no longer updated: GBIF now uses the
+Catalogue of Life eXtended Release (COL XR) through its v2 species-match
+API. The Backbone and its keys remain available through the v1 API used
+here, so results are reproducible but may lag behind current taxonomy.
+Matching against COL XR may be added in a later version.
 }
 \examples{
 \dontrun{

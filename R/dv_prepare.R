@@ -7,8 +7,8 @@
 #'   \item `"worms"`   - fetch the lineage from WoRMS by AphiaID/name (marine
 #'     prey; see [dv_taxonomy_worms()]);
 #'   \item `"gbif"`    - fetch the lineage from the GBIF Backbone Taxonomy by
-#'     GBIF taxon key/name (all kingdoms, terrestrial and freshwater prey; see
-#'     [dv_taxonomy_gbif()]);
+#'     GBIF taxon key/name (all kingdoms, terrestrial and freshwater prey; a
+#'     frozen checklist, see [dv_taxonomy_gbif()]);
 #'   \item `"table"`   - join a lineage table you supply via `lineage`;
 #'   \item `"auto"`    - use columns if present, else `lineage` if given, else WoRMS.
 #' }
@@ -42,13 +42,18 @@
 #'   never picks `"gbif"`: ask for it explicitly.
 #' @param lineage For `taxonomy = "table"`: a data.frame with a key column
 #'   (`prey_id` or `prey_name`, matching your spec) plus one column per rank.
-#' @param fuzzy For `taxonomy = "worms"` or `"gbif"`: when the exact name fails, try WoRMS
-#'   TAXAMATCH fuzzy matching (default `TRUE`). Fuzzy hits are flagged, never
-#'   silent - review them with [dv_taxonomy_report()].
+#' @param fuzzy For `taxonomy = "worms"` or `"gbif"`: when the exact name
+#'   fails, try fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching;
+#'   default `TRUE`). Fuzzy hits are flagged, never silent - review them with
+#'   [dv_taxonomy_report()].
 #' @param kingdom For `taxonomy = "gbif"`: an optional kingdom hint, e.g.
 #'   `"Animalia"`. See [dv_taxonomy_gbif()].
+#' @param marine_only For `taxonomy = "worms"`: restrict name matching to
+#'   marine taxa (default `TRUE`). Set `FALSE` for freshwater or terrestrial
+#'   prey; for diets that are mostly non-marine, `taxonomy = "gbif"` is usually
+#'   the better source.
 #' @param cache_dir Cache directory for the WoRMS and GBIF paths. `NULL` disables caching.
-#' @param cache_max_age For the WoRMS path: cached lookups older than this many
+#' @param cache_max_age For the WoRMS and GBIF paths: cached lookups older than this many
 #'   days are fetched again (default 180). See [dv_taxonomy_worms()].
 #' @param strict_covariates Passed to [dv_validate()]: if `TRUE` (default) a
 #'   declared covariate missing from `data` is an error; if `FALSE` it is dropped
@@ -119,6 +124,7 @@ dv_prepare <- function(data, spec,
                        lineage = NULL,
                        fuzzy = TRUE,
                        kingdom = NULL,
+                       marine_only = TRUE,
                        cache_dir = tools::R_user_dir("DietView", "cache"),
                        cache_max_age = 180,
                        strict_covariates = TRUE,
@@ -162,8 +168,8 @@ dv_prepare <- function(data, spec,
     if (!key %in% names(data))
       stop("The lineage key column `", key, "` is not in `data`.", call. = FALSE)
 
-    lk <- trimws(as.character(lineage[[key]]))
-    dk <- trimws(as.character(data[[key]]))
+    lk <- .dv_key_chr(lineage[[key]])
+    dk <- .dv_key_chr(data[[key]])
     dup <- unique(lk[duplicated(lk) & !is.na(lk)])
     if (length(dup))
       stop("`lineage` has ", length(dup), " duplicated key(s), e.g. ",
@@ -195,8 +201,8 @@ dv_prepare <- function(data, spec,
 
     keys <- if (taxonomy == "worms")
       dv_taxonomy_worms(keys, ranks = ranks, cache_dir = cache_dir,
-                        fuzzy = fuzzy, cache_max_age = cache_max_age,
-                        verbose = verbose)
+                        fuzzy = fuzzy, marine_only = marine_only,
+                        cache_max_age = cache_max_age, verbose = verbose)
     else
       dv_taxonomy_gbif(keys, ranks = ranks, cache_dir = cache_dir,
                        fuzzy = fuzzy, kingdom = kingdom,
@@ -358,12 +364,13 @@ print.dietview_prep <- function(x, ...) {
   d_ids <- as.character(data[[sid]])
   absent <- setdiff(unique(d_ids[!is.na(d_ids)]), ids)
   if (length(absent))
-    warning(length(absent), " stomach(s) have prey records but are absent from ",
+    warning(length(absent), " ", .dv_unit(spec, 1L), "(s) have prey records but are absent from ",
             "`stomachs` (e.g. ", ex3(absent), "); they are counted as examined and ",
             "non-empty.", call. = FALSE)
   if (is.null(spec$predator) || !spec$predator %in% names(st))
-    warning("`stomachs` has no predator column `", spec$predator, "`: stomachs ",
-            "without records cannot be assigned to a predator.", call. = FALSE)
+    warning("`stomachs` has no predator column `", spec$predator, "`: ",
+            .dv_unit(spec, 2L), " without records cannot be assigned to a predator.",
+            call. = FALSE)
   keep <- intersect(c(sid, spec$predator, spec$covariates), names(st))
   out <- st[, keep, drop = FALSE]
   out[[sid]] <- ids
@@ -373,7 +380,7 @@ print.dietview_prep <- function(x, ...) {
     st_pred <- as.character(out[[pcol]])
     mism <- !is.na(rec_pred) & !is.na(st_pred) & rec_pred != st_pred
     if (any(mism)) {
-      warning(sum(mism), " stomach(s) have a different predator in `stomachs` than ",
+      warning(sum(mism), " ", .dv_unit(spec, 1L), "(s) have a different predator in `stomachs` than ",
               "in the records (e.g. ", ex3(ids[mism]), "); the predator of the ",
               "records is used.", call. = FALSE)
       st_pred[mism] <- rec_pred[mism]
@@ -389,7 +396,7 @@ print.dietview_prep <- function(x, ...) {
     out$empty_flag <- if (is.numeric(v)) v != 0 else as.logical(v)
     bad <- out$empty_flag %in% TRUE & ids %in% as.character(data[[sid]])
     if (any(bad))
-      warning(sum(bad), " stomach(s) flagged empty have prey records; they are ",
+      warning(sum(bad), " ", .dv_unit(spec, 1L), "(s) flagged empty have prey records; they are ",
               "counted as non-empty.", call. = FALSE)
   }
   attr(out, "flagged") <- !is.null(empty_col)

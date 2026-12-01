@@ -4,14 +4,16 @@ title: "DietView: An R package for interactive, hierarchical visualization of pr
 version: 0.1.0
 # doi: 10.5281/zenodo.XXXXXXX  (to add after the first Zenodo release)
 abstract: >-
-  DietView turns a long table of stomach-content records into interactive,
-  hierarchical views of predator diet. It attaches a taxonomic lineage from the
-  World Register of Marine Species (with a log of how each prey was matched) or
-  from a user-supplied lineage table, keeps prey identified only to a coarse
-  rank as an explicit unidentified category below that rank, summarizes the diet
-  by prey records, numbers and weight at every rank, reports how identification
-  depth changes with digestion, and renders the result as a Shiny app, a
-  self-contained HTML dashboard or plotly figures.
+  DietView turns a long table of diet records (stomach contents, scats, DNA
+  metabarcoding reads) into interactive, hierarchical views of predator diet.
+  It attaches a taxonomic lineage from the World Register of Marine Species or
+  the GBIF Backbone Taxonomy (with a log of how each prey was matched) or from
+  a user-supplied lineage table, reshapes wide sample-by-taxon tables and
+  lineage strings from metabarcoding pipelines, keeps prey identified only to a
+  coarse rank as an explicit unidentified category below that rank, summarizes
+  the diet by prey records, numbers, weight or relative read abundance at every
+  rank, reports identification depth by digestion state, and renders the result
+  as a Shiny app, a self-contained HTML dashboard or plotly figures.
 type: software
 authors:
   - given-names: "Sosthène A. V."
@@ -26,6 +28,8 @@ keywords:
   - trophic ecology
   - fisheries
   - WoRMS
+  - GBIF
+  - DNA metabarcoding
   - taxonomy
   - data visualization
   - sunburst

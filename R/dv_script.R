@@ -102,8 +102,9 @@ dv_script <- function(prep, predator = NULL,
   cnt <- if (currency == "numbers") dq(spec$count) else "NULL"
   wt  <- if (!is.null(spec$weight)) dq(spec$weight) else "NULL"
   agg_txt <- if (is.null(aggregation)) "full hierarchy (no aggregation)" else
-    sprintf("threshold %s stomachs, scope = %s, min_predators = %d",
-            format(aggregation$threshold), aggregation$scope, aggregation$min_predators)
+    sprintf("threshold %s %s, scope = %s, min_predators = %d",
+            format(aggregation$threshold), .dv_unit(spec, 2L),
+            aggregation$scope, aggregation$min_predators)
 
   L <- c(
     "## DietView analysis script",

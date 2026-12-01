@@ -104,5 +104,5 @@ test_that("the hover text describes a gap as identified material", {
   tree <- dv_tree(P$label)
   pp <- .dv_sb_prep(tree, "occurrence")
   h <- pp$tree$hovertext[pp$tree$label == "Polychaeta (no order)"]
-  expect_match(h, "Polychaeta \u2014 no order in WoRMS (identified material)", fixed = TRUE)
+  expect_match(h, "Polychaeta \u2014 no order in the reference taxonomy (identified material)", fixed = TRUE)
 })

@@ -140,3 +140,10 @@ test_that("unit_label changes the wording, not the names", {
   expect_match(h, "Total scats")
   expect_false(grepl("Total stomachs", h))
 })
+
+test_that("dv_parse_lineage copes with a column of empty lineages", {
+  out <- dv_parse_lineage(data.frame(x = c(NA, "", "  ")), "x")
+  expect_equal(nrow(out), 3L)
+  expect_true(all(is.na(out[, c("kingdom", "phylum", "species")])))
+  expect_true(all(is.na(out$prey_name)))
+})

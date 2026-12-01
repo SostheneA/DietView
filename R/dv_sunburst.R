@@ -27,8 +27,9 @@
 #' }
 #'
 #' @param x A `dietview_tree`, or a data.frame of records (then supply `ranks`
-#'   and `weight_col`/`count_col`). Lineage gaps (a rank absent in WoRMS above
-#'   an identified taxon) are labelled `"<ancestor> (no <rank>)"` by
+#'   and `weight_col`/`count_col`). Lineage gaps (a rank absent from the
+#'   reference taxonomy -- WoRMS, GBIF or a user-supplied lineage -- above an
+#'   identified taxon) are labelled `"<ancestor> (no <rank>)"` by
 #'   [dv_prepare()]; a data.frame passed here directly is used as is, so such
 #'   gaps appear as unidentified (`"NA"`) nodes. Build the tree from a
 #'   `dietview_prep`, or with [dv_tree()], to get the gap labels.
@@ -264,7 +265,7 @@ dv_sunburst <- function(x,
   gap_anc  <- sub("\\s*\\(no [a-z_]+\\)$", "", label)
   gap_rank <- sub("^.*\\(no ([a-z_]+)\\)$", "\\1", label)
   gap_txt  <- ifelse(nzchar(gap_anc),
-                     paste0(gap_anc, " \u2014 no ", gap_rank, " in WoRMS (identified material)"),
-                     paste0("No ", gap_rank, " in WoRMS (identified material)"))
+                     paste0(gap_anc, " \u2014 no ", gap_rank, " in the reference taxonomy (identified material)"),
+                     paste0("No ", gap_rank, " in the reference taxonomy (identified material)"))
   ifelse(label == "NA", "Not identified at this rank", ifelse(gap, gap_txt, label))
 }

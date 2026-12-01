@@ -75,9 +75,14 @@ dv_parse_lineage <- function(data, col,
 
   code_re <- "^([A-Za-z]+)(__|:)(.*)$"
   if (format == "auto") {
-    has_code <- vapply(fields, function(f) length(f) > 0 &&
-                         mean(grepl(code_re, f)) >= 0.5, logical(1))
-    format <- if (mean(has_code[nzchar(s) & !is.na(s)]) >= 0.5) "prefixed" else "positional"
+    nonempty <- !is.na(s) & nzchar(trimws(s))
+    if (!any(nonempty)) {
+      format <- "positional"          # nothing to parse: every rank stays NA
+    } else {
+      has_code <- vapply(fields, function(f) length(f) > 0 &&
+                           mean(grepl(code_re, f)) >= 0.5, logical(1))
+      format <- if (mean(has_code[nonempty]) >= 0.5) "prefixed" else "positional"
+    }
   }
   codes <- c(d = "domain", domain = "domain", k = "kingdom", kingdom = "kingdom",
              p = "phylum", phylum = "phylum", c = "class", class = "class",

@@ -22,3 +22,13 @@ test_that("the stomach x category matrix keeps every record", {
   expect_equal(nrow(m), 11L)
   expect_equal(sum(m), 24)
 })
+
+test_that("dv_digestion_diagnostic(by = ) names the split column after the covariate", {
+  dg <- dv_digestion_diagnostic(example_prep(), by = "period")
+  expect_true(all(c("digestion", "period", "finest_rank") %in% names(dg)))
+  expect_false("by" %in% names(dg))
+  shares <- tapply(dg$p_records, paste(dg$digestion, dg$period), sum)
+  expect_true(all(abs(shares - 100) < 1e-9))
+  expect_error(dv_digestion_diagnostic(example_prep(), by = "digestion_level_id"),
+               "cannot be the digestion column")
+})

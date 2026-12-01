@@ -12,8 +12,9 @@ dv_digestion_diagnostic(prep, by = NULL)
 \item{by}{Optional covariate to split the diagnostic by (e.g. "period").}
 }
 \value{
-A data.frame with columns \code{digestion}, optional \code{by}, \code{finest_rank},
-\code{n_records}, \code{p_records}, \code{weight}, \code{p_weight}.
+A data.frame with columns \code{digestion}, the \code{by} column (named after
+the covariate, e.g. \code{period}) when \code{by} is given, \code{finest_rank},
+\code{n_records}, \code{weight}, \code{p_records} and \code{p_weight}.
 }
 \description{
 Quantifies the identification bias linked to digestion: for each digestion

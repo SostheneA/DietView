@@ -26,3 +26,24 @@ test_that("bin and period labels say what they contain", {
   expect_equal(levels(dv_add_period(c(2004, 2010), breaks = c(2003, 2007, 2020))),
                c("2003-2007", "2008-2020"))
 })
+
+test_that("validation messages use the sampling-unit name", {
+  d <- data.frame(pred = c("seal", "sea lion"), samp = c("x1", "x1"),
+                  name = c("Clupea pallasii", "Merluccius productus"))
+  spec <- dv_spec(predator = "pred", stomach = "samp", prey_name = "name",
+                  unit_label = "scat")
+  expect_warning(dv_validate(d, spec, quiet = TRUE), "1 scat id\\(s\\) occur")
+  expect_warning(dv_validate(d, spec, quiet = TRUE), "Scat counts would merge")
+})
+
+test_that("taxonomy = 'table' matches numeric keys whatever their type", {
+  d <- data.frame(pred = "cod", stom = c("s1", "s2"), id = c(100000, 107649))
+  lin <- data.frame(id = c(100000L, 107649L), kingdom = "Animalia",
+                    phylum = "Arthropoda", class = "Malacostraca", order = "Decapoda",
+                    family = c("Fam A", "Pandalidae"), genus = c("Genus A", "Pandalus"),
+                    species = c("Genus A alpha", "Pandalus borealis"))
+  spec <- dv_spec(predator = "pred", stomach = "stom", prey_id = "id")
+  expect_no_warning(prep <- dv_prepare(d, spec, taxonomy = "table", lineage = lin,
+                                       verbose = FALSE))
+  expect_equal(prep$data$family, c("Fam A", "Pandalidae"))
+})

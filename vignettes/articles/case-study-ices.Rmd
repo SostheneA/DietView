@@ -506,8 +506,8 @@ htmltools::tagList(lapply(m4, function(p)
 dg <- dv_digestion_diagnostic(prep4, by = "predator_common")
 stages <- c("0 pristine", "1 affected", "2 skeletal remains", "not recorded")
 dg$digestion <- factor(dg$digestion, levels = stages)
-sp_tab <- xtabs(p_records ~ by + digestion, dg[dg$finest_rank == "Species", ])
-n_tab <- xtabs(n_records ~ by + digestion, dg)
+sp_tab <- xtabs(p_records ~ predator_common + digestion, dg[dg$finest_rank == "Species", ])
+n_tab <- xtabs(n_records ~ predator_common + digestion, dg)
 sp_tab[n_tab == 0] <- NA        # no record at that stage
 round(sp_tab[m4, ], 1)
 ```

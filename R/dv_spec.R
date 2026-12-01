@@ -233,9 +233,10 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
                           stringsAsFactors = FALSE))
   shared <- unique(sp$s[duplicated(sp$s)])
   if (length(shared))
-    warning(length(shared), " stomach id(s) occur under more than one predator ",
-            "(e.g. ", paste(utils::head(shared, 3), collapse = ", "), "). Stomach ",
-            "counts would merge them; build a unique id first.", call. = FALSE)
+    warning(length(shared), " ", .dv_unit(spec, 1L), " id(s) occur under more ",
+            "than one predator (e.g. ", paste(utils::head(shared, 3), collapse = ", "),
+            "). ", .dv_unit(spec, 1L, cap = TRUE), " counts would merge them; ",
+            "build a unique id first.", call. = FALSE)
 
   st <- table(as.character(data[[spec$stomach]]))
   report <- list(n_records = n, n_stomachs = length(st),

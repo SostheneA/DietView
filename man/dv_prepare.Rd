@@ -11,6 +11,7 @@ dv_prepare(
   lineage = NULL,
   fuzzy = TRUE,
   kingdom = NULL,
+  marine_only = TRUE,
   cache_dir = tools::R_user_dir("DietView", "cache"),
   cache_max_age = 180,
   strict_covariates = TRUE,
@@ -31,16 +32,22 @@ never picks \code{"gbif"}: ask for it explicitly.}
 \item{lineage}{For \code{taxonomy = "table"}: a data.frame with a key column
 (\code{prey_id} or \code{prey_name}, matching your spec) plus one column per rank.}
 
-\item{fuzzy}{For \code{taxonomy = "worms"} or \code{"gbif"}: when the exact name fails, try WoRMS
-TAXAMATCH fuzzy matching (default \code{TRUE}). Fuzzy hits are flagged, never
-silent - review them with \code{\link[=dv_taxonomy_report]{dv_taxonomy_report()}}.}
+\item{fuzzy}{For \code{taxonomy = "worms"} or \code{"gbif"}: when the exact name
+fails, try fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching;
+default \code{TRUE}). Fuzzy hits are flagged, never silent - review them with
+\code{\link[=dv_taxonomy_report]{dv_taxonomy_report()}}.}
 
 \item{kingdom}{For \code{taxonomy = "gbif"}: an optional kingdom hint, e.g.
 \code{"Animalia"}. See \code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}}.}
 
+\item{marine_only}{For \code{taxonomy = "worms"}: restrict name matching to
+marine taxa (default \code{TRUE}). Set \code{FALSE} for freshwater or terrestrial
+prey; for diets that are mostly non-marine, \code{taxonomy = "gbif"} is usually
+the better source.}
+
 \item{cache_dir}{Cache directory for the WoRMS and GBIF paths. \code{NULL} disables caching.}
 
-\item{cache_max_age}{For the WoRMS path: cached lookups older than this many
+\item{cache_max_age}{For the WoRMS and GBIF paths: cached lookups older than this many
 days are fetched again (default 180). See \code{\link[=dv_taxonomy_worms]{dv_taxonomy_worms()}}.}
 
 \item{strict_covariates}{Passed to \code{\link[=dv_validate]{dv_validate()}}: if \code{TRUE} (default) a
@@ -99,8 +106,8 @@ lineage for the declared ranks. The taxonomy can come from:
 \item \code{"worms"}   - fetch the lineage from WoRMS by AphiaID/name (marine
 prey; see \code{\link[=dv_taxonomy_worms]{dv_taxonomy_worms()}});
 \item \code{"gbif"}    - fetch the lineage from the GBIF Backbone Taxonomy by
-GBIF taxon key/name (all kingdoms, terrestrial and freshwater prey; see
-\code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}});
+GBIF taxon key/name (all kingdoms, terrestrial and freshwater prey; a
+frozen checklist, see \code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}});
 \item \code{"table"}   - join a lineage table you supply via \code{lineage};
 \item \code{"auto"}    - use columns if present, else \code{lineage} if given, else WoRMS.
 }

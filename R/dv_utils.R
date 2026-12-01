@@ -16,8 +16,8 @@
   v
 }
 
-# Lineage gaps: a rank WoRMS does not define for a group (e.g. many polychaete
-# families have no order) above a rank that is identified. They are labelled
+# Lineage gaps: a rank the reference taxonomy does not define for a group
+# (e.g. many polychaete families have no order in WoRMS) above a rank that is identified. They are labelled
 # "<nearest named ancestor> (no <rank>)" and drawn gray, not white.
 .DV_GAP_COLOR <- "#D9D9D9"
 
@@ -44,6 +44,20 @@
   if (is.na(hit))
     stop("Unknown `", arg, "` \"", rank, "\". Use one of: ", valid, ".", call. = FALSE)
   ranks[hit]
+}
+
+# A join key as text. Whole numbers are written without scientific notation,
+# so that a double 100000 ("1e+05" with as.character()) matches an integer
+# 100000L ("100000").
+.dv_key_chr <- function(x) {
+  if (is.factor(x)) x <- as.character(x)
+  if (is.numeric(x)) {
+    x <- as.double(x)
+    return(ifelse(is.na(x), NA_character_,
+                  ifelse(is.finite(x) & x == round(x), sprintf("%.0f", x),
+                         as.character(x))))
+  }
+  trimws(as.character(x))
 }
 
 # Numeric value of a column. Factors go through their labels, not their level
