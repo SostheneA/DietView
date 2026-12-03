@@ -144,6 +144,7 @@ dv_build_html(
   cross        = list(c("size_bin", "period")),
   bands        = c("count", "occurrence", "weight"),
   length_col   = "length_cm",
+  colors       = dv_palette(sort(unique(dv_tree(prep)$label))),
   photo_source = c("inaturalist", "wikipedia"),
   licenses     = c("cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"),
   self_contained = FALSE
@@ -161,9 +162,17 @@ What the page holds, with no code beyond that call:
   size class, length bin, year, area), then length bins crossed with
   period;
 - the stomach count of every panel, and one colour per taxon on every
-  panel
-  ([`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-  on the pooled tree).
+  panel.
+
+Colours: by default
+[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
+shades each phylum’s descendants from one hue
+([`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)).
+Both explorers here use the CADI app’s colours instead, one flat d3
+colour per taxon at every rank
+([`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)),
+passed through `colors`; unidentified material stays white and lineage
+gaps light grey.
 
 The page needs no server: it opens from the disk, works offline, and
 with the default `self_contained = TRUE` it is a single file to email or
@@ -191,7 +200,7 @@ function:
 | Currencies: distinct items, occurrence, number, weight | `dv_build_tree(weight_col = , count_col = )` |
 | Panels by period, area, size class, length bin or year, and two covariates crossed | `dv_spec(covariates = )` |
 | Within-rank importance table, with CSV export | [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.md) |
-| Colours: one per taxon, the same on every page | [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md) |
+| Colours: one flat colour per taxon, the same on every page | [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md) |
 | Digestion bias: finest identified rank by digestion level | [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md) |
 | Food web: predator x prey shares at any rank, as heatmap, sankey, network… | [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md) and [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.md) per predator |
 | Length bins, predator by predator | [`dv_size_bins()`](https://sosthenea.github.io/DietView/reference/dv_size_bins.md) |
@@ -259,7 +268,7 @@ per level of each covariate. For Atlantic cod, the weight band by period
 
 ``` r
 
-pal <- dv_palette_tree(dv_tree(prep))   # one color per taxon, for every panel
+pal <- dv_palette(sort(unique(dv_tree(prep)$label)))   # one color per taxon
 cod <- prep$data[prep$data$predator_common == "Atlantic cod", ]
 panel <- function(p) {
   x <- cod[cod$period == p, ]

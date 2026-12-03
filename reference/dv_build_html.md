@@ -29,6 +29,7 @@ dv_build_html(
   licenses = c("cc0", "cc-by", "cc-by-sa"),
   na_strata = c("drop", "show"),
   min_stomachs = 0,
+  colors = NULL,
   title = "DietView",
   self_contained = TRUE
 )
@@ -105,6 +106,19 @@ dv_build_html(
   and
   [`dv_script()`](https://sosthenea.github.io/DietView/reference/dv_script.md).
 
+- colors:
+
+  Optional named vector of colors, keyed by node id (as from
+  [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md))
+  or by taxon label (as from
+  [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md));
+  ids are looked up first, as in
+  [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md).
+  Default:
+  [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
+  of the pooled tree. For one flat color per taxon, pass
+  `dv_palette(sort(unique(dv_tree(prep)$label)))`.
+
 - title:
 
   Dashboard title.
@@ -125,11 +139,14 @@ The output path, invisibly.
 The file stays small and opens fast: plotly.js is included once, the
 data of every sunburst (node ids, labels, parents, values and colors) is
 stored once as JSON, and the sunbursts of a tab are drawn the first time
-the tab is opened. The file works offline. Colors come from
+the tab is opened. The file works offline. By default, colors come from
 [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
 built on the pooled tree of the whole dataset, so a taxon has the same
-color in every panel. The cards can be opened with the mouse or with the
-keyboard (Tab, then Enter or Space).
+color in every panel; `colors` takes any other palette, such as one flat
+color per taxon from
+[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md).
+The cards can be opened with the mouse or with the keyboard (Tab, then
+Enter or Space).
 
 By default the record band counts prey records, even when the spec
 declares a `count` column; set `currency = "numbers"` to count

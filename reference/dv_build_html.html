@@ -116,6 +116,7 @@ in <code><a href="run_dietview.html">run_dietview()</a></code>.</p>
 <span>  licenses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cc0"</span>, <span class="st">"cc-by"</span>, <span class="st">"cc-by-sa"</span><span class="op">)</span>,</span>
 <span>  na_strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"drop"</span>, <span class="st">"show"</span><span class="op">)</span>,</span>
 <span>  min_stomachs <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  colors <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  title <span class="op">=</span> <span class="st">"DietView"</span>,</span>
 <span>  self_contained <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -188,6 +189,14 @@ next to it with 522 stomachs is. The aggregated sunburst is always drawn.
 Same argument in <code><a href="run_dietview.html">run_dietview()</a></code> and <code><a href="dv_script.html">dv_script()</a></code>.</p></dd>
 
 
+<dt id="arg-colors">colors<a class="anchor" aria-label="anchor" href="#arg-colors"></a></dt>
+<dd><p>Optional named vector of colors, keyed by node id (as from
+<code><a href="dv_palette_tree.html">dv_palette_tree()</a></code>) or by taxon label (as from <code><a href="dv_palette.html">dv_palette()</a></code>); ids are
+looked up first, as in <code><a href="dv_sunburst.html">dv_sunburst()</a></code>. Default: <code><a href="dv_palette_tree.html">dv_palette_tree()</a></code> of the
+pooled tree. For one flat color per taxon, pass
+<code>dv_palette(sort(unique(dv_tree(prep)$label)))</code>.</p></dd>
+
+
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
 <dd><p>Dashboard title.</p></dd>
 
@@ -208,9 +217,10 @@ dashboards share a folder. Neither needs pandoc.</p></dd>
     <p>The file stays small and opens fast: plotly.js is included once, the data of
 every sunburst (node ids, labels, parents, values and colors) is stored once
 as JSON, and the sunbursts of a tab are drawn the first time the tab is
-opened. The file works offline. Colors come from <code><a href="dv_palette_tree.html">dv_palette_tree()</a></code> built on
-the pooled tree of the whole dataset, so a taxon has the same color in every
-panel. The cards can be opened with the mouse or with the keyboard (Tab,
+opened. The file works offline. By default, colors come from
+<code><a href="dv_palette_tree.html">dv_palette_tree()</a></code> built on the pooled tree of the whole dataset, so a taxon
+has the same color in every panel; <code>colors</code> takes any other palette, such as
+one flat color per taxon from <code><a href="dv_palette.html">dv_palette()</a></code>. The cards can be opened with the mouse or with the keyboard (Tab,
 then Enter or Space).</p>
 <p>By default the record band counts prey records, even when the spec declares
 a <code>count</code> column; set <code>currency = "numbers"</code> to count individuals (%N)

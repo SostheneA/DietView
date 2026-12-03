@@ -71,6 +71,8 @@
 </ul><div class="section level3">
 <h3 id="example-data-0-1-0">Example data<a class="anchor" aria-label="anchor" href="#example-data-0-1-0"></a></h3>
 <ul><li>New datasets <code>sgsl_diet</code> and <code>sgsl_lineage</code>: 42,126 prey records from 15,854 stomachs of 40 fish species from the September bottom-trawl survey of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019), with their frozen WoRMS lineage. The vignettes “Getting started”, “Identification depth and digestion” and “Building a self-contained diet dashboard”, and the articles on covariates, species cards, the Shiny app and the guided tour, now use them. The ICES data stay for the ICES case study and the articles that need empty stomachs.</li>
+<li>
+<code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> takes <code>colors</code>, a palette keyed by node id or by taxon label as in <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code>; for example <code>colors = dv_palette(sort(unique(dv_tree(prep)$label)))</code> gives one flat color per taxon instead of the default shading by lineage.</li>
 <li>New article “Rebuilding the CADI diet explorer with DietView”: five commercial fish of the survey, shown as two explorers published with the pkgdown site, the dashboard <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> writes in one call and the diet explorer website DietView grew out of, now computed by DietView.</li>
 </ul></div>
 <div class="section level3">
