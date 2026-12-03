@@ -4,6 +4,21 @@
 
 - Initial CRAN release.
 
+### Example data
+
+- New datasets `sgsl_diet` and `sgsl_lineage`: 42,126 prey records from
+  15,854 stomachs of 40 fish species from the September bottom-trawl
+  survey of the southern Gulf of St. Lawrence (Fisheries and Oceans
+  Canada, 2004-2006 and 2018-2019), with their frozen WoRMS lineage. The
+  vignettes “Getting started”, “Identification depth and digestion” and
+  “Building a self-contained diet dashboard”, and the articles on
+  covariates, species cards, the Shiny app and the guided tour, now use
+  them. The ICES data stay for the ICES case study and the articles that
+  need empty stomachs.
+- New article “Rebuilding the CADI diet explorer with DietView”, which
+  turns the survey data into the diet explorer website DietView grew out
+  of; the explorer it builds is published with the pkgdown site.
+
 ### Beyond stomach contents
 
 - `dv_prepare(taxonomy = "gbif")` and the new

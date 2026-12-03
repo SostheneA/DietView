@@ -9,36 +9,36 @@ This article shows how to derive periods and length classes, inspect
 group sizes, draw comparable panels and combine two covariates when the
 data permit.
 
-It uses the public ICES stomach data that ship with the package (ICES
-Stomach Content Database, ICES, Copenhagen; extract distributed with the
-R package stomachr, Lindmark 2026; see
-[`?ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)),
-restricted to the four predators with the most prey records. The data
-were not collected to answer any of the comparisons below: the strata
-are uneven, and part of the article is about seeing that before drawing
-conclusions.
+It uses the stomach contents of the September bottom-trawl survey of the
+southern Gulf of St. Lawrence (Fisheries and Oceans Canada; see
+[`?sgsl_diet`](https://sosthenea.github.io/DietView/reference/sgsl_diet.md)),
+restricted to the four predators with the most stomachs. The survey
+sampled stomachs in two periods fifteen years apart, 2004-2006 and
+2018-2019, which makes it a natural case for comparisons in time. The
+strata are still uneven, and part of the article is about seeing that
+before drawing conclusions.
 
 ``` r
 
 library(DietView)
 
-# drop non-food items and nematodes (mostly parasites, not prey)
-phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
+# drop plants, algae and foraminifera (incidental) and nematodes (mostly parasites)
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
 
-four <- c("Atlantic cod", "Atlantic mackerel", "European plaice", "Whiting")
+four <- c("Atlantic cod", "American plaice", "Yellowtail flounder", "Thorny skate")
 dat  <- dat[dat$predator_common %in% four, ]
 table(dat$predator_common)
 #> 
-#>      Atlantic cod Atlantic mackerel   European plaice           Whiting 
-#>              2304              1593              1890              1605
+#>     American plaice        Atlantic cod        Thorny skate Yellowtail flounder 
+#>                2681               11328                2608                2476
 ```
 
 ## 1. Build covariates from years and lengths
 
-`region`, `year` and `quarter` are already columns of the data. Two more
-are built here: a period from the year and a length class from the
-predator’s length.
+`year` and `area` are columns of the data, and so is `period`. To show
+how such columns are made, the period and a length class are rebuilt
+here from the year and from the predator’s length.
 
 ### Periods
 
@@ -48,39 +48,37 @@ cuts years into periods. Look at the years first:
 ``` r
 
 table(dat$predator_common, dat$year)
-#>                    
-#>                     2020 2021 2022 2023 2024
-#>   Atlantic cod         0   13  586 1161  544
-#>   Atlantic mackerel    0    0 1593    0    0
-#>   European plaice      0    0    0    0 1890
-#>   Whiting             17    0 1154  434    0
+#>                      
+#>                       2004 2005 2006 2018 2019
+#>   American plaice      956    0  804  592  329
+#>   Atlantic cod        1062 1442 7430  994  400
+#>   Thorny skate         295 1357  448  326  182
+#>   Yellowtail flounder  722  163  990  397  204
 ```
 
-Only cod spans several years. Mackerel were sampled in 2022 only and
-plaice in 2024 only, so a period comparison is a cod (and partly
-whiting) question. We compare 2022 with 2023-2024. The obvious call,
-`dv_add_period(year, breaks = c(2021, 2022, 2024))`, would put 2021 into
-the first period with 2022, because the first period includes its lower
-break. Make the choice explicit instead:
+All four predators were sampled in both periods, but not evenly: cod
+were sampled heavily in 2006. To cut the years into the two survey
+periods, give breaks that make the choice explicit. A year equal to an
+inner break belongs to the earlier period, and the first period includes
+its lower break:
 
 ``` r
 
-dat$period <- dv_add_period(dat$year, breaks = c(2021.5, 2022, 2024),
-                            labels = c("2022", "2023-2024"))
+dat$period <- dv_add_period(dat$year, breaks = c(2003.5, 2006, 2019),
+                            labels = c("2004-2006", "2018-2019"))
 table(dat$year, dat$period, useNA = "ifany")
 #>       
-#>        2022 2023-2024 <NA>
-#>   2020    0         0   17
-#>   2021    0         0   13
-#>   2022 3333         0    0
-#>   2023    0      1595    0
-#>   2024    0      2434    0
+#>        2004-2006 2018-2019
+#>   2004      3035         0
+#>   2005      2962         0
+#>   2006      9672         0
+#>   2018         0      2309
+#>   2019         0      1115
 ```
 
-The 30 records from 2020 and 2021 now have no period (`NA`). They stay
-in the data and in every other comparison; they are only left out of the
-period panels. A year equal to an inner break belongs to the earlier
-period, so 2022 falls in the first one.
+Every year now has a period. A year outside the breaks would get `NA`:
+it would stay in the data and in every other comparison, and only be
+left out of the period panels.
 
 ### Length classes
 
@@ -90,19 +88,19 @@ breaks:
 
 ``` r
 
-sapply(split(dat$length_cm, dat$predator_common), range)
-#>      Atlantic cod Atlantic mackerel European plaice Whiting
-#> [1,]            6              17.7              11       9
-#> [2,]          104              45.2              54      44
+sapply(split(dat$length_cm, dat$predator_common), range, na.rm = TRUE)
+#>      American plaice Atlantic cod Thorny skate Yellowtail flounder
+#> [1,]               3            4          8.7                  12
+#> [2,]              50           98         56.0                  34
 ```
 
 ``` r
 
 breaks <- list(
-  "Atlantic cod"      = c(0, 20, 35, 50, 110),
-  "Whiting"           = c(0, 20, 30, 50),
-  "Atlantic mackerel" = c(15, 30, 35, 50),
-  "European plaice"   = c(10, 20, 30, 60)
+  "Atlantic cod"        = c(0, 20, 35, 50, 100),
+  "American plaice"     = c(0, 20, 30, 55),
+  "Yellowtail flounder" = c(0, 20, 25, 35),
+  "Thorny skate"        = c(0, 25, 40, 60)
 )
 dat$size_bin <- NA_character_
 for (p in names(breaks)) {
@@ -110,27 +108,27 @@ for (p in names(breaks)) {
   dat$size_bin[i] <- as.character(dv_size_bins(dat$length_cm[i], breaks[[p]]))
 }
 table(dat$predator_common, dat$size_bin, useNA = "ifany")
-#>                    
-#>                     [0, 20) [10, 20) [15, 30) [20, 30) [20, 35) [30, 35)
-#>   Atlantic cod          364        0        0        0      964        0
-#>   Atlantic mackerel       0        0      602        0        0      414
-#>   European plaice         0      359        0      955        0        0
-#>   Whiting               503        0        0      855        0        0
-#>                    
-#>                     [30, 50] [30, 60] [35, 50) [35, 50] [50, 110]
-#>   Atlantic cod             0        0      544        0       432
-#>   Atlantic mackerel        0        0        0      577         0
-#>   European plaice          0      576        0        0         0
-#>   Whiting                247        0        0        0         0
+#>                      
+#>                       [0, 20) [0, 25) [20, 25) [20, 30) [20, 35) [25, 35]
+#>   American plaice         540       0        0     1519        0        0
+#>   Atlantic cod            312       0        0        0     2824        0
+#>   Thorny skate              0    1242        0        0        0        0
+#>   Yellowtail flounder     524       0     1158        0        0      794
+#>                      
+#>                       [25, 40) [30, 55] [35, 50) [40, 60] [50, 100] <NA>
+#>   American plaice            0      618        0        0         0    4
+#>   Atlantic cod               0        0     6084        0      2056   52
+#>   Thorny skate             915        0        0      430         0   21
+#>   Yellowtail flounder        0        0        0        0         0    0
 ```
 
 The breaks are a choice you make on biology and state in your methods.
-Here the cod and whiting breaks bracket the lengths at which these
-gadoids turn from crustaceans to fish; the mackerel and plaice breaks
-split the juveniles from the larger adults. Each bin includes its lower
-edge (`right = FALSE`), so a 20 cm cod is in `[20, 35)`. Every break
-vector covers the whole range shown above; a length outside the breaks
-would get no bin. Check the table for `NA` before you go on.
+Here the cod breaks bracket the lengths at which cod turn from
+crustaceans to fish; the other breaks split juveniles from the larger
+adults. Each bin includes its lower edge (`right = FALSE`), so a 20 cm
+cod is in `[20, 35)`. Every break vector covers the whole range shown
+above, so the only `NA` are the 77 records of fish whose length was not
+recorded. Check the table for `NA` before you go on.
 
 ### Declare them
 
@@ -145,9 +143,9 @@ spec <- dv_spec(
   weight         = "prey_weight_g",
   count          = "prey_count",
   digestion      = "digestion_label",
-  covariates     = c("region", "year", "quarter", "period", "size_bin")
+  covariates     = c("period", "year", "area", "size_bin")
 )
-prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
 ```
 
@@ -163,31 +161,27 @@ n_stom <- function(d, v) {
          function(z) length(unique(z)))
 }
 d <- prep$data
-n_stom(d, "region")
-#>                   Baltic Sea North Sea Skagerrak-Kattegat
-#> Atlantic cod             198       731                 62
-#> Atlantic mackerel         NA       948                100
-#> European plaice           38       429                262
-#> Whiting                  167       650                 75
-n_stom(d, "quarter")
-#>                     1    2   3   4
-#> Atlantic cod      570   NA  97 324
-#> Atlantic mackerel  NA 1048  NA  NA
-#> European plaice   168   NA 561  NA
-#> Whiting           551   NA 276  65
 n_stom(d, "period")
-#>                   2022 2023-2024
-#> Atlantic cod       223       764
-#> Atlantic mackerel 1048        NA
-#> European plaice     NA       729
-#> Whiting            625       254
+#>                     2004-2006 2018-2019
+#> American plaice           951       438
+#> Atlantic cod             2096       443
+#> Thorny skate              579       136
+#> Yellowtail flounder       529       194
+n_stom(d, "area")
+#>                     Baie des Chaleurs Central Magdalen Shallows Northumberland
+#> American plaice                    73      64              1184             68
+#> Atlantic cod                       99     153              2237             50
+#> Thorny skate                       NA     298               416              1
+#> Yellowtail flounder                 4      12               637             70
 ```
 
-`dv_summary(prep, by = "region")` gives the same counts with the number
-of records and prey taxa. The empty cells (`NA`) are combinations that
-were never sampled: no mackerel from the Baltic, no plaice in quarters 2
-or 4. A comparison across a covariate is possible only for the predators
-that occur in more than one of its levels.
+`dv_summary(prep, by = "area")` gives the same counts with the number of
+records and prey taxa. Every predator has stomachs in both periods, but
+four times fewer in 2018-2019. The areas are far from balanced: most
+stomachs come from the Magdalen Shallows, and an empty cell (`NA`) is a
+combination that was never sampled. A comparison across a covariate is
+possible only for the predators that occur in more than one of its
+levels.
 
 ## 3. One palette for every panel
 
@@ -203,33 +197,33 @@ gives one hue per phylum and lighter tints to the taxa below it:
 tree_all <- dv_tree(prep)
 pal <- dv_palette_tree(tree_all)
 length(pal)
-#> [1] 652
+#> [1] 739
 ```
 
 The palette is keyed by node, so it works for any tree built from a
 subset of these records.
 
-## 4. Cod in 2022 and in 2023-2024
+## 4. Cod in 2004-2006 and in 2018-2019
 
 ``` r
 
 cod <- d[d$predator_common == "Atlantic cod", ]
 
-t22 <- dv_build_tree(cod[cod$period %in% "2022", ], prep$ranks,
-                     weight_col = spec$weight)
-t34 <- dv_build_tree(cod[cod$period %in% "2023-2024", ], prep$ranks,
-                     weight_col = spec$weight)
+t1 <- dv_build_tree(cod[cod$period %in% "2004-2006", ], prep$ranks,
+                    weight_col = spec$weight)
+t2 <- dv_build_tree(cod[cod$period %in% "2018-2019", ], prep$ranks,
+                    weight_col = spec$weight)
 ```
 
 ``` r
 
-dv_sunburst(t22, mode = "weight", colors = pal, title = "Atlantic cod, 2022",
+dv_sunburst(t1, mode = "weight", colors = pal, title = "Atlantic cod, 2004-2006",
             subtitle = "share of prey weight")
 ```
 
 ``` r
 
-dv_sunburst(t34, mode = "weight", colors = pal, title = "Atlantic cod, 2023-2024",
+dv_sunburst(t2, mode = "weight", colors = pal, title = "Atlantic cod, 2018-2019",
             subtitle = "share of prey weight")
 ```
 
@@ -246,7 +240,7 @@ unidentified records included, so each column adds up to 100:
 
 ``` r
 
-side_by_side <- function(ta, tb, names, rank = "Class") {
+side_by_side <- function(ta, tb, names, rank = "Class", n = 5) {
   a <- dv_rank_table(ta, rank)
   b <- dv_rank_table(tb, rank)
   a <- a[a$label != "NA", c("label", "pct_occ", "pct_w")]
@@ -254,52 +248,61 @@ side_by_side <- function(ta, tb, names, rank = "Class") {
   m <- merge(a, b, by = "label", all = TRUE, suffixes = paste0("_", names))
   m[is.na(m)] <- 0
   m[, -1] <- round(m[, -1], 1)
-  m[order(-m[[2]]), ][1:5, ]
+  m[order(-m[[3]]), ][1:n, ]
 }
-side_by_side(t22, t34, c("2022", "2023_24"))
-#>           label pct_occ_2022 pct_w_2022 pct_occ_2023_24 pct_w_2023_24
-#> 5  Malacostraca         57.7       68.6            38.4          18.1
-#> 10    Teleostei         19.5       22.4            29.6          73.2
-#> 8    Polychaeta          8.2        4.4             5.6           3.7
-#> 7   Ophiuroidea          4.8        1.9             1.3           0.1
-#> 1      Bivalvia          2.0        0.1             1.0           0.1
+side_by_side(t1, t2, c("p1", "p2"))
+#>           label pct_occ_p1 pct_w_p1 pct_occ_p2 pct_w_p2
+#> 18    Teleostei       26.6     49.3       15.2     59.0
+#> 11 Malacostraca       54.4     38.3       67.2     35.8
+#> 3      Bivalvia        1.8      2.7        0.3      0.1
+#> 14   Polychaeta        7.4      2.7        8.5      2.5
+#> 4   Cephalopoda        0.2      1.9        0.2      0.0
+side_by_side(t1, t2, c("p1", "p2"), rank = "Species")
+#>                  label pct_occ_p1 pct_w_p1 pct_occ_p2 pct_w_p2
+#> 14     Clupea harengus        1.1     22.2        0.1      2.8
+#> 5        Argis dentata        3.5      7.8        1.5      4.0
+#> 11 Chionoecetes opilio        2.1      3.7       10.8      7.7
+#> 47   Pandalus montagui        2.8      2.9        1.6      2.0
+#> 21   Eualus macilentus        3.9      2.8        0.1      0.6
 ```
 
-By weight, crustaceans fall from 68.6% of the cod diet in 2022 to 18.1%
-in 2023-2024, and fish rise from 22.4% to 73.2%. Before calling this a
-change in time, look at what else differs between the two periods:
+By weight, fish rise from 49.3% of the cod diet in 2004-2006 to 59% in
+2018-2019, and crustaceans (Malacostraca) fall from 38.3% to 35.8%.
+Below the class ring the change is larger: Atlantic herring, the
+heaviest single prey of the first period (22.2% of the weight), falls to
+2.8%. Before calling any of this a change in time, look at what else
+differs between the two periods:
 
 ``` r
 
 n_stom(cod, "period")
-#>              2022 2023-2024
-#> Atlantic cod  223       764
-tapply(cod$stomach_id, list(cod$region, cod$period), function(z) length(unique(z)))
-#>                    2022 2023-2024
-#> Baltic Sea           NA       198
-#> North Sea           223       504
-#> Skagerrak-Kattegat   NA        62
+#>              2004-2006 2018-2019
+#> Atlantic cod      2096       443
+tapply(cod$stomach_id, list(cod$area, cod$period), function(z) length(unique(z)))
+#>                   2004-2006 2018-2019
+#> Baie des Chaleurs        88        11
+#> Central                  93        60
+#> Magdalen Shallows      1894       343
+#> Northumberland           21        29
 tapply(cod$stomach_id, list(cod$size_bin, cod$period), function(z) length(unique(z)))
-#>           2022 2023-2024
-#> [0, 20)     89       119
-#> [20, 35)    73       375
-#> [35, 50)    43       171
-#> [50, 110]   18        99
+#>           2004-2006 2018-2019
+#> [0, 20)          91       104
+#> [20, 35)        527       204
+#> [35, 50)       1107        98
+#> [50, 100]       357        35
 ```
 
-All the 2022 cod come from the North Sea, while 2023-2024 adds the
-Baltic and the Skagerrak-Kattegat; and the 2022 sample has
-proportionally more small cod. The two periods differ in region and in
-predator size as much as in time, so the difference in the panels cannot
-be attributed to the period alone. This is the usual situation with
-survey data assembled after the fact: read the sampling design off the
-counts before you read the diet off the panels.
+Both periods were sampled mostly on the Magdalen Shallows, but the cod
+themselves changed: fish under 20 cm make up 4% of the cod stomachs of
+2004-2006 and 24% of those of 2018-2019. Small cod eat few fish, so the
+pooled period panels compare not only two periods but two size
+structures. The next section separates them.
 
-## 5. Cod by length class and by region
+## 5. Cod by length class and by area
 
-Length gives a cleaner contrast, because it varies within every region
-and period. A small helper puts the stomach count next to the share of
-fish (Teleostei) in each level:
+Length varies within every area and period, so it can be read on its own
+and then within each period. A small helper puts the stomach count next
+to the share of fish (Teleostei) in each level:
 
 ``` r
 
@@ -319,15 +322,15 @@ by_size <- lapply(split(cod, cod$size_bin), function(x)
 fish_share <- fish_by(cod, "size_bin")
 fish_share
 #>           stomachs fish_records_pct fish_weight_pct
-#> [0, 20)        208             14.0            16.3
-#> [20, 35)       450             18.8            31.5
-#> [35, 50)       215             32.2            56.6
-#> [50, 110]      118             50.2            79.7
+#> [0, 20)        195              2.2            11.5
+#> [20, 35)       731             18.9            29.5
+#> [35, 50)      1205             25.0            35.3
+#> [50, 100]      392             38.1            67.1
 ```
 
 The share of fish in the cod diet rises steadily with cod length, from
-16.3% of the prey weight below 20 cm to 79.7% above 50 cm. The two ends
-of the size range, with the same palette:
+11.5% of the prey weight below 20 cm to 67.1% at 50 cm and over. The two
+ends of the size range, with the same palette:
 
 ``` r
 
@@ -337,79 +340,102 @@ dv_sunburst(by_size[["[0, 20)"]], mode = "weight", colors = pal,
 
 ``` r
 
-dv_sunburst(by_size[["[50, 110]"]], mode = "weight", colors = pal,
+dv_sunburst(by_size[["[50, 100]"]], mode = "weight", colors = pal,
             title = "Atlantic cod, 50 cm and over", subtitle = "share of prey weight")
 ```
 
-The same lines work for any of the four predators; only the breaks
-differ.
-
-By region:
+Now the period comparison within each length class:
 
 ``` r
 
-fish_by(cod, "region")
-#>                    stomachs fish_records_pct fish_weight_pct
-#> Baltic Sea              198             25.8            71.5
-#> North Sea               731             27.4            68.8
-#> Skagerrak-Kattegat       62             26.7            61.8
+within <- lapply(split(cod, cod$period), fish_by, v = "size_bin")
+within
+#> $`2004-2006`
+#>           stomachs fish_records_pct fish_weight_pct
+#> [0, 20)         91              1.3            11.7
+#> [20, 35)       527             19.5            24.6
+#> [35, 50)      1107             26.0            34.6
+#> [50, 100]      357             38.5            65.7
+#> 
+#> $`2018-2019`
+#>           stomachs fish_records_pct fish_weight_pct
+#> [0, 20)        104              3.2            10.8
+#> [20, 35)       204             16.6            46.6
+#> [35, 50)        98             13.2            42.7
+#> [50, 100]       35             31.9            80.5
 ```
 
-At class level the regions are close. Fish make up 71.5% of the cod prey
-weight in the Baltic Sea, 68.8% in the North Sea and 61.8% in the
-Skagerrak-Kattegat, where only 62 stomachs were sampled, all in one
-year. Region, like period, is entangled with the other covariates: the
-Baltic and Skagerrak-Kattegat cod were all caught in 2023-2024, and
-their length distributions differ from the North Sea one. A table of
-stomachs by region and length class (`n_stom()` on a crossed variable,
-or the crossed panels below) is the first thing to look at before
-interpreting any of these differences.
+Within length classes the rise of fish is clearer than in the pooled
+panels. Cod of 20 to 35 cm took 24.6% of their prey weight as fish in
+2004-2006 and 46.6% in 2018-2019; cod of 35 to 50 cm 34.6% and 42.7%.
+The pooled difference was damped because 2018-2019 has many more small
+cod, which eat few fish. Note how small some cells of 2018-2019 are: 35
+stomachs of cod of 50 cm and over.
+
+By area:
+
+``` r
+
+fish_by(cod, "area")
+#>                   stomachs fish_records_pct fish_weight_pct
+#> Baie des Chaleurs       99             20.5            36.3
+#> Central                153             11.8            49.5
+#> Magdalen Shallows     2237             26.2            50.9
+#> Northumberland          50              6.6             8.3
+```
+
+Fish make up 50.9% of the cod prey weight on the Magdalen Shallows and
+49.5% in the central Gulf, but only 8.3% in the Northumberland Strait,
+from 50 stomachs. The strait is shallow and warm, and the cod caught
+there are mostly small, so area, like period, is entangled with predator
+size. A table of stomachs by area and length class (`n_stom()` on a
+crossed variable, or the crossed panels below) is the first thing to
+look at before interpreting any of these differences.
 
 ## 6. Crossing two covariates
 
-Often the question is one covariate within another: does the diet of
-large cod differ between periods in the same way as that of small ones?
-First count what each combination holds:
+Often the question is one covariate within another, as in section 5:
+does the diet of large cod differ between periods in the same way as
+that of small ones? First count what each combination holds:
 
 ``` r
 
 cells <- tapply(cod$stomach_id, list(cod$size_bin, cod$period),
                 function(z) length(unique(z)))
 cells
-#>           2022 2023-2024
-#> [0, 20)     89       119
-#> [20, 35)    73       375
-#> [35, 50)    43       171
-#> [50, 110]   18        99
+#>           2004-2006 2018-2019
+#> [0, 20)          91       104
+#> [20, 35)        527       204
+#> [35, 50)       1107        98
+#> [50, 100]       357        35
 ```
 
-Crossing divides the sample quickly. With 2291 cod records split into
-eight cells, the largest cod of 2022 come from only 18 stomachs. Decide
-in advance how many stomachs a cell needs before you interpret it, and
-report that number with the figure. With a minimum of 30 stomachs, for
-example, the cells to read are:
+Crossing divides the sample quickly. The largest cod of 2018-2019 come
+from only 35 stomachs. Decide in advance how many stomachs a cell needs
+before you interpret it, and report that number with the figure. With a
+minimum of 50 stomachs, for example, the cells to read are:
 
 ``` r
 
-which(cells >= 30, arr.ind = TRUE)
+which(cells >= 50, arr.ind = TRUE)
 #>           row col
 #> [0, 20)     1   1
 #> [20, 35)    2   1
 #> [35, 50)    3   1
+#> [50, 100]   4   1
 #> [0, 20)     1   2
 #> [20, 35)    2   2
 #> [35, 50)    3   2
-#> [50, 110]   4   2
 ```
 
 Draw a cell only when it passes:
 
 ``` r
 
-sub <- cod[cod$size_bin == "[20, 35)" & cod$period %in% "2023-2024", ]
+sub <- cod[cod$size_bin == "[20, 35)" & cod$period %in% "2018-2019", ]
 tc  <- dv_build_tree(sub, prep$ranks, weight_col = spec$weight)
 dv_sunburst(tc, mode = "occurrence", colors = pal,
-            title = "Atlantic cod, 20-35 cm, 2023-2024",
+            title = "Atlantic cod, 20-35 cm, 2018-2019",
             subtitle = paste(length(unique(sub$stomach_id)), "stomachs; share of prey records"))
 ```
 
@@ -423,10 +449,11 @@ Two kinds of `NA` appear in this article, and they mean different
 things.
 
 A covariate `NA` is a record that belongs to no level of the covariate:
-here the 30 records from 2020 and 2021, which have no period. They are
-not in any period panel. The dashboard leaves such records out of that
-covariate’s row of panels, and the Shiny app shows them in a separate
-“NA” panel, so you can see what was set aside.
+here the 52 cod records from fish whose length was not recorded, which
+have no length class. They are not in any length panel. The dashboard
+leaves such records out of that covariate’s row of panels, and the Shiny
+app shows them in a separate “NA” panel, so you can see what was set
+aside.
 
 A taxonomic `NA` is a prey record not identified to a rank: a white
 wedge inside every panel, kept so that each ring still adds up to 100%.
@@ -434,15 +461,16 @@ It has nothing to do with the covariates:
 
 ``` r
 
-c(period_na_records    = sum(is.na(d$period)),
-  class_na_records_cod = sum(is.na(cod$class)))
-#>    period_na_records class_na_records_cod 
-#>                   30                  423
+c(size_bin_na_records_cod = sum(is.na(cod$size_bin)),
+  class_na_records_cod    = sum(is.na(cod$class)))
+#> size_bin_na_records_cod    class_na_records_cod 
+#>                      52                     834
 ```
 
-Report the first as a sample size (“13 cod records from 2021 were not
-assigned a period”) and the second as an identification share (“18.4% of
-the cod prey records were not identified to class”).
+Report the first as a sample size (“52 cod records had no predator
+length and were not assigned a length class”) and the second as an
+identification share (“7.4% of the cod prey records were not identified
+to class”).
 
 ## 8. All strata in one file
 
@@ -454,10 +482,10 @@ level of `outer`, one sunburst per level of `inner` in that row.
 
 ``` r
 
-dv_build_html(prep, output = file.path(tempdir(), "ices_by_strata.html"),
-              strata = c("region", "quarter", "period", "size_bin"),
+dv_build_html(prep, output = file.path(tempdir(), "sgsl_by_strata.html"),
+              strata = c("period", "area", "size_bin"),
               cross  = list(c("size_bin", "period"),    # length classes within periods
-                            c("size_bin", "region")),   # length classes within regions
+                            c("size_bin", "area")),     # length classes within areas
               length_col = "length_cm")
 ```
 

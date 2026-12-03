@@ -8,10 +8,9 @@ available, embeds it as a data URI so the dashboard can remain
 self-contained. Species cards describe predators; individual prey taxa
 are not given cards.
 
-The examples use the predators of the public ICES stomach data that ship
-with the package (ICES Stomach Content Database, ICES, Copenhagen;
-extract distributed with the R package stomachr, Lindmark 2026; see
-[`?ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)).
+The examples use the predators of the southern Gulf of St. Lawrence
+survey data that ship with the package (Fisheries and Oceans Canada; see
+[`?sgsl_diet`](https://sosthenea.github.io/DietView/reference/sgsl_diet.md)).
 The offline chunks run, with stand-in images drawn in a temporary
 folder; the chunks that go online are shown but not run.
 
@@ -19,9 +18,9 @@ folder; the chunks that go online are shown but not run.
 
 library(DietView)
 
-# drop non-food items and nematodes (mostly parasites, not prey)
-phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
+# drop plants, algae and foraminifera (incidental) and nematodes (mostly parasites)
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
 
 spec <- dv_spec(
   predator       = "predator_common",
@@ -32,20 +31,19 @@ spec <- dv_spec(
   weight         = "prey_weight_g",
   count          = "prey_count",
   digestion      = "digestion_label",
-  covariates     = c("region", "year", "quarter")
+  covariates     = c("period", "size_class", "area")
 )
-prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
 
 # the predators that will get a card, with the Latin names used online
-unique(dat[dat$predator_common %in% c("Atlantic cod", "Whiting",
-                                      "European plaice", "Atlantic mackerel"),
-           c("predator_common", "predator_latin")])
-#>        predator_common        predator_latin
-#> 1              Whiting  Merlangius merlangus
-#> 18        Atlantic cod          Gadus morhua
-#> 162  Atlantic mackerel      Scomber scombrus
-#> 6491   European plaice Pleuronectes platessa
+four <- c("Atlantic cod", "American plaice", "Yellowtail flounder", "Thorny skate")
+unique(dat[dat$predator_common %in% four, c("predator_common", "predator_latin")])
+#>          predator_common               predator_latin
+#> 114      American plaice Hippoglossoides platessoides
+#> 118         Atlantic cod                 Gadus morhua
+#> 263  Yellowtail flounder           Limanda ferruginea
+#> 2188        Thorny skate            Amblyraja radiata
 ```
 
 ## Where the photo comes from
@@ -85,7 +83,7 @@ or licensed:
 
 ``` r
 
-img_dir <- file.path(tempdir(), "ices-cards")
+img_dir <- file.path(tempdir(), "sgsl-cards")
 dir.create(img_dir, showWarnings = FALSE)
 
 stand_in <- function(file, label) {
@@ -97,18 +95,18 @@ stand_in <- function(file, label) {
   graphics::par(op)
   grDevices::dev.off()
 }
-stand_in(file.path(img_dir, "atlantic_cod.png"), "Atlantic cod")     # common name
+stand_in(file.path(img_dir, "atlantic_cod.png"), "Atlantic cod")                         # common name
 #> agg_png 
 #>       2
-stand_in(file.path(img_dir, "merlangius_merlangus.png"), "Whiting")  # Latin name
+stand_in(file.path(img_dir, "hippoglossoides_platessoides.png"), "American plaice")  # Latin name
 #> agg_png 
 #>       2
-stand_in(file.path(img_dir, "plaice_photo.png"), "European plaice")  # any name
+stand_in(file.path(img_dir, "flounder_photo.png"), "Yellowtail flounder")            # any name
 #> agg_png 
 #>       2
 list.files(img_dir)
-#> [1] "atlantic_cod.png"         "merlangius_merlangus.png"
-#> [3] "plaice_photo.png"
+#> [1] "atlantic_cod.png"                 "flounder_photo.png"              
+#> [3] "hippoglossoides_platessoides.png"
 ```
 
 A photo carries its credit in one of two places. In `species_info`, next
@@ -122,9 +120,9 @@ info <- list(
     author  = "Survey photographer",
     license = "CC BY"
   ),
-  "European plaice" = list(
-    desc    = "Right-eyed flatfish of sandy bottoms; feeds on polychaetes, bivalves and brittle stars.",
-    photo   = file.path(img_dir, "plaice_photo.png"),
+  "Yellowtail flounder" = list(
+    desc    = "Right-eyed flatfish of sandy bottoms; feeds on amphipods, polychaetes and small bivalves.",
+    photo   = file.path(img_dir, "flounder_photo.png"),
     credit  = "Photo: survey archive, used with permission"
   )
 )
@@ -136,15 +134,15 @@ it:
 ``` r
 
 writeLines('{"author": "Jane Doe", "license": "CC BY-SA",
-  "url": "https://www.example.org/photos/whiting"}',
-  file.path(img_dir, "merlangius_merlangus.json"))
+  "url": "https://www.example.org/photos/american-plaice"}',
+  file.path(img_dir, "hippoglossoides_platessoides.json"))
 ```
 
 Now resolve each card, offline:
 
 ``` r
 
-cards <- lapply(c("Atlantic cod", "Whiting", "European plaice", "Atlantic mackerel"),
+cards <- lapply(four,
   function(p) {
     latin <- dat$predator_latin[match(p, dat$predator_common)]
     a <- dv_species_card_assets(p, latin, info = info[[p]], image_dir = img_dir)
@@ -154,11 +152,11 @@ cards <- lapply(c("Atlantic cod", "Whiting", "European plaice", "Atlantic macker
                credit   = if (is.null(a$credit)) NA else a$credit)
   })
 do.call(rbind, cards)
-#>            predator                    photo source
-#> 1      Atlantic cod         atlantic_cod.png  local
-#> 2           Whiting merlangius_merlangus.png  local
-#> 3   European plaice         plaice_photo.png  local
-#> 4 Atlantic mackerel                     <NA>   <NA>
+#>              predator                            photo source
+#> 1        Atlantic cod                 atlantic_cod.png  local
+#> 2     American plaice hippoglossoides_platessoides.png  local
+#> 3 Yellowtail flounder               flounder_photo.png  local
+#> 4        Thorny skate                             <NA>   <NA>
 #>                                        credit
 #> 1           Photo: Survey photographer, CC BY
 #> 2                   Photo: Jane Doe, CC BY-SA
@@ -166,12 +164,12 @@ do.call(rbind, cards)
 #> 4                                        <NA>
 ```
 
-Cod is found by its common name and whiting by its Latin name; the
-plaice photo is the file named in `species_info`. The credit line is
-built from `author` and `license` when you do not write it yourself, and
-taken from the `.json` file for whiting. Mackerel has no file and no
-online source, so its card has no photo: the card is still built, with
-the stomach count and the length range.
+Cod is found by its common name and American plaice by its Latin name;
+the yellowtail flounder photo is the file named in `species_info`. The
+credit line is built from `author` and `license` when you do not write
+it yourself, and taken from the `.json` file for plaice. Thorny skate
+has no file and no online source, so its card has no photo: the card is
+still built, with the stomach count and the length range.
 
 The same `species_info` and `image_dir` go to the dashboard, which calls
 [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)
@@ -180,17 +178,16 @@ to keep the file small:
 
 ``` r
 
-four <- c("Atlantic cod", "Whiting", "European plaice", "Atlantic mackerel")
 prep4 <- dv_prepare(dat[dat$predator_common %in% four, ], spec,
-                    taxonomy = "table", lineage = ices_lineage, verbose = FALSE)
-out <- dv_build_html(prep4, output = file.path(tempdir(), "ices_cards.html"),
+                    taxonomy = "table", lineage = sgsl_lineage, verbose = FALSE)
+out <- dv_build_html(prep4, output = file.path(tempdir(), "sgsl_cards.html"),
                      strata = character(0), bands = "occurrence",
                      species_info = info, image_dir = img_dir,
                      length_col = "length_cm", self_contained = FALSE)
 html <- paste(readLines(out, warn = FALSE), collapse = "\n")
 c(photos_embedded = lengths(regmatches(html, gregexpr("data:image/png;base64", html))),
-  whiting_credit  = grepl("Photo: Jane Doe, CC BY-SA", html, fixed = TRUE))
-#> photos_embedded  whiting_credit 
+  plaice_credit   = grepl("Photo: Jane Doe, CC BY-SA", html, fixed = TRUE))
+#> photos_embedded   plaice_credit 
 #>               3               1
 ```
 
@@ -227,7 +224,7 @@ dashboard will be non-commercial:
 
 ``` r
 
-dv_build_html(prep, output = "ices_dashboard.html",
+dv_build_html(prep, output = "sgsl_dashboard.html",
               photo_source = "inaturalist",
               licenses = c("cc0", "cc-by", "cc-by-sa", "cc-by-nc"),
               image_dir = "images")
@@ -253,10 +250,10 @@ file yourself, name it in `species_info`:
 ``` r
 
 info_online <- list(
-  "European plaice" = list(commons_file = "File:Pleuronectes platessa.jpg")
+  "Thorny skate" = list(commons_file = "File:Amblyraja radiata.jpg")
 )
-dv_species_card_assets("European plaice", latin = "Pleuronectes platessa",
-                       info = info_online[["European plaice"]],
+dv_species_card_assets("Thorny skate", latin = "Amblyraja radiata",
+                       info = info_online[["Thorny skate"]],
                        photo_source = "wikipedia", image_dir = "images")
 ```
 

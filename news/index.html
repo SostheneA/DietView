@@ -25,6 +25,7 @@
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
@@ -68,6 +69,11 @@
 <h2 class="pkg-version" data-toc-text="0.1.0" id="dietview-010">DietView 0.1.0<a class="anchor" aria-label="anchor" href="#dietview-010"></a></h2>
 <ul><li>Initial CRAN release.</li>
 </ul><div class="section level3">
+<h3 id="example-data-0-1-0">Example data<a class="anchor" aria-label="anchor" href="#example-data-0-1-0"></a></h3>
+<ul><li>New datasets <code>sgsl_diet</code> and <code>sgsl_lineage</code>: 42,126 prey records from 15,854 stomachs of 40 fish species from the September bottom-trawl survey of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019), with their frozen WoRMS lineage. The vignettes “Getting started”, “Identification depth and digestion” and “Building a self-contained diet dashboard”, and the articles on covariates, species cards, the Shiny app and the guided tour, now use them. The ICES data stay for the ICES case study and the articles that need empty stomachs.</li>
+<li>New article “Rebuilding the CADI diet explorer with DietView”, which turns the survey data into the diet explorer website DietView grew out of; the explorer it builds is published with the pkgdown site.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="beyond-stomach-contents-0-1-0">Beyond stomach contents<a class="anchor" aria-label="anchor" href="#beyond-stomach-contents-0-1-0"></a></h3>
 <ul><li>
 <code>dv_prepare(taxonomy = "gbif")</code> and the new <code><a href="../reference/dv_taxonomy_gbif.html">dv_taxonomy_gbif()</a></code> resolve prey against the GBIF Backbone Taxonomy (all kingdoms), for terrestrial and freshwater diets. Same rules as WoRMS: key, exact name, then fuzzy name, a per-prey provenance log, an on-disk cache and <code><a href="../reference/dv_taxonomy_report.html">dv_taxonomy_report()</a></code>. GBIF adds two review flags: <code>"higherrank"</code> matches and <code>low_confidence</code>. No new dependency.</li>

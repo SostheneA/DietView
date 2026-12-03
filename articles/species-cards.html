@@ -47,6 +47,7 @@
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
@@ -105,18 +106,17 @@ predator. The <code><a href="../reference/dv_species_card_assets.html">dv_specie
 the description and, when a suitable image is available, embeds it as a
 data URI so the dashboard can remain self-contained. Species cards
 describe predators; individual prey taxa are not given cards.</p>
-<p>The examples use the predators of the public ICES stomach data that
-ship with the package (ICES Stomach Content Database, ICES, Copenhagen;
-extract distributed with the R package stomachr, Lindmark 2026; see
-<code><a href="../reference/ices_diet.html">?ices_diet</a></code>). The offline chunks run, with stand-in images
+<p>The examples use the predators of the southern Gulf of St. Lawrence
+survey data that ship with the package (Fisheries and Oceans Canada; see
+<code><a href="../reference/sgsl_diet.html">?sgsl_diet</a></code>). The offline chunks run, with stand-in images
 drawn in a temporary folder; the chunks that go online are shown but not
 run.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/SostheneA/DietView" class="external-link">DietView</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># drop non-food items and nematodes (mostly parasites, not prey)</span></span>
-<span><span class="va">phylum</span> <span class="op">&lt;-</span> <span class="va">ices_lineage</span><span class="op">$</span><span class="va">phylum</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">ices_diet</span><span class="op">$</span><span class="va">prey_aphia_id</span>, <span class="va">ices_lineage</span><span class="op">$</span><span class="va">prey_aphia_id</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">ices_diet</span><span class="op">[</span><span class="va">ices_diet</span><span class="op">$</span><span class="va">item_type</span> <span class="op">!=</span> <span class="st">"non_food"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">phylum</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Nematoda"</span>, <span class="op">]</span></span>
+<span><span class="co"># drop plants, algae and foraminifera (incidental) and nematodes (mostly parasites)</span></span>
+<span><span class="va">phylum</span> <span class="op">&lt;-</span> <span class="va">sgsl_lineage</span><span class="op">$</span><span class="va">phylum</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">sgsl_diet</span><span class="op">$</span><span class="va">prey_aphia_id</span>, <span class="va">sgsl_lineage</span><span class="op">$</span><span class="va">prey_aphia_id</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">sgsl_diet</span><span class="op">[</span><span class="va">sgsl_diet</span><span class="op">$</span><span class="va">item_type</span> <span class="op">!=</span> <span class="st">"plants_algae"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">phylum</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Nematoda"</span>, <span class="op">]</span></span>
 <span></span>
 <span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_spec.html">dv_spec</a></span><span class="op">(</span></span>
 <span>  predator       <span class="op">=</span> <span class="st">"predator_common"</span>,</span>
@@ -127,20 +127,19 @@ run.</p>
 <span>  weight         <span class="op">=</span> <span class="st">"prey_weight_g"</span>,</span>
 <span>  count          <span class="op">=</span> <span class="st">"prey_count"</span>,</span>
 <span>  digestion      <span class="op">=</span> <span class="st">"digestion_label"</span>,</span>
-<span>  covariates     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"year"</span>, <span class="st">"quarter"</span><span class="op">)</span></span>
+<span>  covariates     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"size_class"</span>, <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">ices_lineage</span>,</span>
+<span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">sgsl_lineage</span>,</span>
 <span>                   verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># the predators that will get a card, with the Latin names used online</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Atlantic cod"</span>, <span class="st">"Whiting"</span>,</span>
-<span>                                      <span class="st">"European plaice"</span>, <span class="st">"Atlantic mackerel"</span><span class="op">)</span>,</span>
-<span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"predator_common"</span>, <span class="st">"predator_latin"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        predator_common        predator_latin</span></span>
-<span><span class="co">#&gt; 1              Whiting  Merlangius merlangus</span></span>
-<span><span class="co">#&gt; 18        Atlantic cod          Gadus morhua</span></span>
-<span><span class="co">#&gt; 162  Atlantic mackerel      Scomber scombrus</span></span>
-<span><span class="co">#&gt; 6491   European plaice Pleuronectes platessa</span></span></code></pre></div>
+<span><span class="va">four</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Atlantic cod"</span>, <span class="st">"American plaice"</span>, <span class="st">"Yellowtail flounder"</span>, <span class="st">"Thorny skate"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">four</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"predator_common"</span>, <span class="st">"predator_latin"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          predator_common               predator_latin</span></span>
+<span><span class="co">#&gt; 114      American plaice Hippoglossoides platessoides</span></span>
+<span><span class="co">#&gt; 118         Atlantic cod                 Gadus morhua</span></span>
+<span><span class="co">#&gt; 263  Yellowtail flounder           Limanda ferruginea</span></span>
+<span><span class="co">#&gt; 2188        Thorny skate            Amblyraja radiata</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="where-the-photo-comes-from">Where the photo comes from<a class="anchor" aria-label="anchor" href="#where-the-photo-comes-from"></a>
 </h2>
@@ -179,7 +178,7 @@ network lookup fails, the card is built without that element.</p>
 play the part of your photographs; in a real project they are files you
 took or licensed:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">img_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"ices-cards"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">img_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"sgsl-cards"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">img_dir</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">stand_in</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">file</span>, <span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
@@ -191,18 +190,18 @@ took or licensed:</p>
 <span>  <span class="fu">graphics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span>
 <span>  <span class="fu">grDevices</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grDevices/dev.html" class="external-link">dev.off</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu">stand_in</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"atlantic_cod.png"</span><span class="op">)</span>, <span class="st">"Atlantic cod"</span><span class="op">)</span>     <span class="co"># common name</span></span>
+<span><span class="fu">stand_in</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"atlantic_cod.png"</span><span class="op">)</span>, <span class="st">"Atlantic cod"</span><span class="op">)</span>                         <span class="co"># common name</span></span>
 <span><span class="co">#&gt; agg_png </span></span>
 <span><span class="co">#&gt;       2</span></span>
-<span><span class="fu">stand_in</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"merlangius_merlangus.png"</span><span class="op">)</span>, <span class="st">"Whiting"</span><span class="op">)</span>  <span class="co"># Latin name</span></span>
+<span><span class="fu">stand_in</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"hippoglossoides_platessoides.png"</span><span class="op">)</span>, <span class="st">"American plaice"</span><span class="op">)</span>  <span class="co"># Latin name</span></span>
 <span><span class="co">#&gt; agg_png </span></span>
 <span><span class="co">#&gt;       2</span></span>
-<span><span class="fu">stand_in</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"plaice_photo.png"</span><span class="op">)</span>, <span class="st">"European plaice"</span><span class="op">)</span>  <span class="co"># any name</span></span>
+<span><span class="fu">stand_in</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"flounder_photo.png"</span><span class="op">)</span>, <span class="st">"Yellowtail flounder"</span><span class="op">)</span>            <span class="co"># any name</span></span>
 <span><span class="co">#&gt; agg_png </span></span>
 <span><span class="co">#&gt;       2</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">img_dir</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "atlantic_cod.png"         "merlangius_merlangus.png"</span></span>
-<span><span class="co">#&gt; [3] "plaice_photo.png"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "atlantic_cod.png"                 "flounder_photo.png"              </span></span>
+<span><span class="co">#&gt; [3] "hippoglossoides_platessoides.png"</span></span></code></pre></div>
 <p>A photo carries its credit in one of two places. In
 <code>species_info</code>, next to the description:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -212,9 +211,9 @@ took or licensed:</p>
 <span>    author  <span class="op">=</span> <span class="st">"Survey photographer"</span>,</span>
 <span>    license <span class="op">=</span> <span class="st">"CC BY"</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  <span class="st">"European plaice"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    desc    <span class="op">=</span> <span class="st">"Right-eyed flatfish of sandy bottoms; feeds on polychaetes, bivalves and brittle stars."</span>,</span>
-<span>    photo   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"plaice_photo.png"</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Yellowtail flounder"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    desc    <span class="op">=</span> <span class="st">"Right-eyed flatfish of sandy bottoms; feeds on amphipods, polychaetes and small bivalves."</span>,</span>
+<span>    photo   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"flounder_photo.png"</span><span class="op">)</span>,</span>
 <span>    credit  <span class="op">=</span> <span class="st">"Photo: survey archive, used with permission"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -222,11 +221,11 @@ took or licensed:</p>
 which travels with it:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="st">'{"author": "Jane Doe", "license": "CC BY-SA",</span></span>
-<span><span class="st">  "url": "https://www.example.org/photos/whiting"}'</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"merlangius_merlangus.json"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="st">  "url": "https://www.example.org/photos/american-plaice"}'</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">img_dir</span>, <span class="st">"hippoglossoides_platessoides.json"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Now resolve each card, offline:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cards</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Atlantic cod"</span>, <span class="st">"Whiting"</span>, <span class="st">"European plaice"</span>, <span class="st">"Atlantic mackerel"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">cards</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">four</span>,</span>
 <span>  <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">latin</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">$</span><span class="va">predator_latin</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span><span class="op">)</span><span class="op">]</span></span>
 <span>    <span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_species_card_assets.html">dv_species_card_assets</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">latin</span>, info <span class="op">=</span> <span class="va">info</span><span class="op">[[</span><span class="va">p</span><span class="op">]</span><span class="op">]</span>, image_dir <span class="op">=</span> <span class="va">img_dir</span><span class="op">)</span></span>
@@ -236,39 +235,38 @@ which travels with it:</p>
 <span>               credit   <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">credit</span><span class="op">)</span><span class="op">)</span> <span class="cn">NA</span> <span class="kw">else</span> <span class="va">a</span><span class="op">$</span><span class="va">credit</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">cards</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            predator                    photo source</span></span>
-<span><span class="co">#&gt; 1      Atlantic cod         atlantic_cod.png  local</span></span>
-<span><span class="co">#&gt; 2           Whiting merlangius_merlangus.png  local</span></span>
-<span><span class="co">#&gt; 3   European plaice         plaice_photo.png  local</span></span>
-<span><span class="co">#&gt; 4 Atlantic mackerel                     &lt;NA&gt;   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;              predator                            photo source</span></span>
+<span><span class="co">#&gt; 1        Atlantic cod                 atlantic_cod.png  local</span></span>
+<span><span class="co">#&gt; 2     American plaice hippoglossoides_platessoides.png  local</span></span>
+<span><span class="co">#&gt; 3 Yellowtail flounder               flounder_photo.png  local</span></span>
+<span><span class="co">#&gt; 4        Thorny skate                             &lt;NA&gt;   &lt;NA&gt;</span></span>
 <span><span class="co">#&gt;                                        credit</span></span>
 <span><span class="co">#&gt; 1           Photo: Survey photographer, CC BY</span></span>
 <span><span class="co">#&gt; 2                   Photo: Jane Doe, CC BY-SA</span></span>
 <span><span class="co">#&gt; 3 Photo: survey archive, used with permission</span></span>
 <span><span class="co">#&gt; 4                                        &lt;NA&gt;</span></span></code></pre></div>
-<p>Cod is found by its common name and whiting by its Latin name; the
-plaice photo is the file named in <code>species_info</code>. The credit
-line is built from <code>author</code> and <code>license</code> when you
-do not write it yourself, and taken from the <code>.json</code> file for
-whiting. Mackerel has no file and no online source, so its card has no
-photo: the card is still built, with the stomach count and the length
-range.</p>
+<p>Cod is found by its common name and American plaice by its Latin
+name; the yellowtail flounder photo is the file named in
+<code>species_info</code>. The credit line is built from
+<code>author</code> and <code>license</code> when you do not write it
+yourself, and taken from the <code>.json</code> file for plaice. Thorny
+skate has no file and no online source, so its card has no photo: the
+card is still built, with the stomach count and the length range.</p>
 <p>The same <code>species_info</code> and <code>image_dir</code> go to
 the dashboard, which calls <code><a href="../reference/dv_species_card_assets.html">dv_species_card_assets()</a></code> for
 every predator. Here for the four predators, one band and no strata, to
 keep the file small:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">four</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Atlantic cod"</span>, <span class="st">"Whiting"</span>, <span class="st">"European plaice"</span>, <span class="st">"Atlantic mackerel"</span><span class="op">)</span></span>
-<span><span class="va">prep4</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">four</span>, <span class="op">]</span>, <span class="va">spec</span>,</span>
-<span>                    taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">ices_lineage</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep4</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"ices_cards.html"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">prep4</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">four</span>, <span class="op">]</span>, <span class="va">spec</span>,</span>
+<span>                    taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">sgsl_lineage</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep4</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"sgsl_cards.html"</span><span class="op">)</span>,</span>
 <span>                     strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, bands <span class="op">=</span> <span class="st">"occurrence"</span>,</span>
 <span>                     species_info <span class="op">=</span> <span class="va">info</span>, image_dir <span class="op">=</span> <span class="va">img_dir</span>,</span>
 <span>                     length_col <span class="op">=</span> <span class="st">"length_cm"</span>, self_contained <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">html</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">out</span>, warn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>photos_embedded <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/regmatches.html" class="external-link">regmatches</a></span><span class="op">(</span><span class="va">html</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gregexpr</a></span><span class="op">(</span><span class="st">"data:image/png;base64"</span>, <span class="va">html</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  whiting_credit  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"Photo: Jane Doe, CC BY-SA"</span>, <span class="va">html</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; photos_embedded  whiting_credit </span></span>
+<span>  plaice_credit   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"Photo: Jane Doe, CC BY-SA"</span>, <span class="va">html</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; photos_embedded   plaice_credit </span></span>
 <span><span class="co">#&gt;               3               1</span></span></code></pre></div>
 <p>Three photos are embedded in the file and each card shows its credit
 line, linked to the photo’s page when a <code>url</code> is given.</p>
@@ -298,7 +296,7 @@ marked “all rights reserved” are never used. Many iNaturalist photos are
 CC BY-NC (no commercial use); accept them only if every use of the
 dashboard will be non-commercial:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="st">"ices_dashboard.html"</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="st">"sgsl_dashboard.html"</span>,</span>
 <span>              photo_source <span class="op">=</span> <span class="st">"inaturalist"</span>,</span>
 <span>              licenses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cc0"</span>, <span class="st">"cc-by"</span>, <span class="st">"cc-by-sa"</span>, <span class="st">"cc-by-nc"</span><span class="op">)</span>,</span>
 <span>              image_dir <span class="op">=</span> <span class="st">"images"</span><span class="op">)</span></span></code></pre></div>
@@ -322,10 +320,10 @@ hosted outside Commons, which may be non-free, are never used. To choose
 the file yourself, name it in <code>species_info</code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">info_online</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="st">"European plaice"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>commons_file <span class="op">=</span> <span class="st">"File:Pleuronectes platessa.jpg"</span><span class="op">)</span></span>
+<span>  <span class="st">"Thorny skate"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>commons_file <span class="op">=</span> <span class="st">"File:Amblyraja radiata.jpg"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/dv_species_card_assets.html">dv_species_card_assets</a></span><span class="op">(</span><span class="st">"European plaice"</span>, latin <span class="op">=</span> <span class="st">"Pleuronectes platessa"</span>,</span>
-<span>                       info <span class="op">=</span> <span class="va">info_online</span><span class="op">[[</span><span class="st">"European plaice"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span><span class="fu"><a href="../reference/dv_species_card_assets.html">dv_species_card_assets</a></span><span class="op">(</span><span class="st">"Thorny skate"</span>, latin <span class="op">=</span> <span class="st">"Amblyraja radiata"</span>,</span>
+<span>                       info <span class="op">=</span> <span class="va">info_online</span><span class="op">[[</span><span class="st">"Thorny skate"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>                       photo_source <span class="op">=</span> <span class="st">"wikipedia"</span>, image_dir <span class="op">=</span> <span class="st">"images"</span><span class="op">)</span></span></code></pre></div>
 <p>The file name above is an example: check on Commons that the file
 exists, that it shows the species, and that its license suits your use.

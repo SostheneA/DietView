@@ -2,6 +2,8 @@
 
 ### All vignettes
 
+- [Rebuilding the CADI diet explorer with
+  DietView](https://sosthenea.github.io/DietView/articles/cadi-explorer.md):
 - [Complete case study: from an ASV table to a DNA diet
   report](https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.md):
 - [Complete case study: benthic grab community

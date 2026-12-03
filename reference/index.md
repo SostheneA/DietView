@@ -11,12 +11,20 @@ What DietView is and how the pieces fit together.
 
 ## Example data
 
-Public stomach-content data from the ICES Stomach Content Database
-(North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024), with their
-frozen WoRMS lineage, used throughout the examples and articles; and the
+Stomach contents of the September bottom-trawl survey of the southern
+Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and
+2018-2019), used in most vignettes and articles; public stomach-content
+data from the ICES Stomach Content Database (North Sea,
+Skagerrak-Kattegat and Baltic Sea, 2020-2024), with empty stomachs, used
+in the ICES case study; each with its frozen WoRMS lineage; and the
 public DNA metabarcoding diet of Salish Sea harbour seals (Thomas et
 al. 2022).
 
+- [`sgsl_diet`](https://sosthenea.github.io/DietView/reference/sgsl_diet.md)
+  : Stomach contents of fishes of the southern Gulf of St. Lawrence
+  (DFO, 2004-2019)
+- [`sgsl_lineage`](https://sosthenea.github.io/DietView/reference/sgsl_lineage.md)
+  : Frozen WoRMS lineage for the southern Gulf of St. Lawrence data
 - [`ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)
   : Stomach contents of North-East Atlantic fishes (ICES, 2020-2024)
 - [`ices_stomachs`](https://sosthenea.github.io/DietView/reference/ices_stomachs.md)

@@ -74,13 +74,18 @@ leaving the original data unchanged. The package provides:
   and per-predator), and a sampling-unit by prey-category matrix export
   for multivariate analysis.
 
-The package ships real, public data to learn on: `ices_diet` (9,639 prey
-records from 4,231 stomachs of 22 fish species, North Sea,
-Skagerrak-Kattegat and Baltic Sea, 2020-2024), `ices_stomachs` (every
-sampled stomach, empty ones included) and `ices_lineage` (their frozen
-WoRMS classification). Source: ICES Stomach Content Database, ICES,
-Copenhagen; extract distributed with the R package stomachr (Lindmark
-2026). See
+The package ships real data to learn on. `sgsl_diet` holds 42,126 prey
+records from 15,854 stomachs of 40 fish species caught during the
+September bottom-trawl survey of the southern Gulf of St. Lawrence by
+Fisheries and Oceans Canada (2004-2006 and 2018-2019), with its frozen
+WoRMS classification `sgsl_lineage`; most vignettes use it. See
+[`?sgsl_diet`](https://sosthenea.github.io/DietView/reference/sgsl_diet.html).
+The package also ships `ices_diet` (9,639 prey records from 4,231
+stomachs of 22 fish species, North Sea, Skagerrak-Kattegat and Baltic
+Sea, 2020-2024), `ices_stomachs` (every sampled stomach, empty ones
+included) and `ices_lineage` (their frozen WoRMS classification).
+Source: ICES Stomach Content Database, ICES, Copenhagen; extract
+distributed with the R package stomachr (Lindmark 2026). See
 [`?ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.html).
 For DNA-based diet, it also ships `salish_seal_dna`, the metabarcoding
 diet of 4,625 harbour seal scats from the Salish Sea (Thomas et
@@ -91,17 +96,19 @@ al. 2022, *Scientific Data*, CC0), with its frozen WoRMS lineage
 
 ### Complete workflows by data type
 
-The documentation includes 22 vignettes. The ICES stomach-content and
-Salish Sea harbour seal examples use published data. The ASV,
-morphological-remains, survey-catch and benthic examples use simulated
-data to illustrate complete workflows. Catch and benthic composition are
-applications of the taxonomic tools, rather than studies of predator
-diet. DNA detections and relative read abundance (RRA) describe
-molecular observations, not consumed biomass.
+The documentation includes 23 vignettes. The southern Gulf of
+St. Lawrence and ICES stomach-content examples and the Salish Sea
+harbour seal example use real data. The ASV, morphological-remains,
+survey-catch and benthic examples use simulated data to illustrate
+complete workflows. Catch and benthic composition are applications of
+the taxonomic tools, rather than studies of predator diet. DNA
+detections and relative read abundance (RRA) describe molecular
+observations, not consumed biomass.
 
 | Type of input | Complete worked example | Source |
 |----|----|----|
-| Fish stomach contents | [ICES case study](https://sosthenea.github.io/DietView/articles/case-study-ices.html) | Real, public data |
+| Fish stomach contents | [Southern Gulf of St. Lawrence: the CADI explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.html) | Real data (DFO) |
+| Fish stomach contents, with empty stomachs | [ICES case study](https://sosthenea.github.io/DietView/articles/case-study-ices.html) | Real, public data |
 | Scat metabarcoding | [Salish Sea harbour seal DNA](https://sosthenea.github.io/DietView/articles/case-study-dna-seals.html) | Published data |
 | Raw ASV / OTU counts | [ASV-to-RRA pipeline](https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.html) | Simulated |
 | Pellets, scats, regurgitates | [Morphological prey remains](https://sosthenea.github.io/DietView/articles/case-study-morphological-remains.html) | Simulated |
@@ -126,32 +133,33 @@ specified in each vignette.
 | 1 | [Getting started](https://sosthenea.github.io/DietView/articles/getting-started.html) | the whole pipeline, end to end, offline |
 | 2 | [Data model & input contract](https://sosthenea.github.io/DietView/articles/data-model.html) | one row per prey record; mapping your columns |
 
-### ICES case study
+### Case studies on stomach contents
 
 |  | Article | What it covers |
 |----|----|----|
-| 3 | [Case study: a complete analysis of public ICES stomach data](https://sosthenea.github.io/DietView/articles/case-study-ices.html) | a full worked analysis of the bundled ICES data, from the raw records to figures and a dashboard |
+| 3 | [Rebuilding the CADI diet explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.html) | the southern Gulf of St. Lawrence survey data turned into a full diet explorer website ([open it](https://sosthenea.github.io/DietView/cadi-explorer/)) |
+| 4 | [Case study: a complete analysis of public ICES stomach data](https://sosthenea.github.io/DietView/articles/case-study-ices.html) | a full worked analysis of the bundled ICES data, from the raw records to figures and a dashboard |
 
 ### Core concepts
 
 |  | Article | What it covers |
 |----|----|----|
-| 4 | [Within-rank importance & explicit NA](https://sosthenea.github.io/DietView/articles/within-rank-na.html) | why each rank sums to 100 %, NA included |
-| 5 | [Covariate stratification](https://sosthenea.github.io/DietView/articles/covariates.html) | periods, size bins, and crossing two covariates |
-| 6 | [Digestion identification bias](https://sosthenea.github.io/DietView/articles/digestion.html) | how identification degrades with digestion |
-| 7 | [WoRMS taxonomy](https://sosthenea.github.io/DietView/articles/taxonomy-worms.html) | matching, provenance, and reviewing fuzzy hits |
-| 7b | [Beyond stomachs](https://sosthenea.github.io/DietView/articles/other-data.html) | DNA metabarcoding (harbour seal scats), RRA, ASV tables, GBIF, catch composition |
-| 8 | [Exploring & aggregating diet data](https://sosthenea.github.io/DietView/articles/exploration.html) | sample summary, prey-accumulation, true %FO, threshold aggregation, set x category matrix |
-| 9 | [A known diet](https://sosthenea.github.io/DietView/articles/known-diet.html) | a simulated survey: what keeping or dropping unidentified prey does |
+| 5 | [Within-rank importance & explicit NA](https://sosthenea.github.io/DietView/articles/within-rank-na.html) | why each rank sums to 100 %, NA included |
+| 6 | [Covariate stratification](https://sosthenea.github.io/DietView/articles/covariates.html) | periods, size bins, and crossing two covariates |
+| 7 | [Digestion identification bias](https://sosthenea.github.io/DietView/articles/digestion.html) | how identification degrades with digestion |
+| 8 | [WoRMS taxonomy](https://sosthenea.github.io/DietView/articles/taxonomy-worms.html) | matching, provenance, and reviewing fuzzy hits |
+| 8b | [Beyond stomachs](https://sosthenea.github.io/DietView/articles/other-data.html) | DNA metabarcoding (harbour seal scats), RRA, ASV tables, GBIF, catch composition |
+| 9 | [Exploring & aggregating diet data](https://sosthenea.github.io/DietView/articles/exploration.html) | sample summary, prey-accumulation, true %FO, threshold aggregation, set x category matrix |
+| 10 | [A known diet](https://sosthenea.github.io/DietView/articles/known-diet.html) | a simulated survey: what keeping or dropping unidentified prey does |
 
 ### Outputs and extension
 
 |  | Article | What it covers |
 |----|----|----|
-| 10 | [Self-contained dashboard](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, one file to ship |
-| 11 | [Species identification cards](https://sosthenea.github.io/DietView/articles/species-cards.html) | photos from iNaturalist, licenses and credits, offline mode |
-| 12 | [Interactive Shiny explorer](https://sosthenea.github.io/DietView/articles/shiny-app.html) | pooled or per-predator, faceted and crossed |
-| 13 | [Adapting DietView to your survey](https://sosthenea.github.io/DietView/articles/extending.html) | custom ranks, colors, offline taxonomy |
+| 11 | [Self-contained dashboard](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, one file to ship |
+| 12 | [Species identification cards](https://sosthenea.github.io/DietView/articles/species-cards.html) | photos from iNaturalist, licenses and credits, offline mode |
+| 13 | [Interactive Shiny explorer](https://sosthenea.github.io/DietView/articles/shiny-app.html) | pooled or per-predator, faceted and crossed |
+| 14 | [Adapting DietView to your survey](https://sosthenea.github.io/DietView/articles/extending.html) | custom ranks, colors, offline taxonomy |
 
 > ### 📘 Technical reference: the package companion
 >
@@ -380,12 +388,20 @@ What DietView is and how the pieces fit together.
 
 ## Example data
 
-Public stomach-content data from the ICES Stomach Content Database
-(North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024), with their
-frozen WoRMS lineage, used throughout the examples and articles; and the
+Stomach contents of the September bottom-trawl survey of the southern
+Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and
+2018-2019), used in most vignettes and articles; public stomach-content
+data from the ICES Stomach Content Database (North Sea,
+Skagerrak-Kattegat and Baltic Sea, 2020-2024), with empty stomachs, used
+in the ICES case study; each with its frozen WoRMS lineage; and the
 public DNA metabarcoding diet of Salish Sea harbour seals (Thomas et
 al. 2022).
 
+- [`sgsl_diet`](https://sosthenea.github.io/DietView/reference/sgsl_diet.md)
+  : Stomach contents of fishes of the southern Gulf of St. Lawrence
+  (DFO, 2004-2019)
+- [`sgsl_lineage`](https://sosthenea.github.io/DietView/reference/sgsl_lineage.md)
+  : Frozen WoRMS lineage for the southern Gulf of St. Lawrence data
 - [`ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)
   : Stomach contents of North-East Atlantic fishes (ICES, 2020-2024)
 - [`ices_stomachs`](https://sosthenea.github.io/DietView/reference/ices_stomachs.md)
@@ -531,6 +547,8 @@ downstream multivariate analysis.
 
 ### All vignettes
 
+- [Rebuilding the CADI diet explorer with
+  DietView](https://sosthenea.github.io/DietView/articles/cadi-explorer.md):
 - [Complete case study: from an ASV table to a DNA diet
   report](https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.md):
 - [Complete case study: benthic grab community

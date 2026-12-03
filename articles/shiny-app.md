@@ -17,10 +17,10 @@ install.packages(c("shiny", "DT"))
 
 library(DietView)
 
-# the public ICES stomach data that ship with the package (see ?ices_diet)
-# drop non-food items and nematodes (mostly parasites, not prey)
-phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
+# the southern Gulf of St. Lawrence survey data that ship with the package (see ?sgsl_diet)
+# drop plants, algae and foraminifera (incidental) and nematodes (mostly parasites)
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
 
 spec <- dv_spec(
   predator       = "predator_common",
@@ -31,49 +31,49 @@ spec <- dv_spec(
   weight         = "prey_weight_g",
   count          = "prey_count",
   digestion      = "digestion_label",
-  covariates     = c("region", "year", "quarter")
+  covariates     = c("period", "size_class", "area")
 )
-prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
 
 run_dietview(prep)
 ```
 
-The data are the ICES Stomach Content Database (ICES, Copenhagen), as
-extracted in the R package stomachr (Lindmark 2026): 22 predators from
-the North Sea, the Skagerrak-Kattegat and the Baltic Sea. The app opens
-on all predators pooled; pick “Atlantic cod” and facet by `region` or
-`quarter` for a first comparison. To compare periods or length classes,
-add those columns before
+The data are the stomach contents of the September bottom-trawl survey
+of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada): 40
+fish predators sampled in 2004-2006 and 2018-2019. The app opens on all
+predators pooled; pick “Atlantic cod” and facet by `period`, then cross
+with `size_class`, for a first comparison. `size_class` splits each
+predator into juveniles and adults at its length at maturity; for finer
+length classes, add a column before
 [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md)
-and declare them, as in the article on covariates:
+and declare it, as in the article on covariates:
 
 ``` r
 
-dat$period   <- dv_add_period(dat$year, breaks = c(2021.5, 2022, 2024),
-                              labels = c("2022", "2023-2024"))
 cod <- dat[dat$predator_common == "Atlantic cod", ]
-cod$size_bin <- dv_size_bins(cod$length_cm, breaks = c(0, 20, 35, 50, 110))
+cod$size_bin <- dv_size_bins(cod$length_cm, breaks = c(0, 20, 35, 50, 100))
 spec_cod <- dv_spec(predator = "predator_common", stomach = "stomach_id",
                     prey_id = "prey_aphia_id", prey_name = "prey_name",
                     weight = "prey_weight_g", count = "prey_count",
                     digestion = "digestion_label",
-                    covariates = c("region", "quarter", "period", "size_bin"))
+                    covariates = c("period", "area", "size_bin"))
 run_dietview(dv_prepare(cod, spec_cod, taxonomy = "table",
-                        lineage = ices_lineage, verbose = FALSE))
+                        lineage = sgsl_lineage, verbose = FALSE))
 ```
 
-Records from 2020 and 2021 have no period. By default the app leaves
-them out of the panels when you facet by `period` (they stay in the
-unfaceted view); `run_dietview(prep, na_strata = "show")` draws them in
-a separate “NA” panel instead, as `dv_build_html(na_strata = "show")`
-does in the dashboard. That `NA` is a missing stratum, not an
-unidentified prey.
+A few cod have no recorded length, so their records have no `size_bin`.
+By default the app leaves them out of the panels when you facet by
+`size_bin` (they stay in the unfaceted view);
+`run_dietview(prep, na_strata = "show")` draws them in a separate “NA”
+panel instead, as `dv_build_html(na_strata = "show")` does in the
+dashboard. That `NA` is a missing stratum, not an unidentified prey.
 
 `run_dietview(prep, currency = "numbers")` sizes the record view by the
 number of individuals (`prey_count`) instead of the number of records.
-In the ICES data almost all the unidentified material has no count, so
-it nearly disappears from that view.
+Every record of the survey data has a count, so the view then shows the
+share of prey individuals; prey eaten in large numbers, such as
+copepods, grow in it.
 
 ## What the app offers
 

@@ -10,28 +10,27 @@ can compare groups using declared covariates and, where appropriate,
 cross two grouping variables. A distinct-item view is available with
 `bands = "count"`.
 
-The data are the public ICES stomach-content extract that ships with the
-package (ICES Stomach Content Database, ICES, Copenhagen; extract
-distributed with the R package stomachr, Lindmark 2026; see
-[`?ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)).
+The data are the stomach contents of the September bottom-trawl survey
+of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada; see
+[`?sgsl_diet`](https://sosthenea.github.io/DietView/reference/sgsl_diet.md)).
 The preparation chunks run; the chunks that write HTML files are shown
 but not run, because a dashboard of this size takes a while to build.
 
 ## Preparing the data
 
 The set-up is the one used in every vignette, restricted here to the
-four predators with the most records, so that each page has enough
+four predators with the most stomachs, so that each page has enough
 stomachs per panel:
 
 ``` r
 
 library(DietView)
 
-# drop non-food items and nematodes (mostly parasites, not prey)
-phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
+# drop plants, algae and foraminifera (incidental) and nematodes (mostly parasites)
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
 
-top <- c("Atlantic cod", "Whiting", "European plaice", "Atlantic mackerel")
+top <- c("Atlantic cod", "American plaice", "Yellowtail flounder", "Thorny skate")
 dat <- dat[dat$predator_common %in% top, ]
 ```
 
@@ -39,31 +38,31 @@ dat <- dat[dat$predator_common %in% top, ]
 
 Diets change with predator size, so length is the first stratum most
 people want. One set of length classes does not fit four predators of
-different sizes: a 25 cm mackerel is a small fish, a 25 cm cod a young
-one.
+different sizes: a 25 cm yellowtail flounder is a mid-sized adult, a 25
+cm cod a young fish.
 [`dv_size_bins()`](https://sosthenea.github.io/DietView/reference/dv_size_bins.md)
 cuts lengths with breaks you choose, so give each predator its own:
 
 ``` r
 
-tapply(dat$length_cm, dat$predator_common, range)
+tapply(dat$length_cm, dat$predator_common, range, na.rm = TRUE)
+#> $`American plaice`
+#> [1]  3 50
+#> 
 #> $`Atlantic cod`
-#> [1]   6 104
+#> [1]  4 98
 #> 
-#> $`Atlantic mackerel`
-#> [1] 17.7 45.2
+#> $`Thorny skate`
+#> [1]  8.7 56.0
 #> 
-#> $`European plaice`
-#> [1] 11 54
-#> 
-#> $Whiting
-#> [1]  9 44
+#> $`Yellowtail flounder`
+#> [1] 12 34
 
 breaks <- list(
-  "Atlantic cod"      = c(0, 20, 30, 40, 50, 110),
-  "Whiting"           = c(0, 20, 25, 30, 45),
-  "European plaice"   = c(0, 20, 25, 30, 55),
-  "Atlantic mackerel" = c(0, 25, 30, 35, 50)
+  "Atlantic cod"        = c(0, 20, 30, 40, 50, 100),
+  "American plaice"     = c(0, 20, 25, 30, 55),
+  "Yellowtail flounder" = c(0, 20, 25, 35),
+  "Thorny skate"        = c(0, 20, 30, 40, 60)
 )
 dat$length_class <- NA_character_
 for (p in names(breaks)) {
@@ -78,64 +77,73 @@ sunburst from a handful of stomachs is not worth drawing:
 ``` r
 
 stom <- unique(dat[, c("stomach_id", "predator_common", "length_class",
-                       "region", "quarter")])
-lapply(split(stom$length_class, stom$predator_common), table)
+                       "period", "area")])
+lapply(split(stom$length_class, stom$predator_common), table, useNA = "ifany")
+#> $`American plaice`
+#> 
+#>  [0, 20) [20, 25) [25, 30) [30, 55]     <NA> 
+#>      317      375      390      304        3 
+#> 
 #> $`Atlantic cod`
 #> 
-#>   [0, 20)  [20, 30)  [30, 40)  [40, 50) [50, 110] 
-#>       208       299       257       109       118 
+#>   [0, 20)  [20, 30)  [30, 40)  [40, 50) [50, 100]      <NA> 
+#>       195       477       617       842       392        16 
 #> 
-#> $`Atlantic mackerel`
+#> $`Thorny skate`
 #> 
-#>  [0, 25) [25, 30) [30, 35) [35, 50] 
-#>      260      240      307      241 
+#>  [0, 20) [20, 30) [30, 40) [40, 60]     <NA> 
+#>      253      226      109      122        5 
 #> 
-#> $`European plaice`
+#> $`Yellowtail flounder`
 #> 
-#>  [0, 20) [20, 25) [25, 30) [30, 55] 
-#>      153      197      189      190 
-#> 
-#> $Whiting
-#> 
-#>  [0, 20) [20, 25) [25, 30) [30, 45] 
-#>      256      265      220      151
+#>  [0, 20) [20, 25) [25, 35] 
+#>      177      326      220
 ```
 
-The breaks above were chosen so that every class holds at least a
-hundred stomachs. Move them, or merge classes, where your data are
-thinner.
+The breaks above were chosen so that every class holds about a hundred
+stomachs or more. Move them, or merge classes, where your data are
+thinner. A few fish have no length; they appear as an `NA` class and
+still count in the other panels.
 
-### Region and quarter
+### Period and area
 
-The other two strata are region and quarter. They are not balanced:
+The other two strata are the survey period and the area of the southern
+Gulf. They are not balanced:
 
 ``` r
 
-table(stom$predator_common, stom$region)
-#>                    
-#>                     Baltic Sea North Sea Skagerrak-Kattegat
-#>   Atlantic cod             198       731                 62
-#>   Atlantic mackerel          0       948                100
-#>   European plaice           38       429                262
-#>   Whiting                  167       650                 75
-table(stom$predator_common, stom$quarter)
-#>                    
-#>                        1    2    3    4
-#>   Atlantic cod       570    0   97  324
-#>   Atlantic mackerel    0 1048    0    0
-#>   European plaice    168    0  561    0
-#>   Whiting            551    0  276   65
+table(stom$predator_common, stom$period)
+#>                      
+#>                       2004-2006 2018-2019
+#>   American plaice           951       438
+#>   Atlantic cod             2096       443
+#>   Thorny skate              579       136
+#>   Yellowtail flounder       529       194
+table(stom$predator_common, stom$area)
+#>                      
+#>                       Baie des Chaleurs Central Magdalen Shallows
+#>   American plaice                    73      64              1184
+#>   Atlantic cod                       99     153              2237
+#>   Thorny skate                        0     298               416
+#>   Yellowtail flounder                 4      12               637
+#>                      
+#>                       Northumberland
+#>   American plaice                 68
+#>   Atlantic cod                    50
+#>   Thorny skate                     1
+#>   Yellowtail flounder             70
 ```
 
-Mackerel were sampled in quarter 2 only and never in the Baltic Sea;
-plaice in quarters 1 and 3. The dashboard omits empty strata, so the
-mackerel page simply has one quarter panel. On the global page, which
-pools the four predators, a comparison across quarters or regions is
-also a comparison of whichever predators were sampled there, and with
-these data of the countries that sampled them. The same goes for length:
-the global page puts every predator’s class with the same label in one
-panel (`[0, 20)` holds small cod, plaice and whiting), so read length on
-the predator pages.
+Most stomachs (83%) come from the Magdalen Shallows. Thorny skate were
+hardly sampled in Baie des Chaleurs or the Northumberland Strait, and
+yellowtail flounder hardly in Baie des Chaleurs or the central Gulf. The
+dashboard omits empty strata, so the skate page simply has fewer area
+panels; panels with a handful of stomachs still appear, with their
+count. On the global page, which pools the four predators, a comparison
+across areas is also a comparison of whichever predators were sampled
+there. The same goes for length: the global page puts every predator’s
+class with the same label in one panel (`[0, 20)` holds small cod,
+plaice, flounder and skate), so read length on the predator pages.
 
 ``` r
 
@@ -148,17 +156,17 @@ spec <- dv_spec(
   weight         = "prey_weight_g",
   count          = "prey_count",
   digestion      = "digestion_label",
-  covariates     = c("region", "quarter", "length_class")
+  covariates     = c("period", "area", "length_class")
 )
-prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
 prep
 #> <dietview_prep>
-#>   records   : 7392 
-#>   stomachs  : 3660 
+#>   records   : 19093 
+#>   stomachs  : 5366 
 #>   predators : 4 
 #>   ranks     : kingdom > phylum > class > order > family > genus > species 
-#>   covariates: region, quarter, length_class 
+#>   covariates: period, area, length_class 
 #>   source    : table
 ```
 
@@ -184,8 +192,8 @@ gives one row per level of `outer`, with one sunburst per level of
 dv_build_html(
   prep,
   output = file.path(tempdir(), "diet_dashboard.html"),
-  strata = c("region", "quarter", "length_class"),
-  cross  = list(c("length_class", "region")),   # length classes within regions
+  strata = c("period", "area", "length_class"),
+  cross  = list(c("length_class", "period")),   # length classes within periods
   bands  = c("count", "occurrence", "weight"),
   length_col = "length_cm"
 )
@@ -193,22 +201,20 @@ dv_build_html(
 
 In `bands`, `"count"` is the distinct prey items band, `"occurrence"`
 the prey records band and `"weight"` the weight band. Crossing
-multiplies the number of panels: five cod length classes in three
-regions give up to fifteen sunbursts per band, and some of them rest on
-few stomachs (see `stom` above). Each panel prints its stomach count;
-read it before the sunburst. With these four predators and this
-crossing, the file holds several hundred sunbursts. They are stored as
-data and drawn the first time a predator’s tab is opened, so the file
-stays small: the full ICES dashboard (22 predators, three strata, two
-bands) weighs about 4 MB, most of it the plotly.js library, and builds
-in seconds. With `self_contained = FALSE`, plotly.js goes to a `lib`
-folder next to the file instead, and the HTML itself is a few hundred
-kB.
+multiplies the number of panels: five cod length classes in two periods
+give up to ten sunbursts per band, and some of them rest on few stomachs
+(see `stom` above). Each panel prints its stomach count; read it before
+the sunburst. With these four predators and this crossing, the file
+holds several hundred sunbursts. They are stored as data and drawn the
+first time a predator’s tab is opened, so the file stays small: a
+dashboard of all 40 survey predators with three strata weighs a few MB,
+most of it the plotly.js library, and builds in seconds. With
+`self_contained = FALSE`, plotly.js goes to a `lib` folder next to the
+file instead, and the HTML itself is a few hundred kB.
 
 To show individuals (%N) rather than records in the second band, add
-`currency = "numbers"`. Records without a count, which here include
-almost all the unidentified material, then contribute nothing to that
-band.
+`currency = "numbers"`. Every record of the survey data has a count, so
+the band then shows the share of prey individuals.
 
 ## Identification cards
 
@@ -225,7 +231,7 @@ is shown, supply your own description and photo:
 
 info <- list(
   "Atlantic cod" = list(
-    desc  = "Demersal gadid; feeds on crustaceans and fish.",
+    desc  = "Demersal gadid; in the southern Gulf it eats shrimps, crabs and fish.",
     photo = "images/atlantic_cod.jpg"
   )
 )
@@ -234,13 +240,14 @@ dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
 ```
 
 To fill the cards from iNaturalist, the predators’ Latin names must be
-in the spec; `ices_diet` has them in `predator_latin` (for example
-*Gadus morhua*, *Merlangius merlangus*). Then ask for that source:
+in the spec; `sgsl_diet` has them in `predator_latin` (for example
+*Gadus morhua*, *Hippoglossoides platessoides*). Then ask for that
+source:
 
 ``` r
 
 dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
-              strata = c("region", "quarter", "length_class"),
+              strata = c("period", "area", "length_class"),
               length_col = "length_cm",
               photo_source = "inaturalist",
               image_dir = file.path(tempdir(), "dietview-images"))
@@ -265,12 +272,13 @@ by your web platform. It returns the path.
 
 dv_deploy(prep, file = "dietview_dashboard.html",
           dir = file.path(tempdir(), "outputs"),
-          strata = c("region", "quarter", "length_class"),
-          cross  = list(c("length_class", "region")),
+          strata = c("period", "area", "length_class"),
+          cross  = list(c("length_class", "period")),
           length_col = "length_cm")
 ```
 
 The dashboard is a snapshot. It holds the data as they were when you
 built it, opens in any browser and needs neither R nor an internet
 connection. Say on the page, or next to it, where the data come from:
-here “ICES Stomach Content Database, ICES, Copenhagen”.
+here the September bottom-trawl survey of the southern Gulf of
+St. Lawrence, Fisheries and Oceans Canada.

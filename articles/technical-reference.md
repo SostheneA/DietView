@@ -332,14 +332,44 @@ retries; mocked in tests), and the dashboard pieces `.dv_head_tags()`,
 One row = one prey record in one sampling unit; free column names mapped
 via
 [`dv_spec()`](https://sosthenea.github.io/DietView/reference/dv_spec.md).
-The package ships four kinds of data.
+The package ships five kinds of data.
+
+**The southern Gulf of St. Lawrence datasets** (`data/`, lazy-loaded;
+documented in
+[`?sgsl_diet`](https://sosthenea.github.io/DietView/reference/sgsl_diet.md)),
+the data of most vignettes and articles. They are the stomach contents
+of the September bottom-trawl survey of Fisheries and Oceans Canada, as
+compiled for the CADI diet explorer, and are built by
+`data-raw/sgsl_data.R`.
+
+| Dataset | Rows | Content |
+|----|----|----|
+| `sgsl_diet` | 42,126 prey records | 15,854 stomachs of 40 predators, 2004-2006 and 2018-2019; prey AphiaID and name, `item_type` (prey / eggs_larvae / plants_algae), digestion level 1-4 and label, count, prey weight, set, date, position, depth, bottom temperature, area, predator length, estimated predator weight and size class |
+| `sgsl_lineage` | 321 AphiaIDs | the frozen WoRMS lineage (kingdom to species, plus `scientific_name` and `worms_rank`), keyed by `prey_aphia_id` |
+
+Only stomachs with at least one prey were kept, so these data have no
+empty stomachs. The standard set-up drops plants, algae and
+foraminifera, and nematodes:
+
+``` r
+
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
+spec <- dv_spec(predator = "predator_common", predator_latin = "predator_latin",
+                stomach = "stomach_id", prey_id = "prey_aphia_id",
+                prey_name = "prey_name", weight = "prey_weight_g",
+                count = "prey_count", digestion = "digestion_label",
+                covariates = c("period", "size_class", "area"))
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
+                   verbose = FALSE)
+```
 
 **The ICES datasets** (`data/`, lazy-loaded; documented in
 [`?ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)),
-the data of the articles, vignettes and examples. They are a public
-extract of the ICES Stomach Content Database (ICES, Copenhagen),
-distributed with the R package stomachr (Lindmark 2026), and built by
-`data-raw/ices_data.R`.
+the data of the ICES case study and of the articles that need empty
+stomachs. They are a public extract of the ICES Stomach Content Database
+(ICES, Copenhagen), distributed with the R package stomachr (Lindmark
+2026), and built by `data-raw/ices_data.R`.
 
 | Dataset | Rows | Content |
 |----|----|----|
@@ -352,7 +382,7 @@ uneven depth, 1,553 records of unidentified material, 67 non-food items
 and about 1,000 nematode records (mostly parasites) kept for the analyst
 to decide on, and digestion stage missing for many records. The
 digestion labels are inferred from the older ICES format. The standard
-set-up used throughout the documentation drops non-food items and
+set-up used throughout the ICES examples drops non-food items and
 nematodes:
 
 ``` r

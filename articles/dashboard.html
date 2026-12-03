@@ -47,6 +47,7 @@
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
@@ -108,54 +109,53 @@ prey-record shares and recorded mass. You can compare groups using
 declared covariates and, where appropriate, cross two grouping
 variables. A distinct-item view is available with
 <code>bands = "count"</code>.</p>
-<p>The data are the public ICES stomach-content extract that ships with
-the package (ICES Stomach Content Database, ICES, Copenhagen; extract
-distributed with the R package stomachr, Lindmark 2026; see
-<code><a href="../reference/ices_diet.html">?ices_diet</a></code>). The preparation chunks run; the chunks that
-write HTML files are shown but not run, because a dashboard of this size
-takes a while to build.</p>
+<p>The data are the stomach contents of the September bottom-trawl
+survey of the southern Gulf of St. Lawrence (Fisheries and Oceans
+Canada; see <code><a href="../reference/sgsl_diet.html">?sgsl_diet</a></code>). The preparation chunks run; the
+chunks that write HTML files are shown but not run, because a dashboard
+of this size takes a while to build.</p>
 <div class="section level2">
 <h2 id="preparing-the-data">Preparing the data<a class="anchor" aria-label="anchor" href="#preparing-the-data"></a>
 </h2>
 <p>The set-up is the one used in every vignette, restricted here to the
-four predators with the most records, so that each page has enough
+four predators with the most stomachs, so that each page has enough
 stomachs per panel:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/SostheneA/DietView" class="external-link">DietView</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># drop non-food items and nematodes (mostly parasites, not prey)</span></span>
-<span><span class="va">phylum</span> <span class="op">&lt;-</span> <span class="va">ices_lineage</span><span class="op">$</span><span class="va">phylum</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">ices_diet</span><span class="op">$</span><span class="va">prey_aphia_id</span>, <span class="va">ices_lineage</span><span class="op">$</span><span class="va">prey_aphia_id</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">ices_diet</span><span class="op">[</span><span class="va">ices_diet</span><span class="op">$</span><span class="va">item_type</span> <span class="op">!=</span> <span class="st">"non_food"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">phylum</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Nematoda"</span>, <span class="op">]</span></span>
+<span><span class="co"># drop plants, algae and foraminifera (incidental) and nematodes (mostly parasites)</span></span>
+<span><span class="va">phylum</span> <span class="op">&lt;-</span> <span class="va">sgsl_lineage</span><span class="op">$</span><span class="va">phylum</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">sgsl_diet</span><span class="op">$</span><span class="va">prey_aphia_id</span>, <span class="va">sgsl_lineage</span><span class="op">$</span><span class="va">prey_aphia_id</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">sgsl_diet</span><span class="op">[</span><span class="va">sgsl_diet</span><span class="op">$</span><span class="va">item_type</span> <span class="op">!=</span> <span class="st">"plants_algae"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="va">phylum</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"Nematoda"</span>, <span class="op">]</span></span>
 <span></span>
-<span><span class="va">top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Atlantic cod"</span>, <span class="st">"Whiting"</span>, <span class="st">"European plaice"</span>, <span class="st">"Atlantic mackerel"</span><span class="op">)</span></span>
+<span><span class="va">top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Atlantic cod"</span>, <span class="st">"American plaice"</span>, <span class="st">"Yellowtail flounder"</span>, <span class="st">"Thorny skate"</span><span class="op">)</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">top</span>, <span class="op">]</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="length-classes-predator-by-predator">Length classes, predator by predator<a class="anchor" aria-label="anchor" href="#length-classes-predator-by-predator"></a>
 </h3>
 <p>Diets change with predator size, so length is the first stratum most
 people want. One set of length classes does not fit four predators of
-different sizes: a 25 cm mackerel is a small fish, a 25 cm cod a young
-one. <code><a href="../reference/dv_size_bins.html">dv_size_bins()</a></code> cuts lengths with breaks you choose, so
-give each predator its own:</p>
+different sizes: a 25 cm yellowtail flounder is a mid-sized adult, a 25
+cm cod a young fish. <code><a href="../reference/dv_size_bins.html">dv_size_bins()</a></code> cuts lengths with
+breaks you choose, so give each predator its own:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">length_cm</span>, <span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span>, <span class="va">range</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">length_cm</span>, <span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span>, <span class="va">range</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $`American plaice`</span></span>
+<span><span class="co">#&gt; [1]  3 50</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $`Atlantic cod`</span></span>
-<span><span class="co">#&gt; [1]   6 104</span></span>
+<span><span class="co">#&gt; [1]  4 98</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $`Atlantic mackerel`</span></span>
-<span><span class="co">#&gt; [1] 17.7 45.2</span></span>
+<span><span class="co">#&gt; $`Thorny skate`</span></span>
+<span><span class="co">#&gt; [1]  8.7 56.0</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $`European plaice`</span></span>
-<span><span class="co">#&gt; [1] 11 54</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $Whiting</span></span>
-<span><span class="co">#&gt; [1]  9 44</span></span>
+<span><span class="co">#&gt; $`Yellowtail flounder`</span></span>
+<span><span class="co">#&gt; [1] 12 34</span></span>
 <span></span>
 <span><span class="va">breaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="st">"Atlantic cod"</span>      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">110</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Whiting"</span>           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">25</span>, <span class="fl">30</span>, <span class="fl">45</span><span class="op">)</span>,</span>
-<span>  <span class="st">"European plaice"</span>   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">25</span>, <span class="fl">30</span>, <span class="fl">55</span><span class="op">)</span>,</span>
-<span>  <span class="st">"Atlantic mackerel"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span>, <span class="fl">30</span>, <span class="fl">35</span>, <span class="fl">50</span><span class="op">)</span></span>
+<span>  <span class="st">"Atlantic cod"</span>        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">100</span><span class="op">)</span>,</span>
+<span>  <span class="st">"American plaice"</span>     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">25</span>, <span class="fl">30</span>, <span class="fl">55</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Yellowtail flounder"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">25</span>, <span class="fl">35</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Thorny skate"</span>        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span>, <span class="fl">60</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">dat</span><span class="op">$</span><span class="va">length_class</span> <span class="op">&lt;-</span> <span class="cn">NA_character_</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">p</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">breaks</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -166,60 +166,69 @@ give each predator its own:</p>
 sunburst from a handful of stomachs is not worth drawing:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stom</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stomach_id"</span>, <span class="st">"predator_common"</span>, <span class="st">"length_class"</span>,</span>
-<span>                       <span class="st">"region"</span>, <span class="st">"quarter"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">stom</span><span class="op">$</span><span class="va">length_class</span>, <span class="va">stom</span><span class="op">$</span><span class="va">predator_common</span><span class="op">)</span>, <span class="va">table</span><span class="op">)</span></span>
+<span>                       <span class="st">"period"</span>, <span class="st">"area"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">stom</span><span class="op">$</span><span class="va">length_class</span>, <span class="va">stom</span><span class="op">$</span><span class="va">predator_common</span><span class="op">)</span>, <span class="va">table</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $`American plaice`</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  [0, 20) [20, 25) [25, 30) [30, 55]     &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;      317      375      390      304        3 </span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $`Atlantic cod`</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   [0, 20)  [20, 30)  [30, 40)  [40, 50) [50, 110] </span></span>
-<span><span class="co">#&gt;       208       299       257       109       118 </span></span>
+<span><span class="co">#&gt;   [0, 20)  [20, 30)  [30, 40)  [40, 50) [50, 100]      &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;       195       477       617       842       392        16 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $`Atlantic mackerel`</span></span>
+<span><span class="co">#&gt; $`Thorny skate`</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  [0, 25) [25, 30) [30, 35) [35, 50] </span></span>
-<span><span class="co">#&gt;      260      240      307      241 </span></span>
+<span><span class="co">#&gt;  [0, 20) [20, 30) [30, 40) [40, 60]     &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;      253      226      109      122        5 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $`European plaice`</span></span>
+<span><span class="co">#&gt; $`Yellowtail flounder`</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  [0, 20) [20, 25) [25, 30) [30, 55] </span></span>
-<span><span class="co">#&gt;      153      197      189      190 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $Whiting</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  [0, 20) [20, 25) [25, 30) [30, 45] </span></span>
-<span><span class="co">#&gt;      256      265      220      151</span></span></code></pre></div>
-<p>The breaks above were chosen so that every class holds at least a
-hundred stomachs. Move them, or merge classes, where your data are
-thinner.</p>
+<span><span class="co">#&gt;  [0, 20) [20, 25) [25, 35] </span></span>
+<span><span class="co">#&gt;      177      326      220</span></span></code></pre></div>
+<p>The breaks above were chosen so that every class holds about a
+hundred stomachs or more. Move them, or merge classes, where your data
+are thinner. A few fish have no length; they appear as an
+<code>NA</code> class and still count in the other panels.</p>
 </div>
 <div class="section level3">
-<h3 id="region-and-quarter">Region and quarter<a class="anchor" aria-label="anchor" href="#region-and-quarter"></a>
+<h3 id="period-and-area">Period and area<a class="anchor" aria-label="anchor" href="#period-and-area"></a>
 </h3>
-<p>The other two strata are region and quarter. They are not
-balanced:</p>
+<p>The other two strata are the survey period and the area of the
+southern Gulf. They are not balanced:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">stom</span><span class="op">$</span><span class="va">predator_common</span>, <span class="va">stom</span><span class="op">$</span><span class="va">region</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                    </span></span>
-<span><span class="co">#&gt;                     Baltic Sea North Sea Skagerrak-Kattegat</span></span>
-<span><span class="co">#&gt;   Atlantic cod             198       731                 62</span></span>
-<span><span class="co">#&gt;   Atlantic mackerel          0       948                100</span></span>
-<span><span class="co">#&gt;   European plaice           38       429                262</span></span>
-<span><span class="co">#&gt;   Whiting                  167       650                 75</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">stom</span><span class="op">$</span><span class="va">predator_common</span>, <span class="va">stom</span><span class="op">$</span><span class="va">quarter</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                    </span></span>
-<span><span class="co">#&gt;                        1    2    3    4</span></span>
-<span><span class="co">#&gt;   Atlantic cod       570    0   97  324</span></span>
-<span><span class="co">#&gt;   Atlantic mackerel    0 1048    0    0</span></span>
-<span><span class="co">#&gt;   European plaice    168    0  561    0</span></span>
-<span><span class="co">#&gt;   Whiting            551    0  276   65</span></span></code></pre></div>
-<p>Mackerel were sampled in quarter 2 only and never in the Baltic Sea;
-plaice in quarters 1 and 3. The dashboard omits empty strata, so the
-mackerel page simply has one quarter panel. On the global page, which
-pools the four predators, a comparison across quarters or regions is
-also a comparison of whichever predators were sampled there, and with
-these data of the countries that sampled them. The same goes for length:
-the global page puts every predator’s class with the same label in one
-panel (<code>[0, 20)</code> holds small cod, plaice and whiting), so
-read length on the predator pages.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">stom</span><span class="op">$</span><span class="va">predator_common</span>, <span class="va">stom</span><span class="op">$</span><span class="va">period</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                      </span></span>
+<span><span class="co">#&gt;                       2004-2006 2018-2019</span></span>
+<span><span class="co">#&gt;   American plaice           951       438</span></span>
+<span><span class="co">#&gt;   Atlantic cod             2096       443</span></span>
+<span><span class="co">#&gt;   Thorny skate              579       136</span></span>
+<span><span class="co">#&gt;   Yellowtail flounder       529       194</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">stom</span><span class="op">$</span><span class="va">predator_common</span>, <span class="va">stom</span><span class="op">$</span><span class="va">area</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                      </span></span>
+<span><span class="co">#&gt;                       Baie des Chaleurs Central Magdalen Shallows</span></span>
+<span><span class="co">#&gt;   American plaice                    73      64              1184</span></span>
+<span><span class="co">#&gt;   Atlantic cod                       99     153              2237</span></span>
+<span><span class="co">#&gt;   Thorny skate                        0     298               416</span></span>
+<span><span class="co">#&gt;   Yellowtail flounder                 4      12               637</span></span>
+<span><span class="co">#&gt;                      </span></span>
+<span><span class="co">#&gt;                       Northumberland</span></span>
+<span><span class="co">#&gt;   American plaice                 68</span></span>
+<span><span class="co">#&gt;   Atlantic cod                    50</span></span>
+<span><span class="co">#&gt;   Thorny skate                     1</span></span>
+<span><span class="co">#&gt;   Yellowtail flounder             70</span></span></code></pre></div>
+<p>Most stomachs (83%) come from the Magdalen Shallows. Thorny skate
+were hardly sampled in Baie des Chaleurs or the Northumberland Strait,
+and yellowtail flounder hardly in Baie des Chaleurs or the central Gulf.
+The dashboard omits empty strata, so the skate page simply has fewer
+area panels; panels with a handful of stomachs still appear, with their
+count. On the global page, which pools the four predators, a comparison
+across areas is also a comparison of whichever predators were sampled
+there. The same goes for length: the global page puts every predator’s
+class with the same label in one panel (<code>[0, 20)</code> holds small
+cod, plaice, flounder and skate), so read length on the predator
+pages.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_spec.html">dv_spec</a></span><span class="op">(</span></span>
 <span>  predator       <span class="op">=</span> <span class="st">"predator_common"</span>,</span>
@@ -230,17 +239,17 @@ read length on the predator pages.</p>
 <span>  weight         <span class="op">=</span> <span class="st">"prey_weight_g"</span>,</span>
 <span>  count          <span class="op">=</span> <span class="st">"prey_count"</span>,</span>
 <span>  digestion      <span class="op">=</span> <span class="st">"digestion_label"</span>,</span>
-<span>  covariates     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"quarter"</span>, <span class="st">"length_class"</span><span class="op">)</span></span>
+<span>  covariates     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">ices_lineage</span>,</span>
+<span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">sgsl_lineage</span>,</span>
 <span>                   verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">prep</span></span>
 <span><span class="co">#&gt; &lt;dietview_prep&gt;</span></span>
-<span><span class="co">#&gt;   records   : 7392 </span></span>
-<span><span class="co">#&gt;   stomachs  : 3660 </span></span>
+<span><span class="co">#&gt;   records   : 19093 </span></span>
+<span><span class="co">#&gt;   stomachs  : 5366 </span></span>
 <span><span class="co">#&gt;   predators : 4 </span></span>
 <span><span class="co">#&gt;   ranks     : kingdom &gt; phylum &gt; class &gt; order &gt; family &gt; genus &gt; species </span></span>
-<span><span class="co">#&gt;   covariates: region, quarter, length_class </span></span>
+<span><span class="co">#&gt;   covariates: period, area, length_class </span></span>
 <span><span class="co">#&gt;   source    : table</span></span></code></pre></div>
 </div>
 </div>
@@ -264,29 +273,28 @@ that row.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span></span>
 <span>  <span class="va">prep</span>,</span>
 <span>  output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
-<span>  strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"quarter"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
-<span>  cross  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"length_class"</span>, <span class="st">"region"</span><span class="op">)</span><span class="op">)</span>,   <span class="co"># length classes within regions</span></span>
+<span>  strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
+<span>  cross  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"length_class"</span>, <span class="st">"period"</span><span class="op">)</span><span class="op">)</span>,   <span class="co"># length classes within periods</span></span>
 <span>  bands  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"count"</span>, <span class="st">"occurrence"</span>, <span class="st">"weight"</span><span class="op">)</span>,</span>
 <span>  length_col <span class="op">=</span> <span class="st">"length_cm"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>In <code>bands</code>, <code>"count"</code> is the distinct prey
 items band, <code>"occurrence"</code> the prey records band and
 <code>"weight"</code> the weight band. Crossing multiplies the number of
-panels: five cod length classes in three regions give up to fifteen
-sunbursts per band, and some of them rest on few stomachs (see
-<code>stom</code> above). Each panel prints its stomach count; read it
-before the sunburst. With these four predators and this crossing, the
-file holds several hundred sunbursts. They are stored as data and drawn
-the first time a predator’s tab is opened, so the file stays small: the
-full ICES dashboard (22 predators, three strata, two bands) weighs about
-4 MB, most of it the plotly.js library, and builds in seconds. With
+panels: five cod length classes in two periods give up to ten sunbursts
+per band, and some of them rest on few stomachs (see <code>stom</code>
+above). Each panel prints its stomach count; read it before the
+sunburst. With these four predators and this crossing, the file holds
+several hundred sunbursts. They are stored as data and drawn the first
+time a predator’s tab is opened, so the file stays small: a dashboard of
+all 40 survey predators with three strata weighs a few MB, most of it
+the plotly.js library, and builds in seconds. With
 <code>self_contained = FALSE</code>, plotly.js goes to a
 <code>lib</code> folder next to the file instead, and the HTML itself is
 a few hundred kB.</p>
 <p>To show individuals (%N) rather than records in the second band, add
-<code>currency = "numbers"</code>. Records without a count, which here
-include almost all the unidentified material, then contribute nothing to
-that band.</p>
+<code>currency = "numbers"</code>. Every record of the survey data has a
+count, so the band then shows the share of prey individuals.</p>
 </div>
 <div class="section level2">
 <h2 id="identification-cards">Identification cards<a class="anchor" aria-label="anchor" href="#identification-cards"></a>
@@ -303,19 +311,19 @@ control what is shown, supply your own description and photo:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Atlantic cod"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    desc  <span class="op">=</span> <span class="st">"Demersal gadid; feeds on crustaceans and fish."</span>,</span>
+<span>    desc  <span class="op">=</span> <span class="st">"Demersal gadid; in the southern Gulf it eats shrimps, crabs and fish."</span>,</span>
 <span>    photo <span class="op">=</span> <span class="st">"images/atlantic_cod.jpg"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
 <span>              species_info <span class="op">=</span> <span class="va">info</span>, image_dir <span class="op">=</span> <span class="st">"images"</span><span class="op">)</span></span></code></pre></div>
 <p>To fill the cards from iNaturalist, the predators’ Latin names must
-be in the spec; <code>ices_diet</code> has them in
+be in the spec; <code>sgsl_diet</code> has them in
 <code>predator_latin</code> (for example <em>Gadus morhua</em>,
-<em>Merlangius merlangus</em>). Then ask for that source:</p>
+<em>Hippoglossoides platessoides</em>). Then ask for that source:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
-<span>              strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"quarter"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
+<span>              strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
 <span>              length_col <span class="op">=</span> <span class="st">"length_cm"</span>,</span>
 <span>              photo_source <span class="op">=</span> <span class="st">"inaturalist"</span>,</span>
 <span>              image_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"dietview-images"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -335,13 +343,14 @@ your web platform. It returns the path.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_deploy.html">dv_deploy</a></span><span class="op">(</span><span class="va">prep</span>, file <span class="op">=</span> <span class="st">"dietview_dashboard.html"</span>,</span>
 <span>          dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span><span class="op">)</span>,</span>
-<span>          strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"quarter"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
-<span>          cross  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"length_class"</span>, <span class="st">"region"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
+<span>          cross  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"length_class"</span>, <span class="st">"period"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>          length_col <span class="op">=</span> <span class="st">"length_cm"</span><span class="op">)</span></span></code></pre></div>
 <p>The dashboard is a snapshot. It holds the data as they were when you
 built it, opens in any browser and needs neither R nor an internet
 connection. Say on the page, or next to it, where the data come from:
-here “ICES Stomach Content Database, ICES, Copenhagen”.</p>
+here the September bottom-trawl survey of the southern Gulf of
+St. Lawrence, Fisheries and Oceans Canada.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
