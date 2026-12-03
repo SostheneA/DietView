@@ -126,7 +126,5 @@ s
 
 Use the app to explore on your own machine. Use
 [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
-or
-[`dv_deploy()`](https://sosthenea.github.io/DietView/reference/dv_deploy.md)
 to write a single HTML file that you can archive, email or put on a web
 server, and that the reader opens without R.

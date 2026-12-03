@@ -2,21 +2,25 @@
 
 > Interactive, hierarchical visualization of predator diet data
 
-A stomach-content sample may contain a shrimp identified to species, a
-fish fragment identified only to a broader group, and material that
-cannot be identified at all. DietView keeps these observations together.
-It attaches a taxonomic lineage to each record and shows how the
-recorded diet is distributed across ranks, without losing material
-identified only at a coarse level.
+**What did the predator eat, at every taxonomic rank, without discarding
+what could not be identified?**
 
-Researchers can explore records, counts and measured quantities,
-calculate frequency of occurrence, examine taxonomic resolution and
-prepare interactive figures. Analyses can be shared as a standalone HTML
-dashboard. The same taxonomic workflow can also describe scat DNA
-detections, morphological remains, survey catches and benthic samples,
-provided the sampling unit and measure are reported appropriately. See
-the [documentation site](https://sosthenea.github.io/DietView/) for
-worked examples.
+A stomach may hold a shrimp identified to species, a fish fragment
+identified only as a teleost, and material nobody could identify.
+DietView keeps all of it. It places each prey record in its taxonomic
+lineage, shows the diet at every rank from kingdom to species with the
+unidentified material as an explicit category, and shows how
+identification and digestion shape what can be said about predator-prey
+links.
+
+From the same table it answers the questions of diet studies: who eats
+whom (the predator x prey food web), how much two diets overlap, how a
+diet changes as the predator grows, how each prey ranks by frequency of
+occurrence, numbers, weight, %IRI or %PSIRI, and how deep the
+identification goes. The results can be shared as a standalone HTML
+dashboard. The same workflow reads diets from scat DNA and from prey
+remains in scats and pellets. See the [documentation
+site](https://sosthenea.github.io/DietView/) for worked examples.
 
 ## Table of contents
 
@@ -47,22 +51,32 @@ leaving the original data unchanged. The package provides:
 - **within-rank importance** in two currencies (prey records and
   weight), where every taxonomic rank sums to 100 % and unidentified
   prey is an explicit **NA** category rather than a dropped row;
+- **predator-prey relationships**: the predator x prey food web at any
+  rank in four currencies
+  ([`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)),
+  diet overlap between predators or strata with Schoener’s or Pianka’s
+  index
+  ([`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)),
+  diet by predator size class
+  ([`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)),
+  and %IRI and %PSIRI
+  ([`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md));
 - **covariate stratification** by any user-declared columns (period,
   year, size class, length bins, region, …), plus helpers to derive
   periods and length bins;
 - an **identification-resolution diagnostic**: the finest rank each
   record reaches, by predator, method or any covariate, and by digestion
   stage, to show how identification degrades with digestion;
-- **other data shapes**: wide sample-by-taxon tables (ASV/OTU tables,
-  catch compositions) and pipeline lineage strings (QIIME 2, SILVA,
-  MIDORI, BOLD) come in with
+- **diets from other evidence**: wide sample-by-taxon tables (ASV/OTU
+  tables, counts of prey remains) and pipeline lineage strings (QIIME 2,
+  SILVA, MIDORI, BOLD) come in with
   [`dv_from_wide()`](https://sosthenea.github.io/DietView/reference/dv_from_wide.html)
   and
   [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/reference/dv_parse_lineage.html);
   sequence reads are declared as such and summarized as relative read
   abundance (RRA);
-- **interactive sunbursts** (plotly), with one color per taxon kept the
-  same in every panel, so strata can be compared at a glance;
+- **interactive sunbursts** (plotly), with one flat color per taxon kept
+  the same in every panel, so strata can be compared at a glance;
 - three **outputs**: a [Shiny](https://shiny.posit.co/) explorer, a
   self-contained HTML dashboard (searchable, sortable predator cards,
   with optional ID photos from iNaturalist or Wikimedia Commons, each
@@ -71,8 +85,8 @@ leaving the original data unchanged. The package provides:
   prey-accumulation curves for sampling sufficiency, classical per-rank
   frequency of occurrence, threshold-based aggregation that collapses
   rare prey upward to a reproducible resolution (pooled, cross-predator,
-  and per-predator), and a sampling-unit by prey-category matrix export
-  for multivariate analysis.
+  and per-predator), and a stomach by prey matrix export for
+  multivariate diet analysis.
 
 The package ships real data to learn on. `sgsl_diet` holds 42,126 prey
 records from 15,854 stomachs of 40 fish species caught during the
@@ -96,14 +110,11 @@ al. 2022, *Scientific Data*, CC0), with its frozen WoRMS lineage
 
 ### Complete workflows by data type
 
-The documentation includes 23 vignettes. The southern Gulf of
-St. Lawrence and ICES stomach-content examples and the Salish Sea
-harbour seal example use real data. The ASV, morphological-remains,
-survey-catch and benthic examples use simulated data to illustrate
-complete workflows. Catch and benthic composition are applications of
-the taxonomic tools, rather than studies of predator diet. DNA
-detections and relative read abundance (RRA) describe molecular
-observations, not consumed biomass.
+The southern Gulf of St. Lawrence and ICES stomach-content examples and
+the Salish Sea harbour seal example use real data. The ASV and
+morphological-remains examples use simulated data to illustrate complete
+workflows. DNA detections and relative read abundance (RRA) describe
+molecular observations of a diet, not consumed biomass.
 
 | Type of input | Complete worked example | Source |
 |----|----|----|
@@ -112,8 +123,6 @@ observations, not consumed biomass.
 | Scat metabarcoding | [Salish Sea harbour seal DNA](https://sosthenea.github.io/DietView/articles/case-study-dna-seals.html) | Published data |
 | Raw ASV / OTU counts | [ASV-to-RRA pipeline](https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.html) | Simulated |
 | Pellets, scats, regurgitates | [Morphological prey remains](https://sosthenea.github.io/DietView/articles/case-study-morphological-remains.html) | Simulated |
-| Survey catches | [Catch composition](https://sosthenea.github.io/DietView/articles/case-study-survey-catch.html) | Simulated; **not diet** |
-| Benthic grabs | [Benthic community](https://sosthenea.github.io/DietView/articles/case-study-benthic-community.html) | Simulated; **not diet** |
 
 Start with the [workflow selection and reporting
 guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.html)
@@ -148,8 +157,9 @@ specified in each vignette.
 | 6 | [Covariate stratification](https://sosthenea.github.io/DietView/articles/covariates.html) | periods, size bins, and crossing two covariates |
 | 7 | [Digestion identification bias](https://sosthenea.github.io/DietView/articles/digestion.html) | how identification degrades with digestion |
 | 8 | [WoRMS taxonomy](https://sosthenea.github.io/DietView/articles/taxonomy-worms.html) | matching, provenance, and reviewing fuzzy hits |
-| 8b | [Beyond stomachs](https://sosthenea.github.io/DietView/articles/other-data.html) | DNA metabarcoding (harbour seal scats), RRA, ASV tables, GBIF, catch composition |
-| 9 | [Exploring & aggregating diet data](https://sosthenea.github.io/DietView/articles/exploration.html) | sample summary, prey-accumulation, true %FO, threshold aggregation, set x category matrix |
+| 8b | [Beyond stomachs](https://sosthenea.github.io/DietView/articles/other-data.html) | diets from scat DNA (harbour seals), RRA, ASV tables, prey remains, GBIF |
+| 9 | [Predator-prey relationships](https://sosthenea.github.io/DietView/articles/predator-prey.html) | food web, diet overlap, diet by size class, %IRI and %PSIRI |
+| 9b | [Exploring & aggregating diet data](https://sosthenea.github.io/DietView/articles/exploration.html) | sample summary, prey-accumulation, true %FO, threshold aggregation, stomach x prey matrix |
 | 10 | [A known diet](https://sosthenea.github.io/DietView/articles/known-diet.html) | a simulated survey: what keeping or dropping unidentified prey does |
 
 ### Outputs and extension
@@ -249,12 +259,17 @@ dv_prey_accumulation(cod, permutations = 50, seed = 1)  # cumulative prey curve
 dv_fo_table(cod, rank = "class")                  # classical per-rank %FO
 
 agg  <- dv_aggregate_threshold(cod, threshold = 10)    # prey in < 10 stomachs move up a rank
-m    <- dv_matrix(agg, currency = "occurrence")        # set x category matrix (-> vegan)
+m    <- dv_matrix(agg, currency = "occurrence")        # stomach x prey matrix
 
-# 7. write a standalone HTML dashboard (one file, opens in any browser)
-dv_deploy(cod, file = "cod_dashboard.html", dir = tempdir(),
-          strata = c("region", "quarter"),
-          length_col = "length_cm")
+# 7. predator-prey relationships
+dv_foodweb(prep, rank = "class", format = "matrix")  # who eats whom, % of prey weight
+dv_overlap(prep, rank = "family")                    # Schoener's diet overlap
+dv_iri(cod, rank = "family")                         # %IRI and %PSIRI
+
+# 8. write a standalone HTML dashboard (one file, opens in any browser)
+dv_build_html(cod, output = file.path(tempdir(), "cod_dashboard.html"),
+              strata = c("region", "quarter"),
+              length_col = "length_cm")
 
 # or explore interactively
 run_dietview(prep)
@@ -290,9 +305,10 @@ how much, instead of hiding it.
 | covariates | [`dv_add_period()`](https://sosthenea.github.io/DietView/reference/dv_add_period.html), [`dv_size_bins()`](https://sosthenea.github.io/DietView/reference/dv_size_bins.html) |
 | metrics | [`dv_tree()`](https://sosthenea.github.io/DietView/reference/dv_tree.html), [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.html), [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.html) |
 | figures | [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.html), [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.html), [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.html) |
+| predator-prey relationships | [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.html), [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.html), [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.html), [`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.html) |
 | identification resolution | [`dv_resolution()`](https://sosthenea.github.io/DietView/reference/dv_resolution.html), [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.html) |
 | species cards | [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.html) |
-| dashboards & app | [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.html), [`dv_deploy()`](https://sosthenea.github.io/DietView/reference/dv_deploy.html), [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.html), [`dv_script()`](https://sosthenea.github.io/DietView/reference/dv_script.html) |
+| dashboards & app | [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.html), [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.html), [`dv_script()`](https://sosthenea.github.io/DietView/reference/dv_script.html) |
 | explore & aggregate | [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.html), [`dv_prey_accumulation()`](https://sosthenea.github.io/DietView/reference/dv_prey_accumulation.html), [`dv_fo_table()`](https://sosthenea.github.io/DietView/reference/dv_fo_table.html), [`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.html), [`dv_threshold_sweep()`](https://sosthenea.github.io/DietView/reference/dv_threshold_sweep.html), [`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.html) |
 
 ## Input format
@@ -313,10 +329,10 @@ tests and quick checks of the mechanics.
 
 ## Beyond stomach contents
 
-The input contract is not tied to stomachs: any table of taxa with a
-quantity, inside sampling units, with covariates, fits. Declare what the
-quantity is and what a unit is, and every figure, table and dashboard
-follows:
+A diet can also be read from prey DNA in scats, or from hard remains in
+scats, pellets and regurgitates. Each record is still a prey taxon in
+the sampling unit of one predator; declare what the quantity is and what
+a unit is, and every figure, table and dashboard follows:
 
 ``` r
 
@@ -362,12 +378,12 @@ citation("DietView")
 
 ## Related work
 
-DietView is a visualization and reporting layer; it does not model diet
-composition or fit selectivity. It complements diet-analysis workflows
-built on `vegan` (multivariate community statistics), to which
+DietView describes diets and predator-prey links; it does not model diet
+composition, fit selectivity or estimate consumption. It complements
+multivariate diet analyses (for example with `vegan`), to which
 [`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.html)
-is the direct bridge, the WoRMS toolchain (`worrms`), metabarcoding
-pipelines (QIIME 2, DADA2), whose outputs
+hands a stomach x prey matrix, the WoRMS toolchain (`worrms`),
+metabarcoding pipelines (QIIME 2, DADA2), whose outputs
 [`dv_from_wide()`](https://sosthenea.github.io/DietView/reference/dv_from_wide.html)
 and
 [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/reference/dv_parse_lineage.html)

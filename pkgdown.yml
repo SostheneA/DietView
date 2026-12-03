@@ -4,11 +4,9 @@ pkgdown_sha: ~
 articles:
   articles/cadi-explorer: cadi-explorer.html
   articles/case-study-asv-pipeline: case-study-asv-pipeline.html
-  articles/case-study-benthic-community: case-study-benthic-community.html
   articles/case-study-dna-seals: case-study-dna-seals.html
   articles/case-study-ices: case-study-ices.html
   articles/case-study-morphological-remains: case-study-morphological-remains.html
-  articles/case-study-survey-catch: case-study-survey-catch.html
   articles/covariates: covariates.html
   dashboard: dashboard.html
   data-model: data-model.html
@@ -18,6 +16,7 @@ articles:
   getting-started: getting-started.html
   known-diet: known-diet.html
   articles/other-data: other-data.html
+  articles/predator-prey: predator-prey.html
   articles/reporting-by-data-type: reporting-by-data-type.html
   articles/shiny-app: shiny-app.html
   articles/species-cards: species-cards.html
@@ -25,7 +24,7 @@ articles:
   articles/technical-reference: technical-reference.html
   articles/tour: tour.html
   articles/within-rank-na: within-rank-na.html
-last_built: 2026-12-03T09:49Z
+last_built: 2026-12-03T16:34Z
 urls:
   reference: https://sosthenea.github.io/DietView/reference
   article: https://sosthenea.github.io/DietView/articles

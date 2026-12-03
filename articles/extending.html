@@ -52,8 +52,6 @@
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-survey-catch.html">Fishery catch composition: simulated</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-benthic-community.html">Benthic community composition: simulated</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
     <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
@@ -61,7 +59,8 @@
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: DNA metabarcoding, scats and other compositional data</a></li>
+    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
     <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
@@ -475,13 +474,13 @@ them:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">pal</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 22</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">pal</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Malacostraca    Teleostei     Bivalvia  Cephalopoda   Polychaeta Phaeophyceae </span></span>
-<span><span class="co">#&gt;    "#1f77b4"    "#aec7e8"    "#ff7f0e"    "#ffbb78"    "#2ca02c"    "#98df8a"</span></span></code></pre></div>
+<span><span class="co">#&gt;  Asteroidea    Bivalvia Cephalopoda  Clitellata    Copepoda  Echinoidea </span></span>
+<span><span class="co">#&gt;   "#1f77b4"   "#aec7e8"   "#ff7f0e"   "#ffbb78"   "#2ca02c"   "#98df8a"</span></span></code></pre></div>
 <p>Pass the result to <code>dv_sunburst(colors = pal)</code>. To give
 one taxon a color of your choice, change that element:
 <code>pal[["Malacostraca"]] &lt;- "#1f77b4"</code>. The palette has 20
-colors and reuses them after that. With several hundred taxa, as here,
-<code>dv_palette_tree(tree)</code> is the better choice: one hue per
+colors and reuses them after that. With several hundred taxa,
+<code>dv_palette_tree(tree)</code> is an alternative: one hue per
 phylum, tints below it.</p>
 </div>
 <div class="section level2">

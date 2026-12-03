@@ -12,6 +12,15 @@ classical frequency of occurrence. Any declared covariate (period, year,
 size class, length bins, region, ...) can stratify the views, and
 [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md)
 describes how identification depth changes with digestion state.
+Predator-prey links are summarized by
+[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
+(who eats whom),
+[`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)
+(diet overlap),
+[`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
+(diet by predator size) and
+[`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md)
+(%IRI and %PSIRI).
 
 ## Details
 
@@ -22,6 +31,7 @@ Main entry points:
 [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md),
 [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md),
 [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md),
+[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md),
 [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md),
 [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md).
 

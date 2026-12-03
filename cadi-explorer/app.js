@@ -286,7 +286,7 @@ function rSnippet() {
     const md = mode(), facet = $("facet").value, cross = $("cross").value, rank = $("rank").value.toLowerCase();
     const cur = md === "number" ? `"numbers"` : `"records"`;
     const sbMode = md === "weight" ? "weight" : md === "count" ? "count" : "occurrence";
-    const L = [...head, "pal <- dv_palette(sort(unique(dv_tree(prep)$label)))   # one flat colour per taxon"];
+    const L = [...head, "pal <- dv_palette(dv_tree(prep)$label)   # one flat colour per taxon"];
     const crossed = cross !== "__none" && cross !== facet;
     if (facet === "__none") {
       L.push(`tree <- dv_tree(sub, currency = ${cur})`);

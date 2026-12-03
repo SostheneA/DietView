@@ -285,10 +285,10 @@ share of the ring.
 
 ## Colors
 
-[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)
-gives each taxon name one color and unidentified nodes white. Build it
-once from all the records and pass it to every figure you want to
-compare, so the same taxon has the same color everywhere:
+[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md),
+the default, gives each taxon name one flat color and unidentified nodes
+white. Build it once from all the records and pass it to every figure
+you want to compare, so the same taxon has the same color everywhere:
 
 ``` r
 
@@ -296,10 +296,10 @@ pal <- dv_palette(tree$label)
 length(pal)
 #> [1] 259
 head(pal)
-#>      Animalia      Annelida    Arthropoda      Chordata Echinodermata 
-#>     "#1f77b4"     "#aec7e8"     "#ff7f0e"     "#ffbb78"     "#2ca02c" 
-#>      Mollusca 
-#>     "#98df8a"
+#>             Aequipecten Aequipecten opercularis                Agonidae 
+#>               "#1f77b4"               "#aec7e8"               "#ff7f0e" 
+#>                  Agonus     Agonus cataphractus             Alloteuthis 
+#>               "#ffbb78"               "#2ca02c"               "#98df8a"
 ```
 
 The palette has 20 colors and reuses them when there are more taxa. The
@@ -307,10 +307,11 @@ cod tree alone has 258 taxon names, so every color stands for about 13
 of them. Check the hover labels before you read a color as a taxon.
 
 [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-is the better choice at this size. It gives one hue to each phylum (the
-second rank) and lighter tints of that hue to its descendants, and keeps
-unidentified nodes white. Its colors are keyed by node, so build it from
-the pooled tree and pass it to every panel in the same way:
+is the alternative when a color should at least tell the phylum. It
+gives one hue to each phylum (the second rank) and lighter tints of that
+hue to its descendants, and keeps unidentified nodes white. Its colors
+are keyed by node, so build it from the pooled tree and pass it to every
+panel in the same way:
 
 ``` r
 

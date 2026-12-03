@@ -48,8 +48,6 @@ dv_prepare()) form a light gray wedge, described as such in the hover text."><me
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-survey-catch.html">Fishery catch composition: simulated</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-benthic-community.html">Benthic community composition: simulated</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
     <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
@@ -57,7 +55,8 @@ dv_prepare()) form a light gray wedge, described as such in the hover text."><me
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: DNA metabarcoding, scats and other compositional data</a></li>
+    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
     <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
@@ -139,9 +138,9 @@ if <code>x</code> is raw (a tree carries its own <code>weight_type</code>).</p><
 <dt id="arg-colors">colors<a class="anchor" aria-label="anchor" href="#arg-colors"></a></dt>
 <dd><p>Optional named color vector, keyed by node <code>id</code> (as from
 <code><a href="dv_palette_tree.html">dv_palette_tree()</a></code>) or by taxon label (as from <code><a href="dv_palette.html">dv_palette()</a></code>); ids are
-looked up first. Default: <code><a href="dv_palette_tree.html">dv_palette_tree()</a></code> of the tree drawn, one hue
-per phylum with lighter tints below it. To keep colors identical across
-panels, build one palette from the pooled tree and pass it to each.</p></dd>
+looked up first. Default: <code><a href="dv_palette.html">dv_palette()</a></code> of the labels of the tree drawn,
+one flat color per taxon. To keep colors identical across panels, build
+one palette from the pooled tree and pass it to each.</p></dd>
 
 
 <dt id="arg-rotation">rotation<a class="anchor" aria-label="anchor" href="#arg-rotation"></a></dt>

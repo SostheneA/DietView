@@ -260,21 +260,20 @@ Keep those credits: they are the condition under which the photos may be
 reused. Check the credit line on each card before you share the file.
 The article on species cards gives the details.
 
-## Deploying to a folder
+## Writing to a folder
 
-[`dv_deploy()`](https://sosthenea.github.io/DietView/reference/dv_deploy.md)
-calls
+To publish the dashboard, give `output` a path in the folder your web
+platform serves.
 [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
-and writes the file into a folder of your choice, for example one served
-by your web platform. It returns the path.
+returns that path.
 
 ``` r
 
-dv_deploy(prep, file = "dietview_dashboard.html",
-          dir = file.path(tempdir(), "outputs"),
-          strata = c("period", "area", "length_class"),
-          cross  = list(c("length_class", "period")),
-          length_col = "length_cm")
+dir.create(file.path(tempdir(), "outputs"), showWarnings = FALSE)
+dv_build_html(prep, output = file.path(tempdir(), "outputs", "dietview_dashboard.html"),
+              strata = c("period", "area", "length_class"),
+              cross  = list(c("length_class", "period")),
+              length_col = "length_cm")
 ```
 
 The dashboard is a snapshot. It holds the data as they were when you

@@ -104,7 +104,7 @@ dv_spec(
 - unit_label:
 
   What one `stomach` is, for messages, the dashboard and the Shiny app:
-  `"stomach"` (default), `"scat"`, `"sample"`, `"haul"`... Give one
+  `"stomach"` (default), `"scat"`, `"pellet"`, `"sample"`... Give one
   word, or `c(singular, plural)` when the plural is not formed with an
   "s". Argument and column names (`stomachs =`, `min_stomachs`,
   `n_stomachs`) do not change.

@@ -115,9 +115,10 @@ dv_build_html(
   ids are looked up first, as in
   [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md).
   Default:
-  [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-  of the pooled tree. For one flat color per taxon, pass
-  `dv_palette(sort(unique(dv_tree(prep)$label)))`.
+  [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)
+  of the labels of the pooled tree, one flat color per taxon. For one
+  hue per phylum with lighter tints below it, pass
+  `dv_palette_tree(dv_tree(prep))`.
 
 - title:
 
@@ -140,11 +141,11 @@ The file stays small and opens fast: plotly.js is included once, the
 data of every sunburst (node ids, labels, parents, values and colors) is
 stored once as JSON, and the sunbursts of a tab are drawn the first time
 the tab is opened. The file works offline. By default, colors come from
-[`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-built on the pooled tree of the whole dataset, so a taxon has the same
-color in every panel; `colors` takes any other palette, such as one flat
-color per taxon from
-[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md).
+[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)
+built on the pooled tree of the whole dataset: one flat color per taxon,
+the same in every panel; `colors` takes any other palette, such as the
+shading by lineage of
+[`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md).
 The cards can be opened with the mouse or with the keyboard (Tab, then
 Enter or Space).
 

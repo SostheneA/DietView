@@ -50,9 +50,9 @@ hard-coded; every other function reads this spec.
 
 ## 1b · Bring other data shapes
 
-Reshape wide sample-by-taxon tables (ASV/OTU tables, catch compositions)
-into the long format, and split pipeline lineage strings into rank
-columns.
+Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey
+remains) into the long format, and split pipeline lineage strings into
+rank columns.
 
 - [`dv_from_wide()`](https://sosthenea.github.io/DietView/reference/dv_from_wide.md)
   : Reshape a wide sample-by-taxon table into DietView's long format
@@ -105,7 +105,8 @@ by weight.
 
 ## 5 · Draw figures
 
-Render the multi-rank sunburst and its color dictionaries.
+Render the multi-rank sunburst. One flat color per taxon by default
+(dv_palette()); dv_palette_tree() shades each phylum instead.
 
 - [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md)
   : Render a diet sunburst
@@ -129,16 +130,30 @@ The finest rank each record reaches, overall or by any grouping
 - [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)
   : Resolve an identification photo and description for a predator
 
+## 7b · Predator-prey relationships
+
+Who eats whom, how much two diets overlap, how a diet changes as the
+predator grows, and the composite indices (%IRI, %PSIRI) of the diet
+literature.
+
+- [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
+  : Predator x prey food web at one taxonomic rank
+- [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)
+  : Diet overlap between predators, or between strata of one predator
+- [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
+  : Diet by predator size class
+- [`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md)
+  : Index of relative importance (%IRI) and prey-specific %PSIRI
+
 ## 
 
 Share a dashboard or explore interactively
 
-A self-contained HTML dashboard, a deploy wrapper, and a Shiny explorer.
+A self-contained HTML dashboard to share, a Shiny explorer to work in,
+and an R script that reproduces one view.
 
 - [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
   : Build a self-contained HTML diet dashboard
-- [`dv_deploy()`](https://sosthenea.github.io/DietView/reference/dv_deploy.md)
-  : Deploy the dashboard as a standalone HTML file
 - [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md)
   : Launch the interactive DietView app
 - [`dv_script()`](https://sosthenea.github.io/DietView/reference/dv_script.md)

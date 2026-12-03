@@ -123,7 +123,7 @@ s <- dv_script(prep, mode = "weight",
                aggregation = list(threshold = 10, scope = "pooled"))
 s
 #> ## DietView analysis script
-#> ## Generated 2026-12-03 09:50 UTC with DietView 0.1.0 and R version 4.6.2 (2026-10-29).
+#> ## Generated 2026-12-03 16:34 UTC with DietView 0.1.0 and R version 4.6.2 (2026-10-29).
 #> ## Predator: all predators | wedges: weight | currency: records
 #> ## Reporting resolution: threshold 10 stomachs, scope = pooled, min_predators = 1
 #> # Taxonomy source: table
@@ -148,9 +148,9 @@ s
 #> prep <- dv_aggregate_threshold(prep, threshold = 10, scope = "pooled", min_predators = 1)
 #> attr(prep, "aggregation")
 #> 
-#> ## 3. Colors: one hue per phylum, from the pooled tree of all predators, so a
-#> ## taxon keeps its color in every view (unidentified material is white)
-#> pal <- dv_palette_tree(dv_build_tree(prep$data, prep$ranks))
+#> ## 3. Colors: one flat color per taxon, from the pooled tree of all predators,
+#> ## so a taxon keeps its color in every view (unidentified material is white)
+#> pal <- dv_palette(dv_build_tree(prep$data, prep$ranks)$label)
 #> 
 #> ## 5. Multi-rank tree and sunburst
 #> tree <- dv_build_tree(prep$data, prep$ranks, weight_col = "prey_weight_g", count_col = NULL)

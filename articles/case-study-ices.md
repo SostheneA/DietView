@@ -632,20 +632,20 @@ place.
 
 One palette is built from the pooled tree of the four predators, so a
 taxon has the same color in every panel.
+[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md),
+the default, gives each taxon its own flat color;
 [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-colors by branch (each phylum a hue);
-[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)
-gives each label its own color.
+would color by branch instead (each phylum a hue).
 
 ``` r
 
 tree4 <- dv_tree(prep4)
-pal <- dv_palette_tree(tree4)
+pal <- dv_palette(tree4$label)
 length(pal)
-#> [1] 652
-head(dv_palette(tree4$label[tree4$rank == "Class"]), 4)
-#> Clitellata   Gephyrea Polychaeta   Copepoda 
-#>  "#1f77b4"  "#aec7e8"  "#ff7f0e"  "#ffbb78"
+#> [1] 376
+head(pal[unique(tree4$label[tree4$rank == "Class"])], 4)
+#> Clitellata   Gephyrea Polychaeta         NA 
+#>  "#9edae5"  "#c7c7c7"  "#d62728"  "#FFFFFF"
 ```
 
 Prey records (`mode = "occurrence"`, the default; `"count"` would count
@@ -1038,18 +1038,15 @@ c(MB = round(file.size(out) / 1e6, 1),
 The file is written to
 [`tempdir()`](https://rdrr.io/r/base/tempfile.html), so it is not part
 of this website; run the chunk to get your own copy and open it in a
-browser.
-[`dv_deploy()`](https://sosthenea.github.io/DietView/reference/dv_deploy.md)
-writes the same file into a folder you serve. Each sunburst carries its
-own data, so the size grows with bands and strata; a version with the
-record band and the regions only is much lighter:
+browser, or point `output` to a folder you serve. Each sunburst carries
+its own data, so the size grows with bands and strata; a version with
+the record band and the regions only is much lighter:
 
 ``` r
 
-path <- dv_deploy(prep4, file = "ices_records.html",
-                  dir = file.path(tempdir(), "site"),
-                  bands = "occurrence", strata = "region",
-                  species_info = info, image_dir = img)
+path <- dv_build_html(prep4, output = file.path(tempdir(), "ices_records.html"),
+                      bands = "occurrence", strata = "region",
+                      species_info = info, image_dir = img)
 round(file.size(path) / 1e6, 1)
 #> [1] 3.7
 ```
@@ -1108,4 +1105,4 @@ The limits are those of the data, and they bound every sentence above:
   and take percentile intervals of `pct_occ` and `pct_w`), or over hauls
   when fish from one haul share a meal.
 
-*This article ran in about 16 seconds.*
+*This article ran in about 12 seconds.*

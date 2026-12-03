@@ -38,8 +38,6 @@ interactively can be archived and rerun without the application."><meta property
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-survey-catch.html">Fishery catch composition: simulated</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-benthic-community.html">Benthic community composition: simulated</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
     <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
@@ -47,7 +45,8 @@ interactively can be archived and rerun without the application."><meta property
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: DNA metabarcoding, scats and other compositional data</a></li>
+    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
     <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
@@ -189,7 +188,7 @@ lineage came from WoRMS) and the column specification.</p>
 <span class="r-in"><span>               aggregation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>threshold <span class="op">=</span> <span class="fl">10</span>, scope <span class="op">=</span> <span class="st">"pooled"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">s</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ## DietView analysis script</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ## Generated 2026-12-03 09:50 UTC with DietView 0.1.0 and R version 4.6.2 (2026-10-29).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ## Generated 2026-12-03 16:34 UTC with DietView 0.1.0 and R version 4.6.2 (2026-10-29).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ## Predator: all predators | wedges: weight | currency: records</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ## Reporting resolution: threshold 10 stomachs, scope = pooled, min_predators = 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Taxonomy source: table</span>
@@ -214,9 +213,9 @@ lineage came from WoRMS) and the column specification.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> prep &lt;- dv_aggregate_threshold(prep, threshold = 10, scope = "pooled", min_predators = 1)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(prep, "aggregation")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ## 3. Colors: one hue per phylum, from the pooled tree of all predators, so a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ## taxon keeps its color in every view (unidentified material is white)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> pal &lt;- dv_palette_tree(dv_build_tree(prep$data, prep$ranks))</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ## 3. Colors: one flat color per taxon, from the pooled tree of all predators,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ## so a taxon keeps its color in every view (unidentified material is white)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> pal &lt;- dv_palette(dv_build_tree(prep$data, prep$ranks)$label)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ## 5. Multi-rank tree and sunburst</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> tree &lt;- dv_build_tree(prep$data, prep$ranks, weight_col = "prey_weight_g", count_col = NULL)</span>

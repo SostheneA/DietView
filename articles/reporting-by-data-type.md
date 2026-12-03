@@ -3,12 +3,13 @@
 ## Start with the *observation*, not the plotting function
 
 Choosing the appropriate DietView workflow begins with the observation.
-A stomach record, a DNA detection and a survey catch have different
-meanings, even when they can be organised in the same taxonomic table.
-Define the sampling unit, measured quantity, treatment of missing
-observations and scientific question before choosing a summary or
-figure. Descriptive composition alone does not estimate consumed biomass
-or a population total.
+A stomach record, a DNA detection in a scat and an otolith in a pellet
+all describe what a predator ate, but they measure different things,
+even when they can be organised in the same taxonomic table. Define the
+sampling unit, measured quantity, treatment of missing observations and
+scientific question before choosing a summary or figure. Descriptive
+composition alone does not estimate consumed biomass or a population
+total.
 
 The case studies below show these decisions in practice, from sample
 inventories and taxonomic assignments to measures, figures, exports and
@@ -22,8 +23,6 @@ reporting limitations.
 | Real DNA detections in scats | [Real Salish Sea harbour seal DNA](https://sosthenea.github.io/DietView/articles/case-study-dna-seals.md) | DNA detection, mean sample RRA, laboratory/seasonal strata and classification resolution |
 | Raw ASV/OTU by sample table | [ASV → taxon → RRA](https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.md) | Reads per sequence, taxon assignments, pooled reads versus mean RRA; fully simulated |
 | Pellets, regurgitates, morphological scat remains | [Morphological remains](https://sosthenea.github.io/DietView/articles/case-study-morphological-remains.md) | Recovered prey records, defensibly estimated individuals and sample detection; fully simulated |
-| Survey catches/landings composition | [Fishery survey catch](https://sosthenea.github.io/DietView/articles/case-study-survey-catch.md) | Recorded catch mass and presence per haul; fully simulated, **not** predator diet |
-| Benthos/plankton/community grabs | [Benthic community](https://sosthenea.github.io/DietView/articles/case-study-benthic-community.md) | Observed taxonomic abundance, measured mass and sample occurrence; fully simulated, **not** predator diet |
 
 For the foundations see [Getting
 started](https://sosthenea.github.io/DietView/articles/getting-started.md),
@@ -39,20 +38,21 @@ stomachs](https://sosthenea.github.io/DietView/articles/other-data.md).
 | Question | DietView output | Denominator / unit | Important caveat |
 |----|----|----|----|
 | What share of prey **records** is in this taxon? | `dv_rank_table(dv_tree(prep), rank)$pct_occ` | All included records at that rank | Not classical %FO; multiple records may occur in one sample |
-| What proportion of units detect this taxon? | `dv_fo_table(prep, rank, denominator = "nonempty" or "examined")$pct_fo` | Unique units; include empty units only with an inventory | In DNA, detection ≠ feeding probability; in catches it means presence by haul |
+| What proportion of units detect this taxon? | `dv_fo_table(prep, rank, denominator = "nonempty" or "examined")$pct_fo` | Unique units; include empty units only with an inventory | In DNA, detection ≠ feeding probability |
 | What share of estimated **individuals**? | `dv_tree(prep, currency = "numbers")` then `pct_occ` | Sum of the declared integer `count` | Do not supply fragments, ASV reads or arbitrary scores as individuals |
-| What share of measured **mass**? | `pct_w` with `weight_type = "mass"` | Sum of the specified grams or kg | Recovered mass ≠ consumed biomass; survey catches require effort design |
+| What share of measured **mass**? | `pct_w` with `weight_type = "mass"` | Sum of the specified grams or kg | Recovered mass ≠ consumed biomass |
 | What share of pooled sequence reads? | `pct_w` with `weight_type = "reads"` | All reads in the prepared records | High-depth libraries dominate |
 | What is the mean normalized DNA signal? | `pct_w` with `weight_type = "rra"` | Sample-level proportions normalized to one, then pooled | Same weight per represented read-positive sample, not a biomass estimate; separate failed assays |
 | How finely is material identified? | `dv_resolution(prep)` | Record/quantity shares by finest rank | Resolution reflects methods, references and preservation |
 | Did a sample yield no prey data? | `dv_prepare(..., stomachs = inventory, empty_col = ...)` | All examined units, with statuses | Differentiate true empty, known zero and failed/unknown samples |
 
 **Terminology.** Some function argument and return-column names still
-say `stomach` or `prey` for historical reasons. In a scat, grab or haul
-workflow they mean the **declared sampling unit** and **taxonomic
-category**. Set `unit_label` to display the correct noun, and label
-scientific tables with the actual study unit. Do not rename a survey
-catch as a feeding interaction.
+say `stomach` even when the unit is a scat, a pellet or a regurgitate:
+there it means the **declared sampling unit** of one predator. Set
+`unit_label` to display the correct noun, and label scientific tables
+with the actual unit. DietView describes predator-prey links: every
+record must be a prey taxon found in the sampling unit of an identified
+predator.
 
 ## Interpreting percentages
 
@@ -85,12 +85,11 @@ handling, declared currency and %FO denominator, sample size by group,
 package version, R session information and reproducible code. For DNA
 work add library preparation, marker, primers, pipeline, controls, read
 filtering, batch and detection thresholds. For morphological remains add
-the basis for counts, preservation and digestion bias. For grabs and
-catches add area/effort, gear/catchability and survey design.
+the basis for counts, preservation and digestion bias.
 
 Present uncertainty appropriate to the **independent sampling unit**: a
-stomach, predator, scat, haul or grab may be correlated within sampling
-clusters. A sunburst is a **descriptive** visualization and does not
+stomach or scat may be correlated with others from the same predator,
+haul or site. A sunburst is a **descriptive** visualization and does not
 provide confidence intervals, hypothesis tests, causal inference or a
 study design.
 
@@ -100,20 +99,16 @@ study design.
 
 library(DietView)
 workflow <- data.frame(
-  example = c("ICES stomach", "DNA ASV", "Pellet", "Catch haul", "Benthic grab"),
-  unit = c("stomach", "sample", "pellet", "haul", "grab"),
-  quantity = c("mass + individuals", "reads/RRA", "individuals",
-               "catch mass", "individuals + wet mass"),
-  taxonomy = c("frozen WoRMS", "pipeline lineage", "validated columns",
-               "frozen table", "validated columns")
+  example = c("sGSL stomach", "Seal scat DNA", "Raptor pellet"),
+  unit = c("stomach", "scat", "pellet"),
+  quantity = c("prey mass + individuals", "reads/RRA", "individuals"),
+  taxonomy = c("frozen WoRMS", "pipeline lineage", "validated columns")
 )
 workflow
-#>        example    unit               quantity          taxonomy
-#> 1 ICES stomach stomach     mass + individuals      frozen WoRMS
-#> 2      DNA ASV  sample              reads/RRA  pipeline lineage
-#> 3       Pellet  pellet            individuals validated columns
-#> 4   Catch haul    haul             catch mass      frozen table
-#> 5 Benthic grab    grab individuals + wet mass validated columns
+#>         example    unit                quantity          taxonomy
+#> 1  sGSL stomach stomach prey mass + individuals      frozen WoRMS
+#> 2 Seal scat DNA    scat               reads/RRA  pipeline lineage
+#> 3 Raptor pellet  pellet             individuals validated columns
 ```
 
 Use

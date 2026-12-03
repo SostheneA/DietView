@@ -186,22 +186,24 @@ levels.
 ## 3. One palette for every panel
 
 Build the colors once, from the tree of all records, so that a taxon has
-the same color in every panel. With several hundred prey taxa,
+the same color in every panel.
 [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)
-would have to reuse its 20 colors many times;
-[`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-gives one hue per phylum and lighter tints to the taxa below it:
+gives each taxon one flat color:
 
 ``` r
 
 tree_all <- dv_tree(prep)
-pal <- dv_palette_tree(tree_all)
+pal <- dv_palette(tree_all$label)
 length(pal)
-#> [1] 739
+#> [1] 418
 ```
 
-The palette is keyed by node, so it works for any tree built from a
-subset of these records.
+The palette is keyed by taxon name, so it works for any tree built from
+a subset of these records. With several hundred taxa its 20 colors are
+reused, so check the hover label before reading a color as a taxon;
+[`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
+is the alternative that gives one hue per phylum and lighter tints below
+it.
 
 ## 4. Cod in 2004-2006 and in 2018-2019
 

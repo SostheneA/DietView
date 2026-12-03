@@ -336,7 +336,7 @@ guarantee for every displayed subgroup.
 
 tree_agg <- dv_build_tree(agg$data[agg$data$predator_common == "Atlantic cod", ],
                           agg$ranks, weight_col = spec$weight)
-dv_sunburst(tree_agg, mode = "occurrence", colors = dv_palette_tree(tree_agg),
+dv_sunburst(tree_agg, mode = "occurrence", colors = dv_palette(tree_agg$label),
             title = "Atlantic cod, prey aggregated to 20 stomachs",
             subtitle = "share of prey records")
 ```

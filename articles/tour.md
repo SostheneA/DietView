@@ -37,7 +37,8 @@ print, inspect and save.
 | Count | [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md), [`dv_tree()`](https://sosthenea.github.io/DietView/reference/dv_tree.md) | `dietview_tree`: one row per node, with records, weight and shares |
 | Read | [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.md) | the rows of one ring |
 | Draw | [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md) | a plotly figure |
-| Share | [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md), [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md), [`dv_deploy()`](https://sosthenea.github.io/DietView/reference/dv_deploy.md) | an HTML file, a Shiny app, a deployed file |
+| Relate | [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md), [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md), [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md), [`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md) | who eats whom, diet overlap, diet by size, %IRI and %PSIRI |
+| Share | [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md), [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md), [`dv_script()`](https://sosthenea.github.io/DietView/reference/dv_script.md) | an HTML file, a Shiny app, an R script |
 
 Two helpers
 ([`dv_add_period()`](https://sosthenea.github.io/DietView/reference/dv_add_period.md),
@@ -549,16 +550,16 @@ gap. Use color, not position, to find a taxon across panels.
 Across panels, a taxon is recognized by its color, and unidentified
 records need to look different from everything else.
 
-[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)
-gives each label a color from a 20-color palette and makes `"NA"` white.
-The pooled survey tree has 546 distinct taxon names, so each color is
-shared by about 27 taxa: check the hover labels before you read a color
-as a taxon.
+[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md),
+the default of every DietView figure, gives each label one flat color
+from a 20-color palette and makes `"NA"` white. The pooled survey tree
+has 546 distinct taxon names, so each color is shared by about 27 taxa:
+check the hover labels before you read a color as a taxon.
 
 [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-is the alternative for a survey of this size. It gives one hue to each
-phylum and lighter tints of that hue to its descendants, so a color at
-least tells you the phylum:
+is the alternative when a color should at least tell the phylum. It
+gives one hue to each phylum and lighter tints of that hue to its
+descendants, so a color at least tells you the phylum:
 
 ``` r
 
@@ -725,7 +726,7 @@ the license and the photo’s page. Photos are embedded in the HTML file,
 so the dashboard keeps working when `image_dir` is deleted. The article
 on species cards covers image licenses.
 
-## `dv_build_html()`, `run_dietview()`, `dv_deploy()`: sharing the result
+## `dv_build_html()`, `run_dietview()`: sharing the result
 
 Many of the people who need a diet description do not use R. A single
 HTML file reaches them without a running R session.

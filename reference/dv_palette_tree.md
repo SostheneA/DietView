@@ -1,6 +1,8 @@
 # Colors that follow the taxonomic hierarchy
 
-One hue per node at `base_rank` (for example one per phylum), lighter
+An alternative to the default
+[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md):
+one hue per node at `base_rank` (for example one per phylum), lighter
 tints of that hue for its descendants, unidentified nodes white. Colors
 are keyed by node `id`, so a taxon keeps its color in every panel built
 from trees of the same ranks; pass the result as `colors` to

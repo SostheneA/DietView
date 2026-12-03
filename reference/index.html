@@ -30,8 +30,6 @@
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-survey-catch.html">Fishery catch composition: simulated</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-benthic-community.html">Benthic community composition: simulated</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
     <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
@@ -39,7 +37,8 @@
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: DNA metabarcoding, scats and other compositional data</a></li>
+    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
     <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
@@ -171,7 +170,7 @@
       </dl></div><div class="section level2">
       <h2 id="-b-bring-other-data-shapes">1b · Bring other data shapes<a class="anchor" aria-label="anchor" href="#-b-bring-other-data-shapes"></a></h2>
 
-      <div class="section-desc"><p>Reshape wide sample-by-taxon tables (ASV/OTU tables, catch compositions) into the long format, and split pipeline lineage strings into rank columns.</p></div>
+      <div class="section-desc"><p>Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains) into the long format, and split pipeline lineage strings into rank columns.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -298,7 +297,7 @@
       </dl></div><div class="section level2">
       <h2 id="-draw-figures">5 · Draw figures<a class="anchor" aria-label="anchor" href="#-draw-figures"></a></h2>
 
-      <div class="section-desc"><p>Render the multi-rank sunburst and its color dictionaries.</p></div>
+      <div class="section-desc"><p>Render the multi-rank sunburst. One flat color per taxon by default (dv_palette()); dv_palette_tree() shades each phylum instead.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -365,10 +364,47 @@
         </dt>
         <dd>Resolve an identification photo and description for a predator</dd>
       </dl></div><div class="section level2">
+      <h2 id="-b-predator-prey-relationships">7b · Predator-prey relationships<a class="anchor" aria-label="anchor" href="#-b-predator-prey-relationships"></a></h2>
+
+      <div class="section-desc"><p>Who eats whom, how much two diets overlap, how a diet changes as the predator grows, and the composite indices (%IRI, %PSIRI) of the diet literature.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_foodweb.html">dv_foodweb()</a></code>
+
+        </dt>
+        <dd>Predator x prey food web at one taxonomic rank</dd>
+
+        <dt>
+
+          <code><a href="dv_overlap.html">dv_overlap()</a></code>
+
+        </dt>
+        <dd>Diet overlap between predators, or between strata of one predator</dd>
+
+        <dt>
+
+          <code><a href="dv_size_diet.html">dv_size_diet()</a></code>
+
+        </dt>
+        <dd>Diet by predator size class</dd>
+
+        <dt>
+
+          <code><a href="dv_iri.html">dv_iri()</a></code>
+
+        </dt>
+        <dd>Index of relative importance (%IRI) and prey-specific %PSIRI</dd>
+      </dl></div><div class="section level2">
       <h2 id="-share-a-dashboard-or-explore-interactively"></h2><li>Share a dashboard or explore interactively</li>
 
 
-      <div class="section-desc"><p>A self-contained HTML dashboard, a deploy wrapper, and a Shiny explorer.</p></div>
+      <div class="section-desc"><p>A self-contained HTML dashboard to share, a Shiny explorer to work in, and an R script that reproduces one view.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -381,13 +417,6 @@
 
         </dt>
         <dd>Build a self-contained HTML diet dashboard</dd>
-
-        <dt>
-
-          <code><a href="dv_deploy.html">dv_deploy()</a></code>
-
-        </dt>
-        <dd>Deploy the dashboard as a standalone HTML file</dd>
 
         <dt>
 

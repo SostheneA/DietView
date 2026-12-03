@@ -344,15 +344,15 @@ pal <- dv_palette(prep$data$class)
 length(pal)
 #> [1] 22
 head(pal, 6)
-#> Malacostraca    Teleostei     Bivalvia  Cephalopoda   Polychaeta Phaeophyceae 
-#>    "#1f77b4"    "#aec7e8"    "#ff7f0e"    "#ffbb78"    "#2ca02c"    "#98df8a"
+#>  Asteroidea    Bivalvia Cephalopoda  Clitellata    Copepoda  Echinoidea 
+#>   "#1f77b4"   "#aec7e8"   "#ff7f0e"   "#ffbb78"   "#2ca02c"   "#98df8a"
 ```
 
 Pass the result to `dv_sunburst(colors = pal)`. To give one taxon a
 color of your choice, change that element:
 `pal[["Malacostraca"]] <- "#1f77b4"`. The palette has 20 colors and
-reuses them after that. With several hundred taxa, as here,
-`dv_palette_tree(tree)` is the better choice: one hue per phylum, tints
+reuses them after that. With several hundred taxa,
+`dv_palette_tree(tree)` is an alternative: one hue per phylum, tints
 below it.
 
 ## 6. Periods and length classes

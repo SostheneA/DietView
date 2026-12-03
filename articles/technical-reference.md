@@ -74,8 +74,8 @@ the tree is unchanged; only the labels of the weight views differ, so no
 figure can call reads “weight”.
 
 **Say what the unit is.** `dv_spec(unit_label =)` names the sampling
-unit (“scat”, “sample”, “haul”); messages, printouts, the dashboard and
-the Shiny app use it. Argument and column names (`stomachs =`,
+unit (“scat”, “pellet”, “sample”); messages, printouts, the dashboard
+and the Shiny app use it. Argument and column names (`stomachs =`,
 `min_stomachs`, `n_stomachs`) stay the same, so code written for
 stomachs runs unchanged on scats.
 
@@ -113,7 +113,7 @@ can be frozen into a lineage table for a fully offline run.
             +-------------------+--------------------+
             v                   v                    v
       dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
-      dv_build_html()/dv_deploy()/run_dietview()
+      dv_build_html() / run_dietview() / dv_script()
 
 A typical analysis begins by reshaping data, where necessary, with
 [`dv_from_wide()`](https://sosthenea.github.io/DietView/reference/dv_from_wide.md)
@@ -220,7 +220,24 @@ brief:
   render the multi-rank sunburst; fixed orientation, currency-dependent
   sizing and hover.
 - **[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)**:
-  stable label → colour dictionary; NA forced white.
+  the default colours: one flat d3 colour per taxon label, assigned in
+  sorted order so it is stable; NA forced white, lineage gaps light
+  grey.
+  **[`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)**:
+  the alternative, one hue per phylum with tints.
+- **[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)**:
+  predator (x covariate) x prey at one rank, with %FO over the group’s
+  stomachs and the shares of records, individuals and weight; long table
+  or matrix.
+  **[`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)**:
+  Schoener or Pianka overlap between the rows of that table (predators,
+  or strata of one predator), unidentified material left out by default.
+  **[`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)**:
+  the same table by size class, ordered by the numbers in the labels,
+  drawn as stacked bars.
+  **[`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md)**:
+  %IRI and the prey-specific %PSIRI, from stomach-level shares of
+  numbers and weight.
 - **[`dv_resolution()`](https://sosthenea.github.io/DietView/reference/dv_resolution.md)**:
   finest-resolved-rank shares of records and weight (via a `max.col`
   trick), overall or by any grouping columns; needs no digestion column.
@@ -229,9 +246,7 @@ brief:
 - **[`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)**:
   resolve an ID photo + description as a base64 data URI; graceful
   offline fallback.
-- **[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
-  /
-  [`dv_deploy()`](https://sosthenea.github.io/DietView/reference/dv_deploy.md)**:
+- **[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)**:
   assemble and render the self-contained dashboard (searchable cards +
   per-predator tabs, up to three bands).
 - **[`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md)**:

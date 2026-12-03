@@ -52,8 +52,6 @@
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-survey-catch.html">Fishery catch composition: simulated</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-benthic-community.html">Benthic community composition: simulated</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
     <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
@@ -61,7 +59,8 @@
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: DNA metabarcoding, scats and other compositional data</a></li>
+    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
     <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
@@ -335,17 +334,17 @@ photos may be reused. Check the credit line on each card before you
 share the file. The article on species cards gives the details.</p>
 </div>
 <div class="section level2">
-<h2 id="deploying-to-a-folder">Deploying to a folder<a class="anchor" aria-label="anchor" href="#deploying-to-a-folder"></a>
+<h2 id="writing-to-a-folder">Writing to a folder<a class="anchor" aria-label="anchor" href="#writing-to-a-folder"></a>
 </h2>
-<p><code><a href="../reference/dv_deploy.html">dv_deploy()</a></code> calls <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> and
-writes the file into a folder of your choice, for example one served by
-your web platform. It returns the path.</p>
+<p>To publish the dashboard, give <code>output</code> a path in the
+folder your web platform serves. <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> returns
+that path.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_deploy.html">dv_deploy</a></span><span class="op">(</span><span class="va">prep</span>, file <span class="op">=</span> <span class="st">"dietview_dashboard.html"</span>,</span>
-<span>          dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span><span class="op">)</span>,</span>
-<span>          strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
-<span>          cross  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"length_class"</span>, <span class="st">"period"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>          length_col <span class="op">=</span> <span class="st">"length_cm"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span><span class="op">)</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span>, <span class="st">"dietview_dashboard.html"</span><span class="op">)</span>,</span>
+<span>              strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
+<span>              cross  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"length_class"</span>, <span class="st">"period"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>              length_col <span class="op">=</span> <span class="st">"length_cm"</span><span class="op">)</span></span></code></pre></div>
 <p>The dashboard is a snapshot. It holds the data as they were when you
 built it, opens in any browser and needs neither R nor an internet
 connection. Say on the page, or next to it, where the data come from:

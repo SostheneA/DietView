@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Beyond stomachs: DNA metabarcoding, scats and other compositional data • DietView</title>
+<title>Beyond stomachs: diets from scat DNA and prey remains • DietView</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -17,7 +17,7 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Beyond stomachs: DNA metabarcoding, scats and other compositional data">
+<meta property="og:title" content="Beyond stomachs: diets from scat DNA and prey remains">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -52,8 +52,6 @@
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-survey-catch.html">Fishery catch composition: simulated</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-benthic-community.html">Benthic community composition: simulated</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
     <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
@@ -61,7 +59,8 @@
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: DNA metabarcoding, scats and other compositional data</a></li>
+    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
     <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
@@ -92,7 +91,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Beyond stomachs: DNA metabarcoding, scats and other compositional data</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Beyond stomachs: diets from scat DNA and prey remains</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/SostheneA/DietView/blob/main/vignettes/articles/other-data.Rmd" class="external-link"><code>vignettes/articles/other-data.Rmd</code></a></small>
@@ -101,13 +100,14 @@
 
     
     
-<p>The DietView input format is useful beyond dissected stomachs. DNA
-metabarcoding, morphological remains, survey catches and benthic grabs
-can all be organised as taxonomic observations within sampling units.
-The ecological interpretation changes with the method: a DNA detection,
-a recovered bone and a recorded catch mass describe different
-quantities. This article explains how to represent each type of
-observation:</p>
+<p>A predator’s diet is not only read from dissected stomachs. Prey DNA
+in scats, and hard remains (otoliths, bones, beaks, exoskeleton
+fragments) in scats, pellets or regurgitates, describe the same
+predator-prey links, with other biases. DietView organises all of them
+as prey taxa recorded within the sampling unit of one predator. The
+ecological interpretation changes with the method: a DNA detection and a
+recovered otolith describe different quantities. This article explains
+how to represent each type of diet evidence:</p>
 <ul>
 <li>
 <code>dv_spec(weight_type = , unit_label = )</code> says what the
@@ -132,9 +132,7 @@ review log as WoRMS.</li>
 the <a href="case-study-dna-seals.html">real harbour-seal DNA case</a>,
 the <a href="case-study-asv-pipeline.html">simulated raw ASV
 workflow</a>, the <a href="case-study-morphological-remains.html">simulated
-morphological-remains case</a>, the <a href="case-study-survey-catch.html">simulated catch survey</a>, the <a href="case-study-benthic-community.html">simulated benthic survey</a>,
-and the <a href="reporting-by-data-type.html">metrics and reporting
-guide</a>.</p>
+morphological-remains case</a>, and the <a href="reporting-by-data-type.html">metrics and reporting guide</a>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/SostheneA/DietView" class="external-link">DietView</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
@@ -398,27 +396,26 @@ groups (ray-finned fishes sit directly under Chordata); the default
 unidentified.</p>
 </div>
 <div class="section level2">
-<h2 id="other-compositional-data">4. Other compositional data<a class="anchor" aria-label="anchor" href="#other-compositional-data"></a>
+<h2 id="scats-or-pellets-in-rows-prey-in-columns">4. Scats or pellets in rows, prey in columns<a class="anchor" aria-label="anchor" href="#scats-or-pellets-in-rows-prey-in-columns"></a>
 </h2>
-<p>Catch composition, plankton or benthos tables often come with samples
-in rows and taxa in columns. <code>taxa_in = "columns"</code> reads that
-layout:</p>
+<p>Counts of hard remains are often kept with one scat or pellet per row
+and one prey taxon per column. <code>taxa_in = "columns"</code> reads
+that layout:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">haul</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>haul <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"H1"</span>, <span class="st">"H2"</span><span class="op">)</span>, stratum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"401"</span>, <span class="st">"402"</span><span class="op">)</span>,</span>
-<span>                   `Gadus morhua` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12.4</span>, <span class="fl">0</span><span class="op">)</span>, `Clupea harengus` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30.1</span>, <span class="fl">55.0</span><span class="op">)</span>,</span>
-<span>                   check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">catch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_from_wide.html">dv_from_wide</a></span><span class="op">(</span><span class="va">haul</span>, taxa_in <span class="op">=</span> <span class="st">"columns"</span>, id_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"haul"</span>, <span class="st">"stratum"</span><span class="op">)</span>,</span>
-<span>                      sample_col <span class="op">=</span> <span class="st">"haul"</span>, value_col <span class="op">=</span> <span class="st">"kg"</span><span class="op">)</span></span>
-<span><span class="va">catch</span></span>
-<span><span class="co">#&gt;   haul stratum       prey_name   kg</span></span>
-<span><span class="co">#&gt; 1   H1     401    Gadus morhua 12.4</span></span>
-<span><span class="co">#&gt; 2   H1     401 Clupea harengus 30.1</span></span>
-<span><span class="co">#&gt; 3   H2     402 Clupea harengus 55.0</span></span></code></pre></div>
-<p>Then declare the haul as the sampling unit
-(<code>unit_label = "haul"</code>), the stratum as a covariate (with a
-constant predator column, e.g. the survey), and the weight in kg as a
-mass. Everything downstream (sunbursts, covariate strata, the dashboard)
-works unchanged.</p>
+<code class="sourceCode R"><span><span class="va">scats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>scat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"S1"</span>, <span class="st">"S2"</span><span class="op">)</span>, site <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"north"</span>, <span class="st">"south"</span><span class="op">)</span>,</span>
+<span>                    `Gadus morhua` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span>, `Clupea harengus` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">12</span><span class="op">)</span>,</span>
+<span>                    check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">remains</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_from_wide.html">dv_from_wide</a></span><span class="op">(</span><span class="va">scats</span>, taxa_in <span class="op">=</span> <span class="st">"columns"</span>, id_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scat"</span>, <span class="st">"site"</span><span class="op">)</span>,</span>
+<span>                        sample_col <span class="op">=</span> <span class="st">"scat"</span>, value_col <span class="op">=</span> <span class="st">"otoliths"</span><span class="op">)</span></span>
+<span><span class="va">remains</span></span>
+<span><span class="co">#&gt;   scat  site       prey_name otoliths</span></span>
+<span><span class="co">#&gt; 1   S1 north    Gadus morhua        3</span></span>
+<span><span class="co">#&gt; 2   S1 north Clupea harengus        5</span></span>
+<span><span class="co">#&gt; 3   S2 south Clupea harengus       12</span></span></code></pre></div>
+<p>Then declare the scat as the sampling unit
+(<code>unit_label = "scat"</code>), the site as a covariate, and the
+otolith counts as the <code>count</code> column. Everything downstream
+(sunbursts, covariate strata, the dashboard) works unchanged.</p>
 </div>
 <div class="section level2">
 <h2 id="what-does-not-fit">5. What does not fit<a class="anchor" aria-label="anchor" href="#what-does-not-fit"></a>

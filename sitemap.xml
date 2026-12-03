@@ -4,11 +4,9 @@
 <url><loc>https://sosthenea.github.io/DietView/LICENSE.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/cadi-explorer.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.html</loc></url>
-<url><loc>https://sosthenea.github.io/DietView/articles/case-study-benthic-community.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/case-study-dna-seals.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/case-study-ices.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/case-study-morphological-remains.html</loc></url>
-<url><loc>https://sosthenea.github.io/DietView/articles/case-study-survey-catch.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/covariates.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/dashboard.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/data-model.html</loc></url>
@@ -19,6 +17,7 @@
 <url><loc>https://sosthenea.github.io/DietView/articles/index.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/known-diet.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/other-data.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/articles/predator-prey.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/reporting-by-data-type.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/shiny-app.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/articles/species-cards.html</loc></url>
@@ -37,12 +36,14 @@
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_build_html.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_build_tree.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_cache_clear.html</loc></url>
-<url><loc>https://sosthenea.github.io/DietView/reference/dv_deploy.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_fo_table.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/reference/dv_foodweb.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_from_wide.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/reference/dv_iri.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_lineage_check.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_matrix.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/reference/dv_overlap.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_palette.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_palette_tree.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_parse_lineage.html</loc></url>
@@ -52,6 +53,7 @@
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_resolution.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_script.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_size_bins.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/reference/dv_size_diet.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_spec.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_species_card_assets.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/reference/dv_summary.html</loc></url>

@@ -1,12 +1,13 @@
-# Beyond stomachs: DNA metabarcoding, scats and other compositional data
+# Beyond stomachs: diets from scat DNA and prey remains
 
-The DietView input format is useful beyond dissected stomachs. DNA
-metabarcoding, morphological remains, survey catches and benthic grabs
-can all be organised as taxonomic observations within sampling units.
-The ecological interpretation changes with the method: a DNA detection,
-a recovered bone and a recorded catch mass describe different
-quantities. This article explains how to represent each type of
-observation:
+A predator’s diet is not only read from dissected stomachs. Prey DNA in
+scats, and hard remains (otoliths, bones, beaks, exoskeleton fragments)
+in scats, pellets or regurgitates, describe the same predator-prey
+links, with other biases. DietView organises all of them as prey taxa
+recorded within the sampling unit of one predator. The ecological
+interpretation changes with the method: a DNA detection and a recovered
+otolith describe different quantities. This article explains how to
+represent each type of diet evidence:
 
 - `dv_spec(weight_type = , unit_label = )` says what the quantity is
   (prey mass, sequence reads, or relative read abundance) and what one
@@ -30,10 +31,6 @@ the [simulated raw ASV
 workflow](https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.md),
 the [simulated morphological-remains
 case](https://sosthenea.github.io/DietView/articles/case-study-morphological-remains.md),
-the [simulated catch
-survey](https://sosthenea.github.io/DietView/articles/case-study-survey-catch.md),
-the [simulated benthic
-survey](https://sosthenea.github.io/DietView/articles/case-study-benthic-community.md),
 and the [metrics and reporting
 guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.md).
 
@@ -300,29 +297,29 @@ under Chordata); the default `gaps = "label"` fills that rank as
 `"Chordata (no class)"` rather than counting the records as
 unidentified.
 
-## 4. Other compositional data
+## 4. Scats or pellets in rows, prey in columns
 
-Catch composition, plankton or benthos tables often come with samples in
-rows and taxa in columns. `taxa_in = "columns"` reads that layout:
+Counts of hard remains are often kept with one scat or pellet per row
+and one prey taxon per column. `taxa_in = "columns"` reads that layout:
 
 ``` r
 
-haul <- data.frame(haul = c("H1", "H2"), stratum = c("401", "402"),
-                   `Gadus morhua` = c(12.4, 0), `Clupea harengus` = c(30.1, 55.0),
-                   check.names = FALSE)
-catch <- dv_from_wide(haul, taxa_in = "columns", id_cols = c("haul", "stratum"),
-                      sample_col = "haul", value_col = "kg")
-catch
-#>   haul stratum       prey_name   kg
-#> 1   H1     401    Gadus morhua 12.4
-#> 2   H1     401 Clupea harengus 30.1
-#> 3   H2     402 Clupea harengus 55.0
+scats <- data.frame(scat = c("S1", "S2"), site = c("north", "south"),
+                    `Gadus morhua` = c(3, 0), `Clupea harengus` = c(5, 12),
+                    check.names = FALSE)
+remains <- dv_from_wide(scats, taxa_in = "columns", id_cols = c("scat", "site"),
+                        sample_col = "scat", value_col = "otoliths")
+remains
+#>   scat  site       prey_name otoliths
+#> 1   S1 north    Gadus morhua        3
+#> 2   S1 north Clupea harengus        5
+#> 3   S2 south Clupea harengus       12
 ```
 
-Then declare the haul as the sampling unit (`unit_label = "haul"`), the
-stratum as a covariate (with a constant predator column, e.g. the
-survey), and the weight in kg as a mass. Everything downstream
-(sunbursts, covariate strata, the dashboard) works unchanged.
+Then declare the scat as the sampling unit (`unit_label = "scat"`), the
+site as a covariate, and the otolith counts as the `count` column.
+Everything downstream (sunbursts, covariate strata, the dashboard) works
+unchanged.
 
 ## 5. What does not fit
 

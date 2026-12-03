@@ -62,10 +62,10 @@ dv_sunburst(
   or by taxon label (as from
   [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md));
   ids are looked up first. Default:
-  [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-  of the tree drawn, one hue per phylum with lighter tints below it. To
-  keep colors identical across panels, build one palette from the pooled
-  tree and pass it to each.
+  [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)
+  of the labels of the tree drawn, one flat color per taxon. To keep
+  colors identical across panels, build one palette from the pooled tree
+  and pass it to each.
 
 - rotation:
 

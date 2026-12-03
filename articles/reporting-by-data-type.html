@@ -52,8 +52,6 @@
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-survey-catch.html">Fishery catch composition: simulated</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-benthic-community.html">Benthic community composition: simulated</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
     <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
@@ -61,7 +59,8 @@
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: DNA metabarcoding, scats and other compositional data</a></li>
+    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
     <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
@@ -105,12 +104,13 @@
 <h2 id="start-with-the-observation-not-the-plotting-function">Start with the <em>observation</em>, not the plotting function<a class="anchor" aria-label="anchor" href="#start-with-the-observation-not-the-plotting-function"></a>
 </h2>
 <p>Choosing the appropriate DietView workflow begins with the
-observation. A stomach record, a DNA detection and a survey catch have
-different meanings, even when they can be organised in the same
-taxonomic table. Define the sampling unit, measured quantity, treatment
-of missing observations and scientific question before choosing a
-summary or figure. Descriptive composition alone does not estimate
-consumed biomass or a population total.</p>
+observation. A stomach record, a DNA detection in a scat and an otolith
+in a pellet all describe what a predator ate, but they measure different
+things, even when they can be organised in the same taxonomic table.
+Define the sampling unit, measured quantity, treatment of missing
+observations and scientific question before choosing a summary or
+figure. Descriptive composition alone does not estimate consumed biomass
+or a population total.</p>
 <p>The case studies below show these decisions in practice, from sample
 inventories and taxonomic assignments to measures, figures, exports and
 reporting limitations.</p>
@@ -156,19 +156,6 @@ remains</a></td>
 <td>Recovered prey records, defensibly estimated individuals and sample
 detection; fully simulated</td>
 </tr>
-<tr class="odd">
-<td>Survey catches/landings composition</td>
-<td><a href="case-study-survey-catch.html">Fishery survey catch</a></td>
-<td>Recorded catch mass and presence per haul; fully simulated,
-<strong>not</strong> predator diet</td>
-</tr>
-<tr class="even">
-<td>Benthos/plankton/community grabs</td>
-<td><a href="case-study-benthic-community.html">Benthic
-community</a></td>
-<td>Observed taxonomic abundance, measured mass and sample occurrence;
-fully simulated, <strong>not</strong> predator diet</td>
-</tr>
 </tbody>
 </table>
 <p>For the foundations see <a href="getting-started.html">Getting
@@ -202,8 +189,7 @@ see <a href="other-data.html">Beyond stomachs</a>.</p>
 <td>What proportion of units detect this taxon?</td>
 <td><code>dv_fo_table(prep, rank, denominator = "nonempty" or "examined")$pct_fo</code></td>
 <td>Unique units; include empty units only with an inventory</td>
-<td>In DNA, detection ≠ feeding probability; in catches it means
-presence by haul</td>
+<td>In DNA, detection ≠ feeding probability</td>
 </tr>
 <tr class="odd">
 <td>What share of estimated <strong>individuals</strong>?</td>
@@ -222,8 +208,7 @@ individuals</td>
 <code>pct_w</code> with <code>weight_type = "mass"</code>
 </td>
 <td>Sum of the specified grams or kg</td>
-<td>Recovered mass ≠ consumed biomass; survey catches require effort
-design</td>
+<td>Recovered mass ≠ consumed biomass</td>
 </tr>
 <tr class="odd">
 <td>What share of pooled sequence reads?</td>
@@ -257,12 +242,12 @@ estimate; separate failed assays</td>
 </tbody>
 </table>
 <p><strong>Terminology.</strong> Some function argument and
-return-column names still say <code>stomach</code> or <code>prey</code>
-for historical reasons. In a scat, grab or haul workflow they mean the
-<strong>declared sampling unit</strong> and <strong>taxonomic
-category</strong>. Set <code>unit_label</code> to display the correct
-noun, and label scientific tables with the actual study unit. Do not
-rename a survey catch as a feeding interaction.</p>
+return-column names still say <code>stomach</code> even when the unit is
+a scat, a pellet or a regurgitate: there it means the <strong>declared
+sampling unit</strong> of one predator. Set <code>unit_label</code> to
+display the correct noun, and label scientific tables with the actual
+unit. DietView describes predator-prey links: every record must be a
+prey taxon found in the sampling unit of an identified predator.</p>
 </div>
 <div class="section level2">
 <h2 id="interpreting-percentages">Interpreting percentages<a class="anchor" aria-label="anchor" href="#interpreting-percentages"></a>
@@ -296,13 +281,13 @@ handling, declared currency and %FO denominator, sample size by group,
 package version, R session information and reproducible code. For DNA
 work add library preparation, marker, primers, pipeline, controls, read
 filtering, batch and detection thresholds. For morphological remains add
-the basis for counts, preservation and digestion bias. For grabs and
-catches add area/effort, gear/catchability and survey design.</p>
+the basis for counts, preservation and digestion bias.</p>
 <p>Present uncertainty appropriate to the <strong>independent sampling
-unit</strong>: a stomach, predator, scat, haul or grab may be correlated
-within sampling clusters. A sunburst is a <strong>descriptive</strong>
-visualization and does not provide confidence intervals, hypothesis
-tests, causal inference or a study design.</p>
+unit</strong>: a stomach or scat may be correlated with others from the
+same predator, haul or site. A sunburst is a
+<strong>descriptive</strong> visualization and does not provide
+confidence intervals, hypothesis tests, causal inference or a study
+design.</p>
 </div>
 <div class="section level2">
 <h2 id="a-small-self-contained-selection-example">A small self-contained selection example<a class="anchor" aria-label="anchor" href="#a-small-self-contained-selection-example"></a>
@@ -310,20 +295,16 @@ tests, causal inference or a study design.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/SostheneA/DietView" class="external-link">DietView</a></span><span class="op">)</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  example <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ICES stomach"</span>, <span class="st">"DNA ASV"</span>, <span class="st">"Pellet"</span>, <span class="st">"Catch haul"</span>, <span class="st">"Benthic grab"</span><span class="op">)</span>,</span>
-<span>  unit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stomach"</span>, <span class="st">"sample"</span>, <span class="st">"pellet"</span>, <span class="st">"haul"</span>, <span class="st">"grab"</span><span class="op">)</span>,</span>
-<span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mass + individuals"</span>, <span class="st">"reads/RRA"</span>, <span class="st">"individuals"</span>,</span>
-<span>               <span class="st">"catch mass"</span>, <span class="st">"individuals + wet mass"</span><span class="op">)</span>,</span>
-<span>  taxonomy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"frozen WoRMS"</span>, <span class="st">"pipeline lineage"</span>, <span class="st">"validated columns"</span>,</span>
-<span>               <span class="st">"frozen table"</span>, <span class="st">"validated columns"</span><span class="op">)</span></span>
+<span>  example <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sGSL stomach"</span>, <span class="st">"Seal scat DNA"</span>, <span class="st">"Raptor pellet"</span><span class="op">)</span>,</span>
+<span>  unit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stomach"</span>, <span class="st">"scat"</span>, <span class="st">"pellet"</span><span class="op">)</span>,</span>
+<span>  quantity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prey mass + individuals"</span>, <span class="st">"reads/RRA"</span>, <span class="st">"individuals"</span><span class="op">)</span>,</span>
+<span>  taxonomy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"frozen WoRMS"</span>, <span class="st">"pipeline lineage"</span>, <span class="st">"validated columns"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">workflow</span></span>
-<span><span class="co">#&gt;        example    unit               quantity          taxonomy</span></span>
-<span><span class="co">#&gt; 1 ICES stomach stomach     mass + individuals      frozen WoRMS</span></span>
-<span><span class="co">#&gt; 2      DNA ASV  sample              reads/RRA  pipeline lineage</span></span>
-<span><span class="co">#&gt; 3       Pellet  pellet            individuals validated columns</span></span>
-<span><span class="co">#&gt; 4   Catch haul    haul             catch mass      frozen table</span></span>
-<span><span class="co">#&gt; 5 Benthic grab    grab individuals + wet mass validated columns</span></span></code></pre></div>
+<span><span class="co">#&gt;         example    unit                quantity          taxonomy</span></span>
+<span><span class="co">#&gt; 1  sGSL stomach stomach prey mass + individuals      frozen WoRMS</span></span>
+<span><span class="co">#&gt; 2 Seal scat DNA    scat               reads/RRA  pipeline lineage</span></span>
+<span><span class="co">#&gt; 3 Raptor pellet  pellet             individuals validated columns</span></span></code></pre></div>
 <p>Use <code><a href="../reference/dv_spec.html">dv_spec()</a></code> to state those mappings in code, then
 <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> to check them. If the data have no defensible
 taxonomic assignments (e.g., an isotope mixing-model posterior over
