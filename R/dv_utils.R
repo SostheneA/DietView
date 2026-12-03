@@ -87,10 +87,14 @@
 
 #' Build a color dictionary for taxon labels
 #'
-#' Every distinct taxon label gets a color, and the same label gets the same
-#' color in every panel built from one dictionary. The palette cycles after 20
-#' colors, so in a large survey several taxa share a color; see
-#' [dv_palette_tree()] for colors that follow the hierarchy. The unidentified
+#' Every distinct taxon label gets one flat color from the d3 category-20 set,
+#' at every rank, with no shading by lineage: this is DietView's default (used
+#' by [dv_sunburst()], [dv_build_html()], [run_dietview()] and [dv_script()]).
+#' Labels are sorted before colors are assigned, so a label gets the same color
+#' whatever the order of `labels`; build the dictionary from the pooled tree to
+#' give a taxon the same color in every panel. The palette cycles after 20
+#' colors, so in a large survey several taxa share a color; [dv_palette_tree()]
+#' is the alternative that follows the hierarchy. The unidentified
 #' (`"NA"`) category is always white; the sunburst draws a gray outline around
 #' every wedge so white wedges stay visible. Lineage gaps (labels such as
 #' `"Polychaeta (no order)"`, see the `gaps` argument of [dv_prepare()]) are
@@ -103,7 +107,7 @@
 #' dv_palette(c("Teleostei", "Malacostraca", "Polychaeta", "NA"))
 #' @export
 dv_palette <- function(labels, palette = .DV_D3) {
-  labels <- unique(as.character(labels))
+  labels <- sort(unique(as.character(labels)))
   gap    <- labels[.dv_is_gap(labels)]
   normal <- labels[labels != "NA" & !is.na(labels) & !.dv_is_gap(labels)]
   cols <- stats::setNames(rep(palette, length.out = length(normal)), normal)
@@ -114,7 +118,7 @@ dv_palette <- function(labels, palette = .DV_D3) {
 
 #' Colors that follow the taxonomic hierarchy
 #'
-#' One hue per node at `base_rank` (for example one per phylum), lighter tints
+#' An alternative to the default [dv_palette()]: one hue per node at `base_rank` (for example one per phylum), lighter tints
 #' of that hue for its descendants, unidentified nodes white. Colors are keyed
 #' by node `id`, so a taxon keeps its color in every panel built from trees of
 #' the same ranks; pass the result as `colors` to [dv_sunburst()]. Nodes above

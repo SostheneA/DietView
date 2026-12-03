@@ -39,7 +39,7 @@
 #'   With reads, `stomach` is still the sampling unit (a stomach, a scat, a
 #'   pellet, a sample); `count` and `digestion` are usually absent.
 #' @param unit_label What one `stomach` is, for messages, the dashboard and
-#'   the Shiny app: `"stomach"` (default), `"scat"`, `"sample"`, `"haul"`...
+#'   the Shiny app: `"stomach"` (default), `"scat"`, `"pellet"`, `"sample"`...
 #'   Give one word, or `c(singular, plural)` when the plural is not formed
 #'   with an "s". Argument and column names (`stomachs =`, `min_stomachs`,
 #'   `n_stomachs`) do not change.

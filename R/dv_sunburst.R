@@ -38,9 +38,9 @@
 #'   if `x` is raw (a tree carries its own `weight_type`).
 #' @param colors Optional named color vector, keyed by node `id` (as from
 #'   [dv_palette_tree()]) or by taxon label (as from [dv_palette()]); ids are
-#'   looked up first. Default: [dv_palette_tree()] of the tree drawn, one hue
-#'   per phylum with lighter tints below it. To keep colors identical across
-#'   panels, build one palette from the pooled tree and pass it to each.
+#'   looked up first. Default: [dv_palette()] of the labels of the tree drawn,
+#'   one flat color per taxon. To keep colors identical across panels, build
+#'   one palette from the pooled tree and pass it to each.
 #' @param rotation Start angle in degrees (default 90 = top).
 #' @param title,subtitle Figure titles.
 #' @return A plotly sunburst.
@@ -119,7 +119,7 @@ dv_sunburst <- function(x,
 
 # ---- internal: color, size, and hover fields for one tree ----------------
 .dv_sb_prep <- function(tree, mode, colors = NULL) {
-  if (is.null(colors)) colors <- dv_palette_tree(tree)
+  if (is.null(colors)) colors <- dv_palette(tree$label)
   # colors keyed by node id (dv_palette_tree()) win over colors keyed by label
   col <- unname(colors[tree$id]); miss <- is.na(col)
   col[miss] <- unname(colors[tree$label[miss]]); col[is.na(col)] <- "#CCCCCC"

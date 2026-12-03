@@ -67,9 +67,9 @@ Same argument in \code{\link[=run_dietview]{run_dietview()}} and \code{\link[=dv
 
 \item{colors}{Optional named vector of colors, keyed by node id (as from
 \code{\link[=dv_palette_tree]{dv_palette_tree()}}) or by taxon label (as from \code{\link[=dv_palette]{dv_palette()}}); ids are
-looked up first, as in \code{\link[=dv_sunburst]{dv_sunburst()}}. Default: \code{\link[=dv_palette_tree]{dv_palette_tree()}} of the
-pooled tree. For one flat color per taxon, pass
-\code{dv_palette(sort(unique(dv_tree(prep)$label)))}.}
+looked up first, as in \code{\link[=dv_sunburst]{dv_sunburst()}}. Default: \code{\link[=dv_palette]{dv_palette()}} of the
+labels of the pooled tree, one flat color per taxon. For one hue per phylum
+with lighter tints below it, pass \code{dv_palette_tree(dv_tree(prep))}.}
 
 \item{title}{Dashboard title.}
 
@@ -98,11 +98,11 @@ in \code{\link[=run_dietview]{run_dietview()}}.
 The file stays small and opens fast: plotly.js is included once, the data of
 every sunburst (node ids, labels, parents, values and colors) is stored once
 as JSON, and the sunbursts of a tab are drawn the first time the tab is
-opened. The file works offline. By default, colors come from
-\code{\link[=dv_palette_tree]{dv_palette_tree()}} built on the pooled tree of the whole dataset, so a taxon
-has the same color in every panel; \code{colors} takes any other palette, such as
-one flat color per taxon from \code{\link[=dv_palette]{dv_palette()}}. The cards can be opened with the mouse or with the keyboard (Tab,
-then Enter or Space).
+opened. The file works offline. By default, colors come from \code{\link[=dv_palette]{dv_palette()}}
+built on the pooled tree of the whole dataset: one flat color per taxon, the
+same in every panel; \code{colors} takes any other palette, such as the shading
+by lineage of \code{\link[=dv_palette_tree]{dv_palette_tree()}}. The cards can be opened with the mouse or
+with the keyboard (Tab, then Enter or Space).
 
 By default the record band counts prey records, even when the spec declares
 a \code{count} column; set \code{currency = "numbers"} to count individuals (\%N)

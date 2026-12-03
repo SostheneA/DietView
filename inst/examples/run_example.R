@@ -45,10 +45,10 @@ dv_digestion_diagnostic(prep, by = "period")
 
 # 6. Write the standalone dashboard -------------------------------------------
 # tempdir() keeps the demo tidy; use your own folder to keep the file.
-dv_deploy(prep, file = "dietview_dashboard.html", dir = tempdir(),
-          strata = c("period", "size_class", "size_bin"),
-          cross  = list(c("size_bin", "period")),   # length bins x period rows
-          length_col = "somatic_length_cm")
+dv_build_html(prep, output = file.path(tempdir(), "dietview_dashboard.html"),
+              strata = c("period", "size_class", "size_bin"),
+              cross  = list(c("size_bin", "period")),   # length bins x period rows
+              length_col = "somatic_length_cm")
 
 # 7. Interactive app (optional) ----------------------------------------------
 # run_dietview(prep)

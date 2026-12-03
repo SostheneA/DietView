@@ -99,10 +99,10 @@ gap_labels  <- sort(unique(grep("\\(no [a-z_]+\\)$", unlist(d[ranks]), value = T
 ## ---- 4. Colours: one flat colour per taxon, as in the CADI app -------------
 # dv_palette(): the d3 category-20 colours, one per taxon label, at every rank
 # (no shading by lineage); unidentified white, lineage gaps light grey. Built on
-# every label of the explorer, in alphabetical order, so a taxon keeps its
-# colour on every predator page and in the food web.
+# every label of the explorer, so a taxon keeps its colour on every predator
+# page and in the food web.
 pooled <- dv_build_tree(d, ranks, weight_col = spec$weight)
-pal    <- dv_palette(sort(unique(pooled$label)))  # label -> colour
+pal    <- dv_palette(pooled$label)                # label -> colour
 
 ## ---- 5. French names (display only) -------------------------------------------
 # fr_names.csv: Canadian French vernacular names by scientific name, from the

@@ -2,6 +2,30 @@
 
 * Initial CRAN release.
 
+## Focus: predator-prey relationships
+
+* New `dv_foodweb()`: the predator x prey food web at any rank, as a long
+  table or a matrix, with frequency of occurrence and the shares of records,
+  individuals and weight side by side.
+* New `dv_overlap()`: diet overlap between predators, or between strata of
+  one predator (periods, size classes), with Schoener's or Pianka's index;
+  unidentified material is left out by default.
+* New `dv_size_diet()`: diet composition by predator size class, as a table
+  or as stacked bars, one panel per predator.
+* New `dv_iri()`: %IRI (Pinkas et al. 1971) and %PSIRI (Brown et al. 2012).
+* New article "Predator-prey relationships: food web, overlap, size and
+  %IRI".
+* One flat color per taxon is now the default of `dv_sunburst()`,
+  `dv_build_html()`, `run_dietview()` and `dv_script()` (`dv_palette()`,
+  which now sorts the labels so a taxon's color does not depend on their
+  order). `dv_palette_tree()`, the shading by lineage, is the alternative.
+  `dv_build_html()` takes `colors`, as `dv_sunburst()` does.
+* Removed `dv_deploy()`: give `dv_build_html(output = )` a path in the folder
+  you serve.
+* Removed the survey-catch and benthic-community case studies, and the
+  mentions of catch and community data: DietView describes predator diets,
+  from stomachs, scat DNA or prey remains.
+
 ## Example data
 
 * New datasets `sgsl_diet` and `sgsl_lineage`: 42,126 prey records from
@@ -12,10 +36,6 @@
   self-contained diet dashboard", and the articles on covariates, species
   cards, the Shiny app and the guided tour, now use them. The ICES data stay
   for the ICES case study and the articles that need empty stomachs.
-* `dv_build_html()` takes `colors`, a palette keyed by node id or by taxon
-  label as in `dv_sunburst()`; for example
-  `colors = dv_palette(sort(unique(dv_tree(prep)$label)))` gives one flat
-  color per taxon instead of the default shading by lineage.
 * New article "Rebuilding the CADI diet explorer with DietView": five
   commercial fish of the survey, shown as two explorers published with the
   pkgdown site, the dashboard `dv_build_html()` writes in one call and the
@@ -33,8 +53,8 @@
   (QIIME 2, DADA2, SILVA, MIDORI, BOLD, BLAST) into rank columns, so the
   reference taxonomy used for assignment (NCBI, SILVA, BOLD...) can be kept
   with `taxonomy = "columns"`.
-* `dv_from_wide()` reshapes wide sample-by-taxon tables (ASV/OTU tables, catch
-  compositions) into the long format and joins sample metadata.
+* `dv_from_wide()` reshapes wide sample-by-taxon tables (ASV/OTU tables, counts
+  of prey remains) into the long format and joins sample metadata.
 * `dv_spec(weight_type = )`: `"mass"` (default), `"reads"` (pooled read share)
   or `"rra"` (relative read abundance, the mean over samples of per-sample read
   proportions). Labels of the weight views follow.
@@ -42,8 +62,8 @@
   without needing a digestion column (the identification-resolution
   diagnostic for DNA data); `dv_digestion_diagnostic()` now builds on it, and
   the Shiny app shows a "Resolution" tab when there is no digestion column.
-* `dv_spec(unit_label = )`: names the sampling unit ("scat", "sample",
-  "haul"...) in messages, printouts, the dashboard and the Shiny app.
+* `dv_spec(unit_label = )`: names the sampling unit ("scat", "pellet",
+  "sample"...) in messages, printouts, the dashboard and the Shiny app.
   Argument and column names are unchanged.
 * New example data: `salish_seal_dna` and `salish_seal_lineage`, the DNA
   metabarcoding diet of 4,625 Salish Sea harbour seal scats (Thomas et al.
@@ -55,8 +75,7 @@
 * A WoRMS or GBIF cache written by an earlier build, with time stamps in
   another format, no longer stops `dv_taxonomy_worms()`, `dv_taxonomy_gbif()`
   or `dv_prepare()`: such entries are treated as expired and looked up again.
-* New article: "Beyond stomachs: DNA metabarcoding, scats and other
-  compositional data".
+* New article: "Beyond stomachs: diets from scat DNA and prey remains".
 * `dv_prepare()` gains `marine_only`, passed to `dv_taxonomy_worms()`: set it
   to `FALSE` to match freshwater or terrestrial prey names in WoRMS.
 * `dv_digestion_diagnostic(by = )` names the split column after the covariate

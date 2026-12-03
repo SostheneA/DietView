@@ -33,9 +33,9 @@ if \code{x} is raw (a tree carries its own \code{weight_type}).}
 
 \item{colors}{Optional named color vector, keyed by node \code{id} (as from
 \code{\link[=dv_palette_tree]{dv_palette_tree()}}) or by taxon label (as from \code{\link[=dv_palette]{dv_palette()}}); ids are
-looked up first. Default: \code{\link[=dv_palette_tree]{dv_palette_tree()}} of the tree drawn, one hue
-per phylum with lighter tints below it. To keep colors identical across
-panels, build one palette from the pooled tree and pass it to each.}
+looked up first. Default: \code{\link[=dv_palette]{dv_palette()}} of the labels of the tree drawn,
+one flat color per taxon. To keep colors identical across panels, build
+one palette from the pooled tree and pass it to each.}
 
 \item{rotation}{Start angle in degrees (default 90 = top).}
 

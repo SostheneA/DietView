@@ -142,7 +142,6 @@ dv_build_html(
   cross        = list(c("size_bin", "period")),
   bands        = c("count", "occurrence", "weight"),
   length_col   = "length_cm",
-  colors       = dv_palette(sort(unique(dv_tree(prep)$label))),
   photo_source = c("inaturalist", "wikipedia"),
   licenses     = c("cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"),
   self_contained = FALSE
@@ -159,11 +158,9 @@ What the page holds, with no code beyond that call:
   class, length bin, year, area), then length bins crossed with period;
 - the stomach count of every panel, and one colour per taxon on every panel.
 
-Colours: by default `dv_build_html()` shades each phylum's descendants from
-one hue (`dv_palette_tree()`). Both explorers here use the CADI app's colours
-instead, one flat d3 colour per taxon at every rank (`dv_palette()`), passed
-through `colors`; unidentified material stays white and lineage gaps light
-grey.
+Colours: the CADI app's colours, DietView's default: one flat d3 colour per
+taxon at every rank (`dv_palette()`); unidentified material stays white and
+lineage gaps light grey.
 
 The page needs no server: it opens from the disk, works offline, and with the
 default `self_contained = TRUE` it is a single file to email or archive. It is
@@ -233,7 +230,7 @@ level of each covariate. For Atlantic cod, the weight band by period (the same
 panels are in the weight band of the package explorer):
 
 ```{r cod}
-pal <- dv_palette(sort(unique(dv_tree(prep)$label)))   # one color per taxon
+pal <- dv_palette(dv_tree(prep)$label)   # one color per taxon, for every panel
 cod <- prep$data[prep$data$predator_common == "Atlantic cod", ]
 panel <- function(p) {
   x <- cod[cod$period == p, ]

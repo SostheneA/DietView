@@ -120,6 +120,6 @@ s
 
 ## The app or the dashboard?
 
-Use the app to explore on your own machine. Use `dv_build_html()` or
-`dv_deploy()` to write a single HTML file that you can archive, email or put on
+Use the app to explore on your own machine. Use `dv_build_html()` to write a
+single HTML file that you can archive, email or put on
 a web server, and that the reader opens without R.

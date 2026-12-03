@@ -15,11 +15,11 @@
 #' The file stays small and opens fast: plotly.js is included once, the data of
 #' every sunburst (node ids, labels, parents, values and colors) is stored once
 #' as JSON, and the sunbursts of a tab are drawn the first time the tab is
-#' opened. The file works offline. By default, colors come from
-#' [dv_palette_tree()] built on the pooled tree of the whole dataset, so a taxon
-#' has the same color in every panel; `colors` takes any other palette, such as
-#' one flat color per taxon from [dv_palette()]. The cards can be opened with the mouse or with the keyboard (Tab,
-#' then Enter or Space).
+#' opened. The file works offline. By default, colors come from [dv_palette()]
+#' built on the pooled tree of the whole dataset: one flat color per taxon, the
+#' same in every panel; `colors` takes any other palette, such as the shading
+#' by lineage of [dv_palette_tree()]. The cards can be opened with the mouse or
+#' with the keyboard (Tab, then Enter or Space).
 #'
 #' By default the record band counts prey records, even when the spec declares
 #' a `count` column; set `currency = "numbers"` to count individuals (%N)
@@ -61,9 +61,9 @@
 #'   Same argument in [run_dietview()] and [dv_script()].
 #' @param colors Optional named vector of colors, keyed by node id (as from
 #'   [dv_palette_tree()]) or by taxon label (as from [dv_palette()]); ids are
-#'   looked up first, as in [dv_sunburst()]. Default: [dv_palette_tree()] of the
-#'   pooled tree. For one flat color per taxon, pass
-#'   `dv_palette(sort(unique(dv_tree(prep)$label)))`.
+#'   looked up first, as in [dv_sunburst()]. Default: [dv_palette()] of the
+#'   labels of the pooled tree, one flat color per taxon. For one hue per phylum
+#'   with lighter tints below it, pass `dv_palette_tree(dv_tree(prep))`.
 #' @param title Dashboard title.
 #' @param self_contained If `TRUE` (default), plotly.js is embedded and the
 #'   dashboard is one file. If `FALSE`, plotly.js is written once to a `lib`
@@ -128,7 +128,7 @@ dv_build_html <- function(prep, output,
   wl <- .dv_wlabels(wtype)
   pooled <- dv_build_tree(d, ranks = ranks, weight_col = wcol, count_col = ccol,
                           weight_type = wtype)
-  if (is.null(colors)) colors <- dv_palette_tree(pooled)
+  if (is.null(colors)) colors <- dv_palette(pooled$label)
   node_col <- unname(colors[pooled$id]); miss <- is.na(node_col)
   node_col[miss] <- unname(colors[pooled$label[miss]])
   node_col[is.na(node_col)] <- "#CCCCCC"
@@ -340,52 +340,6 @@ dv_build_html <- function(prep, output,
   body <- htmltools::tagList(.dv_home(title, cards, currency, bands, wtype), htmltools::tagList(tabs))
   .dv_write_dashboard(body, data, output, title, self_contained)
   invisible(output)
-}
-
-#' Deploy the dashboard as a standalone HTML file
-#'
-#' Thin wrapper over [dv_build_html()] that writes the self-contained dashboard
-#' into `dir` (e.g. a folder served by your web platform) and returns its path.
-#'
-#' @param prep A `dietview_prep`.
-#' @param file Output file name.
-#' @param dir Destination directory (created if needed). Required, so the
-#'   function never writes to the working directory by default.
-#' @param ... Passed to [dv_build_html()].
-#' @return The output path, invisibly.
-#' @examples
-#' # the standard set-up: public ICES data, non-food items and nematodes dropped
-#' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-#' dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
-#' spec <- dv_spec(
-#'   predator       = "predator_common",
-#'   predator_latin = "predator_latin",
-#'   stomach        = "stomach_id",
-#'   prey_id        = "prey_aphia_id",
-#'   prey_name      = "prey_name",
-#'   weight         = "prey_weight_g",
-#'   count          = "prey_count",
-#'   digestion      = "digestion_label",
-#'   covariates     = c("region", "year", "quarter")
-#' )
-#' # Atlantic cod only, for speed
-#' cod <- dat[dat$predator_common == "Atlantic cod", ]
-#' prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
-#'                        verbose = FALSE)
-#' \donttest{
-#' dv_deploy(prep_cod, file = "cod_dashboard.html", dir = tempdir(),
-#'           strata = character(0))
-#' }
-#' @export
-dv_deploy <- function(prep, file = "dietview_dashboard.html", dir, ...) {
-  if (missing(dir)) stop("Name the destination folder: `dir = \"my_folder\"`.",
-                         call. = FALSE)
-  if (!dir.exists(dir)) dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  path <- file.path(normalizePath(dir, winslash = "/", mustWork = TRUE), file)
-  dv_build_html(prep, output = path, ...)
-  if (file.exists(path)) message("Deployed standalone dashboard: ", path)
-  else warning("Render finished but no file at: ", path, call. = FALSE)
-  invisible(path)
 }
 
 # --- internal UI pieces -------------------------------------------------------

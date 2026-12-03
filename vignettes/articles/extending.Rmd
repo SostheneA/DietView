@@ -282,8 +282,7 @@ head(pal, 6)
 Pass the result to `dv_sunburst(colors = pal)`. To give one taxon a color of
 your choice, change that element: `pal[["Malacostraca"]] <- "#1f77b4"`. The
 palette has 20 colors and reuses them after that. With several hundred taxa,
-as here, `dv_palette_tree(tree)` is the better choice: one hue per phylum,
-tints below it.
+`dv_palette_tree(tree)` is an alternative: one hue per phylum, tints below it.
 
 ## 6. Periods and length classes
 

@@ -1,8 +1,8 @@
 ---
-title: "Beyond stomachs: DNA metabarcoding, scats and other compositional data"
+title: "Beyond stomachs: diets from scat DNA and prey remains"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Beyond stomachs: DNA metabarcoding, scats and other compositional data}
+  %\VignetteIndexEntry{Beyond stomachs: diets from scat DNA and prey remains}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,12 +11,13 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", warning = FALSE, message = FALSE)
 ```
 
-The DietView input format is useful beyond dissected stomachs. DNA
-metabarcoding, morphological remains, survey catches and benthic grabs can all
-be organised as taxonomic observations within sampling units. The ecological
-interpretation changes with the method: a DNA detection, a recovered bone and
-a recorded catch mass describe different quantities. This article explains
-how to represent each type of observation:
+A predator's diet is not only read from dissected stomachs. Prey DNA in scats,
+and hard remains (otoliths, bones, beaks, exoskeleton fragments) in scats,
+pellets or regurgitates, describe the same predator-prey links, with other
+biases. DietView organises all of them as prey taxa recorded within the
+sampling unit of one predator. The ecological interpretation changes with the
+method: a DNA detection and a recovered otolith describe different quantities.
+This article explains how to represent each type of diet evidence:
 
 * `dv_spec(weight_type = , unit_label = )` says what the quantity is (prey
   mass, sequence reads, or relative read abundance) and what one sampling unit
@@ -35,9 +36,7 @@ For end-to-end applications rather than short format examples, see the
 [real harbour-seal DNA case](case-study-dna-seals.html), the
 [simulated raw ASV workflow](case-study-asv-pipeline.html), the
 [simulated morphological-remains case](case-study-morphological-remains.html),
-the [simulated catch survey](case-study-survey-catch.html), the
-[simulated benthic survey](case-study-benthic-community.html), and the
-[metrics and reporting guide](reporting-by-data-type.html).
+and the [metrics and reporting guide](reporting-by-data-type.html).
 
 ```{r setup}
 library(DietView)
@@ -217,24 +216,23 @@ no class for some groups (ray-finned fishes sit directly under Chordata); the
 default `gaps = "label"` fills that rank as `"Chordata (no class)"` rather
 than counting the records as unidentified.
 
-## 4. Other compositional data
+## 4. Scats or pellets in rows, prey in columns
 
-Catch composition, plankton or benthos tables often come with samples in rows
-and taxa in columns. `taxa_in = "columns"` reads that layout:
+Counts of hard remains are often kept with one scat or pellet per row and one
+prey taxon per column. `taxa_in = "columns"` reads that layout:
 
-```{r catch}
-haul <- data.frame(haul = c("H1", "H2"), stratum = c("401", "402"),
-                   `Gadus morhua` = c(12.4, 0), `Clupea harengus` = c(30.1, 55.0),
-                   check.names = FALSE)
-catch <- dv_from_wide(haul, taxa_in = "columns", id_cols = c("haul", "stratum"),
-                      sample_col = "haul", value_col = "kg")
-catch
+```{r remains}
+scats <- data.frame(scat = c("S1", "S2"), site = c("north", "south"),
+                    `Gadus morhua` = c(3, 0), `Clupea harengus` = c(5, 12),
+                    check.names = FALSE)
+remains <- dv_from_wide(scats, taxa_in = "columns", id_cols = c("scat", "site"),
+                        sample_col = "scat", value_col = "otoliths")
+remains
 ```
 
-Then declare the haul as the sampling unit (`unit_label = "haul"`), the
-stratum as a covariate (with a constant predator column, e.g. the survey), and
-the weight in kg as a mass. Everything downstream (sunbursts, covariate strata, the dashboard)
-works unchanged.
+Then declare the scat as the sampling unit (`unit_label = "scat"`), the site as
+a covariate, and the otolith counts as the `count` column. Everything downstream
+(sunbursts, covariate strata, the dashboard) works unchanged.
 
 ## 5. What does not fit
 

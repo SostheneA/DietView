@@ -139,11 +139,10 @@ test_that("small edge cases of the exploration and lineage helpers", {
   expect_true(all(nzchar(mp$variant)))
 })
 
-test_that("bad band names and a missing deploy folder give clear errors", {
+test_that("bad band names give a clear error", {
   prep <- example_prep()
   expect_error(dv_build_html(prep, output = tempfile(fileext = ".html"),
                              bands = "weigth"), "should be one of")
-  expect_error(dv_deploy(prep), "destination folder")
 })
 
 test_that("expired and undated cache entries are removed from the file", {

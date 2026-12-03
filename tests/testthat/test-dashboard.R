@@ -22,9 +22,9 @@ test_that("the dashboard stores each sunburst as data, not as a widget", {
   expect_setequal(ids, ref$id)
   expect_equal(unlist(s$o), ref$value_occ[match(ids, ref$id)])
   expect_equal(unlist(s$w), signif(ref$value_w[match(ids, ref$id)], 6))
-  # colors follow dv_palette_tree() of the pooled tree
-  pal <- dv_palette_tree(ref)
-  expect_equal(unlist(d$nodes$color), unname(pal[unlist(d$nodes$id)]))
+  # colors follow dv_palette() of the pooled tree: one flat color per taxon
+  pal <- dv_palette(ref$label)
+  expect_equal(unlist(d$nodes$color), unname(pal[unlist(d$nodes$label)]))
   # bands share one subset per set of records
   occ <- vapply(d$views$view_global, function(p) p$b == "occurrence", TRUE)
   expect_equal(vapply(d$views$view_global[occ], function(p) p$s, 0),
@@ -53,13 +53,12 @@ test_that("self_contained = FALSE links plotly.js from a lib folder", {
   expect_lt(file.size(out), 1e6)
 })
 
-test_that("colors takes a label-keyed palette, one flat color per taxon", {
+test_that("colors takes an id-keyed palette, such as the shading by lineage", {
   prep <- example_prep()
   out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
-  pal <- dv_palette(sort(unique(dv_tree(prep)$label)))
+  pal <- dv_palette_tree(dv_build_tree(prep$data, prep$ranks, weight_col = prep$spec$weight))
   dv_build_html(prep, output = out, strata = character(0), colors = pal)
   d <- dash_data(out)$data
-  lab <- unlist(d$nodes$label)
-  expect_equal(unlist(d$nodes$color), unname(pal[lab]))
-  expect_true(all(unlist(d$nodes$color)[lab == "NA"] == "#FFFFFF"))
+  expect_equal(unlist(d$nodes$color), unname(pal[unlist(d$nodes$id)]))
+  expect_true(all(unlist(d$nodes$color)[unlist(d$nodes$label) == "NA"] == "#FFFFFF"))
 })

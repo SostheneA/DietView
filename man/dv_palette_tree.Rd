@@ -20,7 +20,7 @@ of the d3 category-20 set.}
 A named character vector mapping node id -> hex color.
 }
 \description{
-One hue per node at \code{base_rank} (for example one per phylum), lighter tints
+An alternative to the default \code{\link[=dv_palette]{dv_palette()}}: one hue per node at \code{base_rank} (for example one per phylum), lighter tints
 of that hue for its descendants, unidentified nodes white. Colors are keyed
 by node \code{id}, so a taxon keeps its color in every panel built from trees of
 the same ranks; pass the result as \code{colors} to \code{\link[=dv_sunburst]{dv_sunburst()}}. Nodes above

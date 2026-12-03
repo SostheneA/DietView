@@ -43,10 +43,7 @@ contents to DNA metabarcoding.
   MIT-licensed R package stomachr) and the Salish Sea harbour seal DNA diet
   data (Thomas et al. 2022, Scientific Data, <doi:10.1038/s41597-022-01152-5>),
   released under CC0 1.0. Both are documented with their source.
-* The examples of dv_build_html() and dv_deploy() write their HTML file to
-  tempdir(). The dv_deploy() call itself is wrapped in \donttest{} because
-  writing the self-contained dashboard took > 5 s elapsed (< 0.3 s CPU) on the
-  local check.
+* The examples of dv_build_html() write their HTML file to tempdir().
 
 ## Reverse dependencies
 

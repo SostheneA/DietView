@@ -34,6 +34,8 @@ test_that("dv_palette() gives each label one color and the NA category white", {
   expect_equal(unname(cols["NA"]), "#FFFFFF")
   expect_false(cols["A"] == cols["B"])
   expect_match(cols, "^#[0-9A-Fa-f]{6}$")
+  # the order of the labels does not change the colors
+  expect_equal(dv_palette(c("B", "NA", "A"))[c("A", "B", "NA")], cols[c("A", "B", "NA")])
 })
 
 test_that("dv_palette_tree() colors every node, with descendants tinted from their base", {
@@ -99,19 +101,6 @@ test_that("dv_matrix(currency = 'weight') keeps the total weight", {
   expect_equal(nrow(m), length(unique(prep$data[[prep$spec$stomach]])))
   fo <- dv_matrix(prep, currency = "fo")
   expect_true(all(fo %in% c(0, 1)))
-})
-
-test_that("dv_deploy() writes the dashboard into the given directory", {
-  prep <- example_prep()
-  dir <- file.path(tempfile("dv_deploy_"), "sub")
-  on.exit(unlink(dirname(dir), recursive = TRUE), add = TRUE)
-  expect_message(
-    path <- dv_deploy(prep, file = "dash.html", dir = dir, strata = character(0),
-                      bands = "count", self_contained = FALSE),
-    "Deployed")
-  expect_true(file.exists(path))
-  expect_equal(basename(path), "dash.html")
-  expect_match(paste(readLines(path, warn = FALSE), collapse = "\n"), "sunburst")
 })
 
 test_that("dv_build_html(self_contained = TRUE) writes one file with no lib folder", {

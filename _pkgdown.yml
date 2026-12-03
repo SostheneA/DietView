@@ -49,10 +49,6 @@ navbar:
         href: articles/case-study-asv-pipeline.html
       - text: "Morphological remains: simulated pellets and scats"
         href: articles/case-study-morphological-remains.html
-      - text: "Fishery catch composition: simulated"
-        href: articles/case-study-survey-catch.html
-      - text: "Benthic community composition: simulated"
-        href: articles/case-study-benthic-community.html
       - text: "-------"
       - text: "Core concepts"
       - text: Within-rank importance and the explicit-NA philosophy
@@ -65,8 +61,10 @@ navbar:
         href: articles/known-diet.html
       - text: Resolving prey taxonomy with WoRMS
         href: articles/taxonomy-worms.html
-      - text: "Beyond stomachs: DNA metabarcoding, scats and other compositional data"
+      - text: "Beyond stomachs: diets from scat DNA and prey remains"
         href: articles/other-data.html
+      - text: "Predator-prey relationships: food web, overlap, size, %IRI"
+        href: articles/predator-prey.html
       - text: Exploring and aggregating diet data
         href: articles/exploration.html
       - text: "-------"
@@ -118,7 +116,7 @@ reference:
 
 - title: 1b · Bring other data shapes
   desc: >
-    Reshape wide sample-by-taxon tables (ASV/OTU tables, catch compositions)
+    Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains)
     into the long format, and split pipeline lineage strings into rank columns.
   contents:
   - dv_from_wide
@@ -154,7 +152,9 @@ reference:
   - dv_rank_table
 
 - title: 5 · Draw figures
-  desc: Render the multi-rank sunburst and its color dictionaries.
+  desc: >
+    Render the multi-rank sunburst. One flat color per taxon by default
+    (dv_palette()); dv_palette_tree() shades each phylum instead.
   contents:
   - dv_sunburst
   - dv_palette
@@ -172,11 +172,23 @@ reference:
   contents:
   - dv_species_card_assets
 
+- title: 7b · Predator-prey relationships
+  desc: >
+    Who eats whom, how much two diets overlap, how a diet changes as the
+    predator grows, and the composite indices (%IRI, %PSIRI) of the diet
+    literature.
+  contents:
+  - dv_foodweb
+  - dv_overlap
+  - dv_size_diet
+  - dv_iri
+
 - title: 8. Share a dashboard or explore interactively
-  desc: A self-contained HTML dashboard, a deploy wrapper, and a Shiny explorer.
+  desc: >
+    A self-contained HTML dashboard to share, a Shiny explorer to work in, and
+    an R script that reproduces one view.
   contents:
   - dv_build_html
-  - dv_deploy
   - run_dietview
   - dv_script
 

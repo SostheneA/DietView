@@ -471,14 +471,15 @@ to the record share, never in its place.
 *How do we show seven ranks at once, comparably across predators?*
 
 One palette is built from the pooled tree of the four predators, so a taxon
-has the same color in every panel. `dv_palette_tree()` colors by branch
-(each phylum a hue); `dv_palette()` gives each label its own color.
+has the same color in every panel. `dv_palette()`, the default, gives each
+taxon its own flat color; `dv_palette_tree()` would color by branch instead
+(each phylum a hue).
 
 ```{r palette}
 tree4 <- dv_tree(prep4)
-pal <- dv_palette_tree(tree4)
+pal <- dv_palette(tree4$label)
 length(pal)
-head(dv_palette(tree4$label[tree4$rank == "Class"]), 4)
+head(pal[unique(tree4$label[tree4$rank == "Class"])], 4)
 ```
 
 Prey records (`mode = "occurrence"`, the default; `"count"` would count
@@ -773,16 +774,15 @@ c(MB = round(file.size(out) / 1e6, 1),
 ```
 
 The file is written to `tempdir()`, so it is not part of this website; run the
-chunk to get your own copy and open it in a browser. `dv_deploy()` writes the
-same file into a folder you serve. Each sunburst carries its own data, so the
+chunk to get your own copy and open it in a browser, or point `output` to a
+folder you serve. Each sunburst carries its own data, so the
 size grows with bands and strata; a version with the record band and the
 regions only is much lighter:
 
 ```{r deploy}
-path <- dv_deploy(prep4, file = "ices_records.html",
-                  dir = file.path(tempdir(), "site"),
-                  bands = "occurrence", strata = "region",
-                  species_info = info, image_dir = img)
+path <- dv_build_html(prep4, output = file.path(tempdir(), "ices_records.html"),
+                      bands = "occurrence", strata = "region",
+                      species_info = info, image_dir = img)
 round(file.size(path) / 1e6, 1)
 ```
 

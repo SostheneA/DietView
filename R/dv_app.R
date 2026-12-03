@@ -192,8 +192,9 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
     })
     recs <- shiny::reactive(prep_sel()$data)
     colors <- shiny::reactive({
-      # one palette from the pooled tree of all predators (after aggregation)
-      dv_palette_tree(dv_build_tree(prep_res()$data, ranks = ranks))
+      # one flat color per taxon, from the pooled tree of all predators (after
+      # aggregation), so a taxon keeps its color in every view
+      dv_palette(dv_build_tree(prep_res()$data, ranks = ranks)$label)
     })
     tree <- shiny::reactive(
       dv_build_tree(recs(), ranks = ranks, weight_col = spec$weight, count_col = ccol,

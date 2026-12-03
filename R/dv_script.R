@@ -134,9 +134,9 @@ dv_script <- function(prep, predator = NULL,
       "attr(prep, \"aggregation\")")
   }
   L <- c(L, "",
-    "## 3. Colors: one hue per phylum, from the pooled tree of all predators, so a",
-    "## taxon keeps its color in every view (unidentified material is white)",
-    "pal <- dv_palette_tree(dv_build_tree(prep$data, prep$ranks))")
+    "## 3. Colors: one flat color per taxon, from the pooled tree of all predators,",
+    "## so a taxon keeps its color in every view (unidentified material is white)",
+    "pal <- dv_palette(dv_build_tree(prep$data, prep$ranks)$label)")
   if (!is.null(predator)) {
     L <- c(L, "",
       "## 4. Predator",

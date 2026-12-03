@@ -141,8 +141,8 @@ dv_parse_lineage <- function(data, col,
 
 #' Reshape a wide sample-by-taxon table into DietView's long format
 #'
-#' DNA metabarcoding (ASV/OTU tables), catch composition and many survey
-#' tables come wide: one row per taxon and one column per sample, or the
+#' DNA metabarcoding (ASV/OTU tables) and counts of prey remains in scats or
+#' pellets often come wide: one row per taxon and one column per sample, or the
 #' reverse. `dv_from_wide()` turns them into the long table DietView expects,
 #' one row per taxon in a sample, and joins the sample metadata (predator,
 #' covariates) so the result goes straight into [dv_spec()] and
