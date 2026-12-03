@@ -137,7 +137,7 @@ specified in each vignette.
 
 |  | Article | What it covers |
 |----|----|----|
-| 3 | [Rebuilding the CADI diet explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.html) | the southern Gulf of St. Lawrence survey data turned into a full diet explorer website ([open it](https://sosthenea.github.io/DietView/cadi-explorer/)) |
+| 3 | [Rebuilding the CADI diet explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.html) | five commercial fish of the southern Gulf of St. Lawrence, as two explorers: what [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md) gives in one call ([open it](https://sosthenea.github.io/DietView/cadi-explorer-package/)) and a full website built on DietView ([open it](https://sosthenea.github.io/DietView/cadi-explorer/)) |
 | 4 | [Case study: a complete analysis of public ICES stomach data](https://sosthenea.github.io/DietView/articles/case-study-ices.html) | a full worked analysis of the bundled ICES data, from the raw records to figures and a dashboard |
 
 ### Core concepts

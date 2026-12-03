@@ -15,9 +15,12 @@
   covariates, species cards, the Shiny app and the guided tour, now use
   them. The ICES data stay for the ICES case study and the articles that
   need empty stomachs.
-- New article “Rebuilding the CADI diet explorer with DietView”, which
-  turns the survey data into the diet explorer website DietView grew out
-  of; the explorer it builds is published with the pkgdown site.
+- New article “Rebuilding the CADI diet explorer with DietView”: five
+  commercial fish of the survey, shown as two explorers published with
+  the pkgdown site, the dashboard
+  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
+  writes in one call and the diet explorer website DietView grew out of,
+  now computed by DietView.
 
 ### Beyond stomach contents
 
