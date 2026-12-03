@@ -142,6 +142,7 @@ dv_build_html(
   cross        = list(c("size_bin", "period")),
   bands        = c("count", "occurrence", "weight"),
   length_col   = "length_cm",
+  colors       = dv_palette(sort(unique(dv_tree(prep)$label))),
   photo_source = c("inaturalist", "wikipedia"),
   licenses     = c("cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"),
   self_contained = FALSE
@@ -156,8 +157,13 @@ What the page holds, with no code beyond that call:
   prey records, prey weight);
 - in each band, the pooled sunburst, then one row per covariate (period, size
   class, length bin, year, area), then length bins crossed with period;
-- the stomach count of every panel, and one colour per taxon on every panel
-  (`dv_palette_tree()` on the pooled tree).
+- the stomach count of every panel, and one colour per taxon on every panel.
+
+Colours: by default `dv_build_html()` shades each phylum's descendants from
+one hue (`dv_palette_tree()`). Both explorers here use the CADI app's colours
+instead, one flat d3 colour per taxon at every rank (`dv_palette()`), passed
+through `colors`; unidentified material stays white and lineage gaps light
+grey.
 
 The page needs no server: it opens from the disk, works offline, and with the
 default `self_contained = TRUE` it is a single file to email or archive. It is
@@ -180,7 +186,7 @@ reads them. Each part of the page maps to a DietView function:
 | Currencies: distinct items, occurrence, number, weight | `dv_build_tree(weight_col = , count_col = )` |
 | Panels by period, area, size class, length bin or year, and two covariates crossed | `dv_spec(covariates = )` |
 | Within-rank importance table, with CSV export | `dv_rank_table()` |
-| Colours: one per taxon, the same on every page | `dv_palette_tree()` |
+| Colours: one flat colour per taxon, the same on every page | `dv_palette()` |
 | Digestion bias: finest identified rank by digestion level | `dv_digestion_diagnostic()` |
 | Food web: predator x prey shares at any rank, as heatmap, sankey, network... | `dv_build_tree()` and `dv_rank_table()` per predator |
 | Length bins, predator by predator | `dv_size_bins()` |
@@ -227,7 +233,7 @@ level of each covariate. For Atlantic cod, the weight band by period (the same
 panels are in the weight band of the package explorer):
 
 ```{r cod}
-pal <- dv_palette_tree(dv_tree(prep))   # one color per taxon, for every panel
+pal <- dv_palette(sort(unique(dv_tree(prep)$label)))   # one color per taxon
 cod <- prep$data[prep$data$predator_common == "Atlantic cod", ]
 panel <- function(p) {
   x <- cod[cod$period == p, ]

@@ -52,3 +52,14 @@ test_that("self_contained = FALSE links plotly.js from a lib folder", {
                "<script src=\"lib/plotlyjs/plotly-latest.min.js\">", fixed = TRUE)
   expect_lt(file.size(out), 1e6)
 })
+
+test_that("colors takes a label-keyed palette, one flat color per taxon", {
+  prep <- example_prep()
+  out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
+  pal <- dv_palette(sort(unique(dv_tree(prep)$label)))
+  dv_build_html(prep, output = out, strata = character(0), colors = pal)
+  d <- dash_data(out)$data
+  lab <- unlist(d$nodes$label)
+  expect_equal(unlist(d$nodes$color), unname(pal[lab]))
+  expect_true(all(unlist(d$nodes$color)[lab == "NA"] == "#FFFFFF"))
+})

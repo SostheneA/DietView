@@ -188,7 +188,7 @@ async function selectPredator(slug) {
   }
   state.meta = meta;
   state.name = name;
-  // label colours as a fallback, then DietView's dv_palette_tree() colours by node id
+  // DietView's dv_palette() colours (one per taxon label), over the label fallback
   state.palette = Object.assign(dv.buildPalette(state.records, state.manifest.ranks), state.manifest.palette || {});
   ["facet","cross","dgFacet"].forEach(id => {
     const s = $(id); if (!s) return; const prev = s.value; s.innerHTML = "";
@@ -286,17 +286,17 @@ function rSnippet() {
     const md = mode(), facet = $("facet").value, cross = $("cross").value, rank = $("rank").value.toLowerCase();
     const cur = md === "number" ? `"numbers"` : `"records"`;
     const sbMode = md === "weight" ? "weight" : md === "count" ? "count" : "occurrence";
-    const L = [...head];
+    const L = [...head, "pal <- dv_palette(sort(unique(dv_tree(prep)$label)))   # one flat colour per taxon"];
     const crossed = cross !== "__none" && cross !== facet;
     if (facet === "__none") {
       L.push(`tree <- dv_tree(sub, currency = ${cur})`);
-      L.push(`dv_sunburst(tree, mode = "${sbMode}")`);
+      L.push(`dv_sunburst(tree, mode = "${sbMode}", colors = pal)`);
     } else {
       const by = crossed ? `list(sub$data$${facet}, sub$data$${cross})` : `sub$data$${facet}`;
       L.push(`# one sunburst per level of ${facet}${crossed ? " x " + cross : ""}`);
       L.push(`panels <- lapply(split(sub$data, ${by}, drop = TRUE), function(d) {`);
       L.push(`  s <- sub; s$data <- d`);
-      L.push(`  dv_sunburst(dv_tree(s, currency = ${cur}), mode = "${sbMode}")`);
+      L.push(`  dv_sunburst(dv_tree(s, currency = ${cur}), mode = "${sbMode}", colors = pal)`);
       L.push(`})`);
       L.push(`tree <- dv_tree(sub, currency = ${cur})`);
     }

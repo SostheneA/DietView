@@ -12,6 +12,10 @@
   self-contained diet dashboard", and the articles on covariates, species
   cards, the Shiny app and the guided tour, now use them. The ICES data stay
   for the ICES case study and the articles that need empty stomachs.
+* `dv_build_html()` takes `colors`, a palette keyed by node id or by taxon
+  label as in `dv_sunburst()`; for example
+  `colors = dv_palette(sort(unique(dv_tree(prep)$label)))` gives one flat
+  color per taxon instead of the default shading by lineage.
 * New article "Rebuilding the CADI diet explorer with DietView": five
   commercial fish of the survey, shown as two explorers published with the
   pkgdown site, the dashboard `dv_build_html()` writes in one call and the

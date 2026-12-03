@@ -15,9 +15,10 @@
 #' The file stays small and opens fast: plotly.js is included once, the data of
 #' every sunburst (node ids, labels, parents, values and colors) is stored once
 #' as JSON, and the sunbursts of a tab are drawn the first time the tab is
-#' opened. The file works offline. Colors come from [dv_palette_tree()] built on
-#' the pooled tree of the whole dataset, so a taxon has the same color in every
-#' panel. The cards can be opened with the mouse or with the keyboard (Tab,
+#' opened. The file works offline. By default, colors come from
+#' [dv_palette_tree()] built on the pooled tree of the whole dataset, so a taxon
+#' has the same color in every panel; `colors` takes any other palette, such as
+#' one flat color per taxon from [dv_palette()]. The cards can be opened with the mouse or with the keyboard (Tab,
 #' then Enter or Space).
 #'
 #' By default the record band counts prey records, even when the spec declares
@@ -58,6 +59,11 @@
 #'   `min_stomachs = 10` a year with 4 stomachs is not drawn, while the year
 #'   next to it with 522 stomachs is. The aggregated sunburst is always drawn.
 #'   Same argument in [run_dietview()] and [dv_script()].
+#' @param colors Optional named vector of colors, keyed by node id (as from
+#'   [dv_palette_tree()]) or by taxon label (as from [dv_palette()]); ids are
+#'   looked up first, as in [dv_sunburst()]. Default: [dv_palette_tree()] of the
+#'   pooled tree. For one flat color per taxon, pass
+#'   `dv_palette(sort(unique(dv_tree(prep)$label)))`.
 #' @param title Dashboard title.
 #' @param self_contained If `TRUE` (default), plotly.js is embedded and the
 #'   dashboard is one file. If `FALSE`, plotly.js is written once to a `lib`
@@ -100,7 +106,8 @@ dv_build_html <- function(prep, output,
                           photo_source = "none",
                           licenses = c("cc0", "cc-by", "cc-by-sa"),
                           na_strata = c("drop", "show"), min_stomachs = 0,
-                          title = "DietView", self_contained = TRUE) {
+                          colors = NULL, title = "DietView",
+                          self_contained = TRUE) {
   stopifnot(inherits(prep, "dietview_prep"))
   if (missing(output)) stop("Name the output file: `output = \"my_dashboard.html\"`.",
                             call. = FALSE)
@@ -121,7 +128,10 @@ dv_build_html <- function(prep, output,
   wl <- .dv_wlabels(wtype)
   pooled <- dv_build_tree(d, ranks = ranks, weight_col = wcol, count_col = ccol,
                           weight_type = wtype)
-  colors <- dv_palette_tree(pooled)
+  if (is.null(colors)) colors <- dv_palette_tree(pooled)
+  node_col <- unname(colors[pooled$id]); miss <- is.na(node_col)
+  node_col[miss] <- unname(colors[pooled$label[miss]])
+  node_col[is.na(node_col)] <- "#CCCCCC"
   nodes <- list(
     id     = pooled$id,
     label  = pooled$label,
@@ -129,7 +139,7 @@ dv_build_html <- function(prep, output,
     rank   = pooled$rank,
     taxon  = .dv_taxon_display(pooled$label),
     text   = .dv_wedge_text(pooled$label),
-    color  = unname(colors[pooled$id]))
+    color  = node_col)
   nodes$parent[is.na(nodes$parent)] <- -1L
 
   rec_lab <- if (currency == "numbers") "Individuals" else "Prey records"

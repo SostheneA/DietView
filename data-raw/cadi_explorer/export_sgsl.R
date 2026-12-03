@@ -4,7 +4,7 @@
 # Rebuilds the CADI diet explorer (the website DietView grew out of) on the
 # survey data shipped with DietView. All diet computations are done by
 # DietView: dv_spec, dv_validate, dv_prepare, dv_size_bins, dv_build_tree,
-# dv_rank_table, dv_palette_tree, dv_digestion_diagnostic, dv_summary,
+# dv_rank_table, dv_palette, dv_digestion_diagnostic, dv_summary,
 # dv_species_card_assets. This script only filters the raw table, calls
 # DietView, and writes the results in the JSON layout the page (app.js) reads.
 #
@@ -96,10 +96,13 @@ ranks <- prep$ranks
 rank_labels <- tools::toTitleCase(ranks)
 gap_labels  <- sort(unique(grep("\\(no [a-z_]+\\)$", unlist(d[ranks]), value = TRUE)))
 
-## ---- 4. Colours: one hierarchical DietView palette for the whole explorer ----
-# Built on the pooled tree so a taxon keeps its colour on every predator page.
+## ---- 4. Colours: one flat colour per taxon, as in the CADI app -------------
+# dv_palette(): the d3 category-20 colours, one per taxon label, at every rank
+# (no shading by lineage); unidentified white, lineage gaps light grey. Built on
+# every label of the explorer, in alphabetical order, so a taxon keeps its
+# colour on every predator page and in the food web.
 pooled <- dv_build_tree(d, ranks, weight_col = spec$weight)
-pal    <- dv_palette_tree(pooled)                 # id -> colour (gaps grey, NA white)
+pal    <- dv_palette(sort(unique(pooled$label)))  # label -> colour
 
 ## ---- 5. French names (display only) -------------------------------------------
 # fr_names.csv: Canadian French vernacular names by scientific name, from the

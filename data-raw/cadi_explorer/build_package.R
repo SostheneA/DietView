@@ -54,7 +54,8 @@ spec <- dv_spec(
 prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    gaps = "label", verbose = FALSE)
 
-## 4. One call: the whole dashboard
+## 4. One call: the whole dashboard, with one flat colour per taxon (as in the
+##    CADI app) instead of the default shading by lineage
 out_dir <- Sys.getenv("DV_PKG_SITE_DIR", "pkgdown/assets/cadi-explorer-package")
 img_dir <- Sys.getenv("DV_PKG_IMAGE_DIR", "data-raw/cadi_images_package")
 unlink(out_dir, recursive = TRUE)
@@ -67,6 +68,7 @@ dv_build_html(
   cross          = list(c("size_bin", "period")),
   bands          = c("count", "occurrence", "weight"),
   length_col     = "length_cm",
+  colors         = dv_palette(sort(unique(dv_tree(prep)$label))),
   photo_source   = c("inaturalist", "wikipedia"),
   licenses       = c("cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"),
   image_dir      = img_dir,
