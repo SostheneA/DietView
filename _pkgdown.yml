@@ -39,6 +39,8 @@ navbar:
         href: articles/reporting-by-data-type.html
       - text: "-------"
       - text: "Complete case studies by data type"
+      - text: "Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)"
+        href: articles/cadi-explorer.html
       - text: "Stomach contents: public ICES survey"
         href: articles/case-study-ices.html
       - text: "Scat DNA metabarcoding: Salish Sea study"
@@ -89,11 +91,16 @@ reference:
 
 - title: Example data
   desc: >
-    Public stomach-content data from the ICES Stomach Content Database (North
-    Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024), with their frozen WoRMS
-    lineage, used throughout the examples and articles; and the public DNA
-    metabarcoding diet of Salish Sea harbour seals (Thomas et al. 2022).
+    Stomach contents of the September bottom-trawl survey of the southern Gulf
+    of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019),
+    used in most vignettes and articles; public stomach-content data from the
+    ICES Stomach Content Database (North Sea, Skagerrak-Kattegat and Baltic
+    Sea, 2020-2024), with empty stomachs, used in the ICES case study; each
+    with its frozen WoRMS lineage; and the public DNA metabarcoding diet of
+    Salish Sea harbour seals (Thomas et al. 2022).
   contents:
+  - sgsl_diet
+  - sgsl_lineage
   - ices_diet
   - ices_stomachs
   - ices_lineage

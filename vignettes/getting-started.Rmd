@@ -23,58 +23,54 @@ material whose identification stopped earlier.
 library(DietView)
 ```
 
-This vignette runs one complete analysis on real data: the public extract of
-the ICES Stomach Content Database that ships with the package as `ices_diet`
-(ICES Stomach Content Database, ICES, Copenhagen; extract distributed with the
-R package stomachr, Lindmark 2026; see `?ices_diet`). It holds
-`r big(nrow(ices_diet))` prey records from
-`r big(length(unique(ices_diet$stomach_id)))` stomachs of
-`r length(unique(ices_diet$predator_common))` predator species, sampled in the
-North Sea, the Skagerrak-Kattegat and the Baltic Sea in 2020-2024. A small
-invented table (`inst/extdata/dietview_example.csv`) is also installed, for
-trying the mechanics on 24 rows. The vignette "A known diet" uses a simulated
-survey, where the true diet is known, to show what keeping unidentified records
-changes.
+This vignette runs one complete analysis on real data: the stomach contents
+collected during the September bottom-trawl survey of the southern Gulf of
+St. Lawrence by Fisheries and Oceans Canada (DFO), which ship with the package
+as `sgsl_diet` (see `?sgsl_diet`). They hold `r big(nrow(sgsl_diet))` prey
+records from `r big(length(unique(sgsl_diet$stomach_id)))` stomachs of
+`r length(unique(sgsl_diet$predator_common))` fish species, sampled in two
+periods, 2004-2006 and 2018-2019. The package also ships a public extract of
+the ICES Stomach Content Database (`ices_diet`), used in the article "Case
+study: a complete analysis of public ICES stomach data", and a small invented
+table (`inst/extdata/dietview_example.csv`) for trying the mechanics on 24
+rows. The vignette "A known diet" uses a simulated survey, where the true diet
+is known, to show what keeping unidentified records changes.
 
 ## 1. One row per prey record
 
 ```{r look}
-head(ices_diet[ices_diet$predator_common == "Atlantic cod",
+head(sgsl_diet[sgsl_diet$predator_common == "Atlantic cod",
                c("stomach_id", "prey_name", "item_type", "digestion_label",
                  "prey_count", "prey_weight_g")])
-table(ices_diet$item_type)
+table(sgsl_diet$item_type)
 ```
 
 Each row is one prey record: a prey taxon found in one stomach, with its WoRMS
-AphiaID, a count, a wet weight in grams and an ICES digestion code (0, 1 or 2).
-The same taxon can appear in several records of one stomach, as `Aphia minuta`
-does above, for example when prey were measured one by one. The readable labels
-in `digestion_label` are inferred from the older ICES format, so check them
-against the ICES vocabulary before you rely on them. There are no
-taxonomy columns: DietView adds them in step 3.
+AphiaID, a count, a wet weight in grams and a digestion level from 1
+(undigested) to 4 (advanced). The same taxon can appear in several records of
+one stomach, for example when prey were sorted and weighed by size class.
+There are no taxonomy columns: DietView adds them in step 3.
 
 Real data need a decision before any figure: what counts as prey? The
-`r sum(ices_diet$item_type == "non_food")` non-food records (sand, stones,
-plastic, wood) are not diet. Nematodes are mostly parasites of the fish, not
-food, and there are many of them. We drop both, and say so when we report:
+`r big(sum(sgsl_diet$item_type == "plants_algae"))` records of seaweed, algae,
+eelgrass and foraminifera are mostly taken in by accident with benthic prey.
+Nematodes are mostly parasites of the fish, not food. We drop both, and say so
+when we report. Fish eggs and larvae stay: they are prey.
 
 ```{r filter}
-# drop non-food items and nematodes (mostly parasites, not prey)
-phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
+# drop plants, algae and foraminifera (incidental) and nematodes (mostly parasites)
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
 ```
 
 ```{r nem, include = FALSE}
 nem <- phylum %in% "Nematoda"
-nem_mack <- sum(nem & ices_diet$predator_common == "Atlantic mackerel")
-mack_before <- sum(ices_diet$predator_common == "Atlantic mackerel")
-mack_after  <- sum(dat$predator_common == "Atlantic mackerel")
+by_pred <- sort(tapply(nem, sgsl_diet$predator_common, sum), decreasing = TRUE)
 ```
 
-That removes `r big(sum(nem))` nematode records, `r big(nem_mack)` of them from
-Atlantic mackerel, whose record count falls from `r big(mack_before)` to
-`r big(mack_after)`. A choice like this changes the result more than any
-setting in the package.
+That removes `r big(sum(nem))` nematode records, `r big(by_pred[[1]])` of
+them from `r names(by_pred)[1]`. A choice like this changes the result more
+than any setting in the package.
 
 ## 2. Say which column is which
 
@@ -88,7 +84,7 @@ spec <- dv_spec(
   weight         = "prey_weight_g",
   count          = "prey_count",
   digestion      = "digestion_label",
-  covariates     = c("region", "year", "quarter")
+  covariates     = c("period", "size_class", "area")
 )
 dv_validate(dat, spec)
 ```
@@ -98,9 +94,7 @@ which role, so the original data never have to be renamed, and it can be saved
 next to your results. `dv_validate()` stops if a declared column is missing or
 a weight is negative, warns about records with no prey key, weights that are
 not numbers and stomach IDs shared between predators, and ends with a one-line
-description of the sample. Here it notes that
-`r big(sum(is.na(dat$prey_weight_g)))` records have no weight; they count in
-the record shares but add nothing to the weight shares.
+description of the sample.
 
 ## 3. Attach the taxonomy
 
@@ -108,21 +102,21 @@ The package ships a frozen WoRMS lineage for every AphiaID in the data: one row
 per AphiaID, one column per rank.
 
 ```{r lineage}
-ices_lineage[ices_lineage$scientific_name %in%
-               c("Crangon crangon", "Gobiidae", "Crustacea", "Pisces"),
+sgsl_lineage[sgsl_lineage$scientific_name %in%
+               c("Crangon septemspinosa", "Gadidae", "Crustacea", "Teleostei"),
              c("prey_aphia_id", "scientific_name", "worms_rank",
                "phylum", "class", "order", "family", "species")]
 ```
 
-Look at how incomplete identifications are stored. `Gobiidae` stops at family.
-`Crustacea` (a subphylum) and `Pisces` (a superclass) have a phylum and
-nothing below it, because they are coarser than a class. Those empty cells are
-not errors. They record where identification stopped, and DietView keeps them.
-The "Unidentified material" records have no AphiaID at all, so they get no
+Look at how incomplete identifications are stored. `Gadidae` stops at family.
+`Crustacea` is a subphylum, coarser than a class, so it has a phylum and
+nothing below it. `Teleostei`, the bony fish, stops at class. Those empty cells
+are not errors. They record where identification stopped, and DietView keeps
+them. The unidentified eggs and larvae have no AphiaID at all, so they get no
 lineage.
 
 ```{r prepare}
-prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
 prep
 ```
@@ -166,20 +160,18 @@ head(na_cls[order(-na_cls$value_occ), ], 3)
 
 ```{r cls-values, include = FALSE}
 g <- function(lab, col) cls[[col]][cls$label == lab]
-na_par <- function(p) na_cls$value_occ[na_cls$parent == p]
+na_par <- function(p) { v <- na_cls$value_occ[na_cls$parent == p]; if (length(v)) v else 0 }
 ```
 
-The largest, `r big(na_par("NA|NA"))` records, is the unidentified material,
-with no kingdom at all. The next two are records named only to a phylum or
-something like it: `r big(na_par("Animalia|Chordata"))` fish recorded as
-"Pisces", "Gnathostomata" or another name above class, and
-`r big(na_par("Animalia|Arthropoda"))` arthropods recorded as "Crustacea" or
-"Arthropoda".
+The largest, `r big(na_par("Animalia|Arthropoda"))` records, are arthropods
+named only above class, as "Crustacea" or "Arthropoda". The `r big(na_par("NA|NA"))` records with no kingdom at all are the
+unidentified eggs and larvae.
 
 The two currencies tell different stories. Malacostraca (shrimps, crabs,
-amphipods and their kin) make up `r pct(g("Malacostraca", "pct_occ"))`% of the
-records but `r pct(g("Malacostraca", "pct_w"))`% of the weight; bony fish
-(Teleostei) make up `r pct(g("Teleostei", "pct_occ"))`% of the records and
+amphipods, mysids and their kin) make up
+`r pct(g("Malacostraca", "pct_occ"))`% of the records but
+`r pct(g("Malacostraca", "pct_w"))`% of the weight; bony fish (Teleostei) make
+up `r pct(g("Teleostei", "pct_occ"))`% of the records and
 `r pct(g("Teleostei", "pct_w"))`% of the weight. Records tell you how often a
 kind of prey turns up; weight tells you how much it contributes. Report both,
 or say which one you chose.
@@ -191,7 +183,7 @@ Take cod alone, prepared the same way:
 
 ```{r fo}
 cod <- dat[dat$predator_common == "Atlantic cod", ]
-prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
+prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = sgsl_lineage,
                        verbose = FALSE)
 cls_cod <- dv_rank_table(dv_tree(prep_cod), "Class")
 fo_cod  <- dv_fo_table(prep_cod, rank = "class")
@@ -209,6 +201,9 @@ fish are `r pct(rec("Teleostei"))`% of the records and are found in
 `r pct(fo("Teleostei"))`% of the stomachs. The two measures answer different
 questions ("what share of the records?" and "how many fish ate it?"), and the
 gap between them grows when a stomach holds several records of the same prey.
+These are non-empty stomachs only: the survey data here hold no empty stomach,
+so %FO cannot be taken over all stomachs examined. The ICES case study shows
+how to add them (`dv_prepare(stomachs = )`).
 
 ## 5. How much was identified?
 
@@ -220,13 +215,14 @@ na_share <- sapply(prep$ranks, function(r) {
 na_share
 ```
 
-`r pct(na_share[["kingdom"]])`% of the records are unidentified even at
-kingdom: that is the unidentified material. The share nearly doubles at class
-(`r pct(na_share[["class"]])`%), where "Pisces" and "Crustacea" stop, and
-reaches `r pct(na_share[["species"]])`% at species. A statement about species
-would rest on fewer than one record in five, and digestion does not remove prey
-at random, so that fifth is not a random sample. This is why DietView keeps the
-unidentified nodes: they show how far a fine-rank statement can be trusted.
+Almost every record is identified to phylum
+(`r pct(100 - na_share[["phylum"]])`%). The unidentified share then climbs:
+`r pct(na_share[["class"]])`% at class, where "Crustacea" stops,
+`r pct(na_share[["family"]])`% at family and `r pct(na_share[["species"]])`% at
+species. A statement about species would rest on fewer than one record in
+five, and digestion does not remove prey at random, so that fifth is not a
+random sample. This is why DietView keeps the unidentified nodes: they show how
+far a fine-rank statement can be trusted.
 
 ## 6. Draw it
 
@@ -258,36 +254,38 @@ sp
 sp_at <- function(lab) sp$p_records[sp$digestion == lab]
 ```
 
-For each digestion stage, the diagnostic gives the share of records whose
+For each digestion level, the diagnostic gives the share of records whose
 deepest identified rank is species, genus, and so on, or none at all. The rows
-above are the species share: `r pct(sp_at("0 pristine"))`% of the records at
-stage 0, `r pct(sp_at("1 affected"))`% at stage 1 and
-`r pct(sp_at("2 skeletal remains"))`% at stage 2. The digestion vignette reads
-the whole table, predator by predator.
+above are the species share: `r pct(sp_at("1 undigested"))`% of the
+undigested records, `r pct(sp_at("2 slight"))`% at level 2,
+`r pct(sp_at("3 intermediate"))`% at level 3 and only
+`r pct(sp_at("4 advanced"))`% of the records at the advanced level 4. The
+digestion vignette reads the whole table, predator by predator.
 
 ## 8. Before you report
 
-- Say what you removed before the analysis (here non-food items and
-  nematodes) and why.
+- Say what you removed before the analysis (here plants, algae, foraminifera
+  and nematodes) and why.
 - State the currency of every percentage: records, numbers or weight.
 - Report the unidentified share at the rank you discuss (step 5).
 - Give the taxonomic source and its date, or archive the lineage table.
 - If you aggregated rare prey (`dv_aggregate_threshold()`), give the threshold.
 - Archive the specification and the code with the figures.
-- Acknowledge the data source: here "ICES Stomach Content Database, ICES,
-  Copenhagen".
+- Acknowledge the data source: here the southern Gulf of St. Lawrence
+  September survey, Fisheries and Oceans Canada (see `?sgsl_diet`).
 - Cite the package and the version you used. `citation("DietView")` gives the
-  reference, "DietView: An R package for interactive, hierarchical
-  visualization of predator stomach-content data".
+  reference.
 
 ## 9. Share it
 
 ```{r share, eval = FALSE}
 dv_build_html(prep, output = file.path(tempdir(), "diet.html"),
-              strata = c("region", "quarter"), length_col = "length_cm")
+              strata = c("period", "size_class"), length_col = "length_cm")
 run_dietview(prep)   # interactive exploration, needs 'shiny'
 ```
 
 The HTML file opens in any browser and needs neither R nor an internet
 connection. It is a snapshot: it shows the data as they were when you built it.
-The dashboard vignette builds one for the main predators, with length classes.
+The dashboard vignette builds one for the main predators, with length classes,
+and the article "Rebuilding the CADI DietView explorer" turns the same data
+into a full website.

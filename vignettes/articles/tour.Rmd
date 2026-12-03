@@ -28,14 +28,14 @@ identification.
 library(DietView)
 ```
 
-Everything runs offline on the public ICES stomach data that ship with the
-package (`?ices_diet`): `r format(nrow(ices_diet), big.mark = ",")` prey
-records from `r format(length(unique(ices_diet$stomach_id)), big.mark = ",")`
-stomachs of `r length(unique(ices_diet$predator_common))` fish predators caught
-in the North Sea, the Skagerrak-Kattegat and the Baltic Sea, 2020-2024. Source:
-ICES Stomach Content Database, ICES, Copenhagen; extract distributed with the R
-package stomachr (Lindmark 2026). The package also keeps a 24-record invented
-table (`inst/extdata/dietview_example.csv`) for checking the mechanics on
+Everything runs offline on the southern Gulf of St. Lawrence survey data that
+ship with the package (`?sgsl_diet`): `r format(nrow(sgsl_diet), big.mark = ",")`
+prey records from `r format(length(unique(sgsl_diet$stomach_id)), big.mark = ",")`
+stomachs of `r length(unique(sgsl_diet$predator_common))` fish predators caught
+during the September bottom-trawl survey of Fisheries and Oceans Canada in
+2004-2006 and 2018-2019. The package also ships a public extract of the ICES
+Stomach Content Database (`?ices_diet`), with its own case study, and keeps a
+24-record invented table (`inst/extdata/dietview_example.csv`) for checking the mechanics on
 something you can read in full.
 
 ## The pipeline
@@ -65,33 +65,34 @@ own article, "Exploring and aggregating diet data".
 ## The data, and what to keep
 
 ```{r load}
-str(ices_diet[, c("stomach_id", "predator_common", "prey_aphia_id",
+str(sgsl_diet[, c("stomach_id", "predator_common", "prey_aphia_id",
                   "prey_name", "item_type", "prey_count", "prey_weight_g",
-                  "digestion_label", "region", "year", "quarter", "length_cm")],
+                  "digestion_label", "period", "year", "area", "length_cm")],
     vec.len = 2, give.attr = FALSE)
-table(ices_diet$item_type)
+table(sgsl_diet$item_type)
 ```
 
 One row is one prey record: one prey taxon found in one stomach, with the
-stomach and haul variables repeated on each row. There are no `kingdom` to
+stomach and set variables repeated on each row. There are no `kingdom` to
 `species` columns; DietView adds them from the frozen WoRMS lineage
-`ices_lineage`.
+`sgsl_lineage`.
 
-Two kinds of rows are not diet. The `r sum(ices_diet$item_type == "non_food")`
-non-food items (sand, stones, plastic, wood) are flagged by `item_type`, and
-nematodes in fish stomachs are mostly parasites rather than prey. The data keep
-both, because deciding is the analyst's job; here we drop them:
+Two kinds of rows are not diet. The
+`r sum(sgsl_diet$item_type == "plants_algae")` records of seaweed, algae,
+eelgrass and foraminifera are flagged by `item_type`, and nematodes in fish
+stomachs are mostly parasites rather than prey. The data keep both, because
+deciding is the analyst's job; here we drop them:
 
 ```{r filter}
-phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
 nrow(dat)
 ```
 
 That removes `r sum(phylum %in% "Nematoda")` nematode records and leaves
 `r format(nrow(dat), big.mark = ",")` records. The
-`r format(sum(dat$item_type == "unidentified"), big.mark = ",")` records of
-unidentified material stay: they are part of what the predators ate.
+`r format(sum(dat$item_type == "eggs_larvae"), big.mark = ",")` records of
+eggs and larvae stay: they are part of what the predators ate.
 
 ## `dv_spec()`: declare your columns once
 
@@ -114,7 +115,7 @@ spec <- dv_spec(
   weight         = "prey_weight_g",
   count          = "prey_count",
   digestion      = "digestion_label",
-  covariates     = c("region", "year", "quarter")
+  covariates     = c("period", "year", "area", "size_class")
 )
 
 str(spec)
@@ -130,10 +131,10 @@ fuzzy matching, can match a wrong taxon. The predator, by contrast, is never
 looked up: it is only a grouping and display label, so a common name such as
 "Atlantic cod" is fine. `predator_latin` is used for the species cards.
 
-*The name does not have to be a species.* In the ICES data, "Crustacea"
-(`r sum(dat$prey_name == "Crustacea")` records), "Pisces"
-(`r sum(dat$prey_name == "Pisces")`) and "Polychaeta"
-(`r sum(dat$prey_name == "Polychaeta")`) are among the most frequent prey
+*The name does not have to be a species.* In the survey data, "Gammaridae"
+(`r sum(dat$prey_name == "Gammaridae")` records), "Polychaeta"
+(`r sum(dat$prey_name == "Polychaeta")`) and "Crustacea"
+(`r sum(dat$prey_name == "Crustacea")`) are the three most frequent prey
 names: they record the rank at which identification stopped. Do not replace
 them with a guessed species; DietView shows such records as unidentified below
 the rank they reached.
@@ -162,10 +163,10 @@ weight. It never changes your data.
 dv_validate(dat, spec)
 ```
 
-No warning here: every record has a prey key (an AphiaID or, for unidentified
-material, a name), and stomach IDs are unique across predators. More than half
-the stomachs hold a single prey record, which matters for every statistic that
-counts stomachs.
+No warning here: every record has a prey key (an AphiaID or, for the
+unidentified eggs and larvae, a name), and stomach IDs are unique across
+predators. More than a third of the stomachs hold a single prey record, which
+matters for every statistic that counts stomachs.
 
 The data, invisibly, with the counts in the
 `dv_report` attribute. The information is in the messages and warnings.
@@ -189,7 +190,7 @@ identified rank empty.
 prep <- dv_prepare(
   dat, spec,
   taxonomy = "table",       # offline: use the frozen lineage supplied
-  lineage  = ices_lineage,
+  lineage  = sgsl_lineage,
   verbose  = FALSE
 )
 
@@ -205,14 +206,14 @@ A `dietview_prep` list. Its main components are:
   matched.
 
 ```{r prep-ranks}
-ex <- match(c("Crangon crangon", "Ammodytidae", "Pisces", "Unidentified material"),
+ex <- match(c("Crangon septemspinosa", "Ammodytes", "Crustacea", "Eggs - unidentified"),
             prep$data$prey_name)
 prep$data[ex, c("prey_name", prep$ranks)]
 ```
 
-The brown shrimp is resolved to species. Sandeels (Ammodytidae) stop at
-family, "Pisces" (a WoRMS superclass) stops at phylum, and unidentified
-material has no rank at all.
+The sand shrimp is resolved to species. Sand lances (*Ammodytes*) stop at
+genus, "Crustacea" (a WoRMS subphylum) stops at phylum, and the unidentified
+eggs have no rank at all.
 
 *`taxonomy` chooses the source.*
 
@@ -226,7 +227,7 @@ material has no rank at all.
 *Resolve once, then freeze.* Run once with `taxonomy = "worms"`, read the log,
 save the resulting lineage table, and use `taxonomy = "table"` for every later
 run. Later runs are then offline and fast, and they use one fixed taxonomic
-snapshot. `ices_lineage` is such a snapshot: `r nrow(ices_lineage)` AphiaIDs
+snapshot. `sgsl_lineage` is such a snapshot: `r nrow(sgsl_lineage)` AphiaIDs
 with their lineage, joined on `prey_aphia_id`. Different versions of an
 authority can return different lineages, so an archived lineage table plays the
 same role for the taxonomy as a lockfile does for package versions.
@@ -269,9 +270,9 @@ whose classification could not be retrieved. `"fuzzy"` and `"unresolved"`
 return one of those groups; `"all"` returns the whole log. Pass `file` to write
 it out.
 
-An unresolved prey is not always an error. In the ICES data
-"Unidentified material" has no AphiaID and no taxonomic name, so it should not
-match anything; its records are unidentified at every rank. The unresolved
+An unresolved prey is not always an error. In the survey data "Eggs -
+unidentified" has no AphiaID and no taxonomic name, so it should not match
+anything; its records are unidentified at every rank. The unresolved
 prey you did not expect are the ones to chase.
 
 ## `dv_build_tree()` and `dv_tree()`: count the diet at every rank
@@ -335,13 +336,12 @@ specification, and it warns about the records without a count:
 tree_n <- dv_tree(prep, "numbers")
 ```
 
-In the ICES data `r format(sum(is.na(dat$prey_count)), big.mark = ",")`
-records (`r round(100 * mean(is.na(dat$prey_count)), 0)`%) have no count,
-among them `r format(sum(is.na(dat$prey_count) & dat$item_type == "unidentified"), big.mark = ",")`
-of the `r format(sum(dat$item_type == "unidentified"), big.mark = ",")` records
-of unidentified material, so %N describes a smaller and
-better-identified part of the diet than the share of records does. Say in your
-methods which one you used.
+In the survey data every record has a count, so no warning is given and %N
+covers the same records as the share of records. They still rank prey
+differently: the largest record holds `r max(dat$prey_count)` individuals, so
+it counts `r max(dat$prey_count)` times in %N and once in the share of
+records. Prey eaten in numbers, such as copepods and amphipods, grow in %N.
+Say in your methods which one you used.
 
 *`value_occ` counts prey records, not stomachs.* This is the quantity most
 likely to be misread. Its share is not the frequency of occurrence (%FO) of the
@@ -371,9 +371,9 @@ this rank, one row per parent. The tree says which parent each one hangs from:
 tree[tree$rank == "Class" & tree$label == "NA", c("parent", "value_occ", "pct_occ")]
 ```
 
-The parent `NA|NA` is the material placed nowhere; `Animalia|Chordata`
-holds the fish not identified to class, such as "Pisces";
-`Animalia|Arthropoda` holds mostly "Crustacea" and "Arthropoda". Keep these rows:
+`Animalia|Arthropoda` holds "Crustacea" and "Arthropoda", named above class;
+`Animalia|Mollusca` and `Animalia|Cnidaria` the molluscs and cnidarians named
+only to phylum; and the parent `NA|NA` the eggs and larvae placed nowhere. Keep these rows:
 dropping them would rescale the remaining shares to the identified records
 only. At class,
 `r round(sum(cls$pct_occ[cls$label == "NA"]), 1)`% of all records sit in such
@@ -388,16 +388,16 @@ It draws the tree, with records unidentified at a rank in
 white wedges with gray edges.
 
 ```{r sunburst-occ}
-dv_sunburst(tree, mode = "occurrence", title = "22 predators pooled",
+dv_sunburst(tree, mode = "occurrence", title = "40 predators pooled",
             subtitle = "share of prey records")
 ```
 
-Pooling 22 predators is useful for seeing the whole dataset, not for describing
+Pooling 40 predators is useful for seeing the whole dataset, not for describing
 a diet. The rest of the article mostly uses one predator, Atlantic cod:
 
 ```{r cod}
 cod      <- dat[dat$predator_common == "Atlantic cod", ]
-prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
+prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = sgsl_lineage,
                        verbose = FALSE)
 tree_cod <- dv_tree(prep_cod)
 
@@ -440,7 +440,7 @@ Across panels, a taxon is recognized by its color, and unidentified
 records need to look different from everything else.
 
 `dv_palette()` gives each label a color from a 20-color
-palette and makes `"NA"` white. The pooled ICES tree has
+palette and makes `"NA"` white. The pooled survey tree has
 `r length(colors) - 1` distinct taxon names, so each color is shared by about
 `r round((length(colors) - 1) / 20)` taxa: check the hover labels before you
 read a color as a taxon.
@@ -469,21 +469,22 @@ reason: a single year rarely holds enough stomachs.
 
 ```{r covariates}
 table(cod$year)
-cod$period   <- dv_add_period(cod$year, breaks = c(2021.5, 2022, 2024),
-                              labels = c("2022", "2023-2024"))
-cod$size_bin <- dv_size_bins(cod$length_cm, breaks = c(0, 20, 35, 50, 110))
+cod$period2  <- dv_add_period(cod$year, breaks = c(2003.5, 2006, 2019))
+cod$size_bin <- dv_size_bins(cod$length_cm, breaks = c(0, 20, 35, 50, 100))
 
-table(cod$period, useNA = "ifany")
+table(cod$period2, useNA = "ifany")
 table(cod$size_bin, useNA = "ifany")
 ```
 
-Cod were sampled from 2021 to 2024, but 2021 holds only
-`r sum(cod$year == 2021)` records. The lower break 2021.5 leaves those records
-without a period (`NA`) rather than letting them fall silently into the first
-level, which the default breaks `c(2021, 2022, 2024)` would do.
+The survey data already carry a `period` column; `period2` rebuilds it from
+the year. The lower break 2003.5 keeps 2004 in the first period: the first
+period includes its lower break, so `c(2004, 2006, 2019)` would also work, but
+a break between two years makes the choice visible. The
+`r sum(is.na(cod$size_bin))` records without a length class are fish whose
+length was not recorded.
 
 `dv_add_period()` labels each period with the years
-it contains, such as `"2023-2024"`, unless you pass `labels`; a year equal to
+it contains, such as `"2004-2006"`, unless you pass `labels`; a year equal to
 an inner break belongs to the earlier period. `dv_size_bins()` uses
 `right = FALSE` by default, so bins include their lower edge (`"[0, 20)"`) and
 a fish of exactly 20 cm falls in the second bin. A value outside the breaks
@@ -508,14 +509,13 @@ dg[dg$finest_rank %in% c("Species", "Class", "Phylum", "Unresolved"),
    c("digestion", "finest_rank", "n_records", "p_records", "p_weight")]
 ```
 
-The labels of the ICES digestion codes ("0 pristine", "1 affected",
-"2 skeletal remains") are inferred from the older ICES format, and
-`r round(100 * mean(dat$digestion_label == "not recorded"))`% of the records
-have no stage at all ("not recorded"). Read with that in mind, the
-profile is steep: `r dg$p_records[dg$digestion == "0 pristine" & dg$finest_rank == "Species"]`%
-of the pristine records reach species, against
-`r dg$p_records[dg$digestion == "2 skeletal remains" & dg$finest_rank == "Species"]`%
-of the skeletal remains, most of which stop at class or phylum.
+The survey scores digestion from 1 (undigested) to 4 (advanced), and only
+`r round(100 * mean(dat$digestion_label == "not recorded"), 1)`% of the
+records have no level ("not recorded"). The profile is steep:
+`r dg$p_records[dg$digestion == "1 undigested" & dg$finest_rank == "Species"]`%
+of the undigested records reach species, against
+`r dg$p_records[dg$digestion == "4 advanced" & dg$finest_rank == "Species"]`%
+of the advanced ones, most of which stop at class or phylum.
 
 A data frame with `digestion`, `finest_rank`,
 `n_records`, `weight`, and the percentages within each digestion score,
@@ -524,7 +524,8 @@ A data frame with `digestion`, `finest_rank`,
 Percentages are computed within each digestion
 score, so each score adds up to 100 whatever its sample size; always read them
 next to `n_records` (here only
-`r sum(dg$n_records[dg$digestion == "0 pristine"])` records are pristine). Pass
+`r format(sum(dg$n_records[dg$digestion == "1 undigested"]), big.mark = ",")`
+records are undigested). Pass
 `by` to split the table by a covariate when you suspect the profile differs
 between strata. A steep profile is a reason to be cautious with the weight
 currency in particular. The vignette "Identification depth and digestion"
@@ -589,9 +590,9 @@ single HTML file reaches them without a running R session.
 # one HTML file that opens in any browser, without R
 dv_build_html(
   prep,
-  output     = file.path(tempdir(), "ices_diet.html"),
-  strata     = c("region", "quarter"),
-  cross      = list(c("quarter", "region")),   # inner, outer
+  output     = file.path(tempdir(), "sgsl_diet.html"),
+  strata     = c("period", "area", "size_class"),
+  cross      = list(c("size_class", "period")),   # inner, outer
   length_col = "length_cm"
 )
 
@@ -601,8 +602,9 @@ run_dietview(prep)
 
 `cross = list(c(inner, outer))` reads "inner within
 outer": one row per level of `outer`, one sunburst per level of `inner`.
-Crossing multiplies panels: three regions and four quarters give up to twelve
-sunbursts per predator, several of them empty or nearly so.
+Crossing multiplies panels: two size classes in two periods give four
+sunbursts per predator, and four areas crossed with two periods would give
+eight, several of them nearly empty.
 
 A dashboard is a snapshot: it holds the data as they were when you built it.
 That is a limit for monitoring and an advantage for archiving.
@@ -654,13 +656,13 @@ for (r in c("Class", "Order", "Family", "Species")) {
 }
 ```
 
-At class and order, the cod diet is crustaceans first, decapods above all, and
-fish second. At family and species the largest single node is an unidentified
-one: decapods not identified to family (`NA` below Decapoda), because much of
-the material was named only "Brachyura", "Caridea" or "Decapoda". The brown
-shrimp *Crangon crangon* is the only named species among the top four. Two strata that look alike at class can differ at genus. The
-change is then happening inside the coarse categories, and an analysis made
-only at class would not see it.
+At class and order, the cod diet is crustaceans first (decapods, then
+amphipods) and fish second. At family and species the largest single nodes
+are unidentified ones: fish not identified below class (`NA` below
+Teleostei), mysids not identified to family, gammarid amphipods not
+identified to genus. No named species makes the top four. Two strata that look
+alike at class can differ at genus. The change is then happening inside the
+coarse categories, and an analysis made only at class would not see it.
 
 ## Application 3: how much of the diet was identified?
 
@@ -721,10 +723,6 @@ report, archive the lineage table, and run everything from that snapshot.
 Buckland, A., Baker, R., Loneragan, N., & Sheaves, M. (2017). Standardising fish
 stomach content analysis: the importance of prey condition. *Fisheries Research*,
 196, 126–140.
-
-ICES Stomach Content Database. ICES, Copenhagen. <https://stomachdata.ices.dk>.
-Extract distributed with the R package stomachr (Lindmark 2026,
-<https://github.com/maxlindmark/stomachr>).
 
 Scharf, F. S., Juanes, F., & Rountree, R. A. (2000). Predator size–prey size
 relationships of marine fish predators: interspecific variation and effects of

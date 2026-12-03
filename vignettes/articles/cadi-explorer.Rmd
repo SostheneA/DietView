@@ -1,0 +1,243 @@
+---
+title: "Rebuilding the CADI diet explorer with DietView"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rebuilding the CADI diet explorer with DietView}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5,
+                      warning = FALSE, message = FALSE)
+big <- function(x) format(x, big.mark = ",")
+```
+
+DietView grew out of a diet explorer built for the southern Gulf of
+St. Lawrence: a static website, the CADI explorer, where a reader picks one of
+the fish predators of the September bottom-trawl survey and sees its diet as a
+sunburst, by period, size class or year, with the digestion bias next to it.
+That site was written by hand around one dataset. This article rebuilds it
+with the package functions only, on the same data, which ship with DietView as
+`sgsl_diet` and `sgsl_lineage`.
+
+**[Open the explorer built by this article](../cadi-explorer/index.html)**
+(an HTML file of a few MB; it opens in any browser).
+
+The code below is the code that built it. The chunks that prepare the data and
+draw single figures run when this page is built; the chunk that writes the
+whole explorer is shown but not run here, because it takes a minute and
+fetches photos online. The same code is kept as a script in the package
+sources, `data-raw/cadi_explorer.R`.
+
+## What the explorer shows, and which function makes it
+
+| In the explorer | DietView |
+|---|---|
+| Home page: one card per predator, with stomachs, records and length range | `dv_build_html(length_col = )` |
+| Identification card: photo, description, credits | `dv_species_card_assets()`, called by `dv_build_html(photo_source = )` |
+| Diet sunburst, kingdom to species, unidentified material in white | `dv_tree()`, `dv_sunburst()` |
+| Currencies: distinct items, occurrence, weight | `bands = c("count", "occurrence", "weight")` |
+| Panels by period, size class, length bin or year | `dv_spec(covariates = )`, `strata =` |
+| Length bins within periods | `cross = list(c("size_bin", "period"))` |
+| One color per taxon across all panels | `dv_palette_tree()`, applied by `dv_build_html()` |
+| Digestion bias: finest identified rank by digestion level | `dv_digestion_diagnostic()` |
+| Per-predator length bins | `dv_size_bins()` |
+
+Two features of the hand-built site are not reproduced. The package dashboard
+is in English only (the CADI site had French names and descriptions), and it
+has no URL sharing of the current selection. Everything else is there, and the
+explorer is now rebuilt by one function call each time the data change.
+
+One thing is deliberately different. The hand-built site sized its weight view
+with the predator's estimated weight (`pred_weight_est` in the source table),
+repeated on every prey record of a stomach. Here the weight view uses the prey
+weight, `prey_weight_g`, so the weight shares are shares of prey biomass. The
+predator weight is kept in the data as `weight_est_g`, as a predator variable.
+
+## The data, and what to keep
+
+```{r setup}
+library(DietView)
+
+d0 <- sgsl_diet
+phylum <- sgsl_lineage$phylum[match(d0$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- d0[d0$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
+```
+
+```{r cleaning-table, echo = FALSE}
+n_st <- function(x) length(unique(x$stomach_id))
+d1 <- d0[d0$item_type != "plants_algae", ]
+knitr::kable(data.frame(
+  step = c("`sgsl_diet` as shipped",
+           "drop plants, algae and foraminifera (`item_type == \"plants_algae\"`)",
+           "drop phylum Nematoda (mostly parasites)"),
+  records  = big(c(nrow(d0), nrow(d1), nrow(dat))),
+  stomachs = big(c(n_st(d0), n_st(d1), n_st(dat)))
+), align = "lrr")
+```
+
+The survey data hold stomachs with at least one prey; empty stomachs were not
+kept. The explorer therefore describes the diet of fish that had eaten, and it
+shows no vacuity and no frequency of occurrence over all stomachs examined.
+The ICES case study shows how to add both when the empty stomachs are known.
+
+## Length bins, predator by predator
+
+The CADI explorer used 10 cm bins by default and merged the bins that held too
+few fish for fifteen predators. The same rules, with `dv_size_bins()`:
+
+```{r bins}
+default_breaks <- seq(0, 100, by = 10)
+custom_breaks <- list(
+  "Atlantic cod"              = c(0, 10, 20, 30, 40, 50, 60, 70, 100),
+  "Alewife"                   = c(0, 20, 30, 40, 50, 60, 70, 80, 90, 100),
+  "American plaice"           = c(0, 10, 20, 30, 40, 60, 70, 80, 90, 100),
+  "Atlantic mackerel"         = c(0, 20, 30, 40, 50, 60, 70, 80, 90, 100),
+  "Atlantic spiny lumpsucker" = c(0, 12),
+  "Dusky snailfish"           = c(0, 10, 20, 40, 50, 60, 70, 80, 90, 100),
+  "Greenland cod"             = c(0, 20, 30, 40, 60, 70, 80, 90, 100),
+  "Greenland halibut"         = c(0, 10, 20, 30, 40, 50, 70, 80, 90, 100),
+  "Laval's eelpout"           = c(0, 20, 30, 40, 50, 70, 80, 90, 100),
+  "Marlin-spike grenadier"    = c(0, 10, 20, 40, 50, 60, 70, 80, 90, 100),
+  "Sea raven"                 = c(0, 10, 20, 30, 60, 70, 80, 90, 100),
+  "Shorthorn sculpin"         = c(0, 20, 30, 40, 50, 60, 70, 80, 90, 100),
+  "Snakeblenny"               = c(0, 20, 30, 50, 60, 70, 80, 90, 100),
+  "Vahl's eelpout"            = c(0, 10, 20, 30, 50, 60, 70, 80, 90, 100),
+  "Winter flounder"           = c(0, 10, 20, 30, 50, 60, 70, 80, 90, 100)
+)
+dat$size_bin <- NA_character_
+for (p in unique(dat$predator_common)) {
+  br <- custom_breaks[[p]]
+  if (is.null(br)) br <- default_breaks
+  i <- dat$predator_common == p
+  dat$size_bin[i] <- as.character(dv_size_bins(dat$length_cm[i], br))
+}
+c(records_without_bin = sum(is.na(dat$size_bin)),
+  of_which_length_missing = sum(is.na(dat$size_bin) & is.na(dat$length_cm)))
+```
+
+Every length falls inside its predator's breaks; the records without a bin are
+fish whose length was not recorded. The data also carry `size_class`, which
+splits each predator into juveniles and adults at its length at maturity.
+
+## Declare and prepare
+
+```{r prep}
+spec <- dv_spec(
+  predator       = "predator_common",
+  predator_latin = "predator_latin",
+  stomach        = "stomach_id",
+  prey_id        = "prey_aphia_id",
+  prey_name      = "prey_name",
+  weight         = "prey_weight_g",
+  count          = "prey_count",
+  digestion      = "digestion_label",
+  covariates     = c("period", "size_class", "size_bin", "year", "area")
+)
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
+                   verbose = FALSE)
+prep
+```
+
+## The home page
+
+The explorer opens on one card per predator. The numbers on the cards are
+those of `dv_summary()`:
+
+```{r home}
+s <- dv_summary(prep)
+s <- s[order(-s$n_stomachs), ]
+head(s, 10)
+```
+
+```{r home-values, include = FALSE}
+few <- sum(s$n_stomachs < 100)
+```
+
+`r few` of the `r nrow(s)` predators have fewer than 100 stomachs. Their pages
+are worth having, because a rare predator is often the one nobody has looked
+at, but their panels by length bin rest on few fish; each panel of the
+explorer prints its stomach count.
+
+## One predator, as on its page
+
+A predator's page shows the same tree in each currency, then one panel per
+level of each covariate. For Atlantic cod, the weight band by period:
+
+```{r cod}
+pal <- dv_palette_tree(dv_tree(prep))   # one color per taxon, for every panel
+cod <- prep$data[prep$data$predator_common == "Atlantic cod", ]
+panel <- function(p) {
+  x <- cod[cod$period == p, ]
+  dv_sunburst(dv_build_tree(x, prep$ranks, weight_col = spec$weight),
+              mode = "weight", colors = pal, title = paste("Atlantic cod,", p),
+              subtitle = paste(length(unique(x$stomach_id)),
+                               "stomachs; share of prey weight"))
+}
+panel("2004-2006")
+```
+
+```{r cod-2}
+panel("2018-2019")
+```
+
+The article on covariates reads these two panels in detail, and shows that
+part of the difference between them is a difference in cod size.
+
+## The digestion tab
+
+```{r digestion}
+dg <- dv_digestion_diagnostic(prep, by = "predator_common")
+cod_dg <- dg[dg$predator_common == "Atlantic cod", ]
+round(xtabs(p_records ~ finest_rank + digestion, data = cod_dg), 1)
+```
+
+The explorer shows this table for the selected predator, pooled or split by a
+covariate. The vignette "Identification depth and digestion" explains how to
+read it.
+
+## Writing the explorer
+
+One call writes the whole site: 40 predator pages plus a page that pools them,
+three bands, four covariates, length bins crossed with periods, and a card
+with a photo for each predator.
+
+```{r build, eval = FALSE}
+dv_build_html(
+  prep,
+  output       = "cadi-explorer/index.html",
+  title        = "Taxonomic Prey Trees Explorer: southern Gulf of St. Lawrence",
+  strata       = c("period", "size_class", "size_bin", "year"),
+  cross        = list(c("size_bin", "period")),
+  bands        = c("count", "occurrence", "weight"),
+  length_col   = "length_cm",
+  photo_source = c("inaturalist", "wikipedia"),   # openly licensed photos, with credits
+  image_dir    = "cadi-explorer-images",   # keep the photos between builds
+  self_contained = FALSE                   # plotly.js in a lib/ folder next to the page
+)
+```
+
+`photo_source` looks each predator up by its Latin name on iNaturalist, then,
+when iNaturalist has no photo under an accepted license, on Wikimedia Commons.
+Only photos under CC0, CC BY or CC BY-SA are kept; each card credits the
+photographer and links to the photo. A predator with no acceptable photo gets a
+card without one. With `self_contained = FALSE` the page
+loads plotly.js from a `lib/` folder next to it, so the folder is what you
+publish. With the default `self_contained = TRUE` you get one file to email or
+archive instead.
+
+To publish the explorer, copy the folder to any web server, GitLab or GitHub
+Pages, or an intranet share; there is nothing to run on the server.
+`dv_deploy()` writes it into a folder of your choice in one step. For your own
+exploration, `run_dietview(prep)` opens the same views in a Shiny app.
+
+## What to say when you share it
+
+- The data source: the September bottom-trawl survey of the southern Gulf of
+  St. Lawrence, Fisheries and Oceans Canada (see `?sgsl_diet` for the
+  citation).
+- What was removed before the explorer was built: plants, algae and
+  foraminifera, and nematodes.
+- The weight currency is prey wet weight.
+- Each panel prints its number of stomachs; small panels are shown, not hidden.

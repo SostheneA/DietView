@@ -215,3 +215,116 @@
 #' salish_seal_lineage[salish_seal_lineage$n_candidates > 1,
 #'                     c("prey_label", "family", "genus")]
 "salish_seal_lineage"
+
+#' Stomach contents of fishes of the southern Gulf of St. Lawrence (DFO, 2004-2019)
+#'
+#' Prey records from the stomachs of fish caught during the September
+#' bottom-trawl survey of the southern Gulf of St. Lawrence (NAFO division 4T)
+#' by Fisheries and Oceans Canada (DFO): 42,126 prey records from 15,854
+#' stomachs of 40 fish species, sampled in two periods, 2004-2006 and
+#' 2018-2019. One row per prey record, in the format DietView expects, with the
+#' stomach and set variables repeated on each row. Use it with the frozen
+#' lineage [sgsl_lineage] (`taxonomy = "table"`).
+#'
+#' The data are those of the CADI diet explorer, the website DietView grew out
+#' of; the article "Rebuilding the CADI diet explorer with DietView" rebuilds it
+#' with the package. Things to know before an analysis:
+#' * only stomachs holding at least one prey were kept: there are no empty
+#'   stomachs, so vacuity and frequency of occurrence over all stomachs
+#'   examined cannot be computed from these data;
+#' * 700 records are plants, algae and foraminifera (`item_type ==
+#'   "plants_algae"`), mostly taken in by accident with benthic prey, and 888
+#'   are Nematoda, mostly parasites; the articles drop both;
+#' * 715 records have no AphiaID: unidentified seaweed and algae, and
+#'   unidentified eggs and larvae;
+#' * prey are identified to very uneven depth, from species to phylum
+#'   ("Crustacea", "Polychaeta"), and the depth falls with the digestion level.
+#'
+#' Prey weights are wet weights in grams. `weight_est_g` is the weight of the
+#' predator estimated from its length; it is a predator variable, not a prey
+#' weight.
+#'
+#' @format A data frame with 42,126 rows and 25 columns:
+#' \describe{
+#'   \item{stomach_id}{Stomach (one predator individual) identifier.}
+#'   \item{prey_aphia_id}{WoRMS AphiaID of the prey; `NA` for unidentified
+#'     seaweed, eggs and larvae.}
+#'   \item{prey_name}{Prey name as validated in WoRMS or, without AphiaID, the
+#'     laboratory description (e.g. `"Eggs - unidentified"`).}
+#'   \item{prey_common_name}{Prey name in the laboratory's prey code list.}
+#'   \item{item_type}{`"prey"`, `"eggs_larvae"` or `"plants_algae"`.}
+#'   \item{life_stage}{Prey life stage when recorded (`"egg"`, `"larvae"`,
+#'     `"megalopae"`), otherwise `NA`.}
+#'   \item{digestion_stage}{Digestion level, 1 (undigested) to 4 (advanced);
+#'     `NA` when not recorded.}
+#'   \item{digestion_label}{Readable digestion level: `"1 undigested"`,
+#'     `"2 slight"`, `"3 intermediate"`, `"4 advanced"` or `"not recorded"`.}
+#'   \item{prey_count}{Number of prey individuals in the record.}
+#'   \item{prey_weight_g}{Prey wet weight (g).}
+#'   \item{set_id}{Trawl set: survey trip and set number.}
+#'   \item{year, month}{Date of the set.}
+#'   \item{period}{`"2004-2006"` or `"2018-2019"`.}
+#'   \item{stratum}{Survey stratum.}
+#'   \item{lat, lon, depth_m, bottom_temp_c}{Position (decimal degrees), depth
+#'     (m) and bottom temperature (degrees C) of the set; temperature is `NA`
+#'     where it was not recorded.}
+#'   \item{area}{Area of the southern Gulf: `"Magdalen Shallows"`,
+#'     `"Central"`, `"Northumberland"` or `"Baie des Chaleurs"`.}
+#'   \item{predator_latin, predator_common}{Predator scientific and English
+#'     name.}
+#'   \item{length_cm}{Predator length (cm).}
+#'   \item{weight_est_g}{Predator weight (g) estimated from its length.}
+#'   \item{size_class}{`"juvenile"` or `"adult"` (split at the predator's
+#'     length at maturity), `"one_class"` for predators not split, `NA` when
+#'     the length was not recorded.}
+#' }
+#' @source Fisheries and Oceans Canada, Gulf Region. Stomach contents of fish
+#'   from the September bottom-trawl survey of the southern Gulf of
+#'   St. Lawrence, 2004-2006 and 2018-2019. Published on the Government of
+#'   Canada Open Government Portal (<https://open.canada.ca>) under the Open
+#'   Government Licence - Canada
+#'   (<https://open.canada.ca/en/open-government-licence-canada>). The columns
+#'   were selected and renamed for DietView (`data-raw/sgsl_data.R` in the
+#'   package sources); no record was changed.
+#' @seealso [sgsl_lineage] for the taxonomy.
+#' @examples
+#' head(sgsl_diet[, c("stomach_id", "predator_common", "prey_name", "prey_weight_g")])
+#' table(sgsl_diet$item_type)
+#'
+#' spec <- dv_spec(predator = "predator_common", predator_latin = "predator_latin",
+#'                 stomach = "stomach_id", prey_id = "prey_aphia_id",
+#'                 prey_name = "prey_name", weight = "prey_weight_g",
+#'                 count = "prey_count", digestion = "digestion_label",
+#'                 covariates = c("period", "size_class", "area"))
+#' cod <- sgsl_diet[sgsl_diet$predator_common == "Atlantic cod" &
+#'                    sgsl_diet$item_type != "plants_algae", ]
+#' prep <- dv_prepare(cod, spec, taxonomy = "table", lineage = sgsl_lineage,
+#'                    verbose = FALSE)
+#' dv_rank_table(dv_tree(prep), "Class")
+"sgsl_diet"
+
+#' Frozen WoRMS lineage for the southern Gulf of St. Lawrence data
+#'
+#' The taxonomic lineage (kingdom to species) of every AphiaID in [sgsl_diet],
+#' as validated in WoRMS when the data were compiled. Pass it to
+#' [dv_prepare()] with `taxonomy = "table"`: its key column, `prey_aphia_id`,
+#' has the same name as the prey key of [sgsl_diet]. A taxon that is itself
+#' above species (e.g. "Crustacea", a subphylum) has `NA` at the finer ranks,
+#' which DietView shows as the unidentified share of that branch. WoRMS gives
+#' no order to a few families (e.g. the polychaete families Capitellidae and
+#' Maldanidae) and no class to Sipuncula;
+#' [dv_prepare()] shows those as gray lineage gaps such as
+#' `"Annelida (no class)"`, not as unidentified material.
+#'
+#' [dv_lineage_check()] flags one pair of bivalve orders, Cardiida and
+#' Carditida, as possible spelling variants: both are valid orders.
+#'
+#' @format A data frame with 321 rows and 10 columns: `prey_aphia_id`,
+#'   `scientific_name`, `worms_rank` (the WoRMS rank of the name), then the
+#'   seven ranks `kingdom`, `phylum`, `class`, `order`, `family`, `genus`,
+#'   `species`.
+#' @source World Register of Marine Species (WoRMS,
+#'   <https://www.marinespecies.org>), as compiled with [sgsl_diet].
+#' @examples
+#' sgsl_lineage[sgsl_lineage$scientific_name %in% c("Crustacea", "Pandalus borealis"), ]
+"sgsl_lineage"
