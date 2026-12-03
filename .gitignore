@@ -39,3 +39,5 @@ docs/
 
 # CADI explorer build: photo cache
 data-raw/cadi_images/
+data-raw/cadi_images_package/
+data-raw/cadi_explorer/r_reference.json
