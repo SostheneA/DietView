@@ -163,12 +163,13 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #' between predators (the default), or between any grouping, such as the size
 #' classes or the periods of one predator.
 #'
-#' * Schoener's index, \eqn{C_{jk} = 1 - \frac{1}{2}\sum_i |p_{ij} - p_{ik}|}{C = 1 - sum(|p_j - p_k|) / 2},
-#'   is the share of the diet the two groups have in common (0 = no prey in
-#'   common, 1 = identical diets). Values above 0.6 are often read as a
-#'   biologically significant overlap (Wallace 1981).
-#' * Pianka's index, \eqn{O_{jk} = \sum_i p_{ij} p_{ik} / \sqrt{\sum_i p_{ij}^2 \sum_i p_{ik}^2}}{O = sum(p_j p_k) / sqrt(sum(p_j^2) sum(p_k^2))},
-#'   is the cosine between the two diets, also from 0 to 1.
+#' * Schoener's index, C = 1 - sum(|p_j - p_k|) / 2, with p_j and p_k the
+#'   diet shares of the two groups over the same prey, is the share of the
+#'   diet the two groups have in common (0 = no prey in common, 1 = identical
+#'   diets). Values above 0.6 are often read as a biologically significant
+#'   overlap (Wallace 1981).
+#' * Pianka's index, O = sum(p_j p_k) / sqrt(sum(p_j^2) sum(p_k^2)), is the
+#'   cosine between the two diets, also from 0 to 1.
 #'
 #' Unidentified material is left out by default (`include_na = FALSE`): two
 #' predators that both hold much digested, unidentified material are not
@@ -355,14 +356,13 @@ dv_size_diet <- function(prep, size, rank = "class",
 #' The composite importance indices of the diet literature, by predator (and
 #' optionally by covariate), at one rank.
 #'
-#' * %IRI (Pinkas et al. 1971; Cortés 1997): \eqn{IRI_i = \%FO_i (\%N_i + \%W_i)},
-#'   expressed as a percentage of the sum of IRI over prey.
-#' * %PSIRI (Brown et al. 2012): \eqn{\%PSIRI_i = FO_i (\%PN_i + \%PW_i) / 2},
-#'   with \eqn{FO_i} the proportion of stomachs holding prey \eqn{i}, and
-#'   \eqn{\%PN_i}, \eqn{\%PW_i} the prey-specific abundances: the mean, over
-#'   the stomachs holding prey \eqn{i}, of its share of the numbers and of the
-#'   weight of each stomach. %PSIRI sums to 100 over prey and, unlike %IRI, is
-#'   additive across ranks.
+#' * %IRI (Pinkas et al. 1971; Cortés 1997): IRI = %FO x (%N + %W) for each
+#'   prey, then expressed as a percentage of the sum of IRI over prey.
+#' * %PSIRI (Brown et al. 2012): %PSIRI = FO x (%PN + %PW) / 2, with FO the
+#'   proportion of stomachs holding the prey, and %PN and %PW its prey-specific
+#'   abundances: the mean, over the stomachs holding the prey, of its share of
+#'   the numbers and of the weight of each stomach. %PSIRI sums to 100 over prey
+#'   and, unlike %IRI, is additive across ranks.
 #'
 #' Both indices mix currencies (occurrence, numbers, weight) that measure
 #' different things, and both inherit their biases: numbers favour small prey
@@ -374,7 +374,7 @@ dv_size_diet <- function(prep, size, rank = "class",
 #' DietView. Without a `count` column in the spec, numbers are prey records
 #' (each record counts one). Records with no count or no weight contribute 0 to
 #' that currency; stomachs with no count (or no weight) at all are left out of
-#' \eqn{\%PN_i} (or \eqn{\%PW_i}), so %PSIRI then sums to less than 100: the
+#' %PN (or %PW), so %PSIRI then sums to less than 100: the
 #' attribute `"psiri_sum"` gives the sum by group.
 #'
 #' @inheritParams dv_foodweb

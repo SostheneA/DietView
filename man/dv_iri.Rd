@@ -28,14 +28,13 @@ optionally by covariate), at one rank.
 }
 \details{
 \itemize{
-\item \%IRI (Pinkas et al. 1971; Cortés 1997): \eqn{IRI_i = \%FO_i (\%N_i + \%W_i)},
-expressed as a percentage of the sum of IRI over prey.
-\item \%PSIRI (Brown et al. 2012): \eqn{\%PSIRI_i = FO_i (\%PN_i + \%PW_i) / 2},
-with \eqn{FO_i} the proportion of stomachs holding prey \eqn{i}, and
-\eqn{\%PN_i}, \eqn{\%PW_i} the prey-specific abundances: the mean, over
-the stomachs holding prey \eqn{i}, of its share of the numbers and of the
-weight of each stomach. \%PSIRI sums to 100 over prey and, unlike \%IRI, is
-additive across ranks.
+\item \%IRI (Pinkas et al. 1971; Cortés 1997): IRI = \%FO x (\%N + \%W) for each
+prey, then expressed as a percentage of the sum of IRI over prey.
+\item \%PSIRI (Brown et al. 2012): \%PSIRI = FO x (\%PN + \%PW) / 2, with FO the
+proportion of stomachs holding the prey, and \%PN and \%PW its prey-specific
+abundances: the mean, over the stomachs holding the prey, of its share of
+the numbers and of the weight of each stomach. \%PSIRI sums to 100 over prey
+and, unlike \%IRI, is additive across ranks.
 }
 
 Both indices mix currencies (occurrence, numbers, weight) that measure
@@ -48,7 +47,7 @@ Unidentified material is kept as an \code{"NA"} prey by default, as everywhere i
 DietView. Without a \code{count} column in the spec, numbers are prey records
 (each record counts one). Records with no count or no weight contribute 0 to
 that currency; stomachs with no count (or no weight) at all are left out of
-\eqn{\%PN_i} (or \eqn{\%PW_i}), so \%PSIRI then sums to less than 100: the
+\%PN (or \%PW), so \%PSIRI then sums to less than 100: the
 attribute \code{"psiri_sum"} gives the sum by group.
 }
 \examples{

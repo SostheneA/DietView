@@ -46,12 +46,13 @@ classes or the periods of one predator.
 }
 \details{
 \itemize{
-\item Schoener's index, \eqn{C_{jk} = 1 - \frac{1}{2}\sum_i |p_{ij} - p_{ik}|}{C = 1 - sum(|p_j - p_k|) / 2},
-is the share of the diet the two groups have in common (0 = no prey in
-common, 1 = identical diets). Values above 0.6 are often read as a
-biologically significant overlap (Wallace 1981).
-\item Pianka's index, \eqn{O_{jk} = \sum_i p_{ij} p_{ik} / \sqrt{\sum_i p_{ij}^2 \sum_i p_{ik}^2}}{O = sum(p_j p_k) / sqrt(sum(p_j^2) sum(p_k^2))},
-is the cosine between the two diets, also from 0 to 1.
+\item Schoener's index, C = 1 - sum(|p_j - p_k|) / 2, with p_j and p_k the
+diet shares of the two groups over the same prey, is the share of the
+diet the two groups have in common (0 = no prey in common, 1 = identical
+diets). Values above 0.6 are often read as a biologically significant
+overlap (Wallace 1981).
+\item Pianka's index, O = sum(p_j p_k) / sqrt(sum(p_j^2) sum(p_k^2)), is the
+cosine between the two diets, also from 0 to 1.
 }
 
 Unidentified material is left out by default (\code{include_na = FALSE}): two
