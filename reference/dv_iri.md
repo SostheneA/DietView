@@ -38,15 +38,15 @@ A data.frame with the predator column, the `by` column(s), `taxon`,
 
 ## Details
 
-- %IRI (Pinkas et al. 1971; Cortés 1997): \\IRI_i = \\FO_i (\\N_i +
-  \\W_i)\\, expressed as a percentage of the sum of IRI over prey.
+- %IRI (Pinkas et al. 1971; Cortés 1997): IRI = %FO x (%N + %W) for each
+  prey, then expressed as a percentage of the sum of IRI over prey.
 
-- %PSIRI (Brown et al. 2012): \\\\PSIRI_i = FO_i (\\PN_i + \\PW_i) /
-  2\\, with \\FO_i\\ the proportion of stomachs holding prey \\i\\, and
-  \\\\PN_i\\, \\\\PW_i\\ the prey-specific abundances: the mean, over
-  the stomachs holding prey \\i\\, of its share of the numbers and of
-  the weight of each stomach. %PSIRI sums to 100 over prey and, unlike
-  %IRI, is additive across ranks.
+- %PSIRI (Brown et al. 2012): %PSIRI = FO x (%PN + %PW) / 2, with FO the
+  proportion of stomachs holding the prey, and %PN and %PW its
+  prey-specific abundances: the mean, over the stomachs holding the
+  prey, of its share of the numbers and of the weight of each stomach.
+  %PSIRI sums to 100 over prey and, unlike %IRI, is additive across
+  ranks.
 
 Both indices mix currencies (occurrence, numbers, weight) that measure
 different things, and both inherit their biases: numbers favour small
@@ -60,9 +60,8 @@ Unidentified material is kept as an `"NA"` prey by default, as
 everywhere in DietView. Without a `count` column in the spec, numbers
 are prey records (each record counts one). Records with no count or no
 weight contribute 0 to that currency; stomachs with no count (or no
-weight) at all are left out of \\\\PN_i\\ (or \\\\PW_i\\), so %PSIRI
-then sums to less than 100: the attribute `"psiri_sum"` gives the sum by
-group.
+weight) at all are left out of %PN (or %PW), so %PSIRI then sums to less
+than 100: the attribute `"psiri_sum"` gives the sum by group.
 
 ## References
 

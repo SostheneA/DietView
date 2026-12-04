@@ -63,14 +63,14 @@ stomachs of each group in the attribute `"n_stomachs"`.
 
 ## Details
 
-- Schoener's index, \\C\_{jk} = 1 - \frac{1}{2}\sum_i \|p\_{ij} -
-  p\_{ik}\|\\, is the share of the diet the two groups have in common (0
-  = no prey in common, 1 = identical diets). Values above 0.6 are often
-  read as a biologically significant overlap (Wallace 1981).
+- Schoener's index, C = 1 - sum(\|p_j - p_k\|) / 2, with p_j and p_k the
+  diet shares of the two groups over the same prey, is the share of the
+  diet the two groups have in common (0 = no prey in common, 1 =
+  identical diets). Values above 0.6 are often read as a biologically
+  significant overlap (Wallace 1981).
 
-- Pianka's index, \\O\_{jk} = \sum_i p\_{ij} p\_{ik} / \sqrt{\sum_i
-  p\_{ij}^2 \sum_i p\_{ik}^2}\\, is the cosine between the two diets,
-  also from 0 to 1.
+- Pianka's index, O = sum(p_j p_k) / sqrt(sum(p_j^2) sum(p_k^2)), is the
+  cosine between the two diets, also from 0 to 1.
 
 Unidentified material is left out by default (`include_na = FALSE`): two
 predators that both hold much digested, unidentified material are not

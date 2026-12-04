@@ -108,14 +108,13 @@ sorted by decreasing %IRI within each group.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
-<ul><li><p>%IRI (Pinkas et al. 1971; Cortés 1997): \(IRI_i = \%FO_i (\%N_i + \%W_i)\),
-expressed as a percentage of the sum of IRI over prey.</p></li>
-<li><p>%PSIRI (Brown et al. 2012): \(\%PSIRI_i = FO_i (\%PN_i + \%PW_i) / 2\),
-with \(FO_i\) the proportion of stomachs holding prey \(i\), and
-\(\%PN_i\), \(\%PW_i\) the prey-specific abundances: the mean, over
-the stomachs holding prey \(i\), of its share of the numbers and of the
-weight of each stomach. %PSIRI sums to 100 over prey and, unlike %IRI, is
-additive across ranks.</p></li>
+<ul><li><p>%IRI (Pinkas et al. 1971; Cortés 1997): IRI = %FO x (%N + %W) for each
+prey, then expressed as a percentage of the sum of IRI over prey.</p></li>
+<li><p>%PSIRI (Brown et al. 2012): %PSIRI = FO x (%PN + %PW) / 2, with FO the
+proportion of stomachs holding the prey, and %PN and %PW its prey-specific
+abundances: the mean, over the stomachs holding the prey, of its share of
+the numbers and of the weight of each stomach. %PSIRI sums to 100 over prey
+and, unlike %IRI, is additive across ranks.</p></li>
 </ul><p>Both indices mix currencies (occurrence, numbers, weight) that measure
 different things, and both inherit their biases: numbers favour small prey
 eaten in large numbers, weight favours large prey and slowly digested
@@ -125,7 +124,7 @@ report the three currencies next to them (<code><a href="dv_foodweb.html">dv_foo
 DietView. Without a <code>count</code> column in the spec, numbers are prey records
 (each record counts one). Records with no count or no weight contribute 0 to
 that currency; stomachs with no count (or no weight) at all are left out of
-\(\%PN_i\) (or \(\%PW_i\)), so %PSIRI then sums to less than 100: the
+%PN (or %PW), so %PSIRI then sums to less than 100: the
 attribute <code>"psiri_sum"</code> gives the sum by group.</p>
     </div>
     <div class="section level2">
