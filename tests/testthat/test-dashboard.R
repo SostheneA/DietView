@@ -22,9 +22,9 @@ test_that("the dashboard stores each sunburst as data, not as a widget", {
   expect_setequal(ids, ref$id)
   expect_equal(unlist(s$o), ref$value_occ[match(ids, ref$id)])
   expect_equal(unlist(s$w), signif(ref$value_w[match(ids, ref$id)], 6))
-  # colors follow dv_palette_tree() of the pooled tree
-  pal <- dv_palette_tree(ref)
-  expect_equal(unlist(d$nodes$color), unname(pal[unlist(d$nodes$id)]))
+  # colors follow dv_palette() of the pooled tree: one flat color per taxon
+  pal <- dv_palette(ref$label)
+  expect_equal(unlist(d$nodes$color), unname(pal[unlist(d$nodes$label)]))
   # bands share one subset per set of records
   occ <- vapply(d$views$view_global, function(p) p$b == "occurrence", TRUE)
   expect_equal(vapply(d$views$view_global[occ], function(p) p$s, 0),
@@ -52,3 +52,4 @@ test_that("self_contained = FALSE links plotly.js from a lib folder", {
                "<script src=\"lib/plotlyjs/plotly-latest.min.js\">", fixed = TRUE)
   expect_lt(file.size(out), 1e6)
 })
+

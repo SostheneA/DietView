@@ -370,11 +370,7 @@ dv_species_card_assets <- function(predator, latin = NA, info = NULL,
     meta$credit <- .dv_credit_line(meta$author, meta$license, NULL)
   }
 
-  uri <- if (!is.null(path)) {
-    tryCatch(knitr::image_uri(path), error = function(e) NULL)
-  } else {
-    NULL
-  }
+  uri <- if (!is.null(path)) .dv_image_uri(path) else NULL
   if (is.null(uri)) {
     path <- NULL
     meta[c("credit", "author", "license", "url", "source")] <- list(NULL)
@@ -425,4 +421,18 @@ dv_species_card_assets <- function(predator, latin = NA, info = NULL,
     utils::download.file(src, dest, mode = "wb", quiet = TRUE)
     file.exists(dest) && file.info(dest)$size > 0
   }, error = function(e) FALSE)
+}
+
+# Internal: a local image file as a base64 data URI (NULL if unreadable), so
+# the dashboard stays one file.
+.dv_image_uri <- function(path) {
+  if (!file.exists(path)) return(NULL)
+  mime <- switch(tolower(tools::file_ext(path)),
+                 jpg = , jpeg = "image/jpeg", png = "image/png",
+                 webp = "image/webp", svg = "image/svg+xml", gif = "image/gif",
+                 NULL)
+  if (is.null(mime)) return(NULL)
+  raw <- tryCatch(readBin(path, "raw", file.size(path)), error = function(e) NULL)
+  if (is.null(raw)) return(NULL)
+  paste0("data:", mime, ";base64,", jsonlite::base64_enc(raw))
 }

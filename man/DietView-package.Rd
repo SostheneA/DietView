@@ -16,12 +16,14 @@ children. Diet is summarized as shares of prey records (or numbers) and of
 weight at every rank, alongside the classical frequency of occurrence. Any
 declared covariate (period, year, size class, length bins, region, ...) can
 stratify the views, and \code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}} describes how
-identification depth changes with digestion state.
+identification depth changes with digestion state. Predator-prey links are
+summarized by \code{\link[=dv_foodweb]{dv_foodweb()}} (who eats whom), \code{\link[=dv_overlap]{dv_overlap()}} (diet
+overlap) and \code{\link[=dv_size_diet]{dv_size_diet()}} (diet by predator size).
 }
 \details{
 Main entry points: \code{\link[=dv_spec]{dv_spec()}}, \code{\link[=dv_prepare]{dv_prepare()}}, \code{\link[=dv_tree]{dv_tree()}},
 \code{\link[=dv_build_tree]{dv_build_tree()}}, \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}},
-\code{\link[=dv_build_html]{dv_build_html()}}, \code{\link[=run_dietview]{run_dietview()}}.
+\code{\link[=dv_foodweb]{dv_foodweb()}}, \code{\link[=dv_build_html]{dv_build_html()}}, \code{\link[=run_dietview]{run_dietview()}}.
 }
 \seealso{
 Useful links:

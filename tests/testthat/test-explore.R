@@ -1,5 +1,7 @@
 test_that("frequency of occurrence counts stomachs, not records", {
-  fo <- dv_fo_table(example_prep(), rank = "class")
+  prep <- example_prep()
+  prep$data[[prep$spec$predator]] <- "all"   # one diet, as the old pooled table
+  fo <- dv_foodweb(prep, rank = "class")
   expect_equal(fo$n_stomachs[fo$taxon == "Malacostraca"], 7L)
   expect_equal(unique(fo$n_total), 11L)
 })
@@ -21,4 +23,14 @@ test_that("the stomach x category matrix keeps every record", {
   m <- dv_matrix(example_prep(), currency = "occurrence")
   expect_equal(nrow(m), 11L)
   expect_equal(sum(m), 24)
+})
+
+test_that("dv_digestion_diagnostic(by = ) names the split column after the covariate", {
+  dg <- dv_digestion_diagnostic(example_prep(), by = "period")
+  expect_true(all(c("digestion", "period", "finest_rank") %in% names(dg)))
+  expect_false("by" %in% names(dg))
+  shares <- tapply(dg$p_records, paste(dg$digestion, dg$period), sum)
+  expect_true(all(abs(shares - 100) < 1e-9))
+  expect_error(dv_digestion_diagnostic(example_prep(), by = "digestion_level_id"),
+               "cannot be the digestion column")
 })

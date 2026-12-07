@@ -1,0 +1,160 @@
+---
+title: "Predator-prey relationships: food web, overlap and size"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Predator-prey relationships: food web, overlap and size}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5,
+                      warning = FALSE, message = FALSE)
+```
+
+The sunburst answers "what did this predator eat?". Diet studies then ask
+questions about the links between predators and prey: who eats whom, which
+predators share their prey, how a diet changes as the fish grows, and which
+prey matter most. This article answers each with one DietView function, on
+five commercial fish of the southern Gulf of St. Lawrence.
+
+| Question | Function |
+|---|---|
+| Who eats whom, and how much? | `dv_foodweb()` |
+| Do two predators, or two periods, eat the same prey? | `dv_overlap()` |
+| How does the diet change as the predator grows? | `dv_size_diet()` |
+
+All four keep the rule of the package: prey not identified at the chosen rank
+form an explicit `"NA"` category, so the shares are shares of everything the
+predator ate, unless you choose otherwise and say so.
+
+## The data
+
+```{r setup}
+library(DietView)
+
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
+commercial <- c("Atlantic cod", "American plaice", "Yellowtail flounder",
+                "Winter flounder", "White hake")
+dat <- dat[dat$predator_common %in% commercial, ]
+dat$size_bin <- cut(dat$length_cm, seq(0, 100, by = 10), right = FALSE)
+
+spec <- dv_spec(
+  predator   = "predator_common",
+  stomach    = "stomach_id",
+  prey_id    = "prey_aphia_id",
+  prey_name  = "prey_name",
+  weight     = "prey_weight_g",
+  count      = "prey_count",
+  digestion  = "digestion_label",
+  covariates = c("period", "size_class", "size_bin")
+)
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
+                   verbose = FALSE)
+dv_summary(prep)[, c("predator_common", "n_stomachs", "n_records", "n_taxa")]
+```
+
+Plants, algae, foraminifera and nematodes are removed, as in every DietView
+article. The survey kept only stomachs with prey, so frequencies of occurrence
+are over stomachs that held food.
+
+## Who eats whom: `dv_foodweb()`
+
+`dv_foodweb()` gives the diet of every predator at one rank, in four
+currencies side by side, each with its own denominator:
+
+```{r foodweb}
+fw <- dv_foodweb(prep, rank = "class")
+cols <- c("predator_common", "taxon", "pct_fo", "pct_records", "pct_number", "pct_weight")
+fw_cod <- fw[fw$predator_common == "Atlantic cod", cols]
+fw_cod[, -(1:2)] <- round(fw_cod[, -(1:2)], 1)
+head(fw_cod, 6)
+```
+
+`pct_fo` is the share of cod stomachs holding the prey; it does not sum to
+100. The three other columns are shares of the cod's prey records, prey
+individuals and prey weight, and each sums to 100 over prey, the `"NA"`
+material included. The currencies disagree, and the disagreement is
+information: crustaceans are found in most cod stomachs and are most of the
+individuals, while fish are fewer and heavier and carry about half the prey
+weight.
+
+As a matrix, the same table is the food web, ready for a heatmap:
+
+```{r foodweb-matrix, fig.height = 4}
+m <- dv_foodweb(prep, rank = "class", format = "matrix", currency = "weight")
+m <- m[, order(-colSums(m))][, 1:8]
+round(m, 1)
+plotly::plot_ly(x = colnames(m), y = rownames(m), z = m, type = "heatmap",
+                colorscale = "YlGnBu", hovertemplate = "%{y} eats %{x}: %{z:.1f}%<extra></extra>") |>
+  plotly::layout(title = "Share of prey weight, by predator and prey class",
+                 xaxis = list(title = ""), yaxis = list(title = ""))
+```
+
+`attr(m, "n_stomachs")` gives the number of stomachs behind each row; add
+`by = "period"` to get one row per predator and period.
+
+## Who shares prey: `dv_overlap()`
+
+Schoener's index is the share of the diet that two predators have in common,
+from 0 (no prey in common) to 1 (identical diets). Values above 0.6 are often
+read as a biologically significant overlap (Wallace 1981).
+
+```{r overlap}
+o <- dv_overlap(prep, rank = "family")
+round(o[, ], 2)        # [, ] leaves the attributes out of the printout
+attr(o, "n_stomachs")
+```
+
+No pair of these five predators reaches 0.6 at family level. Cod overlaps
+most with American plaice and white hake; winter and yellowtail flounder, the
+two worm eaters, overlap with each other more than with anyone else.
+
+Unidentified material is left out by default: two predators that both hold
+much digested, unidentified material are not eating the same prey, and
+counting `"NA"` as a shared prey would inflate the overlap. Overlap also
+depends on the rank, so always report the rank with the index:
+
+```{r overlap-rank}
+cod_hake <- function(r) dv_overlap(prep, rank = r)["Atlantic cod", "White hake"]
+round(sapply(c("class", "order", "family", "species"), cod_hake), 2)
+```
+
+The same function compares strata of one predator. Here cod in its two
+periods:
+
+```{r overlap-period}
+cod <- prep
+cod$data <- cod$data[cod$data$predator_common == "Atlantic cod", ]
+o_cod <- dv_overlap(cod, rank = "family", group = "period")
+round(o_cod[, ], 2)
+attr(o_cod, "n_stomachs")
+```
+
+`index = "pianka"` gives Pianka's index, and `currency = "records"` or
+`"number"` compares shares of records or individuals instead of weight.
+
+## How the diet changes with size: `dv_size_diet()`
+
+```{r size, fig.height = 5}
+dv_size_diet(cod, size = "size_bin", rank = "order", top = 7)
+```
+
+Cod under 10 cm eat mostly mysids and amphipods, decapods dominate from 10 to
+50 cm, and from 50 cm on herring
+and other fish take over. Each bar prints its number of stomachs: the bars
+above 70 cm rest on fewer than ten fish and should not be read on their own.
+The size classes can be any column, for example the juvenile and adult
+classes of `size_class`. `plot = FALSE` gives the table behind the figure.
+
+## References
+
+Pianka, E. R. (1973). The structure of lizard communities. *Annual Review of
+Ecology and Systematics*, 4, 53-74.
+
+Schoener, T. W. (1970). Nonlinear parameters of niche-overlap. *Ecology*, 51,
+408-418.
+
+Wallace, R. K. (1981). An assessment of diet-overlap indexes. *Transactions of
+the American Fisheries Society*, 110, 72-76.

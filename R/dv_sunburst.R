@@ -27,19 +27,20 @@
 #' }
 #'
 #' @param x A `dietview_tree`, or a data.frame of records (then supply `ranks`
-#'   and `weight_col`/`count_col`). Lineage gaps (a rank absent in WoRMS above
-#'   an identified taxon) are labelled `"<ancestor> (no <rank>)"` by
+#'   and `weight_col`/`count_col`). Lineage gaps (a rank absent from the
+#'   reference taxonomy -- WoRMS, GBIF or a user-supplied lineage -- above an
+#'   identified taxon) are labelled `"<ancestor> (no <rank>)"` by
 #'   [dv_prepare()]; a data.frame passed here directly is used as is, so such
 #'   gaps appear as unidentified (`"NA"`) nodes. Build the tree from a
 #'   `dietview_prep`, or with [dv_tree()], to get the gap labels.
 #' @param mode One of "occurrence" (default), "weight", "count".
 #' @param ranks,weight_col,count_col,weight_type Passed to [dv_build_tree()]
 #'   if `x` is raw (a tree carries its own `weight_type`).
-#' @param colors Optional named color vector, keyed by node `id` (as from
-#'   [dv_palette_tree()]) or by taxon label (as from [dv_palette()]); ids are
-#'   looked up first. Default: [dv_palette_tree()] of the tree drawn, one hue
-#'   per phylum with lighter tints below it. To keep colors identical across
-#'   panels, build one palette from the pooled tree and pass it to each.
+#' @param colors Optional named color vector, keyed by taxon label (as from
+#'   [dv_palette()]) or by node `id` (the `id` column of the tree); ids are
+#'   looked up first. Default: [dv_palette()] of the labels of the tree drawn,
+#'   one flat color per taxon. To keep colors identical across panels, build
+#'   one palette from the pooled tree and pass it to each.
 #' @param rotation Start angle in degrees (default 90 = top).
 #' @param title,subtitle Figure titles.
 #' @return A plotly sunburst.
@@ -118,8 +119,8 @@ dv_sunburst <- function(x,
 
 # ---- internal: color, size, and hover fields for one tree ----------------
 .dv_sb_prep <- function(tree, mode, colors = NULL) {
-  if (is.null(colors)) colors <- dv_palette_tree(tree)
-  # colors keyed by node id (dv_palette_tree()) win over colors keyed by label
+  if (is.null(colors)) colors <- dv_palette(tree$label)
+  # colors keyed by node id win over colors keyed by label
   col <- unname(colors[tree$id]); miss <- is.na(col)
   col[miss] <- unname(colors[tree$label[miss]]); col[is.na(col)] <- "#CCCCCC"
   tree$color <- col
@@ -264,7 +265,7 @@ dv_sunburst <- function(x,
   gap_anc  <- sub("\\s*\\(no [a-z_]+\\)$", "", label)
   gap_rank <- sub("^.*\\(no ([a-z_]+)\\)$", "\\1", label)
   gap_txt  <- ifelse(nzchar(gap_anc),
-                     paste0(gap_anc, " \u2014 no ", gap_rank, " in WoRMS (identified material)"),
-                     paste0("No ", gap_rank, " in WoRMS (identified material)"))
+                     paste0(gap_anc, " \u2014 no ", gap_rank, " in the reference taxonomy (identified material)"),
+                     paste0("No ", gap_rank, " in the reference taxonomy (identified material)"))
   ifelse(label == "NA", "Not identified at this rank", ifelse(gap, gap_txt, label))
 }

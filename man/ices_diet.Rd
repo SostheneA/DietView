@@ -64,8 +64,7 @@ stomach-content data look like:
 \item about 1,000 records are Nematoda, which in fish stomachs are mostly
 parasites rather than prey;
 \item the digestion stage is missing for about a third of the records;
-\item 17 sampled stomachs pool two fish (\code{n_fish_pooled == 2} in \link{ices_stomachs}),
-7 of them with prey records here.
+\item 7 stomachs pool two fish (\code{n_fish_pooled == 2}).
 }
 
 Deciding what to keep is part of any analysis; the article "Case study: a
@@ -93,7 +92,6 @@ prep <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
 dv_rank_table(dv_tree(prep), "Class")
 }
 \seealso{
-\link{ices_stomachs} for every sampled stomach, empty ones included;
 \link{ices_lineage} for the taxonomy.
 }
 \keyword{datasets}

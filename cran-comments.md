@@ -17,14 +17,12 @@ contents to DNA metabarcoding.
 ## Test environments
 
 * Local: Windows 11 x64, R 4.5.2, `R CMD check --as-cran`:
-  0 errors | 0 warnings | 0 notes (apart from a local "unable to verify
-  current time" note caused by the network)
-* win-builder, R-release (4.6.2): 0 errors | 0 warnings | 1 note (new submission)
-* win-builder, R-devel (2026-11-03 r90835): 0 errors | 0 warnings | 1 note (new submission)
-* R-hub, linux (R-devel): 0 errors | 0 warnings | 0 notes
-* R-hub, windows (R-devel): 0 errors | 0 warnings | 0 notes
-* R-hub, macos (R-devel): 0 errors | 0 warnings | 0 notes
-* R-hub, macos-arm64 (R-devel): 0 errors | 0 warnings | 0 notes
+  0 errors | 0 warnings | 1 note ("unable to verify current time", caused by
+  the local network)
+* win-builder, R-release (4.6.2, 2026-10-29 ucrt): 0 errors | 0 warnings |
+  1 note (new submission; possibly misspelled words, see below)
+* win-builder, R-devel (2026-11-17 r90926 ucrt): 0 errors | 0 warnings |
+  1 note (new submission; possibly misspelled words, see below)
 
 ## Notes for the CRAN team
 
@@ -45,10 +43,7 @@ contents to DNA metabarcoding.
   MIT-licensed R package stomachr) and the Salish Sea harbour seal DNA diet
   data (Thomas et al. 2022, Scientific Data, <doi:10.1038/s41597-022-01152-5>),
   released under CC0 1.0. Both are documented with their source.
-* The examples of dv_build_html() and dv_deploy() write their HTML file to
-  tempdir(). The dv_deploy() call itself is wrapped in \donttest{} because
-  writing the self-contained dashboard took > 5 s elapsed (< 0.3 s CPU) on the
-  local check.
+* The examples of dv_build_html() write their HTML file to tempdir().
 
 ## Reverse dependencies
 

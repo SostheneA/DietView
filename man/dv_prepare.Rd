@@ -11,11 +11,10 @@ dv_prepare(
   lineage = NULL,
   fuzzy = TRUE,
   kingdom = NULL,
+  marine_only = TRUE,
   cache_dir = tools::R_user_dir("DietView", "cache"),
   cache_max_age = 180,
   strict_covariates = TRUE,
-  stomachs = NULL,
-  empty_col = NULL,
   gaps = c("label", "keep"),
   verbose = TRUE
 )
@@ -31,45 +30,27 @@ never picks \code{"gbif"}: ask for it explicitly.}
 \item{lineage}{For \code{taxonomy = "table"}: a data.frame with a key column
 (\code{prey_id} or \code{prey_name}, matching your spec) plus one column per rank.}
 
-\item{fuzzy}{For \code{taxonomy = "worms"} or \code{"gbif"}: when the exact name fails, try WoRMS
-TAXAMATCH fuzzy matching (default \code{TRUE}). Fuzzy hits are flagged, never
-silent - review them with \code{\link[=dv_taxonomy_report]{dv_taxonomy_report()}}.}
+\item{fuzzy}{For \code{taxonomy = "worms"} or \code{"gbif"}: when the exact name
+fails, try fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching;
+default \code{TRUE}). Fuzzy hits are flagged, never silent - review them with
+\code{\link[=dv_taxonomy_report]{dv_taxonomy_report()}}.}
 
 \item{kingdom}{For \code{taxonomy = "gbif"}: an optional kingdom hint, e.g.
 \code{"Animalia"}. See \code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}}.}
 
+\item{marine_only}{For \code{taxonomy = "worms"}: restrict name matching to
+marine taxa (default \code{TRUE}). Set \code{FALSE} for freshwater or terrestrial
+prey; for diets that are mostly non-marine, \code{taxonomy = "gbif"} is usually
+the better source.}
+
 \item{cache_dir}{Cache directory for the WoRMS and GBIF paths. \code{NULL} disables caching.}
 
-\item{cache_max_age}{For the WoRMS path: cached lookups older than this many
+\item{cache_max_age}{For the WoRMS and GBIF paths: cached lookups older than this many
 days are fetched again (default 180). See \code{\link[=dv_taxonomy_worms]{dv_taxonomy_worms()}}.}
 
 \item{strict_covariates}{Passed to \code{\link[=dv_validate]{dv_validate()}}: if \code{TRUE} (default) a
 declared covariate missing from \code{data} is an error; if \code{FALSE} it is dropped
 from the returned spec with a warning.}
-
-\item{stomachs}{Optional data.frame with one row per examined stomach, empty
-ones included (e.g. \link{ices_stomachs}): the stomach column of the spec, plus
-optionally the predator and covariate columns and an empty flag (see
-\code{empty_col}). It is stored as \code{prep$stomachs} and lets \code{\link[=dv_summary]{dv_summary()}}
-report vacuity, \code{\link[=dv_fo_table]{dv_fo_table()}} use all examined stomachs as the
-denominator, and \code{\link[=dv_matrix]{dv_matrix()}} add rows for empty stomachs. Without it, a
-long prey table holds only non-empty stomachs: \%FO is over non-empty
-stomachs and the matrix has no empty rows. Stomachs of predators absent
-from \code{data} are ignored, so the full sampling frame can be passed with a
-subset of the predators. Stomachs whose records were all removed before
-\code{dv_prepare()} (e.g. they held only non-food items or nematodes) are
-counted neither as empty nor as examined; to count them as examined but
-empty, flag them empty in \code{stomachs} before calling \code{dv_prepare()}. Two
-checks warn once, with a count and up to three example ids: stomachs that
-have prey records but are absent from \code{stomachs} (counted as examined and
-non-empty), and stomachs whose predator in \code{stomachs} differs from the
-predator of their records (the predator of the records is used).}
-
-\item{empty_col}{Optional column of \code{stomachs} flagging empty stomachs
-(logical, or 0/1). With it, a stomach without records counts as empty only
-when flagged; one that is neither flagged nor in \code{data} has an unknown
-status and is left out of every count. Without it, every stomach of
-\code{stomachs} without a record in \code{data} counts as empty.}
 
 \item{gaps}{How to show a rank that has no taxon in the lineage between two
 identified ranks: \code{"label"} (default) fills it with
@@ -87,9 +68,7 @@ actually used) and \code{taxonomy_log}. When \code{taxonomy = "worms"} or \code{
 and, for WoRMS, \code{worrms_version}; otherwise it is \code{NULL}. Its ID column is
 \code{aphia_used} for WoRMS and \code{gbif_key} for GBIF.
 The attribute \code{lineage_gaps} is a named integer vector: the number of
-records whose rank was filled as a lineage gap, per rank. With \code{stomachs},
-the list also holds \code{stomachs}: the examined stomachs, with their stomach,
-predator and covariate columns and a logical \code{empty_flag} column.
+records whose rank was filled as a lineage gap, per rank.
 }
 \description{
 Validates the long table with \code{\link[=dv_validate]{dv_validate()}} and attaches the taxonomic
@@ -99,8 +78,8 @@ lineage for the declared ranks. The taxonomy can come from:
 \item \code{"worms"}   - fetch the lineage from WoRMS by AphiaID/name (marine
 prey; see \code{\link[=dv_taxonomy_worms]{dv_taxonomy_worms()}});
 \item \code{"gbif"}    - fetch the lineage from the GBIF Backbone Taxonomy by
-GBIF taxon key/name (all kingdoms, terrestrial and freshwater prey; see
-\code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}});
+GBIF taxon key/name (all kingdoms, terrestrial and freshwater prey; a
+frozen checklist, see \code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}});
 \item \code{"table"}   - join a lineage table you supply via \code{lineage};
 \item \code{"auto"}    - use columns if present, else \code{lineage} if given, else WoRMS.
 }

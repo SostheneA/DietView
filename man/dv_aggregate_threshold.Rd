@@ -99,6 +99,3 @@ table(agg$data$prey_rank, useNA = "ifany")
 tree <- dv_build_tree(agg$data, agg$ranks, weight_col = spec$weight)
 head(dv_rank_table(tree, "Class"))
 }
-\seealso{
-\code{\link[=dv_threshold_sweep]{dv_threshold_sweep()}} to run this across many thresholds.
-}

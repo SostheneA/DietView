@@ -15,10 +15,6 @@ test_that("missing or blank sampling-unit identifiers never disappear silently",
   d$stom[2] <- "   "
   expect_error(dv_prepare(d, spec, taxonomy = "columns", verbose = FALSE),
                "missing or blank")
-  d$stom[2] <- "s2"
-  st <- data.frame(stom = c("s1", " "), pred = "cod")
-  expect_error(dv_prepare(d, spec, taxonomy = "columns", stomachs = st,
-                          verbose = FALSE), "missing or blank")
 })
 
 test_that("weight and count cannot be negative or infinite", {
@@ -58,12 +54,10 @@ test_that("empty matrices are valid and unknown category errors are clear", {
   expect_error(dv_matrix(prep, category = "absent"), "category.*not found")
 })
 
-test_that("accumulation and aggregation reject invalid numerical parameters", {
+test_that("aggregation rejects invalid numerical parameters", {
   d <- data.frame(pred = "cod", stom = c("s1", "s2"), prey = "shrimp",
                   weight = 1, phylum = "Arthropoda", class = "Malacostraca")
   prep <- local_prep(d)
-  expect_error(dv_prey_accumulation(prep, permutations = 0), "positive whole")
-  expect_error(dv_prey_accumulation(prep, permutations = 1.5), "positive whole")
   expect_error(dv_aggregate_threshold(prep, threshold = Inf), "finite")
   expect_error(dv_aggregate_threshold(prep, threshold = 1,
                                       min_predators = NA_real_), "positive whole")
@@ -78,7 +72,7 @@ test_that("homonymous labels are distinct for matrices, richness, FO and aggrega
   expect_equal(dim(m), c(4L, 2L))
   expect_equal(sum(m), 4)
   expect_equal(dv_summary(prep, rank = "class")$n_taxa, 2L)
-  fo <- dv_fo_table(prep, rank = "class")
+  fo <- dv_foodweb(prep, rank = "class")
   expect_equal(length(unique(fo$taxon)), 2L)
   agg <- dv_aggregate_threshold(prep, threshold = 2)
   expect_equal(attr(agg, "aggregation")$n_categories, 2L)

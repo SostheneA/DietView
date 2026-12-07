@@ -34,46 +34,8 @@ test_that("dv_palette() gives each label one color and the NA category white", {
   expect_equal(unname(cols["NA"]), "#FFFFFF")
   expect_false(cols["A"] == cols["B"])
   expect_match(cols, "^#[0-9A-Fa-f]{6}$")
-})
-
-test_that("dv_palette_tree() colors every node, with descendants tinted from their base", {
-  tree <- dv_tree(example_prep())
-  cols <- dv_palette_tree(tree)
-  expect_equal(names(cols), tree$id)
-  expect_match(cols, "^#[0-9A-Fa-f]{6}$")
-  expect_true(all(cols[tree$label == "NA"] == "#FFFFFF"))
-  # rank-1 nodes (above base_rank = 2) are gray unless unidentified
-  top <- tree$id[tree$rank == tree$rank[1] & tree$label != "NA"]
-  expect_true(all(cols[top] == "#BDBDBD"))
-})
-
-test_that("dv_prey_accumulation() is reproducible, non-decreasing and leaves the RNG alone", {
-  prep <- example_prep()
-  set.seed(5521)
-  before <- .Random.seed
-  a1 <- dv_prey_accumulation(prep, permutations = 10, seed = 7)
-  expect_identical(.Random.seed, before)
-  a2 <- dv_prey_accumulation(prep, permutations = 10, seed = 7)
-  expect_identical(a1, a2)
-  expect_false(is.unsorted(a1$mean_richness))
-  expect_equal(max(a1$n_stomachs),
-               length(unique(prep$data[[prep$spec$stomach]])))
-
-  by_pred <- dv_prey_accumulation(prep, by = prep$spec$predator,
-                                  permutations = 5, seed = 7)
-  expect_true(prep$spec$predator %in% names(by_pred))
-})
-
-test_that("dv_threshold_sweep() reports one row per threshold, matching dv_aggregate_threshold()", {
-  prep <- example_prep()
-  th <- c(1, 3, 10)
-  sw <- dv_threshold_sweep(prep, thresholds = th)
-  expect_equal(sw$threshold, th)
-  for (i in seq_along(th)) {
-    a <- dv_aggregate_threshold(prep, th[i])
-    expect_equal(sw$n_categories[i], attr(a, "aggregation")$n_categories)
-  }
-  expect_true(all(sw$pct_coarser >= 0 & sw$pct_coarser <= 100))
+  # the order of the labels does not change the colors
+  expect_equal(dv_palette(c("B", "NA", "A"))[c("A", "B", "NA")], cols[c("A", "B", "NA")])
 })
 
 test_that("per-predator aggregation: every category reaches the threshold within its predator", {
@@ -99,19 +61,6 @@ test_that("dv_matrix(currency = 'weight') keeps the total weight", {
   expect_equal(nrow(m), length(unique(prep$data[[prep$spec$stomach]])))
   fo <- dv_matrix(prep, currency = "fo")
   expect_true(all(fo %in% c(0, 1)))
-})
-
-test_that("dv_deploy() writes the dashboard into the given directory", {
-  prep <- example_prep()
-  dir <- file.path(tempfile("dv_deploy_"), "sub")
-  on.exit(unlink(dirname(dir), recursive = TRUE), add = TRUE)
-  expect_message(
-    path <- dv_deploy(prep, file = "dash.html", dir = dir, strata = character(0),
-                      bands = "count", self_contained = FALSE),
-    "Deployed")
-  expect_true(file.exists(path))
-  expect_equal(basename(path), "dash.html")
-  expect_match(paste(readLines(path, warn = FALSE), collapse = "\n"), "sunburst")
 })
 
 test_that("dv_build_html(self_contained = TRUE) writes one file with no lib folder", {

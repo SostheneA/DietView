@@ -6,7 +6,7 @@ This software license does not relicense data obtained from third parties.
 
 ICES stomach-content datasets
 -----------------------------
-Objects: ices_diet, ices_stomachs, ices_lineage, ices_lineage_raw.
+Objects: ices_diet, ices_lineage, ices_lineage_raw.
 
 Observations are derived from a publicly downloadable ICES Stomach Content
 Database extract (2020-2024; Greater North Sea ecoregion). The official ICES
@@ -35,6 +35,26 @@ DietView does not imply endorsement by ICES. Always consult ICES's current
 terms and any restrictions on specific data before redistributing additional
 ICES records. Historic terms shipped with this extract are retained under
 source-repository data-raw/ices/ICES_data_terms_Disclaimer.txt.
+
+Southern Gulf of St. Lawrence stomach-content datasets
+------------------------------------------------------
+Objects: sgsl_diet, sgsl_lineage.
+
+Stomach contents of fish from the September bottom-trawl survey of the
+southern Gulf of St. Lawrence (2004-2006 and 2018-2019), collected by
+Fisheries and Oceans Canada (DFO), Gulf Region, and published on the
+Government of Canada Open Government Portal under the Open Government
+Licence - Canada:
+  https://open.canada.ca/en/open-government-licence-canada
+
+Source attribution:
+  Contains information licensed under the Open Government Licence - Canada.
+  Fisheries and Oceans Canada, Gulf Region.
+
+Adaptations made for DietView: columns were selected and renamed, digestion
+levels given readable labels, prey counts of 0 ("not counted") set to NA, and
+the WoRMS lineage moved to its own table.
+Details and a reproducible script are in data-raw/sgsl_data.R (source repo).
 
 Other example data
 ------------------

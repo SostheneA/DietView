@@ -71,8 +71,9 @@ dv_resolution <- function(prep, by = NULL) {
 #' @param by Optional covariate to split the diagnostic by (e.g. "period").
 #' @seealso [dv_resolution()] for the same summary by any grouping, without
 #'   digestion stages.
-#' @return A data.frame with columns `digestion`, optional `by`, `finest_rank`,
-#'   `n_records`, `p_records`, `weight`, `p_weight`.
+#' @return A data.frame with columns `digestion`, the `by` column (named after
+#'   the covariate, e.g. `period`) when `by` is given, `finest_rank`,
+#'   `n_records`, `weight`, `p_records` and `p_weight`.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -107,8 +108,17 @@ dv_digestion_diagnostic <- function(prep, by = NULL) {
   d <- prep$data
   if (!is.null(by) && (length(by) != 1L || !by %in% names(d)))
     stop("`by` column not found: ", paste(by, collapse = ", "), call. = FALSE)
-  d$digestion <- d[[spec$digestion]]
-  if (!is.null(by)) d$by <- d[[by]]
-  .dv_resolution_table(d, prep$ranks, spec$weight,
-                       by = if (is.null(by)) "digestion" else c("digestion", "by"))
+  reserved <- c("digestion", "finest_rank", "n_records", "weight", "w",
+                "p_records", "p_weight", spec$digestion)
+  if (!is.null(by) && by %in% reserved)
+    stop("`by` cannot be the digestion column or one of the output columns (",
+         paste(unique(reserved), collapse = ", "), ").", call. = FALSE)
+  # a working table: rank and weight columns, the digestion level and the
+  # covariate under its own name
+  wcol <- spec$weight
+  if (!is.null(wcol) && !wcol %in% names(d)) wcol <- NULL
+  w <- d[, c(prep$ranks, wcol), drop = FALSE]
+  w$digestion <- d[[spec$digestion]]
+  if (!is.null(by)) w[[by]] <- d[[by]]
+  .dv_resolution_table(w, prep$ranks, wcol, by = c("digestion", by))
 }

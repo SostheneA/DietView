@@ -42,9 +42,9 @@ test_that("a generated script runs and rebuilds the same tree", {
   # na_strata = "drop" (default): records with a missing quarter have no panel
   q <- as.character(agg$data$quarter)
   expect_length(env$panels, length(unique(q[!is.na(q) & q != ""])))
-  # the script colors by node id from the pooled tree of all predators, as the app does
+  # the script colors by taxon from the pooled tree of all predators, as the app does
   pooled <- dv_aggregate_threshold(prep, threshold = 4, scope = "per_predator")
-  expect_identical(env$pal, dv_palette_tree(dv_build_tree(pooled$data, pooled$ranks)))
+  expect_identical(env$pal, dv_palette(dv_build_tree(pooled$data, pooled$ranks)$label))
 })
 
 test_that("two facets give a grid of panels, missing values in an NA panel", {

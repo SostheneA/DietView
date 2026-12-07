@@ -232,3 +232,27 @@ test_that("a lookup runs on top of a cache file from an older version", {
   cache <- readRDS(file.path(dir, "worms_lineage.rds"))
   expect_true(all(vapply(cache, function(e) inherits(e$t, "POSIXt"), logical(1))))
 })
+
+test_that("dv_prepare() forwards marine_only to the WoRMS name matching", {
+  skip_if_not_installed("worrms")
+  seen <- logical(0)
+  local_worms(
+    names = function(name, marine_only, ...) {
+      seen <<- c(seen, marine_only)
+      stop("(204) No Content")
+    },
+    taxamatch = function(name, marine_only, ...) {
+      seen <<- c(seen, marine_only)
+      stop("(204) No Content")
+    }
+  )
+  dat  <- data.frame(pred = "trout", stom = "s1", name = "Chironomidae")
+  spec <- dv_spec(predator = "pred", stomach = "stom", prey_name = "name")
+  run  <- function(...) suppressMessages(suppressWarnings(
+    dv_prepare(dat, spec, taxonomy = "worms", cache_dir = NULL, verbose = FALSE, ...)))
+  run()
+  expect_true(length(seen) > 0 && all(seen))
+  seen <- logical(0)
+  run(marine_only = FALSE)
+  expect_true(length(seen) > 0 && !any(seen))
+})

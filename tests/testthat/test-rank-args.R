@@ -32,15 +32,12 @@ test_that("every rank argument gives identical results for class, Class, ' CLASS
   rt <- same(function(r) dv_rank_table(tree, r))
   expect_gt(nrow(rt), 0)
   same(function(r) dv_summary(prep, rank = r))
-  same(function(r) dv_prey_accumulation(prep, rank = r, permutations = 5, seed = 3))
-  same(function(r) dv_fo_table(prep, rank = r))
+  same(function(r) dv_foodweb(prep, rank = r))
   same(function(r) dv_matrix(prep, rank = r, currency = "occurrence"))
   same(function(r) {
     s <- dv_script(prep, rank = r)
     unclass(s)[!grepl("^## Generated", s)]
   })
-  expect_identical(dv_fo_table(prep, rank = c("Class", "order")),
-                   dv_fo_table(prep, rank = c("class", "ORDER")))
 })
 
 test_that("an unknown rank is an error that lists the ranks", {
@@ -49,8 +46,7 @@ test_that("an unknown rank is an error that lists the ranks", {
   msg <- "kingdom, phylum, class, order, family, genus, species"
   expect_error(dv_rank_table(tree, "tribe"), "Kingdom, Phylum, Class")
   expect_error(dv_summary(prep, rank = "tribe"), msg)
-  expect_error(dv_prey_accumulation(prep, rank = "tribe", permutations = 2), msg)
-  expect_error(dv_fo_table(prep, rank = "tribe"), msg)
+  expect_error(dv_foodweb(prep, rank = "tribe"), msg)
   expect_error(dv_matrix(prep, rank = "tribe"), msg)
   expect_error(dv_script(prep, rank = "tribe"), msg)
 })

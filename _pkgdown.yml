@@ -31,39 +31,38 @@ navbar:
       - text: "Get started"
       - text: Getting started with DietView
         href: articles/getting-started.html
-      - text: "A guided tour: every flagship function, what it does, and why"
-        href: articles/tour.html
       - text: The DietView data model and input contract
         href: articles/data-model.html
-      - text: "Case study: a complete analysis of public ICES stomach data"
-        href: articles/case-study-ices.html
+      - text: "Choose a complete workflow (data types, metrics and reporting)"
+        href: articles/reporting-by-data-type.html
       - text: "-------"
-      - text: "Core concepts"
-      - text: Within-rank importance and the explicit-NA philosophy
-        href: articles/within-rank-na.html
-      - text: Covariate stratification
-        href: articles/covariates.html
+      - text: "Predator diets"
+      - text: "Predator-prey relationships: food web, overlap, size"
+        href: articles/predator-prey.html
       - text: The digestion identification bias
         href: articles/digestion.html
       - text: "A known diet: what keeping or dropping unidentified prey does"
         href: articles/known-diet.html
       - text: Resolving prey taxonomy with WoRMS
         href: articles/taxonomy-worms.html
-      - text: "Beyond stomachs: DNA metabarcoding, scats and other compositional data"
+      - text: "-------"
+      - text: "Case studies"
+      - text: "Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)"
+        href: articles/cadi-explorer.html
+      - text: "Stomach contents: public ICES survey"
+        href: articles/case-study-ices.html
+      - text: "Scat DNA metabarcoding: Salish Sea study"
+        href: articles/case-study-dna-seals.html
+      - text: "ASV / OTU data: simulated read counts"
+        href: articles/case-study-asv-pipeline.html
+      - text: "Morphological remains: simulated pellets and scats"
+        href: articles/case-study-morphological-remains.html
+      - text: "Beyond stomachs: diets from scat DNA and prey remains"
         href: articles/other-data.html
-      - text: Exploring and aggregating diet data
-        href: articles/exploration.html
       - text: "-------"
-      - text: "Outputs & extension"
-      - text: Building a self-contained diet dashboard
+      - text: "Outputs"
+      - text: "Building a self-contained diet dashboard (and the Shiny app)"
         href: articles/dashboard.html
-      - text: Species identification cards and photos
-        href: articles/species-cards.html
-      - text: The interactive Shiny explorer
-        href: articles/shiny-app.html
-      - text: Adapting DietView to your own survey
-        href: articles/extending.html
-      - text: "-------"
       - text: Technical reference (package companion)
         href: articles/technical-reference.html
 
@@ -75,13 +74,17 @@ reference:
 
 - title: Example data
   desc: >
-    Public stomach-content data from the ICES Stomach Content Database (North
-    Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024), with their frozen WoRMS
-    lineage, used throughout the examples and articles; and the public DNA
-    metabarcoding diet of Salish Sea harbour seals (Thomas et al. 2022).
+    Stomach contents of the September bottom-trawl survey of the southern Gulf
+    of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019),
+    used in most vignettes and articles; public stomach-content data from the
+    ICES Stomach Content Database (North Sea, Skagerrak-Kattegat and Baltic
+    Sea, 2020-2024), used in the ICES case study; each with its frozen WoRMS
+    lineage; and the public DNA metabarcoding diet of Salish Sea harbour seals
+    (Thomas et al. 2022).
   contents:
+  - sgsl_diet
+  - sgsl_lineage
   - ices_diet
-  - ices_stomachs
   - ices_lineage
   - ices_lineage_raw
   - salish_seal_dna
@@ -97,18 +100,18 @@ reference:
 
 - title: 1b · Bring other data shapes
   desc: >
-    Reshape wide sample-by-taxon tables (ASV/OTU tables, catch compositions)
+    Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains)
     into the long format, and split pipeline lineage strings into rank columns.
   contents:
   - dv_from_wide
   - dv_parse_lineage
 
-- title: 2 · Attach taxonomy
+- title: 2 · Attach and harmonize taxonomy
   desc: >
     Resolve prey to the WoRMS classification (marine), the GBIF Backbone
-    (all kingdoms), or join your own lineage table,
-    keeping unresolved prey as an explicit unidentified category and logging
-    every match for review.
+    (all kingdoms), or join your own lineage table, keeping unresolved prey as
+    an explicit unidentified category, logging every match for review and
+    checking the lineages for inconsistencies.
   contents:
   - dv_prepare
   - dv_taxonomy_worms
@@ -117,13 +120,7 @@ reference:
   - dv_lineage_check
   - dv_cache_clear
 
-- title: 3 · Build covariates
-  desc: Derive periods and length bins to stratify the views.
-  contents:
-  - dv_add_period
-  - dv_size_bins
-
-- title: 4 · Compute within-rank importance
+- title: 3 · Compute within-rank importance
   desc: >
     Aggregate records into a multi-rank tree where each rank sums to 100 percent,
     unidentified records included, by prey records (or numbers) and by weight.
@@ -132,12 +129,20 @@ reference:
   - dv_build_tree
   - dv_rank_table
 
-- title: 5 · Draw figures
-  desc: Render the multi-rank sunburst and its color dictionaries.
+- title: 4 · Draw figures
+  desc: Render the multi-rank sunburst, one flat color per taxon.
   contents:
   - dv_sunburst
   - dv_palette
-  - dv_palette_tree
+
+- title: 5 · Predator-prey relationships
+  desc: >
+    Who eats whom, how much two diets overlap, and how a diet changes as the
+    predator grows.
+  contents:
+  - dv_foodweb
+  - dv_overlap
+  - dv_size_diet
 
 - title: 6 · Identification resolution and the digestion bias
   desc: >
@@ -147,30 +152,23 @@ reference:
   - dv_resolution
   - dv_digestion_diagnostic
 
-- title: 7 · Species identification cards
-  contents:
-  - dv_species_card_assets
-
-- title: 8 · Ship a dashboard or explore interactively
-  desc: A self-contained HTML dashboard, a deploy wrapper, and a Shiny explorer.
+- title: 7 · Share a dashboard or explore interactively
+  desc: >
+    A self-contained HTML dashboard to share, and a Shiny explorer that also
+    writes an R script reproducing the view on screen.
   contents:
   - dv_build_html
-  - dv_deploy
+  - dv_species_card_assets
   - run_dietview
-  - dv_script
 
-- title: 9 · Explore, aggregate, and export
+- title: 8 · Describe the sample, aggregate, export
   desc: >
-    Describe the sample, check sampling sufficiency, report classical
-    frequency of occurrence, aggregate rare prey upward to a reproducible
-    threshold, and export the sampling-unit by prey-category matrix for
-    downstream multivariate analysis.
+    Describe the sample, aggregate rare prey upward
+    to a reproducible threshold, and export the stomach by prey matrix for
+    multivariate analysis.
   contents:
   - dv_summary
-  - dv_prey_accumulation
-  - dv_fo_table
   - dv_aggregate_threshold
-  - dv_threshold_sweep
   - dv_matrix
 
 footer:

@@ -1,8 +1,9 @@
 #' Build a self-contained HTML diet dashboard
 #'
 #' Builds a dashboard from any prepared dataset: a searchable,
-#' sortable landing grid of predator cards (stomach counts, length range, ID
-#' photo, description) plus one tab per predator. Each tab shows the diet in
+#' sortable landing grid of predator cards (Latin name, stomach counts, length
+#' range, ID photo, description) plus one tab per predator. Each tab shows the
+#' diet in
 #' bands of sunbursts (by default prey records as % of all records and weight
 #' as % of total weight; distinct prey items on request); each band repeats the
 #' same structure:
@@ -15,10 +16,10 @@
 #' The file stays small and opens fast: plotly.js is included once, the data of
 #' every sunburst (node ids, labels, parents, values and colors) is stored once
 #' as JSON, and the sunbursts of a tab are drawn the first time the tab is
-#' opened. The file works offline. Colors come from [dv_palette_tree()] built on
-#' the pooled tree of the whole dataset, so a taxon has the same color in every
-#' panel. The cards can be opened with the mouse or with the keyboard (Tab,
-#' then Enter or Space).
+#' opened. The file works offline. By default, colors come from [dv_palette()]
+#' built on the pooled tree of the whole dataset: one flat color per taxon, the
+#' same in every panel; `colors` takes any other palette. The cards can be opened with the mouse or
+#' with the keyboard (Tab, then Enter or Space).
 #'
 #' By default the record band counts prey records, even when the spec declares
 #' a `count` column; set `currency = "numbers"` to count individuals (%N)
@@ -42,8 +43,10 @@
 #'   `"numbers"` (each record counts its `count` column; needs `count` in the
 #'   spec). See [dv_tree()].
 #' @param length_col Optional numeric length column, to show length ranges on cards.
-#' @param species_info Optional named list, one element per predator, of
-#'   `list(desc =, photo =, credit =, author =, license =, url =)`.
+#' @param species_info Optional named list, one element per predator (named
+#'   as in the predator column), of
+#'   `list(desc =, photo =, credit =, author =, license =, url =)`: a local
+#'   photo and description take precedence over anything fetched online.
 #' @param image_dir,photo_source,licenses Passed to [dv_species_card_assets()].
 #'   Defaults: a folder in [tempdir()], no network access, and only openly
 #'   licensed iNaturalist photos (CC0, CC BY, CC BY-SA).
@@ -57,7 +60,11 @@
 #'   to show (minimum: ...)" in place of the sunburst. For example, with
 #'   `min_stomachs = 10` a year with 4 stomachs is not drawn, while the year
 #'   next to it with 522 stomachs is. The aggregated sunburst is always drawn.
-#'   Same argument in [run_dietview()] and [dv_script()].
+#'   Same argument in [run_dietview()].
+#' @param colors Optional named vector of colors, keyed by taxon label (as from
+#'   [dv_palette()]) or by node id; ids are looked up first, as in
+#'   [dv_sunburst()]. Default: [dv_palette()] of the labels of the pooled tree,
+#'   one flat color per taxon.
 #' @param title Dashboard title.
 #' @param self_contained If `TRUE` (default), plotly.js is embedded and the
 #'   dashboard is one file. If `FALSE`, plotly.js is written once to a `lib`
@@ -100,7 +107,8 @@ dv_build_html <- function(prep, output,
                           photo_source = "none",
                           licenses = c("cc0", "cc-by", "cc-by-sa"),
                           na_strata = c("drop", "show"), min_stomachs = 0,
-                          title = "DietView", self_contained = TRUE) {
+                          colors = NULL, title = "DietView",
+                          self_contained = TRUE) {
   stopifnot(inherits(prep, "dietview_prep"))
   if (missing(output)) stop("Name the output file: `output = \"my_dashboard.html\"`.",
                             call. = FALSE)
@@ -121,7 +129,10 @@ dv_build_html <- function(prep, output,
   wl <- .dv_wlabels(wtype)
   pooled <- dv_build_tree(d, ranks = ranks, weight_col = wcol, count_col = ccol,
                           weight_type = wtype)
-  colors <- dv_palette_tree(pooled)
+  if (is.null(colors)) colors <- dv_palette(pooled$label)
+  node_col <- unname(colors[pooled$id]); miss <- is.na(node_col)
+  node_col[miss] <- unname(colors[pooled$label[miss]])
+  node_col[is.na(node_col)] <- "#CCCCCC"
   nodes <- list(
     id     = pooled$id,
     label  = pooled$label,
@@ -129,7 +140,7 @@ dv_build_html <- function(prep, output,
     rank   = pooled$rank,
     taxon  = .dv_taxon_display(pooled$label),
     text   = .dv_wedge_text(pooled$label),
-    color  = unname(colors[pooled$id]))
+    color  = node_col)
   nodes$parent[is.na(nodes$parent)] <- -1L
 
   rec_lab <- if (currency == "numbers") "Individuals" else "Prey records"
@@ -282,7 +293,8 @@ dv_build_html <- function(prep, output,
     # the index keeps ids unique ("A-b" and "A b" would otherwise collide)
     pid <- paste0("p", i, "_", gsub("[^A-Za-z0-9]", "_", p))
     view <- paste0("view_", pid)
-    latin <- if (!is.null(spec$predator_latin)) as.character(recs[[spec$predator_latin]])[1] else NA
+    latin <- if (!is.null(spec$predator_latin) && spec$predator_latin %in% names(recs))
+      stats::na.omit(as.character(recs[[spec$predator_latin]]))[1] else NA_character_
     a <- dv_species_card_assets(p, latin, species_info[[p]], image_dir = image_dir,
                                 photo_source = photo_source, licenses = licenses)
     len_line <- if (!is.null(length_col) && length_col %in% names(recs))
@@ -293,6 +305,7 @@ dv_build_html <- function(prep, output,
       card_open(view),
       list(
         htmltools::tags$h3(class = "card-title", p),
+        if (!is.na(latin)) htmltools::tags$p(class = "card-latin", htmltools::tags$i(latin)),
         if (!is.null(a$desc)) htmltools::tags$p(class = "species-desc", a$desc,
                                                 if (!is.null(a$desc_credit))
                                                   htmltools::tags$span(class = "desc-credit", a$desc_credit)),
@@ -332,52 +345,6 @@ dv_build_html <- function(prep, output,
   invisible(output)
 }
 
-#' Deploy the dashboard as a standalone HTML file
-#'
-#' Thin wrapper over [dv_build_html()] that writes the self-contained dashboard
-#' into `dir` (e.g. a folder served by your web platform) and returns its path.
-#'
-#' @param prep A `dietview_prep`.
-#' @param file Output file name.
-#' @param dir Destination directory (created if needed). Required, so the
-#'   function never writes to the working directory by default.
-#' @param ... Passed to [dv_build_html()].
-#' @return The output path, invisibly.
-#' @examples
-#' # the standard set-up: public ICES data, non-food items and nematodes dropped
-#' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-#' dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
-#' spec <- dv_spec(
-#'   predator       = "predator_common",
-#'   predator_latin = "predator_latin",
-#'   stomach        = "stomach_id",
-#'   prey_id        = "prey_aphia_id",
-#'   prey_name      = "prey_name",
-#'   weight         = "prey_weight_g",
-#'   count          = "prey_count",
-#'   digestion      = "digestion_label",
-#'   covariates     = c("region", "year", "quarter")
-#' )
-#' # Atlantic cod only, for speed
-#' cod <- dat[dat$predator_common == "Atlantic cod", ]
-#' prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
-#'                        verbose = FALSE)
-#' \donttest{
-#' dv_deploy(prep_cod, file = "cod_dashboard.html", dir = tempdir(),
-#'           strata = character(0))
-#' }
-#' @export
-dv_deploy <- function(prep, file = "dietview_dashboard.html", dir, ...) {
-  if (missing(dir)) stop("Name the destination folder: `dir = \"my_folder\"`.",
-                         call. = FALSE)
-  if (!dir.exists(dir)) dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  path <- file.path(normalizePath(dir, winslash = "/", mustWork = TRUE), file)
-  dv_build_html(prep, output = path, ...)
-  if (file.exists(path)) message("Deployed standalone dashboard: ", path)
-  else warning("Render finished but no file at: ", path, call. = FALSE)
-  invisible(path)
-}
-
 # --- internal UI pieces -------------------------------------------------------
 
 .dv_css <- "
@@ -398,6 +365,7 @@ dv_deploy <- function(prep, file = "dietview_dashboard.html", dir, ...) {
       .photo-credit{display:block;width:130px;font-size:.65rem;color:#777;line-height:1.2;margin-top:3px;text-align:right}
       .photo-credit a{color:#777}
       .desc-credit{display:block;font-size:.65rem;font-style:normal;color:#999;margin-top:2px}
+      .card-latin{margin:-6px 0 6px;color:#555;font-size:.85rem}
       .diet-band{margin-bottom:25px}
       .dv-few{color:#777;font-style:italic;padding:20px 0}
       .dv-sb{width:100%;height:400px}
@@ -485,7 +453,7 @@ dv_deploy <- function(prep, file = "dietview_dashboard.html", dir, ...) {
     id = "view_home", class = "dashboard-view active",
     htmltools::tags$h1(title),
     htmltools::tags$p(
-      paste0("Click a card (or press Enter on it) to open a predator's diet: sunbursts of ", band_txt, ". White wedges are records not identified at that rank; gray wedges are identified material in groups that have no taxon at that rank in WoRMS. Both are kept, so every ring accounts for all the material and its shares sum to 100%.")
+      paste0("Select a card, or use Enter, to explore the recorded composition of each predator: ", band_txt, ". White wedges show material not identified at a given rank; gray wedges indicate gaps in the reference lineage. Both remain in the totals.")
     ),
     htmltools::tags$div(
       class = "controls",

@@ -15,10 +15,13 @@ dv_palette(labels, palette = .DV_D3)
 A named character vector mapping label -> hex color.
 }
 \description{
-Every distinct taxon label gets a color, and the same label gets the same
-color in every panel built from one dictionary. The palette cycles after 20
-colors, so in a large survey several taxa share a color; see
-\code{\link[=dv_palette_tree]{dv_palette_tree()}} for colors that follow the hierarchy. The unidentified
+Every distinct taxon label gets one flat color from the d3 category-20 set,
+at every rank, with no shading by lineage: this is DietView's default (used
+by \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_build_html]{dv_build_html()}} and \code{\link[=run_dietview]{run_dietview()}}).
+Labels are sorted before colors are assigned, so a label gets the same color
+whatever the order of \code{labels}; build the dictionary from the pooled tree to
+give a taxon the same color in every panel. The palette cycles after 20
+colors, so in a large survey several taxa share a color. The unidentified
 (\code{"NA"}) category is always white; the sunburst draws a gray outline around
 every wedge so white wedges stay visible. Lineage gaps (labels such as
 \code{"Polychaeta (no order)"}, see the \code{gaps} argument of \code{\link[=dv_prepare]{dv_prepare()}}) are

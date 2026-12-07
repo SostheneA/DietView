@@ -69,15 +69,15 @@ test_that("threshold aggregation gives the same categories either way", {
   }
 })
 
-test_that("gap nodes are light gray in both palettes, NA stays white", {
+test_that("gap nodes are light gray in the palette, NA stays white", {
   tree <- dv_tree(P$label)
-  cols <- dv_palette_tree(tree)
+  cols <- dv_palette(tree$label)
   gap <- .dv_is_gap(tree$label)
-  expect_true(all(cols[tree$id[gap]] == .DV_GAP_COLOR))
-  expect_true(all(cols[tree$id[tree$label == "NA"]] == "#FFFFFF"))
-  # descendants of a gap keep the tint of their base-rank ancestor (not gray)
-  kids <- tree$id[tree$parent %in% tree$id[tree$label == "Polychaeta (no order)"]]
-  expect_true(all(!cols[kids] %in% c(.DV_GAP_COLOR, "#BDBDBD", "#FFFFFF")))
+  expect_true(all(cols[tree$label[gap]] == .DV_GAP_COLOR))
+  expect_true(all(cols[tree$label[tree$label == "NA"]] == "#FFFFFF"))
+  # descendants of a gap get ordinary colors
+  kids <- tree$label[tree$parent %in% tree$id[tree$label == "Polychaeta (no order)"]]
+  expect_true(all(!cols[kids] %in% c(.DV_GAP_COLOR, "#FFFFFF")))
   pal <- dv_palette(tree$label)
   expect_true(all(pal[tree$label[gap]] == .DV_GAP_COLOR))
   expect_equal(unname(pal["NA"]), "#FFFFFF")
@@ -104,5 +104,5 @@ test_that("the hover text describes a gap as identified material", {
   tree <- dv_tree(P$label)
   pp <- .dv_sb_prep(tree, "occurrence")
   h <- pp$tree$hovertext[pp$tree$label == "Polychaeta (no order)"]
-  expect_match(h, "Polychaeta \u2014 no order in WoRMS (identified material)", fixed = TRUE)
+  expect_match(h, "Polychaeta \u2014 no order in the reference taxonomy (identified material)", fixed = TRUE)
 })

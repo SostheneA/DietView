@@ -24,10 +24,12 @@ Description: Builds interactive, hierarchical views of predator diet from a
     that rank, so every ring of the resulting sunburst accounts for all the
     material examined. Diet is summarized as shares of prey records, numbers
     and weight at every rank, alongside the classical frequency of occurrence.
-    Further functions describe how identification depth changes with
-    digestion state, draw prey accumulation curves, aggregate rare prey to a
-    stated stomach-frequency threshold and export sample-by-prey matrices for
-    multivariate analysis. Results can be explored in a 'shiny' application,
+    Predator-prey relationships are described by the predator by prey food
+    web at any rank, diet overlap between predators or strata (Schoener and
+    Pianka indices) and diet by predator size class. Further functions
+    describe how identification depth changes with digestion state,
+    aggregate rare prey to a stated stomach-frequency threshold and
+    export stomach-by-prey matrices for multivariate diet analysis. Results can be explored in a 'shiny' application,
     drawn as 'plotly' figures or written to a single self-contained HTML file.
 License: MIT + file LICENSE
 URL: https://github.com/SostheneA/DietView,
@@ -37,16 +39,15 @@ Depends:
     R (>= 4.1)
 Imports:
     dplyr (>= 1.0.0),
-    grDevices,
     htmltools,
     jsonlite,
-    knitr,
     plotly,
     stats,
     tools,
     utils
 Suggests:
     DT,
+    knitr,
     rmarkdown,
     shiny,
     testthat (>= 3.1.7),

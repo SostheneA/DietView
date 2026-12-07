@@ -28,7 +28,7 @@ drawn (default 0: every panel is drawn). A panel with fewer stomachs shows
 its header, "Stomachs (n) = k" and "Too few stomachs to show (minimum:
 ...)" instead of a sunburst; e.g. with \code{min_stomachs = 10} a year with 4
 stomachs is not drawn, while a year with 522 is. The unfaceted sunburst is
-always drawn. Same argument in \code{\link[=dv_build_html]{dv_build_html()}} and \code{\link[=dv_script]{dv_script()}}.}
+always drawn. Same argument in \code{\link[=dv_build_html]{dv_build_html()}}.}
 
 \item{...}{Passed to \code{\link[shiny:runApp]{shiny::runApp()}}.}
 }
@@ -57,8 +57,8 @@ records with a missing covariate value are left out of the panels, or shown
 in an "NA" panel with \code{na_strata = "show"}), the rank table, the
 frequency of occurrence at the chosen rank, the digestion diagnostic (when a
 digestion column is declared) and a "Reproduce" tab. That tab shows the R
-script that rebuilds the current view with exported functions only (see
-\code{\link[=dv_script]{dv_script()}}) and offers the script, the prepared data it reads and the
+script that rebuilds the current view with exported functions only and
+offers the script, the prepared data it reads and the
 current tables as downloads.
 }
 \examples{

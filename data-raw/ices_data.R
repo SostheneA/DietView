@@ -1,5 +1,6 @@
 # Build the ICES example datasets shipped with DietView: ices_diet,
-# ices_stomachs and ices_lineage (data/*.rda).
+# ices_lineage (data/*.rda). The stomach table is built internally only
+# (empty stomachs are not shipped: DietView describes diets).
 #
 # Source: the public extract of the ICES Stomach Content Database (new ICES
 # stomach format, 2020-2024) distributed with the R package stomachr
@@ -176,15 +177,13 @@ stomachs <- fix_units(stomachs)
 prey_tab <- fix_units(prey_tab)
 
 ices_diet     <- prey_tab
-ices_stomachs <- stomachs
 ices_lineage  <- lineage
 ices_lineage_raw <- lineage_raw
-rownames(ices_diet) <- rownames(ices_stomachs) <- rownames(ices_lineage) <-
+rownames(ices_diet) <- rownames(ices_lineage) <-
   rownames(ices_lineage_raw) <- NULL
 
 dir.create("data", showWarnings = FALSE)
 save(ices_diet, file = "data/ices_diet.rda", compress = "xz")
-save(ices_stomachs, file = "data/ices_stomachs.rda", compress = "xz")
 save(ices_lineage, file = "data/ices_lineage.rda", compress = "xz")
 save(ices_lineage_raw, file = "data/ices_lineage_raw.rda", compress = "xz")
 
@@ -193,6 +192,4 @@ message(sprintf("ices_diet: %d records (%d prey, %d unidentified, %d non-food) i
                 nrow(ices_diet), sum(ices_diet$item_type == "prey"),
                 sum(ices_diet$item_type == "unidentified"), sum(ices_diet$item_type == "non_food"),
                 length(unique(ices_diet$stomach_id)), length(unique(ices_diet$predator_latin))))
-message(sprintf("ices_stomachs: %d stomachs (%d flagged empty)", nrow(ices_stomachs),
-                sum(ices_stomachs$stomach_empty %in% 1)))
 message(sprintf("ices_lineage: %d taxa", nrow(ices_lineage)))

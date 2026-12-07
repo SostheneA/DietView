@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Taxonomic Prey Trees Explorer: southern Gulf of St. Lawrence</title>
+  <meta name="description" content="Diet of the fish predators of the southern Gulf of St. Lawrence (DFO September survey): taxonomic prey trees, digestion bias and predator-prey food web, computed with the DietView R package."/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 32 32&#39;%3E%3Ccircle cx=&#39;16&#39; cy=&#39;16&#39; r=&#39;15&#39; fill=&#39;%231f77b4&#39;/%3E%3Ccircle cx=&#39;16&#39; cy=&#39;16&#39; r=&#39;6&#39; fill=&#39;%23fff&#39;/%3E%3C/svg%3E"/>
+  <link rel="stylesheet" href="app.css"/>
+  <script src="libs/plotly.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">&#9685;</span>
+      <h1 id="appTitle">DietView</h1>
+    </div>
+    <div class="top-actions">
+      <div id="status" class="status"></div>
+      <select id="lang" class="lang">
+        <option value="en">EN</option>
+        <option value="fr">FR</option>
+      </select>
+    </div>
+  </header>
+  <nav class="tabs">
+    <button class="tab active" data-view="home" data-i="tabHome">Home</button>
+    <button class="tab" data-view="diet" data-i="tabDiet">Diet</button>
+    <button class="tab" id="digestionTab" data-view="digestion" data-i="tabDigestion">Digestion bias</button>
+    <button class="tab" data-view="foodweb" data-i="tabFood">Food web</button>
+  </nav>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="control" id="predCtl">
+        <label for="predator" data-i="predator">Predator</label>
+        <select id="predator"></select>
+      </div>
+      <div class="control foodweb-only" hidden>
+        <label for="fwFig" data-i="fwFigL">Figure type</label>
+        <select id="fwFig"></select>
+      </div>
+      <div class="control foodweb-only" hidden>
+        <label for="fwRank" data-i="fwRankL">Web rank</label>
+        <select id="fwRank"></select>
+      </div>
+      <div class="control foodweb-only" hidden>
+        <label for="fwCov" data-i="fwCovL">Split by covariate</label>
+        <select id="fwCov"></select>
+      </div>
+      <div class="control foodweb-only" id="fwLevelBox" hidden>
+        <label for="fwLevel" data-i="fwLevelL">Level</label>
+        <select id="fwLevel"></select>
+      </div>
+      <div class="control foodweb-only" hidden>
+        <span class="control-label" data-i="fwModeL">Link value</span>
+        <div class="radios">
+          <label>
+            <input type="radio" name="fwmode" value="occurrence" checked/>
+             
+            <span data-i="mOcc">Occurrence %</span>
+          </label>
+          <label>
+            <input type="radio" name="fwmode" value="weight"/>
+             
+            <span data-i="mWeight">Weight %</span>
+          </label>
+          <label id="fwNumberLabel" hidden>
+            <input type="radio" name="fwmode" value="number"/>
+             
+            <span data-i="mNumber">Number %</span>
+          </label>
+          <label>
+            <input type="radio" name="fwmode" value="count"/>
+             
+            <span data-i="mCount">Distinct items</span>
+          </label>
+        </div>
+      </div>
+      <div class="control foodweb-only" hidden>
+        <label for="fwTopN" data-i="fwTopNL">Top predators</label>
+        <select id="fwTopN"></select>
+      </div>
+      <div class="control foodweb-only" id="&lt;option value=&quot;0&quot;&gt;0%&lt;/option&gt;" hidden>
+        <label for="fwThresh" data-i="fwThreshL">Hide network links below</label>
+        <select id="fwThresh">
+          <option value="1" selected>1%</option>
+          <option value="2">2%</option>
+          <option value="5">5%</option>
+        </select>
+      </div>
+      <p class="hint foodweb-only" hidden data-i="fwHint">Rows are predators, columns are prey taxa at the chosen rank. Unidentified prey (NA) are left out of the web.</p>
+      <div class="control diet-only">
+        <span class="control-label" data-i="currency">Currency</span>
+        <div class="radios">
+          <label>
+            <input type="radio" name="mode" value="count"/>
+             
+            <span data-i="mCount">Distinct items</span>
+          </label>
+          <label>
+            <input type="radio" name="mode" value="occurrence" checked/>
+             
+            <span data-i="mOcc">Occurrence %</span>
+          </label>
+          <label id="modeNumberLabel" hidden>
+            <input type="radio" name="mode" value="number"/>
+             
+            <span data-i="mNumber">Number %</span>
+          </label>
+          <label>
+            <input type="radio" name="mode" value="weight"/>
+             
+            <span data-i="mWeight">Weight %</span>
+          </label>
+        </div>
+      </div>
+      <div class="control diet-only">
+        <label for="facet" data-i="facet">Facet by covariate</label>
+        <select id="facet"></select>
+      </div>
+      <div class="control diet-only">
+        <label for="cross" data-i="cross">Cross with (2nd covariate)</label>
+        <select id="cross"></select>
+      </div>
+      <div class="control diet-only">
+        <label for="rank" data-i="rank">Importance table rank</label>
+        <select id="rank"></select>
+      </div>
+      <div class="control digestion-only" hidden>
+        <span class="control-label" data-i="dgCurrency">Diagnostic currency</span>
+        <div class="radios">
+          <label>
+            <input type="radio" name="dgmode" value="records" checked/>
+             
+            <span data-i="dgRecords">% of records</span>
+          </label>
+          <label>
+            <input type="radio" name="dgmode" value="weight"/>
+             
+            <span data-i="dgWeight">% of weight</span>
+          </label>
+        </div>
+      </div>
+      <div class="control digestion-only" hidden>
+        <label for="dgFacet" data-i="dgFacet">Split by covariate</label>
+        <select id="dgFacet"></select>
+      </div>
+      <p class="hint diet-only" data-i="hint">Each percentage is a taxon's share within its own rank.</p>
+      <p class="hint digestion-only" hidden data-i="dgHint">Finest identified rank by digestion stage.</p>
+    </aside>
+    <main class="content">
+      <section id="home" class="home"></section>
+      <section id="learn" class="learn" hidden></section>
+      <div id="idcard" class="idcard" hidden></div>
+      <div id="plots" class="plots"></div>
+      <div id="tableWrap" class="table-wrap"></div>
+      <div id="digestion" class="digestion-wrap" hidden></div>
+      <div id="foodweb" class="foodweb-wrap" hidden></div>
+      <div id="rcode" class="rcode" hidden></div>
+    </main>
+  </div>
+</body>
+</html>

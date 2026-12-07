@@ -46,9 +46,8 @@ diagnostics). Optional.}
 seven flagship ranks kingdom..species. If your table already carries these
 columns, keep the default; otherwise they are filled by \code{\link[=dv_prepare]{dv_prepare()}}.}
 
-\item{predator_latin}{Optional column with the predator Latin name (used to
-look up identification photos when \code{\link[=dv_build_html]{dv_build_html()}} is given a
-\code{photo_source}).}
+\item{predator_latin}{Optional column with the predator Latin name, shown
+in italics under the common name on the cards of \code{\link[=dv_build_html]{dv_build_html()}}.}
 
 \item{weight_type}{What the \code{weight} column measures:
 \itemize{
@@ -66,7 +65,7 @@ With reads, \code{stomach} is still the sampling unit (a stomach, a scat, a
 pellet, a sample); \code{count} and \code{digestion} are usually absent.}
 
 \item{unit_label}{What one \code{stomach} is, for messages, the dashboard and
-the Shiny app: \code{"stomach"} (default), \code{"scat"}, \code{"sample"}, \code{"haul"}...
+the Shiny app: \code{"stomach"} (default), \code{"scat"}, \code{"pellet"}, \code{"sample"}...
 Give one word, or \code{c(singular, plural)} when the plural is not formed
 with an "s". Argument and column names (\verb{stomachs =}, \code{min_stomachs},
 \code{n_stomachs}) do not change.}

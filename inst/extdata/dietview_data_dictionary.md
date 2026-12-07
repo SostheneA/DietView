@@ -4,13 +4,11 @@
 
 For real analyses and for learning what stomach-content data look like, use the
 datasets that ship with the package: `ices_diet` (one row per prey record,
-9,639 records from 4,231 stomachs of 22 fish species), `ices_stomachs` (every
-sampled stomach, empty ones included) and `ices_lineage` (their frozen WoRMS
-lineage, joined with `dv_prepare(taxonomy = "table", lineage = ices_lineage)`).
+9,639 records from 4,231 stomachs of 22 fish species) and `ices_lineage` (their
+frozen WoRMS lineage, joined with `dv_prepare(taxonomy = "table", lineage = ices_lineage)`).
 They come from the ICES Stomach Content Database, ICES, Copenhagen; extract
 distributed with the R package stomachr (Lindmark 2026). Their columns, sources
-and corrections are documented in `?ices_diet`, `?ices_stomachs` and
-`?ices_lineage`.
+and corrections are documented in `?ices_diet` and `?ices_lineage`.
 
 The 24-record example described below is kept for the package tests and for
 quick checks of the mechanics.

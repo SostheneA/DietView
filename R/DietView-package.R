@@ -10,11 +10,13 @@
 #' weight at every rank, alongside the classical frequency of occurrence. Any
 #' declared covariate (period, year, size class, length bins, region, ...) can
 #' stratify the views, and [dv_digestion_diagnostic()] describes how
-#' identification depth changes with digestion state.
+#' identification depth changes with digestion state. Predator-prey links are
+#' summarized by [dv_foodweb()] (who eats whom), [dv_overlap()] (diet
+#' overlap) and [dv_size_diet()] (diet by predator size).
 #'
 #' Main entry points: [dv_spec()], [dv_prepare()], [dv_tree()],
 #' [dv_build_tree()], [dv_sunburst()], [dv_digestion_diagnostic()],
-#' [dv_build_html()], [run_dietview()].
+#' [dv_foodweb()], [dv_build_html()], [run_dietview()].
 #'
 #' @keywords internal
 "_PACKAGE"

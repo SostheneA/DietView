@@ -1,6 +1,6 @@
 ---
 title: "DietView technical reference"
-subtitle: "Package companion — what DietView contains and why"
+subtitle: "A guide to the package architecture and methods"
 output:
   html_document:
     toc: true
@@ -12,19 +12,18 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
 
-This is the **technical companion** to DietView. It is distinct from the journal
-article — which argues *why* the package matters — and from the auto-generated
-[function reference](../reference/index.html). It explains, in one place, what the
-package really contains: every exported function, the logic of the code, the data
-structures it passes around, and the design decisions behind them.
+This guide describes the architecture, data structures and exported functions
+of DietView. It complements the journal article and the
+[function reference](../reference/index.html) by explaining how the main
+components fit together and why particular design choices were made.
 
 ## What DietView is
 
-DietView turns a **plain long table of diet records** — one row per prey
-record in a sampling unit (a stomach, a scat, a pellet, a DNA sample), with
-columns for the predator, the unit, the prey, an optional quantity, and any
-covariates — into interactive, taxonomically complete **sunburst** views of
-predator diet. The input table carries *no taxonomy*: DietView adds the seven
+DietView takes a long table with one record for each taxonomic observation
+within a sampling unit, such as a stomach, scat, pellet or DNA sample. The
+table identifies the predator or assemblage, the sample, the observed taxon
+and any measured quantity or covariates. DietView uses this information to
+build interactive sunbursts showing the taxonomic composition. The input table carries *no taxonomy*: DietView adds the seven
 flagship Linnaean ranks (kingdom to species) itself, from WoRMS (marine prey),
 the GBIF Backbone (all kingdoms), lineage strings already in the data, or a
 lineage table you supply. From that single input it produces per-taxon
@@ -35,16 +34,16 @@ self-contained HTML dashboard, and plain plotly figures). The quantity can be
 prey mass, sequence reads, or relative read abundance (RRA), and every label
 follows.
 
-## Design principles (the why behind the code)
+## Design principles
 
 **One input contract, spec-driven.** DietView never hard-codes column names. You
 describe the roles of your columns once, with `dv_spec()`, and every other
 function reads that spec. This is what lets the same code serve any survey.
 
-**Taxonomy on demand, provenance-logged, never silently guessed.** Prey are
-resolved to WoRMS or to the GBIF Backbone in a strict order — known ID, exact
-name, then optionally fuzzy name (GBIF adds a higher-rank match), then
-unresolved — and every prey carries a provenance record. Fuzzy, higher-rank,
+**Taxonomy with documented provenance.** Prey are
+resolved using known identifiers first, followed by exact names and, when
+requested, approximate names. GBIF can also return a higher-rank match.
+Unresolved records remain visible, and the matching route is recorded. Fuzzy, higher-rank,
 low-confidence and homonym matches are flagged, and `dv_taxonomy_report()`
 surfaces exactly what needs a human eye. Unaccepted names are followed to
 their valid taxon; results are cached, one file per authority. A GBIF name
@@ -57,13 +56,13 @@ deeper ranks as `NA` and renders them as an explicit "NA" category (white). Two
 consequences: within-rank percentages still sum to 100 %, and identification gaps
 stay visible instead of being absorbed into a functional grouping.
 
-**Within-rank importance as a genuine partition.** Importance is the share of each
-node within its own rank, so every rank sums to 100 % independently — the NA node
-included. Each ring of the sunburst is its own complete pie.
+**Within-rank percentages.** Importance is the share of each
+node within its own rank, so every rank sums to 100 % independently, including the unidentified category. Each ring of the sunburst is its own complete pie.
 
-**Two currencies.** Every view can be expressed by occurrence (how often) or
-weight (how much biomass); they routinely disagree, and showing both is part of an
-honest diet description. A `count` mode sizes segments by distinct diet items.
+**Different measures.** Diet records, individual counts and measured
+quantities answer different questions. A taxon can account for many records
+without contributing much mass, so it is useful to compare measures while
+stating their denominators. A `count` mode sizes segments by distinct diet items.
 
 **Say what the quantity is.** Sequence reads are not biomass. `dv_spec(weight_type
 =)` declares the weight column as prey mass (`"mass"`, %W), pooled reads
@@ -74,7 +73,7 @@ the same and the share at a rank is the mean RRA over units (Deagle et al.
 views differ, so no figure can call reads "weight".
 
 **Say what the unit is.** `dv_spec(unit_label =)` names the sampling unit
-("scat", "sample", "haul"); messages, printouts, the dashboard and the Shiny app
+("scat", "pellet", "sample"); messages, printouts, the dashboard and the Shiny app
 use it. Argument and column names (`stomachs =`, `min_stomachs`, `n_stomachs`)
 stay the same, so code written for stomachs runs unchanged on scats.
 
@@ -83,9 +82,10 @@ up, so a parent's value equals the sum of its children; a unit test guards it.
 The sunburst passes only the leaf values to plotly (`branchvalues =
 "remainder"`, parents at 0), so the wedge sizes cannot drift from the table.
 
-**Fixed orientation for comparability.** Sunbursts use `sort = FALSE` and a fixed
-start angle, so a taxon sits in the same place across covariate cells and cells
-can be compared directly.
+**Consistent orientation for comparability.** Sunbursts use `sort = FALSE` and a
+fixed start angle, preserving a shared ordering convention across covariate
+cells. However, taxon angles and positions can change with relative shares and
+represented taxa; comparison requires a shared palette and the actual values.
 
 **Self-contained, reproducible outputs.** The HTML dashboard embeds images as
 base64 and can render a single self-contained file; taxonomy can be frozen into a
@@ -110,25 +110,25 @@ lineage table for a fully offline run.
         +-------------------+--------------------+
         v                   v                    v
   dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
-  dv_build_html()/dv_deploy()/run_dietview()
+  dv_build_html() / run_dietview()
+  dv_foodweb() / dv_overlap() / dv_size_diet()
 ```
 
-The stages: (0) reshape other data shapes — `dv_from_wide`,
-`dv_parse_lineage`; (1) declare & validate — `dv_spec`, `dv_validate`; (2)
-attach taxonomy — `dv_prepare`, `dv_taxonomy_worms`, `dv_taxonomy_gbif`,
-`dv_taxonomy_report`, `dv_lineage_check`; (3) build covariates —
-`dv_add_period`, `dv_size_bins`; (4) compute metrics — `dv_build_tree`,
-`dv_tree`, `dv_rank_table`; (5) draw figures — `dv_sunburst`, `dv_palette`;
-(6) identification resolution — `dv_resolution`, `dv_digestion_diagnostic`;
-(7) species cards — `dv_species_card_assets`; (8) ship — `dv_build_html`,
-`dv_deploy`, `run_dietview`, `dv_script`; (9) explore and export —
-`dv_summary`, `dv_prey_accumulation`, `dv_fo_table`, `dv_aggregate_threshold`,
-`dv_matrix`.
+A typical analysis begins by reshaping data, where necessary, with
+`dv_from_wide()` or `dv_parse_lineage()`. Column roles are declared with
+`dv_spec()` and checked with `dv_validate()`. `dv_prepare()` attaches taxonomy;
+WoRMS, GBIF, matching reports and lineage checks support that step.
+Grouping variables (periods, length classes) are ordinary columns made with
+`cut()`, while `dv_build_tree()` and `dv_rank_table()` calculate summaries. Figures and
+interactive outputs use `dv_sunburst()`, `dv_build_html()` or `run_dietview()`.
+Predator-prey relationships are described by `dv_foodweb()`, `dv_overlap()`
+and `dv_size_diet()`. The remaining functions handle taxonomic
+resolution, digestion, sampling summaries, aggregation and export.
 
 ## Data structures
 
-**`dietview_spec`** (from `dv_spec()`): the role → column mapping plus display
-ranks — `predator`, `stomach`, `prey_name`/`prey_id`, `weight`, `count`,
+**`dietview_spec`** (from `dv_spec()`): the column-role mapping and display
+ranks, including `predator`, `stomach`, `prey_name`/`prey_id`, `weight`, `count`,
 `digestion`, `covariates`, `ranks`, `predator_latin`, `weight_type` (`"mass"`,
 `"reads"`, `"rra"`) and `unit_label`. After `dv_prepare()` with
 `weight_type = "rra"`, `weight` names the new proportion column and
@@ -137,11 +137,10 @@ ranks — `predator`, `stomach`, `prey_name`/`prey_id`, `weight`, `count`,
 **`dietview_prep`** (from `dv_prepare()`): `data` (long table with rank columns
 attached), `spec`, `ranks`, `taxonomy_source`, `taxonomy_log` (NULL unless
 taxonomy = `"worms"` or `"gbif"`; its ID column is `aphia_used` or `gbif_key`,
-its attribute `source` names the authority) and, optionally, `stomachs` (the
-examined units). Its `print()` summarises counts (in the spec's unit), ranks,
+its attribute `source` names the authority). Its `print()` summarises counts (in the spec's unit), ranks,
 covariates, and the match breakdown.
 
-**`dietview_tree`** (from `dv_build_tree()`): one row per sunburst node — `id`,
+**`dietview_tree`** (from `dv_build_tree()`): one row per sunburst node, with `id`,
 `label`, `parent`, `rank`, `value_item`, `value_occ`, `value_w`, `pct_occ`,
 `pct_w` (each rank's percentages sum to 100), with the attributes `currency`
 and `weight_type`.
@@ -151,53 +150,70 @@ and `weight_type`.
 The complete per-argument reference lives on the
 [reference index](../reference/index.html). In brief:
 
-- **`dv_from_wide()`** — pivot a wide sample-by-taxon table (taxa in rows or
+- **`dv_from_wide()`**: pivot a wide sample-by-taxon table (taxa in rows or
   in columns) to the long format, drop zeros, join sample metadata, and
   optionally sum the rows of one taxon within a unit (`collapse_by`).
-- **`dv_parse_lineage()`** — split pipeline lineage strings into rank columns:
+- **`dv_parse_lineage()`**: split pipeline lineage strings into rank columns:
   prefixed (`k__`, `p__`...) or positional fields, placeholders and `sp.` to
   `NA`, NCBI tax IDs and underscores cleaned, `s__epithet` completed with its
   genus; adds the deepest name as `prey_name`.
-- **`dv_spec()`** — declare column roles once, with the quantity type and the
+- **`dv_spec()`**: declare column roles once, with the quantity type and the
   unit label; a defensive constructor that errors if no prey key is given, or
   if reads are declared without a weight column.
-- **`dv_validate()`** — check a table against a spec; hard errors on missing
+- **`dv_validate()`**: check a table against a spec; hard errors on missing
   required columns, soft warnings on missing weight/digestion.
-- **`dv_prepare()`** — validate + attach lineage via `columns` / `table` /
+- **`dv_prepare()`**: validate + attach lineage via `columns` / `table` /
   `worms` / `gbif` / `auto`; normalise "NA"/"" to real `NA`; label lineage gaps;
   turn reads into RRA when asked.
-- **`dv_taxonomy_worms()`** — resolve prey to WoRMS (id/exact/fuzzy/unresolved),
+- **`dv_taxonomy_worms()`**: resolve prey to WoRMS (id/exact/fuzzy/unresolved),
   follow unaccepted names to valid AphiaID, cache, log provenance.
-- **`dv_taxonomy_gbif()`** — the same for the GBIF Backbone (all kingdoms), over
+- **`dv_taxonomy_gbif()`**: the same for the GBIF Backbone (all kingdoms), over
   the public GBIF API with no extra package: key, exact, fuzzy, higher-rank,
   homonyms settled from GBIF's alternatives when one exact accepted candidate
   exists; a step up to a kingdom alone counts as no match.
-- **`dv_taxonomy_report()`** — return the matches to review (fuzzy, higher
+- **`dv_taxonomy_report()`**: return the matches to review (fuzzy, higher
   rank, low confidence, homonyms, unresolved, synonyms), sorted by records
   affected; optional CSV.
-- **`dv_add_period()` / `dv_size_bins()`** — derive period and length-bin
-  covariates with auto labels.
-- **`dv_build_tree()`** — the metrics core: roll leaves up rank by rank, guarantee
+- **`dv_build_tree()`**: the metrics core: roll leaves up rank by rank, guarantee
   the total invariant, compute within-rank shares in both currencies.
-- **`dv_rank_table()`** — the sorted importance table for one rank, NA included.
-- **`dv_sunburst()`** — render the multi-rank sunburst; fixed orientation,
+- **`dv_rank_table()`**: the sorted importance table for one rank, NA included.
+- **`dv_sunburst()`**: render the multi-rank sunburst; fixed orientation,
   currency-dependent sizing and hover.
-- **`dv_palette()`** — stable label → colour dictionary; NA forced white.
-- **`dv_resolution()`** — finest-resolved-rank shares of records and weight
+- **`dv_palette()`**: the default colours: one flat d3 colour per taxon label,
+  assigned in sorted order so it is stable; NA forced white, lineage gaps light
+  grey.
+- **`dv_foodweb()`**: predator (x covariate) x prey at one rank, with
+  %FO over the group's stomachs and the shares of records, individuals and
+  weight; long table or matrix. **`dv_overlap()`**: Schoener or Pianka overlap
+  between the rows of that table (predators, or strata of one predator),
+  unidentified material left out by default. **`dv_size_diet()`**: the same
+  table by size class, ordered by the numbers in the labels, drawn as stacked
+  bars.
+- **`dv_resolution()`**: finest-resolved-rank shares of records and weight
   (via a `max.col` trick), overall or by any grouping columns; needs no
   digestion column.
-- **`dv_digestion_diagnostic()`** — the same by digestion level, optionally
+- **`dv_digestion_diagnostic()`**: the same by digestion level, optionally
   crossed with a covariate.
-- **`dv_species_card_assets()`** — resolve an ID photo + description as a base64
-  data URI; graceful offline fallback.
-- **`dv_build_html()` / `dv_deploy()`** — assemble and render the self-contained
+- **`dv_build_html()`**: assemble and render the self-contained
   dashboard (searchable cards + per-predator tabs, up to three bands).
-- **`run_dietview()`** — the interactive Shiny explorer.
-- **`print.dietview_prep()`** — compact console summary.
+- **`dv_species_card_assets()`**: the photo, description and credit of a
+  predator card: a local file, or an openly licensed photo from iNaturalist
+  or Wikipedia / Wikimedia Commons, embedded as base64 with its author and
+  license.
+- **`run_dietview()`**: the interactive Shiny explorer; its Reproduce tab
+  writes an R script that rebuilds the current view.
+- **`dv_summary()`**: sample structure per predator (stomachs, records,
+  taxa, weight).
+- **`dv_aggregate_threshold()`**: merge rare prey up their lineage until every
+  category reaches a stated number of stomachs. **`dv_matrix()`**: stomach x
+  prey matrix for multivariate analysis. **`dv_lineage_check()`**: flag
+  inconsistent lineages (multiple parents, near-duplicate names, genus
+  mismatches). **`dv_cache_clear()`**: empty the taxonomy cache.
+- **`print.dietview_prep()`**: compact console summary.
 
 ### The metrics core, in detail
 
-`dv_build_tree()` carries three quantities through the tree — `value_item`
+`dv_build_tree()` carries three quantities through the tree: `value_item`
 (distinct items), `value_occ` (occurrence), `value_w` (weight). Missing ranks are
 filled with the explicit "NA" string so they become real nodes. Records are
 summarised at the finest rank into leaves, then the function loops from the
@@ -226,14 +242,19 @@ share within its rank.
 
 ```r
 plot_ly(tree, ids = ~id, labels = ~label, parents = ~parent, values = size_vals,
-        type = 'sunburst', branchvalues = 'total', sort = FALSE, rotation = rotation,
+        type = 'sunburst', branchvalues = 'remainder', sort = FALSE, rotation = rotation,
         textinfo = 'text', text = ~text,   # blank on unidentified ("NA") wedges
         hovertext = ~hovertext, hovertemplate = '%{hovertext}<extra></extra>',
         marker = list(colors = ~color))
 ```
 
-`sort = FALSE` plus a fixed `rotation` keep the reading order and start angle
-identical across covariate cells — what makes side-by-side comparison meaningful.
+`branchvalues = "remainder"` reflects the implemented **leaf-only** plotting
+strategy: the non-zero values are supplied at terminal nodes, while the
+parents' supplied values are zero and Plotly rolls the leaves up. Using
+`branchvalues = "total"` in this example would not describe the actual call.
+`sort = FALSE` and a fixed `rotation` maintain the ordering convention and
+starting angle across panels, but **do not** guarantee identical taxon wedge
+positions when compositions differ. Use consistent colors and values.
 
 ### The resolution trick
 
@@ -269,17 +290,43 @@ retries; mocked in tests), and the dashboard pieces `.dv_head_tags()`,
 ## Bundled data and the input contract
 
 One row = one prey record in one sampling unit; free column names mapped via
-`dv_spec()`. The package ships four kinds of data.
+`dv_spec()`. The package ships five kinds of data.
+
+**The southern Gulf of St. Lawrence datasets** (`data/`, lazy-loaded;
+documented in `?sgsl_diet`), the data of most vignettes and articles. They are
+the stomach contents of the September bottom-trawl survey of Fisheries and
+Oceans Canada, as compiled for the CADI diet explorer, and are built by
+`data-raw/sgsl_data.R`.
+
+| Dataset | Rows | Content |
+|---|---|---|
+| `sgsl_diet` | 42,126 prey records | 15,854 stomachs of 40 predators, 2004-2006 and 2018-2019; prey AphiaID and name, `item_type` (prey / eggs_larvae / plants_algae), digestion level 1-4 and label, count, prey weight, set, date, position, depth, bottom temperature, area, predator length, estimated predator weight and size class |
+| `sgsl_lineage` | 321 AphiaIDs | the frozen WoRMS lineage (kingdom to species, plus `scientific_name` and `worms_rank`), keyed by `prey_aphia_id` |
+
+Only stomachs with at least one prey were kept, so these data have no empty
+stomachs. The standard set-up drops plants, algae and foraminifera, and
+nematodes:
+
+```r
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
+spec <- dv_spec(predator = "predator_common", predator_latin = "predator_latin",
+                stomach = "stomach_id", prey_id = "prey_aphia_id",
+                prey_name = "prey_name", weight = "prey_weight_g",
+                count = "prey_count", digestion = "digestion_label",
+                covariates = c("period", "size_class", "area"))
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
+                   verbose = FALSE)
+```
 
 **The ICES datasets** (`data/`, lazy-loaded; documented in `?ices_diet`), the
-data of the articles, vignettes and examples. They are a public extract of the
+data of the ICES case study. They are a public extract of the
 ICES Stomach Content Database (ICES, Copenhagen), distributed with the R
 package stomachr (Lindmark 2026), and built by `data-raw/ices_data.R`.
 
 | Dataset | Rows | Content |
 |---|---|---|
 | `ices_diet` | 9,639 prey records | 4,231 stomachs of 22 predators, North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024; prey AphiaID and name, `item_type` (prey / unidentified / non_food), digestion code and label, count, weight, length, haul, date, position, region, predator length and weight |
-| `ices_stomachs` | 8,886 stomachs | every sampled stomach of 23 predators, 1,197 flagged empty: the sampling frame for the share of empty stomachs |
 | `ices_lineage` | 461 AphiaIDs | the frozen WoRMS lineage (kingdom to species, plus `scientific_name` and `worms_rank`), keyed by `prey_aphia_id` for `taxonomy = "table"` |
 
 The data are kept close to the ICES export: prey identified to very uneven
@@ -287,7 +334,7 @@ depth, 1,553 records of unidentified material, 67 non-food items and about
 1,000 nematode records (mostly parasites) kept for the analyst to decide on,
 and digestion stage missing for many records. The digestion labels are
 inferred from the older ICES format. The standard set-up used throughout the
-documentation drops non-food items and nematodes:
+ICES examples drops non-food items and nematodes:
 
 ```r
 phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -347,9 +394,8 @@ not be cached). The adapters, RRA arithmetic (against hand-computed means),
 
 Any survey works once it is shaped to one-row-per-prey-record and mapped with
 `dv_spec()`. Freeze taxonomy into a lineage table for a fully offline run; pass
-custom `ranks` or `colors`; add covariates and derive periods/size bins with the
-helpers; use GBIF for non-marine prey. See the
-[Adapting DietView](extending.html) article, and
+custom `ranks` or `colors`; add covariates (periods, length classes made with
+`cut()`); use GBIF for non-marine prey. See
 [Beyond stomachs](other-data.html) for DNA metabarcoding, scats and other
 compositional data. Stable isotopes and fatty acids, which estimate source
 contributions rather than identify prey, are out of scope.

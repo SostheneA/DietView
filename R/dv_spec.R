@@ -21,9 +21,8 @@
 #' @param ranks      Taxonomic ranks to display, coarse to fine. Defaults to the
 #'   seven flagship ranks kingdom..species. If your table already carries these
 #'   columns, keep the default; otherwise they are filled by [dv_prepare()].
-#' @param predator_latin Optional column with the predator Latin name (used to
-#'   look up identification photos when [dv_build_html()] is given a
-#'   `photo_source`).
+#' @param predator_latin Optional column with the predator Latin name, shown
+#'   in italics under the common name on the cards of [dv_build_html()].
 #' @param weight_type What the `weight` column measures:
 #'   \itemize{
 #'     \item `"mass"` (default): prey mass; the weight views show %W;
@@ -39,7 +38,7 @@
 #'   With reads, `stomach` is still the sampling unit (a stomach, a scat, a
 #'   pellet, a sample); `count` and `digestion` are usually absent.
 #' @param unit_label What one `stomach` is, for messages, the dashboard and
-#'   the Shiny app: `"stomach"` (default), `"scat"`, `"sample"`, `"haul"`...
+#'   the Shiny app: `"stomach"` (default), `"scat"`, `"pellet"`, `"sample"`...
 #'   Give one word, or `c(singular, plural)` when the plural is not formed
 #'   with an "s". Argument and column names (`stomachs =`, `min_stomachs`,
 #'   `n_stomachs`) do not change.
@@ -211,6 +210,10 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
       stop(sum(cnt < 0, na.rm = TRUE), " negative count value(s).", call. = FALSE)
     if (any(is.infinite(cnt)))
       stop("Count values must be finite or missing (NA).", call. = FALSE)
+    zero <- !is.na(cnt) & cnt == 0
+    if (any(zero))
+      warning(sum(zero), " count value(s) are 0. A prey record holds at least ",
+              "one individual: count an uncounted prey as 1.", call. = FALSE)
     fractional <- is.finite(cnt) & cnt != round(cnt)
     fractional[is.na(fractional)] <- FALSE
     if (any(fractional))
@@ -233,9 +236,10 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
                           stringsAsFactors = FALSE))
   shared <- unique(sp$s[duplicated(sp$s)])
   if (length(shared))
-    warning(length(shared), " stomach id(s) occur under more than one predator ",
-            "(e.g. ", paste(utils::head(shared, 3), collapse = ", "), "). Stomach ",
-            "counts would merge them; build a unique id first.", call. = FALSE)
+    warning(length(shared), " ", .dv_unit(spec, 1L), " id(s) occur under more ",
+            "than one predator (e.g. ", paste(utils::head(shared, 3), collapse = ", "),
+            "). ", .dv_unit(spec, 1L, cap = TRUE), " counts would merge them; ",
+            "build a unique id first.", call. = FALSE)
 
   st <- table(as.character(data[[spec$stomach]]))
   report <- list(n_records = n, n_stomachs = length(st),
