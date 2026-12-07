@@ -308,3 +308,103 @@
 #' @examples
 #' sgsl_lineage[sgsl_lineage$scientific_name %in% c("Crustacea", "Pandalus borealis"), ]
 "sgsl_lineage"
+
+#' Beaked redfish stomachs examined by eye and by DNA: visual examination
+#'
+#' The prey found by visual examination in the stomachs of 185 beaked redfish
+#' (*Sebastes mentella* and *S. fasciatus*) caught in the estuary and northern
+#' Gulf of St. Lawrence, weighed (g) and identified to the lowest possible
+#' rank at the Maurice-Lamontagne Institute (Fisheries and Oceans Canada). The
+#' same stomachs were analysed by COI DNA metabarcoding: see
+#' [gsl_redfish_dna]. The `sample_id` values are shared, so the two methods
+#' can be compared stomach by stomach with [dv_compare_methods()]. One row per
+#' prey type in a stomach.
+#'
+#' The original column names had lost their spaces (`"Calanushyperboreus"`);
+#' they are kept in `taxon_reported` and mapped to WoRMS names in `prey_name`.
+#' The two French labels for unidentified fish (`"Poissonnonidentifie"`) and
+#' unidentifiable prey (`"Proiesnonidentifiables"`) become `"Teleostei"` and a
+#' missing name (a fully unidentified record); `"DendrobranchiataCaridea"`
+#' becomes `"Decapoda"`, and `"Gammaridea"`, a suborder no longer used in
+#' WoRMS, becomes `"Amphipoda"`.
+#'
+#' @format A data frame with 287 rows and 7 columns:
+#' \describe{
+#'   \item{sample_id}{Stomach identifier, `"RF"` and the authors' fish number.}
+#'   \item{predator, predator_latin}{"Beaked redfish", "Sebastes spp.".}
+#'   \item{size_class}{Factor: `"< 20 cm"`, `"20-30 cm"`, `">= 30 cm"`.}
+#'   \item{taxon_reported}{The prey column of the original sheet.}
+#'   \item{prey_name}{The prey name used for the lineage (`NA`: unidentified).}
+#'   \item{prey_weight_g}{Prey mass (g).}
+#' }
+#' @source Brown-Vuillemin, S., Bernatchez, L., Normandeau, E., Hernandez, C.,
+#'   Chabot, D., Tremblay, R., Sirois, P., Nozères, C., & Robert, D. (2022).
+#'   Data from: DNA metabarcoding improves the taxonomical resolution of
+#'   visually determined diet composition of beaked redfish (*Sebastes* sp.).
+#'   Dryad. \doi{10.5061/dryad.37pvmcvpr}, released under CC0 1.0; see
+#'   `data-raw/gsl_redfish.R`. Study: Brown-Vuillemin et al. (2025),
+#'   *Environmental DNA*, 7, e70045. \doi{10.1002/edn3.70045}
+#' @seealso [gsl_redfish_dna], [gsl_redfish_lineage], [dv_compare_methods()].
+#' @examples
+#' ranks <- c("kingdom", "phylum", "class", "order", "family", "genus", "species")
+#' spec <- dv_spec(predator = "predator", stomach = "sample_id",
+#'                 prey_name = "prey_name", weight = "prey_weight_g",
+#'                 covariates = "size_class")
+#' prep <- dv_prepare(gsl_redfish_sca, spec, taxonomy = "table",
+#'                    lineage = gsl_redfish_lineage[c("prey_name", ranks)],
+#'                    verbose = FALSE)
+#' dv_rank_table(dv_tree(prep), "Order")[1:5, ]
+"gsl_redfish_sca"
+
+#' Beaked redfish stomachs examined by eye and by DNA: COI metabarcoding reads
+#'
+#' Sequence reads of the COI (cytochrome c oxidase I) DNA metabarcoding of the
+#' 185 beaked redfish stomachs of [gsl_redfish_sca], one row per taxon in a
+#' stomach. Reads matching several species equally well were assigned by the
+#' authors' pipeline (Barque) to the higher taxon they share, so some rows are
+#' a genus or a family.
+#'
+#' Nothing was filtered: the table holds the predator's own DNA (*Sebastes*),
+#' a parasite (*Anisakis simplex*), dinoflagellates, fungi, insects, mammals
+#' (human, cattle, dog, pig, cat) and 87 records of unassigned reads, as
+#' metabarcoding tables do. Clean them with [dv_read_filter()] before any
+#' summary; the article "Two methods, the same stomachs" shows how, and how
+#' much each step changes.
+#'
+#' @format A data frame with 2,695 rows and 7 columns:
+#' \describe{
+#'   \item{sample_id}{Stomach identifier, shared with [gsl_redfish_sca].}
+#'   \item{predator, predator_latin}{"Beaked redfish", "Sebastes spp.".}
+#'   \item{size_class}{Factor: `"< 20 cm"`, `"20-30 cm"`, `">= 30 cm"`.}
+#'   \item{taxon_reported}{The taxon column of the original sheet.}
+#'   \item{prey_name}{The name used for the lineage: `" sp."` removed, one
+#'     misspelling corrected (`"Dinoflagelatta"`); `NA` for unassigned reads.}
+#'   \item{reads}{Sequence reads.}
+#' }
+#' @source As [gsl_redfish_sca].
+#' @seealso [dv_read_filter()], [dv_compare_methods()].
+#' @examples
+#' # share of the reads that are not prey of a redfish
+#' d <- merge(gsl_redfish_dna, gsl_redfish_lineage, by = "prey_name", all.x = TRUE)
+#' tapply(d$reads, d$kingdom, sum, na.rm = TRUE) / sum(d$reads)
+"gsl_redfish_dna"
+
+#' Frozen WoRMS lineage for the redfish data
+#'
+#' The lineage (kingdom to species) of every `prey_name` of [gsl_redfish_dna]
+#' and [gsl_redfish_sca], resolved against WoRMS with [dv_taxonomy_worms()]
+#' (`marine_only = FALSE`, so the contaminants are placed too). Two names were
+#' given their AphiaID: *Boreomysis arctica*, which WoRMS writes with its
+#' subgenus, and *Rossia*, pinned to the bobtail squid as the name is also a
+#' diatom genus. Seven terrestrial insect and fungus names are not in WoRMS
+#' and keep `NA` ranks.
+#'
+#' @format A data frame with 152 rows and 10 columns: `prey_name`, the seven
+#'   ranks `kingdom` to `species`, `aphia_id` and `match_type` (see
+#'   [dv_taxonomy_worms()]).
+#' @source World Register of Marine Species (WoRMS,
+#'   <https://www.marinespecies.org>), retrieved 2026-12-07; see
+#'   `data-raw/gsl_redfish.R`.
+#' @examples
+#' table(gsl_redfish_lineage$kingdom, useNA = "ifany")
+"gsl_redfish_lineage"

@@ -105,6 +105,8 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
                                             c(rec_lab,
                                               .dv_wlabels(spec$weight_type)$mode,
                                               "Number of distinct prey items"))),
+        if (!is.null(spec$merge_note))
+          shiny::helpText(shiny::strong("How the weights were obtained: "), spec$merge_note),
         shiny::selectInput("resolution", "Reporting resolution", choices = res_choices),
         shiny::conditionalPanel(
           "input.resolution != 'none'",

@@ -36,8 +36,8 @@
 #' @param weight_col Name of the weight column (or `NULL` -> zero weight).
 #' @param count_col Name of a count column (or `NULL`: each record counts once).
 #' @param rank_labels Optional display labels for the ranks.
-#' @param weight_type What `weight_col` measures (`"mass"`, `"reads"` or
-#'   `"rra"`; see [dv_spec()]). It only changes the labels of the weight views
+#' @param weight_type What `weight_col` measures (`"mass"`, `"reads"`,
+#'   `"rra"` or `"proportion"`; see [dv_spec()]). It only changes the labels of the weight views
 #'   and is stored as the attribute `weight_type`.
 #' @return A `dietview_tree` data.frame: `id, label, parent, rank, value_item,
 #'   value_occ, value_w, pct_occ, pct_w`, with the attributes `currency`
@@ -65,7 +65,7 @@
 dv_build_tree <- function(df, ranks,
                           weight_col = NULL, count_col = NULL,
                           rank_labels = NULL, weight_type = "mass") {
-  weight_type <- match.arg(weight_type, c("mass", "reads", "rra"))
+  weight_type <- match.arg(weight_type, c("mass", "reads", "rra", "proportion"))
   df <- as.data.frame(df)
   if (is.null(rank_labels)) rank_labels <- .dv_titlecase(ranks)
   n <- nrow(df)
@@ -252,6 +252,11 @@ dv_tree <- function(prep, currency = c("records", "numbers")) {
                value = "Summed sample proportions", share = "Mean RRA at this rank",
                home = "relative read abundance (mean RRA over samples)",
                digits = 2L, mode = "Relative read abundance (RRA)"),
+    proportion = list(title = "Diet proportion (as supplied, share of summed proportions)",
+                      value = "Summed sample proportions",
+                      share = "Share of the supplied proportions at this rank",
+                      home = "supplied diet proportions (share of the summed sample proportions)",
+                      digits = 2L, mode = "Diet proportion (as supplied)"),
     list(title = "Weight (% of total weight)", value = "Weight",
          share = "Weight share at this rank", home = "weight (% of total weight)",
          digits = 1L, mode = "Weight (% of total weight)"))

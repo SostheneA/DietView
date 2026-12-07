@@ -15,8 +15,9 @@ dv_spec(
   covariates = character(0),
   ranks = c("kingdom", "phylum", "class", "order", "family", "genus", "species"),
   predator_latin = NULL,
-  weight_type = c("mass", "reads", "rra"),
-  unit_label = "stomach"
+  weight_type = c("mass", "reads", "rra", "proportion"),
+  unit_label = "stomach",
+  merge_note = NULL
 )
 }
 \arguments{
@@ -59,16 +60,32 @@ show the pooled share of all reads;
 divided by the sample total, so every sample weighs the same and the
 weight share at a rank is the mean RRA over samples (Deagle et al.
 2019, Molecular Ecology 28: 391-406). The raw reads are kept and the
-proportions are added as a new column.
+proportions are added as a new column;
+\item \code{"proportion"}: diet proportions computed by the user and taken
+as they are, never rescaled: for example the authors' own combination
+of two DNA markers, or proportions from which non-prey were removed.
+\code{\link[=dv_prepare]{dv_prepare()}} only checks them: every value must lie in [0, 1],
+and the proportions of one sample should not sum to more than 1 (a
+warning lists the samples that do, beyond a rounding tolerance of
+0.001). The weight share at a rank is
+the share of the summed proportions, which is the mean proportion
+over samples when each sample sums to 1. Say how they were made with
+\code{merge_note}.
 }
-With reads, \code{stomach} is still the sampling unit (a stomach, a scat, a
-pellet, a sample); \code{count} and \code{digestion} are usually absent.}
+With reads or proportions, \code{stomach} is still the sampling unit (a
+stomach, a scat, a pellet, a sample); \code{count} and \code{digestion} are usually
+absent.}
 
 \item{unit_label}{What one \code{stomach} is, for messages, the dashboard and
 the Shiny app: \code{"stomach"} (default), \code{"scat"}, \code{"pellet"}, \code{"sample"}...
 Give one word, or \code{c(singular, plural)} when the plural is not formed
 with an "s". Argument and column names (\verb{stomachs =}, \code{min_stomachs},
 \code{n_stomachs}) do not change.}
+
+\item{merge_note}{Optional sentence saying how the weights were obtained,
+e.g. \code{"16S and COI combined; salmonids split by COI (Thomas et al. 2022)"}. It is printed with the prepared data, written at the top of the
+dashboard of \code{\link[=dv_build_html]{dv_build_html()}} and kept by the script of the Shiny app,
+so a reader knows where the shares come from.}
 }
 \value{
 An object of class \code{dietview_spec}.

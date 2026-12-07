@@ -1,3 +1,47 @@
+# DietView (development version)
+
+## Diet data beyond stomach contents
+
+* New `dv_read_filter()`: cleans a long table of reads in a fixed order and
+  logs the records and reads each step removed: negative controls (`blanks`;
+  the largest count of each taxon in a blank is subtracted everywhere), the
+  predator's own DNA, parasites and contaminants (`exclude`, by name or by
+  rank), unassigned reads, shallow samples (`min_sample_reads`), taxa rare
+  over the whole dataset (`min_taxon_share`) and low-abundance records
+  (`min_reads`, `min_rra`). Exclusion comes before the thresholds, so they
+  apply to the prey reads.
+* New `dv_compare_methods()`: compares two methods applied to the same
+  sampling units (visual examination and DNA metabarcoding of the same
+  stomachs, hard parts and DNA of the same scats) at one rank: frequency of
+  occurrence in each, units where both, only one or the other detect each
+  prey, shares of the diet, Schoener overlap and mean per-unit Jaccard
+  similarity; `by =` repeats it within strata (size classes, areas);
+  `ci = TRUE` adds paired bootstrap intervals for every frequency, share and
+  difference; `plot = TRUE` draws one method against the other, with the
+  intervals as error bars. Labels are built from both datasets together, so
+  a homonym is qualified the same way in both.
+* New `weight_type = "proportion"` in `dv_spec()`: diet proportions made by
+  the user (for example their own combination of two DNA markers) are taken
+  as they are and only checked, never rescaled. The new `merge_note`
+  argument says how they were made; it is printed with the prepared data and
+  shown in the dashboard and the Shiny app.
+* New data `gsl_redfish_sca`, `gsl_redfish_dna` and `gsl_redfish_lineage`:
+  185 beaked redfish stomachs from the estuary and northern Gulf of
+  St. Lawrence, examined by eye and by COI metabarcoding (Brown-Vuillemin et
+  al. 2025, CC0), with nothing filtered from the reads.
+* New articles "Two methods, the same stomachs" (the redfish case study,
+  with a sensitivity to the read threshold, bootstrap intervals, the
+  comparison by size class and a comparison with the published analysis) and
+  "Which diet question, which DietView tool" (the needs documented in
+  published diet studies, how to bring in a combination of several DNA
+  markers, and what DietView does not do).
+* `dv_taxonomy_worms()`: when a name has several accepted WoRMS records and
+  one is an animal, the animal is kept (`"Rossia"` is a bobtail squid and a
+  diatom); the record stays flagged as a homonym. A species written with its
+  subgenus (`"Boreomysis (Boreomysis) arctica"`) is labelled without it.
+  When the WoRMS batch name service fails, the names are looked up one by
+  one before being reported as failed.
+
 # DietView 0.1.0
 
 * Initial CRAN release.

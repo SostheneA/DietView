@@ -6,9 +6,13 @@
 \alias{DietView-package}
 \title{DietView: interactive, hierarchical visualization of predator diet data}
 \description{
-DietView takes a long table of stomach-content records (one row per prey
-record), attaches a taxonomic lineage (from WoRMS, or from a lineage table
-you supply), and shows the whole diet as an interactive multi-rank sunburst.
+DietView takes a long table of diet records (one row per prey record in a
+stomach, scat or sample; visual identifications, DNA barcodes or
+metabarcoding reads), harmonizes the prey names against WoRMS or GBIF (or a
+lineage table you supply), and shows the whole diet at every rank, for
+example as an interactive multi-rank sunburst. Sequence reads are cleaned
+in a logged order with \code{\link[=dv_read_filter]{dv_read_filter()}}, and two methods applied to the
+same units are compared with \code{\link[=dv_compare_methods]{dv_compare_methods()}}.
 Every record reaches every rank: a record identified only to a coarse rank is
 kept as an explicit unidentified category below that rank, so each ring
 accounts for all the material examined and a parent equals the sum of its
@@ -21,9 +25,10 @@ summarized by \code{\link[=dv_foodweb]{dv_foodweb()}} (who eats whom), \code{\li
 overlap) and \code{\link[=dv_size_diet]{dv_size_diet()}} (diet by predator size).
 }
 \details{
-Main entry points: \code{\link[=dv_spec]{dv_spec()}}, \code{\link[=dv_prepare]{dv_prepare()}}, \code{\link[=dv_tree]{dv_tree()}},
-\code{\link[=dv_build_tree]{dv_build_tree()}}, \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}},
-\code{\link[=dv_foodweb]{dv_foodweb()}}, \code{\link[=dv_build_html]{dv_build_html()}}, \code{\link[=run_dietview]{run_dietview()}}.
+Main entry points: \code{\link[=dv_spec]{dv_spec()}}, \code{\link[=dv_prepare]{dv_prepare()}}, \code{\link[=dv_read_filter]{dv_read_filter()}},
+\code{\link[=dv_tree]{dv_tree()}}, \code{\link[=dv_build_tree]{dv_build_tree()}}, \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_resolution]{dv_resolution()}},
+\code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}}, \code{\link[=dv_foodweb]{dv_foodweb()}}, \code{\link[=dv_compare_methods]{dv_compare_methods()}},
+\code{\link[=dv_build_html]{dv_build_html()}}, \code{\link[=run_dietview]{run_dietview()}}.
 }
 \seealso{
 Useful links:

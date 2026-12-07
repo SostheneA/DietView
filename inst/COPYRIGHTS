@@ -56,6 +56,25 @@ levels given readable labels, prey counts of 0 ("not counted") set to 1, and
 the WoRMS lineage moved to its own table.
 Details and a reproducible script are in data-raw/sgsl_data.R (source repo).
 
+Northern Gulf of St. Lawrence redfish datasets
+----------------------------------------------
+Objects: gsl_redfish_sca, gsl_redfish_dna, gsl_redfish_lineage.
+
+Visual examination and COI DNA metabarcoding of the same 185 beaked redfish
+stomachs, published by Brown-Vuillemin et al. on Dryad under the CC0 1.0
+Universal Public Domain Dedication:
+  https://doi.org/10.5061/dryad.37pvmcvpr
+  https://creativecommons.org/publicdomain/zero/1.0/
+Study: Brown-Vuillemin et al. (2025), Environmental DNA 7: e70045,
+  https://doi.org/10.1002/edn3.70045
+
+No permission is required; the authors are credited as a courtesy.
+Adaptations made for DietView: the two wide sheets were reshaped to one row
+per taxon in a stomach, prey labels mapped to WoRMS names (the original
+labels are kept), and the WoRMS lineage moved to its own table. No read was
+removed. Details and a reproducible script are in data-raw/gsl_redfish.R
+(source repo).
+
 Other example data
 ------------------
 The Salish Sea harbour-seal DNA diet dataset is credited separately in

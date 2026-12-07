@@ -1,8 +1,12 @@
 #' DietView: interactive, hierarchical visualization of predator diet data
 #'
-#' DietView takes a long table of stomach-content records (one row per prey
-#' record), attaches a taxonomic lineage (from WoRMS, or from a lineage table
-#' you supply), and shows the whole diet as an interactive multi-rank sunburst.
+#' DietView takes a long table of diet records (one row per prey record in a
+#' stomach, scat or sample; visual identifications, DNA barcodes or
+#' metabarcoding reads), harmonizes the prey names against WoRMS or GBIF (or a
+#' lineage table you supply), and shows the whole diet at every rank, for
+#' example as an interactive multi-rank sunburst. Sequence reads are cleaned
+#' in a logged order with [dv_read_filter()], and two methods applied to the
+#' same units are compared with [dv_compare_methods()].
 #' Every record reaches every rank: a record identified only to a coarse rank is
 #' kept as an explicit unidentified category below that rank, so each ring
 #' accounts for all the material examined and a parent equals the sum of its
@@ -14,9 +18,10 @@
 #' summarized by [dv_foodweb()] (who eats whom), [dv_overlap()] (diet
 #' overlap) and [dv_size_diet()] (diet by predator size).
 #'
-#' Main entry points: [dv_spec()], [dv_prepare()], [dv_tree()],
-#' [dv_build_tree()], [dv_sunburst()], [dv_digestion_diagnostic()],
-#' [dv_foodweb()], [dv_build_html()], [run_dietview()].
+#' Main entry points: [dv_spec()], [dv_prepare()], [dv_read_filter()],
+#' [dv_tree()], [dv_build_tree()], [dv_sunburst()], [dv_resolution()],
+#' [dv_digestion_diagnostic()], [dv_foodweb()], [dv_compare_methods()],
+#' [dv_build_html()], [run_dietview()].
 #'
 #' @keywords internal
 "_PACKAGE"

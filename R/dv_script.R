@@ -73,7 +73,7 @@ dv_script <- function(prep, predator = NULL,
 
   spec_args <- spec[c("predator", "predator_latin", "stomach", "prey_id", "prey_name",
                       "weight", "count", "digestion", "covariates", "ranks",
-                      "weight_type", "unit_label")]
+                      "weight_type", "unit_label", "merge_note")]
   if (identical(spec_args$weight_type, "mass")) spec_args$weight_type <- NULL
   if (identical(spec_args$unit_label, "stomach")) spec_args$unit_label <- NULL
   spec_args <- spec_args[!vapply(spec_args, function(v) is.null(v) || !length(v), logical(1))]

@@ -28,6 +28,10 @@ This article explains how to represent each type of diet evidence:
 * `dv_from_wide()` reshapes a wide sample-by-taxon table into the long format;
 * `dv_parse_lineage()` splits the lineage strings that pipelines report into
   rank columns;
+* `dv_read_filter()` removes host DNA, contaminants and low-abundance reads,
+  and logs each step;
+* `dv_compare_methods()` compares two methods applied to the same units
+  (see the [redfish case study](case-study-redfish-methods.html));
 * `dv_prepare(taxonomy = "gbif")` resolves prey outside the marine realm
   against the GBIF Backbone Taxonomy, with the same rules and review log as
   WoRMS.

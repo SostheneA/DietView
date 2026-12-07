@@ -9,22 +9,34 @@
 
 > Interactive, hierarchical visualization of predator diet data
 
-**What did the predator eat, at every taxonomic rank, without discarding what
-could not be identified?**
+**From raw diet records, visual or DNA, to results that are clean, comparable
+and traceable, at every taxonomic rank.**
 
 A stomach may hold a shrimp identified to species, a fish fragment identified
-only as a teleost, and material nobody could identify. DietView keeps all of it.
-It places each prey record in its taxonomic lineage, shows the diet at every
-rank from kingdom to species with the unidentified material as an explicit
-category, and shows how identification and digestion shape what can be said
-about predator-prey links.
+only as a teleost, and material nobody could identify. A DNA extract yields
+reads of the prey, but also of the predator, its parasites and contaminants,
+and many reads stop at the genus because several species match equally well.
+DietView turns both into the same kind of table and keeps everything visible:
+
+- it **harmonizes the names** against WoRMS or GBIF (synonyms followed,
+  misspellings and homonyms flagged, every match logged for review), so visual
+  and DNA identifications share one taxonomy;
+- it **cleans sequence reads** in a fixed, logged order (negative controls,
+  host DNA, contaminants, shallow samples, read thresholds);
+- it **places each record in its lineage** and shows the diet at every rank,
+  with the material not identified at a rank as an explicit category, and
+  reports where identification stops;
+- it **compares methods** applied to the same stomachs or scats (visual and
+  DNA, two markers), with bootstrap intervals.
 
 From the same table it answers the questions of diet studies: who eats whom
 (the predator x prey food web), how much two diets overlap, how a diet changes
 as the predator grows, how each prey ranks by frequency of occurrence,
-numbers or weight, and how deep the identification goes. The
-results can be shared as a standalone HTML dashboard. The same workflow reads
-diets from scat DNA and from prey remains in scats and pellets. See the
+numbers, weight or relative read abundance, and how deep the identification
+goes. The interactive sunburst is one of its outputs; the results can also be
+shared as a standalone HTML dashboard or explored in a Shiny app. The same
+workflow reads stomach contents, DNA from stomachs and scats, and prey remains
+in scats and pellets. See the
 [documentation site](https://sosthenea.github.io/DietView/) for worked
 examples.
 
@@ -75,6 +87,16 @@ original data unchanged. The package provides:
   [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/reference/dv_parse_lineage.html);
   sequence reads are declared as such and summarized as relative read
   abundance (RRA);
+- **clean reads, then compare methods**: host DNA, parasites, contaminants
+  and low-abundance reads are removed in a fixed, logged order
+  ([`dv_read_filter()`](https://sosthenea.github.io/DietView/reference/dv_read_filter.html)), and two
+  methods applied to the same stomachs or scats (visual examination and DNA,
+  hard parts and DNA) are compared unit by unit, within strata and with
+  bootstrap intervals
+  ([`dv_compare_methods()`](https://sosthenea.github.io/DietView/reference/dv_compare_methods.html));
+  proportions you computed yourself (a combination of several DNA markers)
+  come in as they are, with a note on how they were made
+  (`dv_spec(weight_type = "proportion", merge_note = )`);
 - **interactive sunbursts** (plotly), with one flat color per taxon kept
   the same in every panel, so strata can be compared at a glance;
 - three **outputs**: a [Shiny](https://shiny.posit.co/) explorer, a
@@ -102,14 +124,19 @@ Copenhagen; extract distributed with the R package stomachr (Lindmark
 For DNA-based diet, it also ships `salish_seal_dna`, the metabarcoding
 diet of 4,625 harbour seal scats from the Salish Sea (Thomas et
 al. 2022, *Scientific Data*, CC0), with its frozen WoRMS lineage
-`salish_seal_lineage`.
+`salish_seal_lineage`. To compare methods, it ships `gsl_redfish_sca` and
+`gsl_redfish_dna`: the same 185 beaked redfish stomachs of the estuary and
+northern Gulf of St. Lawrence, examined by eye and by COI DNA metabarcoding
+(Brown-Vuillemin et al. 2025, *Environmental DNA*, CC0), with their frozen
+WoRMS lineage `gsl_redfish_lineage`.
 
 ## Documentation
 
 ### Complete workflows by data type
 
-The southern Gulf of St. Lawrence and ICES stomach-content examples and the
-Salish Sea harbour seal example use real data. The ASV and
+The southern Gulf of St. Lawrence and ICES stomach-content examples, the
+northern Gulf redfish example and the Salish Sea harbour seal example use real
+data. The ASV and
 morphological-remains examples use simulated data to illustrate complete
 workflows. DNA detections and relative read abundance (RRA) describe molecular
 observations of a diet, not consumed biomass.
@@ -118,11 +145,12 @@ observations of a diet, not consumed biomass.
 |---|---|---|
 | Fish stomach contents | [Southern Gulf of St. Lawrence: the CADI explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.html) | Real data (DFO) |
 | Fish stomach contents | [ICES case study](https://sosthenea.github.io/DietView/articles/case-study-ices.html) | Real, public data |
+| Same stomachs, visual and DNA | [Two methods, the same stomachs: redfish](https://sosthenea.github.io/DietView/articles/case-study-redfish-methods.html) | Published data |
 | Scat metabarcoding | [Salish Sea harbour seal DNA](https://sosthenea.github.io/DietView/articles/case-study-dna-seals.html) | Published data |
 | Raw ASV / OTU counts | [ASV-to-RRA pipeline](https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.html) | Simulated |
 | Pellets, scats, regurgitates | [Morphological prey remains](https://sosthenea.github.io/DietView/articles/case-study-morphological-remains.html) | Simulated |
 
-Start with the [workflow selection and reporting guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.html) to choose a sampling unit, denominator, taxonomic rank and defensible measure.
+Start with the [workflow selection and reporting guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.html) to choose a sampling unit, denominator, taxonomic rank and defensible measure, and see [which diet question, which DietView tool](https://sosthenea.github.io/DietView/articles/diet-methods-needs.html) for the needs documented in published diet studies and what DietView does not do.
 
 
 All guides and case studies are available on the
@@ -286,6 +314,7 @@ how much, instead of hiding it.
 |----|----|
 | declare & validate | [`dv_spec()`](https://sosthenea.github.io/DietView/reference/dv_spec.html), [`dv_validate()`](https://sosthenea.github.io/DietView/reference/dv_validate.html) |
 | other data shapes | [`dv_from_wide()`](https://sosthenea.github.io/DietView/reference/dv_from_wide.html), [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/reference/dv_parse_lineage.html) |
+| clean reads & compare methods | [`dv_read_filter()`](https://sosthenea.github.io/DietView/reference/dv_read_filter.html), [`dv_compare_methods()`](https://sosthenea.github.io/DietView/reference/dv_compare_methods.html) |
 | attach taxonomy | [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.html), [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.html), [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_gbif.html), [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.html), [`dv_lineage_check()`](https://sosthenea.github.io/DietView/reference/dv_lineage_check.html), [`dv_cache_clear()`](https://sosthenea.github.io/DietView/reference/dv_cache_clear.html) |
 | metrics | [`dv_tree()`](https://sosthenea.github.io/DietView/reference/dv_tree.html), [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.html), [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.html) |
 | figures | [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.html), [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.html) |
@@ -334,6 +363,19 @@ dv_resolution(seal, by = "lab")                 # where identification stops
 long <- dv_from_wide(asv_table, id_cols = c("asv", "taxonomy"), meta = samples,
                      collapse_by = "taxonomy")
 long <- dv_parse_lineage(long, "taxonomy")      # "k__Animalia; p__..." -> rank columns
+long <- dv_read_filter(long, "sample", "reads",  # blanks, host DNA, contaminants, < 1 %
+                       blanks = c("EXT_BLANK", "PCR_BLANK"),
+                       exclude = c("Phoca", "Homo sapiens", "Fungi"),
+                       min_sample_reads = 1000, min_rra = 0.01)
+
+# visual examination and DNA of the same stomachs (bundled, CC0)
+dv_compare_methods(visual_prep, dna_prep, rank = "order",
+                   labels = c("Visual", "DNA"), by = "size_class", ci = TRUE)
+
+# your own combination of two markers, taken as it is
+spec <- dv_spec(predator = "predator", stomach = "sample_id", prey_name = "prey_label",
+                weight = "diet_fraction", weight_type = "proportion",
+                merge_note = "16S and COI combined (Thomas et al. 2022)")
 
 # terrestrial or freshwater prey
 prep <- dv_prepare(dat, spec, taxonomy = "gbif", kingdom = "Animalia")

@@ -97,7 +97,8 @@ lineage table for a fully offline run.
   raw long table  +  dv_spec()                 -> dietview_spec
         |
         v
-  (wide table -> dv_from_wide();  lineage string -> dv_parse_lineage())
+  (wide table -> dv_from_wide();  lineage string -> dv_parse_lineage();
+   reads -> dv_read_filter())
         |
         v
   dv_prepare(data, spec, taxonomy=)            -> dietview_prep
@@ -112,17 +113,20 @@ lineage table for a fully offline run.
   dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
   dv_build_html() / run_dietview()
   dv_foodweb() / dv_overlap() / dv_size_diet()
+  dv_compare_methods(prep_a, prep_b)   (two methods, the same units)
 ```
 
 A typical analysis begins by reshaping data, where necessary, with
-`dv_from_wide()` or `dv_parse_lineage()`. Column roles are declared with
+`dv_from_wide()` or `dv_parse_lineage()`, and cleaning reads with
+`dv_read_filter()`. Column roles are declared with
 `dv_spec()` and checked with `dv_validate()`. `dv_prepare()` attaches taxonomy;
 WoRMS, GBIF, matching reports and lineage checks support that step.
 Grouping variables (periods, length classes) are ordinary columns made with
 `cut()`, while `dv_build_tree()` and `dv_rank_table()` calculate summaries. Figures and
 interactive outputs use `dv_sunburst()`, `dv_build_html()` or `run_dietview()`.
 Predator-prey relationships are described by `dv_foodweb()`, `dv_overlap()`
-and `dv_size_diet()`. The remaining functions handle taxonomic
+and `dv_size_diet()`; `dv_compare_methods()` compares two methods applied to
+the same stomachs or scats. The remaining functions handle taxonomic
 resolution, digestion, sampling summaries, aggregation and export.
 
 ## Data structures
@@ -157,6 +161,20 @@ The complete per-argument reference lives on the
   prefixed (`k__`, `p__`...) or positional fields, placeholders and `sp.` to
   `NA`, NCBI tax IDs and underscores cleaned, `s__epithet` completed with its
   genus; adds the deepest name as `prey_name`.
+- **`dv_read_filter()`**: subtract negative controls (`blanks`), remove
+  host DNA, parasites and contaminants (by name or rank) and unassigned
+  reads, then shallow samples (`min_sample_reads`), taxa rare over the whole
+  dataset (`min_taxon_share`) and records under `min_reads` or under
+  `min_rra` of their sample's remaining reads, in that order; the log of each
+  step is the attribute `read_filter`.
+- **`dv_compare_methods()`**: two `dietview_prep` objects sharing unit
+  identifiers, compared at one rank on the paired units: %FO in each method,
+  units where both / only one detect each taxon, diet shares, Schoener
+  overlap and mean per-unit Jaccard; `by` for strata, `ci = TRUE` for paired
+  bootstrap intervals, `plot = TRUE` for a 1:1 scatter.
+- **`dv_spec(weight_type = "proportion", merge_note = )`**: bring in diet
+  proportions made outside DietView (e.g. a combination of DNA markers),
+  checked but never rescaled, with a note on how they were made.
 - **`dv_spec()`**: declare column roles once, with the quantity type and the
   unit label; a defensive constructor that errors if no prey key is given, or
   if reads are declared without a weight column.

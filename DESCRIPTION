@@ -19,7 +19,12 @@ Description: Builds interactive, hierarchical views of predator diet from a
     and lineage strings from DNA metabarcoding pipelines can be reshaped into
     the same format, with sequence reads summarized as relative read
     abundance; example data include the DNA metabarcoding diet of Salish Sea
-    harbour seals (Thomas et al. 2022 <doi:10.1038/s41597-022-01152-5>). Records identified only to a
+    harbour seals (Thomas et al. 2022 <doi:10.1038/s41597-022-01152-5>).
+    Reads can be cleaned of host DNA, contaminants and low-abundance records
+    with a logged filter, and two methods applied to the same stomachs or
+    scats compared unit by unit, with the visual and DNA diets of the same
+    redfish stomachs as example data (Brown-Vuillemin et al. 2025
+    <doi:10.1002/edn3.70045>). Records identified only to a
     coarse rank are kept and shown as an explicit unidentified category below
     that rank, so every ring of the resulting sunburst accounts for all the
     material examined. Diet is summarized as shares of prey records, numbers

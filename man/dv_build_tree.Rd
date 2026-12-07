@@ -24,8 +24,8 @@ dv_build_tree(
 
 \item{rank_labels}{Optional display labels for the ranks.}
 
-\item{weight_type}{What \code{weight_col} measures (\code{"mass"}, \code{"reads"} or
-\code{"rra"}; see \code{\link[=dv_spec]{dv_spec()}}). It only changes the labels of the weight views
+\item{weight_type}{What \code{weight_col} measures (\code{"mass"}, \code{"reads"},
+\code{"rra"} or \code{"proportion"}; see \code{\link[=dv_spec]{dv_spec()}}). It only changes the labels of the weight views
 and is stored as the attribute \code{weight_type}.}
 }
 \value{

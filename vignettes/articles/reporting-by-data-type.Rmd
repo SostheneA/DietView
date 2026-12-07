@@ -30,10 +30,13 @@ reporting limitations.
 | Your data | Full worked example | What you can describe |
 |---|---|---|
 | Prey in dissected stomachs | [Real ICES stomach survey](case-study-ices.html) | Records, prey numbers, mass, %FO, digestion and hierarchical identification |
+| The same stomachs examined by eye and by DNA | [Real northern Gulf redfish](case-study-redfish-methods.html) | Read cleaning with a logged filter, sensitivity to the read threshold, paired detections and shares by method |
 | Real DNA detections in scats | [Real Salish Sea harbour seal DNA](case-study-dna-seals.html) | DNA detection, mean sample RRA, laboratory/seasonal strata and classification resolution |
 | Raw ASV/OTU by sample table | [ASV → taxon → RRA](case-study-asv-pipeline.html) | Reads per sequence, taxon assignments, pooled reads versus mean RRA; fully simulated |
 | Pellets, regurgitates, morphological scat remains | [Morphological remains](case-study-morphological-remains.html) | Recovered prey records, defensibly estimated individuals and sample detection; fully simulated |
 
+For the needs documented in published diet studies, and what DietView does
+not do, see [Which diet question, which DietView tool](diet-methods-needs.html).
 For the foundations see [Getting started](getting-started.html) and the
 [data model](data-model.html).
 For alternative lineage formats see [Beyond stomachs](other-data.html).

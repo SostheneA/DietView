@@ -35,6 +35,8 @@ navbar:
         href: articles/data-model.html
       - text: "Choose a complete workflow (data types, metrics and reporting)"
         href: articles/reporting-by-data-type.html
+      - text: "Which diet question, which DietView tool (documented needs)"
+        href: articles/diet-methods-needs.html
       - text: "-------"
       - text: "Predator diets"
       - text: "Predator-prey relationships: food web, overlap, size"
@@ -51,6 +53,8 @@ navbar:
         href: articles/cadi-explorer.html
       - text: "Stomach contents: public ICES survey"
         href: articles/case-study-ices.html
+      - text: "Two methods, the same stomachs: redfish of the northern Gulf (visual and DNA)"
+        href: articles/case-study-redfish-methods.html
       - text: "Scat DNA metabarcoding: Salish Sea study"
         href: articles/case-study-dna-seals.html
       - text: "ASV / OTU data: simulated read counts"
@@ -79,8 +83,10 @@ reference:
     used in most vignettes and articles; public stomach-content data from the
     ICES Stomach Content Database (North Sea, Skagerrak-Kattegat and Baltic
     Sea, 2020-2024), used in the ICES case study; each with its frozen WoRMS
-    lineage; and the public DNA metabarcoding diet of Salish Sea harbour seals
-    (Thomas et al. 2022).
+    lineage; the public DNA metabarcoding diet of Salish Sea harbour seals
+    (Thomas et al. 2022); and 185 beaked redfish stomachs of the estuary and
+    northern Gulf of St. Lawrence examined both by eye and by COI DNA
+    metabarcoding (Brown-Vuillemin et al. 2025).
   contents:
   - sgsl_diet
   - sgsl_lineage
@@ -89,6 +95,9 @@ reference:
   - ices_lineage_raw
   - salish_seal_dna
   - salish_seal_lineage
+  - gsl_redfish_sca
+  - gsl_redfish_dna
+  - gsl_redfish_lineage
 
 - title: 1 · Declare and validate your data
   desc: >
@@ -105,6 +114,15 @@ reference:
   contents:
   - dv_from_wide
   - dv_parse_lineage
+
+- title: 1c · Clean reads and compare methods
+  desc: >
+    Remove host DNA, contaminants and low-abundance reads in a fixed, logged
+    order; then compare two methods applied to the same stomachs or scats
+    (visual examination and DNA, hard parts and DNA, two markers).
+  contents:
+  - dv_read_filter
+  - dv_compare_methods
 
 - title: 2 · Attach and harmonize taxonomy
   desc: >

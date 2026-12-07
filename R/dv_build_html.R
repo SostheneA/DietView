@@ -340,7 +340,9 @@ dv_build_html <- function(prep, output,
                  m[c("value", "digits", "share")],
                  function(x) if (is.null(x)) NULL else jsonlite::unbox(x))),
                subsets = reg$subsets, views = reg$views)
-  body <- htmltools::tagList(.dv_home(title, cards, currency, bands, wtype), htmltools::tagList(tabs))
+  body <- htmltools::tagList(.dv_home(title, cards, currency, bands, wtype,
+                                       note = spec$merge_note),
+                             htmltools::tagList(tabs))
   .dv_write_dashboard(body, data, output, title, self_contained)
   invisible(output)
 }
@@ -440,7 +442,7 @@ dv_build_html <- function(prep, output,
 
 .dv_home <- function(title, cards, currency = "records",
                      bands = c("occurrence", "weight", "count"),
-                     weight_type = "mass") {
+                     weight_type = "mass", note = NULL) {
   band_txt <- c(
     occurrence = if (currency == "numbers") "individuals (% of all individuals)"
                  else "prey records (% of all records)",
@@ -455,6 +457,8 @@ dv_build_html <- function(prep, output,
     htmltools::tags$p(
       paste0("Select a card, or use Enter, to explore the recorded composition of each predator: ", band_txt, ". White wedges show material not identified at a given rank; gray wedges indicate gaps in the reference lineage. Both remain in the totals.")
     ),
+    if (!is.null(note)) htmltools::tags$p(class = "data-note",
+                                          htmltools::tags$strong("How the weights were obtained: "), note),
     htmltools::tags$div(
       class = "controls",
       htmltools::tags$input(

@@ -244,6 +244,8 @@ dv_prepare <- function(data, spec,
     if (verbose) message("Reads turned into relative read abundance per sample (column `",
                          spec$weight, "`).")
   }
+  if (identical(spec$weight_type, "proportion") && !is.null(spec$weight))
+    .dv_check_proportion(data, spec)
 
   out <- list(data = data, spec = spec, ranks = ranks,
               taxonomy_source = taxonomy, taxonomy_log = tax_log)
@@ -294,6 +296,11 @@ print.dietview_prep <- function(x, ...) {
   cat("  predators :", length(unique(x$data[[x$spec$predator]])), "\n")
   cat("  ranks     :", paste(x$ranks, collapse = " > "), "\n")
   cat("  covariates:", paste(x$spec$covariates, collapse = ", "), "\n")
+  wt <- x$spec$weight_type %||% "mass"
+  if (!is.null(x$spec$weight) && wt != "mass")
+    cat("  weight    :", .dv_wlabels(wt)$mode, "\n")
+  if (!is.null(x$spec$merge_note))
+    cat("  note      :", x$spec$merge_note, "\n")
   if (!is.null(x$taxonomy_source))
     cat("  source    :", x$taxonomy_source, "\n")
   if (!is.null(x$taxonomy_log)) {
@@ -304,6 +311,27 @@ print.dietview_prep <- function(x, ...) {
       cat("              review: dv_taxonomy_report(prep)\n")
   }
   invisible(x)
+}
+
+# Internal: user-supplied proportions are taken as they are. Values outside
+# [0, 1] are an error; samples summing to more than 1 (beyond rounding,
+# 0.001) get a warning (they
+# cannot be proportions of one diet). Nothing is rescaled.
+.dv_check_proportion <- function(data, spec) {
+  v <- .dv_as_num(data[[spec$weight]])
+  bad <- !is.na(v) & (v < 0 | v > 1)
+  if (any(bad))
+    stop(sum(bad), " value(s) of `", spec$weight, "` are outside [0, 1]: ",
+         "weight_type = 'proportion' expects proportions, not reads or percentages.",
+         call. = FALSE)
+  v[is.na(v)] <- 0
+  tot <- tapply(v, as.character(data[[spec$stomach]]), sum)
+  over <- names(tot)[tot > 1.001]          # tolerance for rounded proportions
+  if (length(over))
+    warning(length(over), " sample(s) have proportions summing to more than 1 (e.g. ",
+            paste(utils::head(over, 3), collapse = ", "), "); they are kept as given.",
+            call. = FALSE)
+  invisible(TRUE)
 }
 
 # Internal: reads -> per-sample proportions (relative read abundance). The new
