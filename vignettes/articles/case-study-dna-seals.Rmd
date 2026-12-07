@@ -129,7 +129,7 @@ head(family[order(-family$pct_w),
 ```
 
 ```{r occurrence}
-fo <- dv_fo_table(prep, rank = "family", denominator = "nonempty")
+fo <- dv_foodweb(prep, rank = "family")
 head(fo[order(-fo$pct_fo), c("taxon", "n_stomachs", "n_total", "pct_fo")], 10)
 ```
 

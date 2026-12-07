@@ -19,8 +19,8 @@
 #' in an "NA" panel with `na_strata = "show"`), the rank table, the
 #' frequency of occurrence at the chosen rank, the digestion diagnostic (when a
 #' digestion column is declared) and a "Reproduce" tab. That tab shows the R
-#' script that rebuilds the current view with exported functions only (see
-#' [dv_script()]) and offers the script, the prepared data it reads and the
+#' script that rebuilds the current view with exported functions only and
+#' offers the script, the prepared data it reads and the
 #' current tables as downloads.
 #'
 #' @param prep A `dietview_prep` from [dv_prepare()].
@@ -35,7 +35,7 @@
 #'   its header, "Stomachs (n) = k" and "Too few stomachs to show (minimum:
 #'   ...)" instead of a sunburst; e.g. with `min_stomachs = 10` a year with 4
 #'   stomachs is not drawn, while a year with 522 is. The unfaceted sunburst is
-#'   always drawn. Same argument in [dv_build_html()] and [dv_script()].
+#'   always drawn. Same argument in [dv_build_html()].
 #' @param ... Passed to [shiny::runApp()].
 #' @return Called for its side effect of running the app; returns the value
 #'   of [shiny::runApp()] once the app is closed.
@@ -140,8 +140,9 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
                                           "material; '(no <rank>)' marks a reference-lineage gap."),
                           tbl_out("tbl")),
           shiny::tabPanel("Frequency of occurrence",
-                          shiny::helpText(paste("Share of", .dv_unit(spec, 2L), "containing each taxon at the"),
-                                          "chosen rank; does not sum to 100% across taxa."),
+                          shiny::helpText(paste("Share of each predator's", .dv_unit(spec, 2L),
+                                                "containing each taxon at the chosen rank"),
+                                          "(n_stomachs of n_total); does not sum to 100% across taxa."),
                           tbl_out("fo")),
           if (has_dig) shiny::tabPanel("Digestion",
                           shiny::helpText("Deepest identified rank of each record, by",
@@ -235,7 +236,14 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
       }
     })
     rank_tbl <- shiny::reactive(dv_rank_table(tree(), input$rank))
-    fo_tbl <- shiny::reactive(dv_fo_table(prep_sel(), rank = input$rank))
+    fo_tbl <- shiny::reactive({
+      fw <- dv_foodweb(prep_sel(), rank = input$rank)
+      fw <- fw[order(fw[[spec$predator]], -fw$pct_fo), c(spec$predator, "taxon",
+                     "n_stomachs", "n_total", "pct_fo"), drop = FALSE]
+      fw$pct_fo <- round(fw$pct_fo, 2)
+      rownames(fw) <- NULL
+      fw
+    })
     dig_tbl <- shiny::reactive(if (has_dig) dv_digestion_diagnostic(prep_sel())
                                else dv_resolution(prep_sel()))
     script <- shiny::reactive(

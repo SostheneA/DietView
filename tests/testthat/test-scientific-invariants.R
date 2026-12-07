@@ -15,10 +15,6 @@ test_that("missing or blank sampling-unit identifiers never disappear silently",
   d$stom[2] <- "   "
   expect_error(dv_prepare(d, spec, taxonomy = "columns", verbose = FALSE),
                "missing or blank")
-  d$stom[2] <- "s2"
-  st <- data.frame(stom = c("s1", " "), pred = "cod")
-  expect_error(dv_prepare(d, spec, taxonomy = "columns", stomachs = st,
-                          verbose = FALSE), "missing or blank")
 })
 
 test_that("weight and count cannot be negative or infinite", {
@@ -78,7 +74,7 @@ test_that("homonymous labels are distinct for matrices, richness, FO and aggrega
   expect_equal(dim(m), c(4L, 2L))
   expect_equal(sum(m), 4)
   expect_equal(dv_summary(prep, rank = "class")$n_taxa, 2L)
-  fo <- dv_fo_table(prep, rank = "class")
+  fo <- dv_foodweb(prep, rank = "class")
   expect_equal(length(unique(fo$taxon)), 2L)
   agg <- dv_aggregate_threshold(prep, threshold = 2)
   expect_equal(attr(agg, "aggregation")$n_categories, 2L)

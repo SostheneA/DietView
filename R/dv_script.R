@@ -34,24 +34,15 @@
 #'   "Too few stomachs to show (minimum: ...)"; e.g. with `min_stomachs = 10` a
 #'   year with 4 stomachs is not drawn, while a year with 522 is. The unfaceted
 #'   sunburst is always drawn. As in [run_dietview()] and [dv_build_html()].
-#' @param rank Rank for the rank table and the frequency-of-occurrence table,
+#' @param rank Rank for the rank table and the food-web table,
 #'   by column name or display label, case-insensitive. Defaults to the third
 #'   rank of `prep`.
 #' @param data_file File name the script reads `prep` from.
 #' @param file Optional path; if given, the script is written there.
 #' @return A character vector of script lines, of class `dietview_script`
 #'   (invisibly when `file` is given).
-#' @examples
-#' prep <- dv_prepare(
-#'   ices_diet[ices_diet$predator_common == "Atlantic cod", ],
-#'   dv_spec(predator = "predator_common", stomach = "stomach_id",
-#'           prey_id = "prey_aphia_id", prey_name = "prey_name",
-#'           weight = "prey_weight_g", covariates = "quarter"),
-#'   taxonomy = "table", lineage = ices_lineage, verbose = FALSE)
-#' s <- dv_script(prep, mode = "weight",
-#'                aggregation = list(threshold = 10, scope = "pooled"))
-#' s
-#' @export
+#' @keywords internal
+#' @noRd
 dv_script <- function(prep, predator = NULL,
                       mode = c("occurrence", "weight", "count"),
                       currency = c("records", "numbers"),
@@ -195,7 +186,7 @@ dv_script <- function(prep, predator = NULL,
   L <- c(L, "",
     "## 7. Tables behind the figure",
     sprintf("dv_rank_table(tree, %s)", dq(.dv_titlecase(rank))),
-    sprintf("dv_fo_table(prep, rank = %s)", dq(rank)))
+    sprintf("dv_foodweb(prep, rank = %s)   # frequency of occurrence and shares, by predator", dq(rank)))
   if (!is.null(spec$digestion) && spec$digestion %in% names(prep$data)) {
     L <- c(L, "dv_digestion_diagnostic(prep)")
   }
@@ -209,7 +200,8 @@ dv_script <- function(prep, predator = NULL,
   L
 }
 
-#' @export
+#' @exportS3Method print dietview_script
+#' @noRd
 print.dietview_script <- function(x, ...) {
   cat(unclass(x), sep = "\n")
   invisible(x)

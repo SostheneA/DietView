@@ -15,16 +15,60 @@
 * New `dv_iri()`: %IRI (Pinkas et al. 1971) and %PSIRI (Brown et al. 2012).
 * New article "Predator-prey relationships: food web, overlap, size and
   %IRI".
-* One flat color per taxon is now the default of `dv_sunburst()`,
-  `dv_build_html()`, `run_dietview()` and `dv_script()` (`dv_palette()`,
-  which now sorts the labels so a taxon's color does not depend on their
-  order). `dv_palette_tree()`, the shading by lineage, is the alternative.
+* One flat color per taxon is the only palette of `dv_sunburst()`,
+  `dv_build_html()` and `run_dietview()` (`dv_palette()`, which now sorts the
+  labels so a taxon's color does not depend on their order).
   `dv_build_html()` takes `colors`, as `dv_sunburst()` does.
 * Removed `dv_deploy()`: give `dv_build_html(output = )` a path in the folder
   you serve.
 * Removed the survey-catch and benthic-community case studies, and the
   mentions of catch and community data: DietView describes predator diets,
   from stomachs, scat DNA or prey remains.
+
+<<<<<<< ours
+## Pruned: what does not describe a diet
+
+* Removed the empty-stomach (vacuity) machinery: the `stomachs` and
+  `empty_col` arguments of `dv_prepare()`, the vacuity columns of
+  `dv_summary()`, `dv_fo_table(denominator = "examined")`,
+  `dv_matrix(include_empty = )` and the `ices_stomachs` dataset. Vacuity
+  describes feeding activity, not diet; %FO is over the stomachs holding prey.
+* Removed `dv_fo_table()`: `dv_foodweb()` gives %FO (`pct_fo`) next to the
+  other currencies, and the Shiny app's frequency-of-occurrence tab uses it.
+* Removed `dv_species_card_assets()` and the `image_dir`, `photo_source` and
+  `licenses` arguments of `dv_build_html()`: the dashboard never goes online.
+  A card shows a description and a local photo given in `species_info`, and
+  now the predator's Latin name. The photo fetcher of the CADI pages lives in
+  `data-raw/cadi_explorer/species_photos.R`. `knitr` moves to Suggests.
+* Removed `dv_palette_tree()`, `dv_threshold_sweep()` (a loop over
+  `dv_aggregate_threshold()`), and `dv_add_period()` and `dv_size_bins()`
+  (use `cut()`).
+* `dv_script()` is internal: it writes the script of the Shiny app's
+  Reproduce tab.
+* Documentation: the articles "A guided tour", "Exploring and aggregating",
+  "Covariate stratification", "Adapting DietView", "Within-rank importance",
+  "Species identification cards" and "The interactive Shiny explorer" are
+  folded into the remaining vignettes (the app now has a section of the
+  dashboard vignette).
+
+=======
+>>>>>>> theirs
+## Fixes
+
+* `dv_overlap()` leaves out, with a warning, a group with nothing in the
+  chosen currency (e.g. no weight recorded). It used to give it an all-zero
+  diet, hence a Schoener index of 0.5 and a Pianka index of NaN against every
+  other group.
+* `dv_iri()` warns when a group has no prey weight (its %IRI is NA) and when
+  %PSIRI sums to less than 99 for a group (stomachs without counts or weights).
+* `dv_validate()` warns on counts of 0: a prey record holds at least one
+  individual, and a prey not counted is `NA`.
+* `sgsl_diet$prey_count` is `NA`, no longer 0, for the 2,469 records whose
+  prey were not counted in the source.
+* `dv_size_diet()` colors each prey as the sunburst and the dashboard do (the
+  palette of every taxon of `prep`), no longer from the prey shown only.
+* The sunburst of "Getting started" is drawn on the website only, so the
+  installed package stays under 5 MB.
 
 ## Example data
 
@@ -33,9 +77,8 @@
   of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada,
   2004-2006 and 2018-2019), with their frozen WoRMS lineage. The vignettes
   "Getting started", "Identification depth and digestion" and "Building a
-  self-contained diet dashboard", and the articles on covariates, species
-  cards, the Shiny app and the guided tour, now use them. The ICES data stay
-  for the ICES case study and the articles that need empty stomachs.
+  self-contained diet dashboard" now use them. The ICES data stay
+  for the ICES case study.
 * New article "Rebuilding the CADI diet explorer with DietView": five
   commercial fish of the survey, shown as two explorers published with the
   pkgdown site, the dashboard `dv_build_html()` writes in one call and the

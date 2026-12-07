@@ -39,7 +39,7 @@ dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda"
 commercial <- c("Atlantic cod", "American plaice", "Yellowtail flounder",
                 "Winter flounder", "White hake")
 dat <- dat[dat$predator_common %in% commercial, ]
-dat$size_bin <- dv_size_bins(dat$length_cm, seq(0, 100, by = 10))
+dat$size_bin <- cut(dat$length_cm, seq(0, 100, by = 10), right = FALSE)
 
 spec <- dv_spec(
   predator   = "predator_common",

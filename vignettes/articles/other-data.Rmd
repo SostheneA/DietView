@@ -82,7 +82,7 @@ ingested food:
 tree_seal <- dv_tree(seal)
 fam <- dv_rank_table(tree_seal, "Family")
 head(fam[order(-fam$pct_w), c("label", "pct_occ", "pct_w")], 6)
-fo <- dv_fo_table(seal, rank = "species")
+fo <- dv_foodweb(seal, rank = "species")
 head(fo[order(-fo$pct_fo), c("taxon", "n_stomachs", "pct_fo")], 6)
 ```
 
@@ -170,8 +170,8 @@ labels reads as weight. Two summaries are offered:
   the share at a rank is the mean RRA over samples.
 
 The shares of prey records stay available and, with one record per taxon and
-sample, are the occurrence-based view; `dv_fo_table()` gives the classical
-frequency of occurrence over samples.
+sample, are the occurrence-based view; `dv_foodweb()` gives the classical
+frequency of occurrence over samples (`pct_fo`).
 
 ```{r prep}
 spec <- dv_spec(predator = "predator", stomach = "sample",
@@ -181,7 +181,7 @@ spec <- dv_spec(predator = "predator", stomach = "sample",
 prep <- dv_prepare(long, spec, taxonomy = "columns", verbose = FALSE)
 tree <- dv_tree(prep)
 dv_rank_table(tree, "Order")
-dv_fo_table(prep, rank = "order")
+dv_foodweb(prep, rank = "order")[, c("taxon", "n_stomachs", "n_total", "pct_fo", "pct_weight")]
 ```
 
 `pct_w` is the mean RRA. Each figure and dashboard labels it as such:

@@ -13,9 +13,6 @@ dv_build_html(
   currency = c("records", "numbers"),
   length_col = NULL,
   species_info = list(),
-  image_dir = file.path(tempdir(), "dietview-images"),
-  photo_source = "none",
-  licenses = c("cc0", "cc-by", "cc-by-sa"),
   na_strata = c("drop", "show"),
   min_stomachs = 0,
   colors = NULL,
@@ -45,12 +42,11 @@ spec). See \code{\link[=dv_tree]{dv_tree()}}.}
 
 \item{length_col}{Optional numeric length column, to show length ranges on cards.}
 
-\item{species_info}{Optional named list, one element per predator, of
-\code{list(desc =, photo =, credit =, author =, license =, url =)}.}
-
-\item{image_dir, photo_source, licenses}{Passed to \code{\link[=dv_species_card_assets]{dv_species_card_assets()}}.
-Defaults: a folder in \code{\link[=tempdir]{tempdir()}}, no network access, and only openly
-licensed iNaturalist photos (CC0, CC BY, CC BY-SA).}
+\item{species_info}{Optional named list, one element per predator (named
+as in the predator column), of \code{list(desc =, photo =, credit =, url =)}:
+a short description, the path of a local image file (jpg, png, webp or
+svg, embedded in the page), its credit line (author and license; give it
+whenever the photo is not yours) and an optional link for the credit.}
 
 \item{na_strata}{\code{"drop"} (default) leaves records with a missing covariate
 value out of that covariate's panels; \code{"show"} draws them in an "NA"
@@ -63,13 +59,12 @@ its header and its "Stomachs (n) = k" line, followed by "Too few stomachs
 to show (minimum: ...)" in place of the sunburst. For example, with
 \code{min_stomachs = 10} a year with 4 stomachs is not drawn, while the year
 next to it with 522 stomachs is. The aggregated sunburst is always drawn.
-Same argument in \code{\link[=run_dietview]{run_dietview()}} and \code{\link[=dv_script]{dv_script()}}.}
+Same argument in \code{\link[=run_dietview]{run_dietview()}}.}
 
-\item{colors}{Optional named vector of colors, keyed by node id (as from
-\code{\link[=dv_palette_tree]{dv_palette_tree()}}) or by taxon label (as from \code{\link[=dv_palette]{dv_palette()}}); ids are
-looked up first, as in \code{\link[=dv_sunburst]{dv_sunburst()}}. Default: \code{\link[=dv_palette]{dv_palette()}} of the
-labels of the pooled tree, one flat color per taxon. For one hue per phylum
-with lighter tints below it, pass \code{dv_palette_tree(dv_tree(prep))}.}
+\item{colors}{Optional named vector of colors, keyed by taxon label (as from
+\code{\link[=dv_palette]{dv_palette()}}) or by node id; ids are looked up first, as in
+\code{\link[=dv_sunburst]{dv_sunburst()}}. Default: \code{\link[=dv_palette]{dv_palette()}} of the labels of the pooled tree,
+one flat color per taxon.}
 
 \item{title}{Dashboard title.}
 
@@ -83,8 +78,8 @@ The output path, invisibly.
 }
 \description{
 Builds a dashboard from any prepared dataset: a searchable,
-sortable landing grid of predator cards (stomach counts, length range, ID
-photo, description) plus one tab per predator. Each tab shows the diet in
+sortable landing grid of predator cards (stomach counts, length range and,
+when you supply them, a photo and a description) plus one tab per predator. Each tab shows the diet in
 bands of sunbursts (by default prey records as \% of all records and weight
 as \% of total weight; distinct prey items on request); each band repeats the
 same structure:
@@ -100,17 +95,13 @@ every sunburst (node ids, labels, parents, values and colors) is stored once
 as JSON, and the sunbursts of a tab are drawn the first time the tab is
 opened. The file works offline. By default, colors come from \code{\link[=dv_palette]{dv_palette()}}
 built on the pooled tree of the whole dataset: one flat color per taxon, the
-same in every panel; \code{colors} takes any other palette, such as the shading
-by lineage of \code{\link[=dv_palette_tree]{dv_palette_tree()}}. The cards can be opened with the mouse or
+same in every panel; \code{colors} takes any other palette. The cards can be opened with the mouse or
 with the keyboard (Tab, then Enter or Space).
 
 By default the record band counts prey records, even when the spec declares
 a \code{count} column; set \code{currency = "numbers"} to count individuals (\%N)
-instead. The default call touches neither the network nor the working
-directory: photos are fetched only with \code{photo_source = "inaturalist"} or
-\code{"wikipedia"}, and downloads go to a folder in \code{\link[=tempdir]{tempdir()}} unless
-\code{image_dir} says otherwise. Each card shows the photo's author and license,
-linked to the photo's page; see \code{\link[=dv_species_card_assets]{dv_species_card_assets()}}.
+instead. The dashboard never touches the network: a card shows a photo or a
+description only when \code{species_info} gives them.
 }
 \examples{
 # the standard set-up: public ICES data, non-food items and nematodes dropped

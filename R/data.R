@@ -16,8 +16,7 @@
 #' * about 1,000 records are Nematoda, which in fish stomachs are mostly
 #'   parasites rather than prey;
 #' * the digestion stage is missing for about a third of the records;
-#' * 17 sampled stomachs pool two fish (`n_fish_pooled == 2` in [ices_stomachs]),
-#'   7 of them with prey records here.
+#' * 7 stomachs pool two fish (`n_fish_pooled == 2`).
 #'
 #' Deciding what to keep is part of any analysis; the article "Case study: a
 #' complete analysis of public ICES stomach data" walks through it.
@@ -63,8 +62,7 @@
 #'   are licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>).
 #'   See <https://stomachdata.ices.dk/inventory> and the installed COPYRIGHTS
 #'   notice for attribution, provenance and modifications.
-#' @seealso [ices_stomachs] for every sampled stomach, empty ones included;
-#'   [ices_lineage] for the taxonomy.
+#' @seealso [ices_lineage] for the taxonomy.
 #' @examples
 #' head(ices_diet[, c("stomach_id", "predator_common", "prey_name", "prey_weight_g")])
 #' table(ices_diet$item_type)
@@ -79,25 +77,6 @@
 #'                    verbose = FALSE)
 #' dv_rank_table(dv_tree(prep), "Class")
 "ices_diet"
-
-#' Sampled stomachs of the ICES example data, empty ones included
-#'
-#' One row per stomach sampled in the hauls of [ices_diet]: 8,886 stomachs of
-#' 23 predator species, of which 1,197 are flagged empty. Stomachs without any
-#' prey record do not appear in [ices_diet], so this table is the one to use for
-#' the proportion of empty stomachs or the number of fish sampled per stratum.
-#'
-#' @format A data frame with 8,886 rows and 20 columns: `stomach_id`,
-#'   `haul_id`, `country`, `survey`, `year`, `month`, `quarter`, `lat`, `lon`,
-#'   `ices_rectangle`, `depth_m`, `region`, `predator_aphia_id`,
-#'   `predator_latin`, `predator_common`, `n_fish_pooled`, `length_cm`,
-#'   `weight_g`, `stomach_empty`, `regurgitated` (as in [ices_diet]).
-#' @source As [ices_diet].
-#' @examples
-#' # share of stomachs flagged empty, by predator
-#' e <- tapply(ices_stomachs$stomach_empty %in% 1, ices_stomachs$predator_common, mean)
-#' round(100 * sort(e, decreasing = TRUE), 1)[1:5]
-"ices_stomachs"
 
 #' Frozen WoRMS lineage for the ICES example data
 #'
@@ -229,9 +208,8 @@
 #' The data are those of the CADI diet explorer, the website DietView grew out
 #' of; the article "Rebuilding the CADI diet explorer with DietView" rebuilds it
 #' with the package. Things to know before an analysis:
-#' * only stomachs holding at least one prey were kept: there are no empty
-#'   stomachs, so vacuity and frequency of occurrence over all stomachs
-#'   examined cannot be computed from these data;
+#' * only stomachs holding at least one prey were kept, so frequency of
+#'   occurrence is over non-empty stomachs;
 #' * 700 records are plants, algae and foraminifera (`item_type ==
 #'   "plants_algae"`), mostly taken in by accident with benthic prey, and 888
 #'   are Nematoda, mostly parasites; the articles drop both;
@@ -259,7 +237,8 @@
 #'     `NA` when not recorded.}
 #'   \item{digestion_label}{Readable digestion level: `"1 undigested"`,
 #'     `"2 slight"`, `"3 intermediate"`, `"4 advanced"` or `"not recorded"`.}
-#'   \item{prey_count}{Number of prey individuals in the record.}
+#'   \item{prey_count}{Number of prey individuals in the record; `NA` when the
+#'     prey was not counted (fragments, digested remains; 0 in the source).}
 #'   \item{prey_weight_g}{Prey wet weight (g).}
 #'   \item{set_id}{Trawl set: survey trip and set number.}
 #'   \item{year, month}{Date of the set.}

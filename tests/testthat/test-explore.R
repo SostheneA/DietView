@@ -1,5 +1,7 @@
 test_that("frequency of occurrence counts stomachs, not records", {
-  fo <- dv_fo_table(example_prep(), rank = "class")
+  prep <- example_prep()
+  prep$data[[prep$spec$predator]] <- "all"   # one diet, as the old pooled table
+  fo <- dv_foodweb(prep, rank = "class")
   expect_equal(fo$n_stomachs[fo$taxon == "Malacostraca"], 7L)
   expect_equal(unique(fo$n_total), 11L)
 })

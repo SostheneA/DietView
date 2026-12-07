@@ -135,7 +135,7 @@ test_that("unit_label changes the wording, not the names", {
   expect_error(dv_spec(predator = "p", stomach = "s", prey_name = "n", unit_label = ""),
                "unit_label")
   f <- tempfile(fileext = ".html")
-  dv_build_html(prep, output = f, photo_source = "none")
+  dv_build_html(prep, output = f)
   h <- paste(readLines(f, warn = FALSE), collapse = "")
   expect_match(h, "Total scats")
   expect_false(grepl("Total stomachs", h))

@@ -58,28 +58,6 @@
 #' @param strict_covariates Passed to [dv_validate()]: if `TRUE` (default) a
 #'   declared covariate missing from `data` is an error; if `FALSE` it is dropped
 #'   from the returned spec with a warning.
-#' @param stomachs Optional data.frame with one row per examined stomach, empty
-#'   ones included (e.g. [ices_stomachs]): the stomach column of the spec, plus
-#'   optionally the predator and covariate columns and an empty flag (see
-#'   `empty_col`). It is stored as `prep$stomachs` and lets [dv_summary()]
-#'   report vacuity, [dv_fo_table()] use all examined stomachs as the
-#'   denominator, and [dv_matrix()] add rows for empty stomachs. Without it, a
-#'   long prey table holds only non-empty stomachs: %FO is over non-empty
-#'   stomachs and the matrix has no empty rows. Stomachs of predators absent
-#'   from `data` are ignored, so the full sampling frame can be passed with a
-#'   subset of the predators. Stomachs whose records were all removed before
-#'   `dv_prepare()` (e.g. they held only non-food items or nematodes) are
-#'   counted neither as empty nor as examined; to count them as examined but
-#'   empty, flag them empty in `stomachs` before calling `dv_prepare()`. Two
-#'   checks warn once, with a count and up to three example ids: stomachs that
-#'   have prey records but are absent from `stomachs` (counted as examined and
-#'   non-empty), and stomachs whose predator in `stomachs` differs from the
-#'   predator of their records (the predator of the records is used).
-#' @param empty_col Optional column of `stomachs` flagging empty stomachs
-#'   (logical, or 0/1). With it, a stomach without records counts as empty only
-#'   when flagged; one that is neither flagged nor in `data` has an unknown
-#'   status and is left out of every count. Without it, every stomach of
-#'   `stomachs` without a record in `data` counts as empty.
 #' @param gaps How to show a rank that has no taxon in the lineage between two
 #'   identified ranks: `"label"` (default) fills it with
 #'   `"<ancestor> (no <rank>)"`, e.g. `"Polychaeta (no order)"`; `"keep"` leaves
@@ -93,9 +71,7 @@
 #'   and, for WoRMS, `worrms_version`; otherwise it is `NULL`. Its ID column is
 #'   `aphia_used` for WoRMS and `gbif_key` for GBIF.
 #'   The attribute `lineage_gaps` is a named integer vector: the number of
-#'   records whose rank was filled as a lineage gap, per rank. With `stomachs`,
-#'   the list also holds `stomachs`: the examined stomachs, with their stomach,
-#'   predator and covariate columns and a logical `empty_flag` column.
+#'   records whose rank was filled as a lineage gap, per rank.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -128,8 +104,6 @@ dv_prepare <- function(data, spec,
                        cache_dir = tools::R_user_dir("DietView", "cache"),
                        cache_max_age = 180,
                        strict_covariates = TRUE,
-                       stomachs = NULL,
-                       empty_col = NULL,
                        gaps = c("label", "keep"),
                        verbose = TRUE) {
   taxonomy <- match.arg(taxonomy)
@@ -272,8 +246,7 @@ dv_prepare <- function(data, spec,
   }
 
   out <- list(data = data, spec = spec, ranks = ranks,
-              taxonomy_source = taxonomy, taxonomy_log = tax_log,
-              stomachs = .dv_prep_stomachs(stomachs, spec, data, empty_col))
+              taxonomy_source = taxonomy, taxonomy_log = tax_log)
   class(out) <- "dietview_prep"
   attr(out, "lineage_gaps") <- n_gap
   out
@@ -323,12 +296,6 @@ print.dietview_prep <- function(x, ...) {
   cat("  covariates:", paste(x$spec$covariates, collapse = ", "), "\n")
   if (!is.null(x$taxonomy_source))
     cat("  source    :", x$taxonomy_source, "\n")
-  st <- .dv_stomach_status(x)
-  if (!is.null(st))
-    cat("  examined  :", sum(st$status != "unknown"), paste0(.dv_unit(x$spec, 2L), ","),
-        sum(st$status == "empty"), "empty",
-        if (any(st$status == "unknown")) paste0("(", sum(st$status == "unknown"), " of unknown status)"),
-        "\n")
   if (!is.null(x$taxonomy_log)) {
     tb <- table(factor(x$taxonomy_log$match_type, levels = .DV_MATCH_TYPES))
     cat("  taxonomy  : ", paste(sprintf("%s=%d", names(tb), as.integer(tb)),
@@ -337,98 +304,6 @@ print.dietview_prep <- function(x, ...) {
       cat("              review: dv_taxonomy_report(prep)\n")
   }
   invisible(x)
-}
-
-# Internal: check and standardise the table of examined stomachs: the stomach,
-# predator and covariate columns it has, plus a logical `empty_flag` (NA when
-# no `empty_col` is given). Attribute "flagged" records whether a flag exists.
-.dv_prep_stomachs <- function(stomachs, spec, data, empty_col = NULL) {
-  if (is.null(stomachs)) {
-    if (!is.null(empty_col)) stop("`empty_col` needs `stomachs`.", call. = FALSE)
-    return(NULL)
-  }
-  if (!is.data.frame(stomachs)) stop("`stomachs` must be a data.frame.", call. = FALSE)
-  st <- as.data.frame(stomachs)
-  sid <- spec$stomach
-  if (!sid %in% names(st))
-    stop("`stomachs` must contain the stomach column `", sid, "`.", call. = FALSE)
-  ids <- as.character(st[[sid]])
-  if (anyNA(ids) || any(!nzchar(trimws(ids))))
-    stop("`stomachs` has stomachs without an identifier (missing or blank).",
-         call. = FALSE)
-  dup <- unique(ids[duplicated(ids)])
-  if (length(dup))
-    stop("`stomachs` must have one row per stomach; duplicated: ",
-         paste(utils::head(dup, 3), collapse = ", "), call. = FALSE)
-  ex3 <- function(x) paste(utils::head(x, 3), collapse = ", ")
-  d_ids <- as.character(data[[sid]])
-  absent <- setdiff(unique(d_ids[!is.na(d_ids)]), ids)
-  if (length(absent))
-    warning(length(absent), " ", .dv_unit(spec, 1L), "(s) have prey records but are absent from ",
-            "`stomachs` (e.g. ", ex3(absent), "); they are counted as examined and ",
-            "non-empty.", call. = FALSE)
-  if (is.null(spec$predator) || !spec$predator %in% names(st))
-    warning("`stomachs` has no predator column `", spec$predator, "`: ",
-            .dv_unit(spec, 2L), " without records cannot be assigned to a predator.",
-            call. = FALSE)
-  keep <- intersect(c(sid, spec$predator, spec$covariates), names(st))
-  out <- st[, keep, drop = FALSE]
-  out[[sid]] <- ids
-  pcol <- spec$predator
-  if (!is.null(pcol) && pcol %in% names(st) && pcol %in% names(data)) {
-    rec_pred <- as.character(data[[pcol]])[match(ids, d_ids)]
-    st_pred <- as.character(out[[pcol]])
-    mism <- !is.na(rec_pred) & !is.na(st_pred) & rec_pred != st_pred
-    if (any(mism)) {
-      warning(sum(mism), " ", .dv_unit(spec, 1L), "(s) have a different predator in `stomachs` than ",
-              "in the records (e.g. ", ex3(ids[mism]), "); the predator of the ",
-              "records is used.", call. = FALSE)
-      st_pred[mism] <- rec_pred[mism]
-      out[[pcol]] <- st_pred
-    }
-  }
-  if (is.null(empty_col)) {
-    out$empty_flag <- NA
-  } else {
-    if (!empty_col %in% names(st))
-      stop("`empty_col` `", empty_col, "` is not a column of `stomachs`.", call. = FALSE)
-    v <- st[[empty_col]]
-    out$empty_flag <- if (is.numeric(v)) v != 0 else as.logical(v)
-    bad <- out$empty_flag %in% TRUE & ids %in% as.character(data[[sid]])
-    if (any(bad))
-      warning(sum(bad), " ", .dv_unit(spec, 1L), "(s) flagged empty have prey records; they are ",
-              "counted as non-empty.", call. = FALSE)
-  }
-  attr(out, "flagged") <- !is.null(empty_col)
-  out
-}
-
-# Internal: the examined stomachs of a prep with their status against the
-# current prep$data: "with_records", "empty" or "unknown" (no record and not
-# flagged empty, when a flag exists). Only predators present in the data are
-# kept; stomachs of the data missing from the table are added as examined.
-# NULL when the prep has no stomach table.
-.dv_stomach_status <- function(prep) {
-  st <- prep$stomachs
-  if (is.null(st)) return(NULL)
-  sid <- prep$spec$stomach; pcol <- prep$spec$predator
-  d <- prep$data
-  has_pred <- !is.null(pcol) && pcol %in% names(st) && pcol %in% names(d)
-  if (has_pred)
-    st <- st[as.character(st[[pcol]]) %in% unique(as.character(d[[pcol]])), , drop = FALSE]
-  d_ids <- as.character(d[[sid]])
-  extra <- setdiff(unique(d_ids), st[[sid]])
-  if (length(extra)) {
-    first <- d[match(extra, d_ids), intersect(names(st), names(d)), drop = FALSE]
-    first[[sid]] <- extra
-    first$empty_flag <- NA
-    st <- dplyr::bind_rows(st, first)
-  }
-  has <- st[[sid]] %in% d_ids
-  flagged <- isTRUE(attr(prep$stomachs, "flagged"))
-  st$status <- ifelse(has, "with_records",
-               ifelse(!flagged | st$empty_flag %in% TRUE, "empty", "unknown"))
-  st
 }
 
 # Internal: reads -> per-sample proportions (relative read abundance). The new

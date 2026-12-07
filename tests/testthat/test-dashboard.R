@@ -53,12 +53,3 @@ test_that("self_contained = FALSE links plotly.js from a lib folder", {
   expect_lt(file.size(out), 1e6)
 })
 
-test_that("colors takes an id-keyed palette, such as the shading by lineage", {
-  prep <- example_prep()
-  out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
-  pal <- dv_palette_tree(dv_build_tree(prep$data, prep$ranks, weight_col = prep$spec$weight))
-  dv_build_html(prep, output = out, strata = character(0), colors = pal)
-  d <- dash_data(out)$data
-  expect_equal(unlist(d$nodes$color), unname(pal[unlist(d$nodes$id)]))
-  expect_true(all(unlist(d$nodes$color)[unlist(d$nodes$label) == "NA"] == "#FFFFFF"))
-})

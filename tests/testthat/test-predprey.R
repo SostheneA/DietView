@@ -4,7 +4,7 @@ sgsl_prep <- function(preds = c("Atlantic cod", "White hake", "Winter flounder")
   phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
   d <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda" &
                    sgsl_diet$predator_common %in% preds, ]
-  d$size_bin <- dv_size_bins(d$length_cm, seq(0, 100, 10))
+  d$size_bin <- cut(d$length_cm, seq(0, 100, 10), right = FALSE)
   spec <- dv_spec(predator = "predator_common", stomach = "stomach_id",
                   prey_id = "prey_aphia_id", prey_name = "prey_name",
                   weight = "prey_weight_g", count = "prey_count",
@@ -22,8 +22,10 @@ test_that("dv_foodweb() shares sum to 100 per predator and match dv_rank_table()
   ref <- tapply(rt$pct_w, rt$label, sum)
   got <- fw[fw$predator_common == "Atlantic cod", ]
   expect_equal(got$pct_weight, as.vector(ref[got$taxon]))
-  fo <- dv_fo_table(cod, rank = "class")
-  expect_equal(round(got$pct_fo[match(fo$taxon, got$taxon)], 2), fo$pct_fo)
+  # %FO: share of the predator's stomachs holding the prey
+  n_st <- length(unique(cod$data$stomach_id))
+  mal <- unique(cod$data$stomach_id[cod$data$class %in% "Malacostraca"])
+  expect_equal(got$pct_fo[got$taxon == "Malacostraca"], 100 * length(mal) / n_st)
 })
 
 test_that("dv_foodweb() keeps or drops the unidentified material", {
@@ -89,7 +91,8 @@ test_that("dv_size_diet() orders size classes and draws one bar per class", {
 
 test_that("dv_iri() gives %IRI summing to 100 and %PSIRI by Brown et al.", {
   prep <- sgsl_prep("White hake")
-  ir <- dv_iri(prep, rank = "family")
+  # a few white hake stomachs hold only uncounted prey: %PSIRI is just below 100
+  ir <- suppressWarnings(dv_iri(prep, rank = "family"))
   expect_equal(sum(ir$pct_iri), 100)
   expect_equal(ir$iri, ir$pct_fo * (ir$pct_n + ir$pct_w))
   expect_false(is.unsorted(rev(ir$pct_iri)))

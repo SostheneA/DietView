@@ -34,7 +34,7 @@ calculated from the data using the accompanying code.
 8. [Comparisons within cod](#comparisons)
 9. [Sampling sufficiency](#sufficiency)
 10. [Resolution-robust aggregation and diet overlap](#aggregation)
-11. [Outputs: dashboard, species cards, app](#outputs)
+11. [Outputs: dashboard and app](#outputs)
 12. [Findings and limitations](#learned)
 
 ```{r setup}
@@ -48,8 +48,7 @@ pc <- function(x, d = 1) formatC(x, format = "f", digits = d)   # format a %
 *What is in the data, where does it come from, and how many fish were
 sampled?*
 
-Three tables ship with DietView. `ices_diet` has one row per prey record,
-`ices_stomachs` one row per sampled stomach (empty ones included), and
+Two tables ship with DietView. `ices_diet` has one row per prey record and
 `ices_lineage` the frozen WoRMS classification of every prey. Source: ICES
 Stomach Content Database, ICES, Copenhagen; extract distributed with the R
 package stomachr (Lindmark 2026). See `?ices_diet` for the details and the
@@ -58,48 +57,18 @@ corrections made when the tables were built.
 ```{r data-size}
 c(records  = nrow(ices_diet),
   stomachs = length(unique(ices_diet$stomach_id)),
-  sampled  = nrow(ices_stomachs),
   predators = length(unique(ices_diet$predator_common)))
 ```
 
-A stomach falls in one of three groups: it has prey records, it is flagged
-empty, or it has no record and no "empty" flag, so its content is unknown.
-The last group matters: it must not be counted as empty. Pass the stomach
-table to `dv_prepare()` with `stomachs` and the flag with `empty_col`; the
-printed object counts the three groups and `dv_summary()` gives the vacuity
-(percentage of examined stomachs that were empty), stomachs of unknown status
-left out:
-
-```{r stomach-status}
-st <- ices_stomachs
-prep0 <- dv_prepare(ices_diet,
-                    dv_spec(predator = "predator_common", stomach = "stomach_id",
-                            prey_id = "prey_aphia_id", prey_name = "prey_name"),
-                    taxonomy = "table", lineage = ices_lineage,
-                    stomachs = st, empty_col = "stomach_empty", verbose = FALSE)
-prep0
-vac_tab <- dv_summary(prep0)[, c("predator_common", "n_stomachs", "n_examined",
-                                "n_empty", "pct_vacuity")]
-head(vac_tab, 8)
-```
-
-```{r vacuity, include = FALSE}
-vac <- setNames(vac_tab$pct_vacuity, vac_tab$predator_common)[m4]
-n_flagged <- sum(st$stomach_empty %in% 1)
-n_unknown <- sum(!st$stomach_id %in% ices_diet$stomach_id & !st$stomach_empty %in% 1)
-```
-
-Of the `r nrow(st)` stomachs, `r n_flagged` are flagged empty and
-`r n_unknown` have an unknown status. Among the four main predators, the share
-of empty stomachs (vacuity) ranges from `r min(vac)`%
-(`r names(which.min(vac))`) to `r max(vac)`% (`r names(which.max(vac))`). This
-can only be computed from `ices_stomachs`: a long prey table holds no empty
-stomachs.
+Every stomach here holds at least one prey record: a diet table has no row for
+an empty stomach, and DietView describes what was eaten. Frequencies of
+occurrence below are therefore over the stomachs holding prey.
 
 The sampling is uneven in space and time, which will matter for every
 comparison:
 
 ```{r sampling}
+st <- unique(ices_diet[, c("stomach_id", "predator_common", "region", "year", "quarter")])
 table(st$region, st$year)
 with(st[st$predator_common %in% m4, ], table(predator_common, year))
 with(st[st$predator_common %in% m4, ], table(predator_common, quarter))
@@ -207,13 +176,11 @@ data or the decisions change:
 cat(sprintf(paste(
   "We used %d prey records from %d stomachs of %d predator species",
   "(ICES Stomach Content Database, %d-%d). %d non-food records and %d nematode",
-  "records (mostly parasites) were excluded. %d sampled stomachs were flagged",
-  "empty and %d had no record and no flag; these were excluded from diet",
-  "composition. %d records (%s%%) lacked a weight and %d (%s%%) a digestion stage."),
+  "records (mostly parasites) were excluded. %d records (%s%%) lacked a weight",
+  "and %d (%s%%) a digestion stage."),
   rep_clean$n_records, rep_clean$n_stomachs, rep_clean$n_predators,
   min(dat$year), max(dat$year),
   sum(ices_diet$item_type == "non_food"), sum(is_nem),
-  n_flagged, n_unknown,
   rep_clean$n_missing_weight, pc(100 * rep_clean$n_missing_weight / rep_clean$n_records),
   sum(dat$digestion_label == "not recorded"),
   pc(100 * mean(dat$digestion_label == "not recorded"))))
@@ -279,7 +246,8 @@ whiting is large, a 30 cm cod is not). The breaks are close to the quartiles
 of each predator's lengths.
 
 ```{r covariates}
-dat$period <- dv_add_period(dat$year, breaks = c(2020, 2022, 2024))
+dat$period <- cut(dat$year, breaks = c(2020, 2022, 2024), include.lowest = TRUE,
+                  labels = c("2020-2022", "2023-2024"))
 table(dat$period)
 
 len_breaks <- list("Atlantic mackerel" = c(15, 28, 34, 50),
@@ -289,7 +257,8 @@ len_breaks <- list("Atlantic mackerel" = c(15, 28, 34, 50),
 dat$length_class <- NA_character_
 for (p in m4) {
   i <- dat$predator_common == p
-  dat$length_class[i] <- as.character(dv_size_bins(dat$length_cm[i], len_breaks[[p]]))
+  dat$length_class[i] <- as.character(cut(dat$length_cm[i], len_breaks[[p]],
+                                          right = FALSE, include.lowest = TRUE))
 }
 with(dat[dat$predator_common %in% m4, ], table(predator_common, length_class))
 ```
@@ -432,7 +401,7 @@ share: a taxon present as several records per stomach gets a large record
 share, a taxon present once in many stomachs a large %FO.
 
 ```{r fo}
-fo <- dv_fo_table(prep4, rank = "class", by = "predator_common")
+fo <- dv_foodweb(prep4, rank = "class")       # %FO is the column pct_fo
 fo_vs <- do.call(rbind, lapply(m4, function(p) {
   r <- dv_rank_table(tr_rec[[p]], "Class")
   f <- fo[fo$predator_common == p, ]
@@ -472,8 +441,7 @@ to the record share, never in its place.
 
 One palette is built from the pooled tree of the four predators, so a taxon
 has the same color in every panel. `dv_palette()`, the default, gives each
-taxon its own flat color; `dv_palette_tree()` would color by branch instead
-(each phylum a hue).
+taxon its own flat color.
 
 ```{r palette}
 tree4 <- dv_tree(prep4)
@@ -638,7 +606,12 @@ each choice:
 n_stom <- tapply(prep4$data$stomach_id, prep4$data$predator_common,
                  function(x) length(unique(x)))
 th <- ceiling(0.01 * min(n_stom))
-sw <- dv_threshold_sweep(prep4, sort(unique(c(1, 2, 5, th, 10, 20, 50))))
+sw <- do.call(rbind, lapply(sort(unique(c(1, 2, 5, th, 10, 20, 50))), function(x) {
+  pr <- dv_aggregate_threshold(prep4, x)$data$prey_rank
+  data.frame(threshold = x,
+             n_categories = length(unique(na.omit(dv_aggregate_threshold(prep4, x)$data$prey_category_id))),
+             pct_coarser = round(100 * mean(is.na(pr) | pr != "species"), 2))
+}))
 sw
 ```
 
@@ -714,44 +687,30 @@ designed multivariate analysis (for example, using
 `vegan::vegdist(m_st, "bray")`), after assessing the sampling design,
 non-independence and zero structure.
 
-## 11. Outputs: dashboard, species cards, app {#outputs}
+## 11. Outputs: dashboard and app {#outputs}
 
 *How do we share the results with people who will not run R?*
 
-### Species cards
+### Predator cards
 
-Each dashboard card can show a photo with its author and license. Offline,
-we draw a placeholder for each predator with `grDevices::png()`, name it
-after the predator in the image folder, and give the credit fields
-explicitly.
+Each dashboard card shows the predator's common and Latin names, its number of
+stomachs and its length range. A short description, and a photo with its
+credit, can be added from local files with `species_info`; DietView never
+fetches pictures online. Here, a placeholder image per predator:
 
 ```{r cards}
 img <- file.path(tempdir(), "ices-images")
 dir.create(img, showWarnings = FALSE)
-for (p in m4) {
-  grDevices::png(file.path(img, paste0(tolower(gsub("[^A-Za-z0-9]+", "_", p)), ".png")),
-                 width = 300, height = 180)
+info <- lapply(setNames(m4, m4), function(p) {
+  f <- file.path(img, paste0(tolower(gsub("[^A-Za-z0-9]+", "_", p)), ".png"))
+  grDevices::png(f, width = 300, height = 180)
   par(mar = c(0, 0, 0, 0)); plot.new(); rect(0, 0, 1, 1, col = "#dbe9f6", border = NA)
   text(0.5, 0.5, p, cex = 1.6)
   grDevices::dev.off()
-}
-info <- lapply(setNames(m4, m4), function(p)
   list(desc = sprintf("%s: %d stomachs with prey in this extract.", p,
                       length(unique(by_pred[[p]]$data$stomach_id))),
-       author = "DietView placeholder", license = "CC0"))
-a <- dv_species_card_assets("Atlantic cod", latin = "Gadus morhua",
-                            info = info[["Atlantic cod"]], image_dir = img)
-a[c("source", "credit", "desc")]
-```
-
-With network access, an openly licensed iNaturalist photo comes with its
-author and license; only the licenses you list are accepted:
-
-```{r inat, eval = FALSE}
-dv_species_card_assets("Atlantic cod", latin = "Gadus morhua",
-                       photo_source = "inaturalist",
-                       licenses = c("cc0", "cc-by", "cc-by-sa"),
-                       image_dir = img)
+       photo = f, credit = "DietView placeholder, CC0")
+})
 ```
 
 ### The dashboard
@@ -767,7 +726,7 @@ dv_build_html(prep4, output = out,
               strata = c("region", "quarter"),
               cross = list(c("length_class", "period")),
               length_col = "length_cm",
-              species_info = info, image_dir = img,
+              species_info = info,
               title = "ICES stomach data: four North-East Atlantic predators")
 c(MB = round(file.size(out) / 1e6, 1),
   seconds = round(as.numeric(Sys.time() - t0, units = "secs")))
@@ -782,7 +741,7 @@ regions only is much lighter:
 ```{r deploy}
 path <- dv_build_html(prep4, output = file.path(tempdir(), "ices_records.html"),
                       bands = "occurrence", strata = "region",
-                      species_info = info, image_dir = img)
+                      species_info = info)
 round(file.size(path) / 1e6, 1)
 ```
 
@@ -844,8 +803,7 @@ The limits are those of the data, and they bound every sentence above:
   years and quarters, not a design for diet comparison. Predator, year,
   season and region are confounded (mackerel: one quarter of one year).
 - **Uneven sampling.** A predator-by-region stratum holds from
-  `r min(pr_cells[pr_cells > 0])` to `r max(pr_cells)` stomachs, and
-  `r n_unknown` sampled stomachs have no known status.
+  `r min(pr_cells[pr_cells > 0])` to `r max(pr_cells)` stomachs.
 - **Inferred digestion labels.** The stage names attached to ICES codes 0, 1
   and 2 are an inference; the diagnostic depends on the codes, the words do
   not.

@@ -20,7 +20,8 @@ laboratory description (e.g. \code{"Eggs - unidentified"}).}
 \code{NA} when not recorded.}
 \item{digestion_label}{Readable digestion level: \code{"1 undigested"},
 \code{"2 slight"}, \code{"3 intermediate"}, \code{"4 advanced"} or \code{"not recorded"}.}
-\item{prey_count}{Number of prey individuals in the record.}
+\item{prey_count}{Number of prey individuals in the record; \code{NA} when the
+prey was not counted (fragments, digested remains; 0 in the source).}
 \item{prey_weight_g}{Prey wet weight (g).}
 \item{set_id}{Trawl set: survey trip and set number.}
 \item{year, month}{Date of the set.}
@@ -67,9 +68,8 @@ The data are those of the CADI diet explorer, the website DietView grew out
 of; the article "Rebuilding the CADI diet explorer with DietView" rebuilds it
 with the package. Things to know before an analysis:
 \itemize{
-\item only stomachs holding at least one prey were kept: there are no empty
-stomachs, so vacuity and frequency of occurrence over all stomachs
-examined cannot be computed from these data;
+\item only stomachs holding at least one prey were kept, so frequency of
+occurrence is over non-empty stomachs;
 \item 700 records are plants, algae and foraminifera (\code{item_type == "plants_algae"}), mostly taken in by accident with benthic prey, and 888
 are Nematoda, mostly parasites; the articles drop both;
 \item 715 records have no AphiaID: unidentified seaweed and algae, and

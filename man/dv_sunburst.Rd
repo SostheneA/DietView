@@ -31,8 +31,8 @@ gaps appear as unidentified (\code{"NA"}) nodes. Build the tree from a
 \item{ranks, weight_col, count_col, weight_type}{Passed to \code{\link[=dv_build_tree]{dv_build_tree()}}
 if \code{x} is raw (a tree carries its own \code{weight_type}).}
 
-\item{colors}{Optional named color vector, keyed by node \code{id} (as from
-\code{\link[=dv_palette_tree]{dv_palette_tree()}}) or by taxon label (as from \code{\link[=dv_palette]{dv_palette()}}); ids are
+\item{colors}{Optional named color vector, keyed by taxon label (as from
+\code{\link[=dv_palette]{dv_palette()}}) or by node \code{id} (the \code{id} column of the tree); ids are
 looked up first. Default: \code{\link[=dv_palette]{dv_palette()}} of the labels of the tree drawn,
 one flat color per taxon. To keep colors identical across panels, build
 one palette from the pooled tree and pass it to each.}

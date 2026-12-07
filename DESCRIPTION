@@ -41,16 +41,15 @@ Depends:
     R (>= 4.1)
 Imports:
     dplyr (>= 1.0.0),
-    grDevices,
     htmltools,
     jsonlite,
-    knitr,
     plotly,
     stats,
     tools,
     utils
 Suggests:
     DT,
+    knitr,
     rmarkdown,
     shiny,
     testthat (>= 3.1.7),

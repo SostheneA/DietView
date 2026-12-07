@@ -32,7 +32,8 @@ case-insensitive).}
 \item{plot}{\code{TRUE} (default) for a plotly figure, \code{FALSE} for the table.}
 
 \item{colors}{Optional label-keyed palette (as from \code{\link[=dv_palette]{dv_palette()}}).
-Default: \code{\link[=dv_palette]{dv_palette()}} of the prey shown.}
+Default: \code{\link[=dv_palette]{dv_palette()}} of every taxon label of \code{prep}, the colors of the
+sunburst and the dashboard.}
 }
 \value{
 With \code{plot = FALSE}, the long table of \code{\link[=dv_foodweb]{dv_foodweb()}} with \code{by = size}, the size column as a factor in size order. With \code{plot = TRUE}, a
@@ -41,7 +42,7 @@ plotly figure.
 \description{
 How the diet of a predator changes as it grows: the diet composition at one
 rank in each size class, as a table or as stacked bars (one bar per size
-class, one panel per predator). Use the length bins of \code{\link[=dv_size_bins]{dv_size_bins()}}, the
+class, one panel per predator). Use length bins made with \code{\link[=cut]{cut()}}, the
 maturity classes of the data, or any other size covariate.
 }
 \details{
@@ -56,7 +57,7 @@ read classes with few stomachs with care.
 phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
 dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum \%in\% "Nematoda", ]
 cod <- dat[dat$predator_common == "Atlantic cod", ]
-cod$size_bin <- dv_size_bins(cod$length_cm, c(0, 10, 20, 30, 40, 50, 60, 70, 100))
+cod$size_bin <- cut(cod$length_cm, c(0, 10, 20, 30, 40, 50, 60, 70, 100), right = FALSE)
 spec <- dv_spec(predator = "predator_common", stomach = "stomach_id",
                 prey_id = "prey_aphia_id", prey_name = "prey_name",
                 weight = "prey_weight_g", count = "prey_count",

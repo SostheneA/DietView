@@ -46,9 +46,11 @@ report the three currencies next to them (\code{\link[=dv_foodweb]{dv_foodweb()}
 Unidentified material is kept as an \code{"NA"} prey by default, as everywhere in
 DietView. Without a \code{count} column in the spec, numbers are prey records
 (each record counts one). Records with no count or no weight contribute 0 to
-that currency; stomachs with no count (or no weight) at all are left out of
-\%PN (or \%PW), so \%PSIRI then sums to less than 100: the
-attribute \code{"psiri_sum"} gives the sum by group.
+that currency. A stomach with no count (or no weight) for any of its prey
+still counts among the stomachs holding each of its prey, with a share of 0,
+so \%PSIRI then sums to less than 100: the attribute \code{"psiri_sum"} gives the
+sum by group, and a warning names the groups below 99. A group with no
+weight at all gets \code{NA} for \%PW and \%IRI, with a warning.
 }
 \examples{
 phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]

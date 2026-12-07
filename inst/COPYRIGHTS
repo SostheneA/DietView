@@ -6,7 +6,7 @@ This software license does not relicense data obtained from third parties.
 
 ICES stomach-content datasets
 -----------------------------
-Objects: ices_diet, ices_stomachs, ices_lineage, ices_lineage_raw.
+Objects: ices_diet, ices_lineage, ices_lineage_raw.
 
 Observations are derived from a publicly downloadable ICES Stomach Content
 Database extract (2020-2024; Greater North Sea ecoregion). The official ICES
@@ -52,7 +52,8 @@ Source attribution:
   Fisheries and Oceans Canada, Gulf Region.
 
 Adaptations made for DietView: columns were selected and renamed, digestion
-levels given readable labels, and the WoRMS lineage moved to its own table.
+levels given readable labels, prey counts of 0 ("not counted") set to NA, and
+the WoRMS lineage moved to its own table.
 Details and a reproducible script are in data-raw/sgsl_data.R (source repo).
 
 Other example data

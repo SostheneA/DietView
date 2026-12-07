@@ -221,6 +221,16 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   tb <- tb[tb$n_total >= min_stomachs, , drop = FALSE]
   rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
   m <- tapply(tb[[col]] / 100, list(rows, tb$taxon), sum)
+  # a group with nothing in this currency (e.g. no weight recorded) has no diet
+  # to compare: left out, rather than given an all-zero diet (Schoener 0.5,
+  # Pianka NaN against every other group)
+  empty <- rowSums(m, na.rm = TRUE) == 0
+  if (any(empty)) {
+    warning(sum(empty), " group(s) have no ", currency, " at this rank and are ",
+            "left out: ", paste(utils::head(rownames(m)[empty], 5), collapse = ", "),
+            if (sum(empty) > 5) ", ..." else "", call. = FALSE)
+    m <- m[!empty, , drop = FALSE]
+  }
   m[is.na(m)] <- 0
   g <- rownames(m); k <- length(g)
   if (k < 2L) stop("Fewer than two groups to compare.", call. = FALSE)
@@ -250,7 +260,7 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 #'
 #' How the diet of a predator changes as it grows: the diet composition at one
 #' rank in each size class, as a table or as stacked bars (one bar per size
-#' class, one panel per predator). Use the length bins of [dv_size_bins()], the
+#' class, one panel per predator). Use length bins made with [cut()], the
 #' maturity classes of the data, or any other size covariate.
 #'
 #' Size classes are ordered by their factor levels, or else by the first
@@ -266,7 +276,8 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 #' @param top Number of prey kept in the figure (default 8).
 #' @param plot `TRUE` (default) for a plotly figure, `FALSE` for the table.
 #' @param colors Optional label-keyed palette (as from [dv_palette()]).
-#'   Default: [dv_palette()] of the prey shown.
+#'   Default: [dv_palette()] of every taxon label of `prep`, the colors of the
+#'   sunburst and the dashboard.
 #' @return With `plot = FALSE`, the long table of [dv_foodweb()] with `by =
 #'   size`, the size column as a factor in size order. With `plot = TRUE`, a
 #'   plotly figure.
@@ -274,7 +285,7 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 #' phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
 #' dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
 #' cod <- dat[dat$predator_common == "Atlantic cod", ]
-#' cod$size_bin <- dv_size_bins(cod$length_cm, c(0, 10, 20, 30, 40, 50, 60, 70, 100))
+#' cod$size_bin <- cut(cod$length_cm, c(0, 10, 20, 30, 40, 50, 60, 70, 100), right = FALSE)
 #' spec <- dv_spec(predator = "predator_common", stomach = "stomach_id",
 #'                 prey_id = "prey_aphia_id", prey_name = "prey_name",
 #'                 weight = "prey_weight_g", count = "prey_count",
@@ -317,7 +328,10 @@ dv_size_diet <- function(prep, size, rank = "class",
   agg <- stats::aggregate(v ~ prey + .pred + .size, data = a0, FUN = sum)
   nst <- unique(data.frame(.pred = as.character(tb[[pcol]]), .size = as.character(tb[[size]]),
                            n = tb$n_total, stringsAsFactors = FALSE))
-  if (is.null(colors)) colors <- dv_palette(keep)
+  # default: the palette of every label of the prepared data, as in the
+  # sunburst and the dashboard, so a prey keeps its color across figures
+  if (is.null(colors))
+    colors <- dv_palette(.dv_fill_na(unlist(prep$data[prep$ranks], use.names = FALSE)))
   colors["Other prey"] <- "#BDBDBD"; colors["NA"] <- "#FFFFFF"
   stack <- c(rev(keep), "Other prey", "NA")
   stack <- stack[stack %in% agg$prey]
@@ -373,9 +387,11 @@ dv_size_diet <- function(prep, size, rank = "class",
 #' Unidentified material is kept as an `"NA"` prey by default, as everywhere in
 #' DietView. Without a `count` column in the spec, numbers are prey records
 #' (each record counts one). Records with no count or no weight contribute 0 to
-#' that currency; stomachs with no count (or no weight) at all are left out of
-#' %PN (or %PW), so %PSIRI then sums to less than 100: the
-#' attribute `"psiri_sum"` gives the sum by group.
+#' that currency. A stomach with no count (or no weight) for any of its prey
+#' still counts among the stomachs holding each of its prey, with a share of 0,
+#' so %PSIRI then sums to less than 100: the attribute `"psiri_sum"` gives the
+#' sum by group, and a warning names the groups below 99. A group with no
+#' weight at all gets `NA` for %PW and %IRI, with a warning.
 #'
 #' @inheritParams dv_foodweb
 #' @param rank The rank of the prey (default `"species"`, the usual resolution
@@ -419,6 +435,11 @@ dv_iri <- function(prep, rank = "species", by = NULL, include_na = TRUE) {
     message("No `count` in the spec: numbers are prey records.")
     tb$number <- tb$n_records; tb$pct_number <- tb$pct_records
   }
+  no_w <- unique(tb$.key[is.na(tb$pct_weight)])
+  if (length(no_w))
+    warning(length(no_w), " group(s) have no prey weight: their %IRI and %PW are NA ",
+            "(e.g. ", paste(utils::head(gsub("\r", " | ", no_w, fixed = TRUE), 3),
+                            collapse = ", "), ").", call. = FALSE)
   tb$iri <- tb$pct_fo * (tb$pct_number + tb$pct_weight)
   tb$pct_iri <- 100 * tb$iri / stats::ave(tb$iri, tb$.key, FUN = function(v) sum(v, na.rm = TRUE))
 
@@ -456,6 +477,12 @@ dv_iri <- function(prep, rank = "species", by = NULL, include_na = TRUE) {
                     pct_psiri = tb$pct_psiri, stringsAsFactors = FALSE, check.names = FALSE)
   rownames(out) <- NULL
   ps <- tapply(tb$pct_psiri, gsub("\r", " | ", tb$.key, fixed = TRUE), sum)
+  short <- ps[!is.na(ps) & ps < 99]
+  if (length(short))
+    warning(length(short), " group(s) have a %PSIRI summing to less than 99 (lowest: ",
+            names(short)[which.min(short)], ", ", round(min(short), 1), "): ",
+            "some stomachs have no count or no weight for any of their prey. ",
+            "See attr(, \"psiri_sum\").", call. = FALSE)
   attr(out, "psiri_sum") <- ps
   attr(out, "rank") <- rank
   out

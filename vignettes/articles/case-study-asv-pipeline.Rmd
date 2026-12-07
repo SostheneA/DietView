@@ -164,7 +164,8 @@ reported, and never mix them without a documented rationale.
 ```{r statistics}
 tree <- dv_tree(prep)
 dv_rank_table(tree, "Family")
-dv_fo_table(prep, rank = "family")
+fo <- dv_foodweb(prep, rank = "family")
+fo[order(-fo$pct_fo), c("taxon", "n_stomachs", "n_total", "pct_fo")]
 dv_resolution(prep)
 ```
 

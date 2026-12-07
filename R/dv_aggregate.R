@@ -49,7 +49,6 @@
 #' @return A `dietview_prep` with pruned taxonomy columns and the added
 #'   `prey_category` / `prey_rank` columns. Feed it to [dv_build_tree()] exactly
 #'   as you would the output of [dv_prepare()].
-#' @seealso [dv_threshold_sweep()] to run this across many thresholds.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -209,59 +208,4 @@ dv_aggregate_threshold <- function(prep, threshold,
                                     min_predators = mp, other_label = other_label,
                                     n_categories = length(unique(stats::na.omit(out$prey_category_id))))
   res
-}
-
-#' Count diet categories across a sweep of thresholds
-#'
-#' Runs [dv_aggregate_threshold()] over a vector of thresholds and reports how
-#' many prey categories each one yields. This reproduces the "resolutions"
-#' bookkeeping of resolution-robust diet analysis (e.g. thresholds 10-1000 by
-#' 10 give 100 resolutions; a per-predator sweep of 5-250 by 5 gives 50), so
-#' downstream summaries can be reported as a mean +/- SD across resolutions.
-#'
-#' This function only counts categories; it does not compute diet indices or
-#' run any statistical test. Those belong in the analysis that consumes the
-#' per-resolution `prey_category` column, not in DietView.
-#'
-#' @param prep A `dietview_prep` from [dv_prepare()].
-#' @param thresholds A numeric vector of thresholds, e.g. `seq(10, 1000, 10)`.
-#' @param scope,min_predators Passed to [dv_aggregate_threshold()].
-#' @return A data.frame with `threshold`, `n_categories` (number of prey
-#'   categories) and `pct_coarser` (percentage of all records whose category is
-#'   coarser than the finest rank, the unidentified and `other` records
-#'   included).
-#' @examples
-#' # the standard set-up: public ICES data, non-food items and nematodes dropped
-#' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
-#' dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
-#' spec <- dv_spec(
-#'   predator       = "predator_common",
-#'   predator_latin = "predator_latin",
-#'   stomach        = "stomach_id",
-#'   prey_id        = "prey_aphia_id",
-#'   prey_name      = "prey_name",
-#'   weight         = "prey_weight_g",
-#'   count          = "prey_count",
-#'   digestion      = "digestion_label",
-#'   covariates     = c("region", "year", "quarter")
-#' )
-#' # Atlantic cod only, for speed
-#' cod <- dat[dat$predator_common == "Atlantic cod", ]
-#' prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
-#'                        verbose = FALSE)
-#' dv_threshold_sweep(prep_cod, thresholds = c(2, 5, 10, 20))
-#' @export
-dv_threshold_sweep <- function(prep, thresholds,
-                               scope = c("pooled", "per_predator"),
-                               min_predators = 1L) {
-  scope <- match.arg(scope)
-  ranks <- prep$ranks
-  rows <- lapply(thresholds, function(x) {
-    a <- dv_aggregate_threshold(prep, x, scope = scope, min_predators = min_predators)
-    pr <- a$data$prey_rank
-    data.frame(threshold = x,
-               n_categories = attr(a, "aggregation")$n_categories,
-               pct_coarser = round(100 * mean(is.na(pr) | pr != ranks[length(ranks)]), 2))
-  })
-  do.call(rbind, rows)
 }

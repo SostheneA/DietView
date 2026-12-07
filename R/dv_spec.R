@@ -21,9 +21,8 @@
 #' @param ranks      Taxonomic ranks to display, coarse to fine. Defaults to the
 #'   seven flagship ranks kingdom..species. If your table already carries these
 #'   columns, keep the default; otherwise they are filled by [dv_prepare()].
-#' @param predator_latin Optional column with the predator Latin name (used to
-#'   look up identification photos when [dv_build_html()] is given a
-#'   `photo_source`).
+#' @param predator_latin Optional column with the predator Latin name, shown
+#'   in italics under the common name on the cards of [dv_build_html()].
 #' @param weight_type What the `weight` column measures:
 #'   \itemize{
 #'     \item `"mass"` (default): prey mass; the weight views show %W;
@@ -211,6 +210,10 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
       stop(sum(cnt < 0, na.rm = TRUE), " negative count value(s).", call. = FALSE)
     if (any(is.infinite(cnt)))
       stop("Count values must be finite or missing (NA).", call. = FALSE)
+    zero <- !is.na(cnt) & cnt == 0
+    if (any(zero))
+      warning(sum(zero), " count value(s) are 0. A prey record holds at least ",
+              "one individual: use NA when the prey was not counted.", call. = FALSE)
     fractional <- is.finite(cnt) & cnt != round(cnt)
     fractional[is.na(fractional)] <- FALSE
     if (any(fractional))

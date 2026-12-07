@@ -1,16 +1,5 @@
 # Smaller edge cases, and WoRMS cache management.
 
-test_that("dv_size_bins() keeps a length equal to the outer break", {
-  b <- dv_size_bins(c(0, 20, 30), breaks = c(0, 20, 30))
-  expect_false(anyNA(b))
-  expect_equal(as.character(b), c("[0, 20)", "[20, 30]", "[20, 30]"))
-  r <- dv_size_bins(c(0, 20, 30), breaks = c(0, 20, 30), right = TRUE)
-  expect_false(anyNA(r))
-  expect_equal(levels(r), c("[0, 20]", "(20, 30]"))
-  expect_equal(as.character(r), c("[0, 20]", "[0, 20]", "(20, 30]"))
-  expect_true(is.na(dv_size_bins(31, breaks = c(0, 20, 30))))
-})
-
 test_that("predators whose names reduce to the same id get distinct dashboard tabs", {
   df <- data.frame(pred = c("A-b", "A b", NA), stom = c("s1", "s2", "s3"),
                    name = "x", phylum = c("P1", "P2", "P1"))
@@ -43,16 +32,6 @@ test_that("a '|' inside a taxon label does not break node ids", {
   par <- tree$parent[tree$parent != ""]
   expect_true(all(par %in% tree$id))
   expect_equal(sum(tree$value_occ[tree$parent == tree$id[tree$label == "A|B"]]), 2)
-  cols <- dv_palette_tree(tree, base_rank = 1L)
-  expect_equal(names(cols), tree$id)
-  expect_equal(unname(cols[tree$label == "x" & tree$parent != "C"]) == "#BDBDBD", FALSE)
-})
-
-test_that("dv_palette_tree() does not depend on the row order of the tree", {
-  tree <- dv_tree(example_prep())
-  set.seed(8317)
-  shuffled <- tree[sample(nrow(tree)), ]
-  expect_equal(dv_palette_tree(shuffled)[tree$id], dv_palette_tree(tree))
 })
 
 # --- WoRMS cache --------------------------------------------------------------
@@ -130,7 +109,7 @@ test_that("small edge cases of the exploration and lineage helpers", {
   s <- dv_summary(empty)
   expect_equal(nrow(s), 0L)
   expect_true(all(c("n_stomachs", "n_records", "n_taxa") %in% names(s)))
-  expect_error(dv_fo_table(prep, rank = "prey_name"), "rank")
+  expect_error(dv_foodweb(prep, rank = "prey_name"), "rank")
   lin <- data.frame(kingdom = c("Animalia", "Animaliaa", NA, "Animalia"),
                     phylum  = c("Chordata", "Mollusca", "Chordata", "Chordata"))
   chk <- dv_lineage_check(lin, ranks = c("kingdom", "phylum"))
