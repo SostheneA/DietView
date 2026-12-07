@@ -115,11 +115,10 @@ dv_palette <- function(labels, palette = .DV_D3) {
   cols
 }
 
-# Internal: the name of the sampling unit (spec$unit_label), singular (n = 1)
-# or plural (n = 2), optionally capitalized. Old specs without the field read
-# "stomach".
+# Internal: the name of the sampling unit, singular (n = 1) or plural (n = 2),
+# optionally capitalized: "stomach(s)". `spec` is kept as an argument so the
+# unit can be made configurable again.
 .dv_unit <- function(spec, n = 2L, cap = FALSE) {
-  u <- spec$unit_label %||% "stomach"
-  out <- if (n == 1L) u[1] else if (length(u) >= 2L) u[2] else paste0(u[1], "s")
+  out <- if (n == 1L) "stomach" else "stomachs"
   if (cap) paste0(toupper(substr(out, 1, 1)), substr(out, 2, nchar(out))) else out
 }

@@ -9,8 +9,7 @@ dv_build_tree(
   ranks,
   weight_col = NULL,
   count_col = NULL,
-  rank_labels = NULL,
-  weight_type = "mass"
+  rank_labels = NULL
 )
 }
 \arguments{
@@ -23,14 +22,10 @@ dv_build_tree(
 \item{count_col}{Name of a count column (or \code{NULL}: each record counts once).}
 
 \item{rank_labels}{Optional display labels for the ranks.}
-
-\item{weight_type}{What \code{weight_col} measures (\code{"mass"}, \code{"reads"} or
-\code{"rra"}; see \code{\link[=dv_spec]{dv_spec()}}). It only changes the labels of the weight views
-and is stored as the attribute \code{weight_type}.}
 }
 \value{
 A \code{dietview_tree} data.frame: \verb{id, label, parent, rank, value_item, value_occ, value_w, pct_occ, pct_w}, with the attributes \code{currency}
-(\code{"records"}, or \code{"numbers"} when \code{count_col} is given) and \code{weight_type}.
+(\code{"records"}, or \code{"numbers"} when \code{count_col} is given).
 }
 \description{
 Aggregates a set of records into a node table spanning all ranks.
@@ -58,7 +53,7 @@ last.
 To build the tree from a prepared dataset with the columns of its spec, use
 \code{\link[=dv_tree]{dv_tree()}}.
 
-Lineage gaps (a rank absent from the reference taxonomy -- WoRMS, GBIF or a
+Lineage gaps (a rank absent from the reference taxonomy -- WoRMS or a
 user-supplied lineage -- above an identified taxon) are labelled
 \code{"<ancestor> (no <rank>)"} by \code{\link[=dv_prepare]{dv_prepare()}}; a data.frame passed here
 directly is used as is, so such gaps appear as unidentified (\code{"NA"}) nodes.

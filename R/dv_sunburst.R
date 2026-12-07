@@ -28,14 +28,14 @@
 #'
 #' @param x A `dietview_tree`, or a data.frame of records (then supply `ranks`
 #'   and `weight_col`/`count_col`). Lineage gaps (a rank absent from the
-#'   reference taxonomy -- WoRMS, GBIF or a user-supplied lineage -- above an
+#'   reference taxonomy -- WoRMS or a user-supplied lineage -- above an
 #'   identified taxon) are labelled `"<ancestor> (no <rank>)"` by
 #'   [dv_prepare()]; a data.frame passed here directly is used as is, so such
 #'   gaps appear as unidentified (`"NA"`) nodes. Build the tree from a
 #'   `dietview_prep`, or with [dv_tree()], to get the gap labels.
 #' @param mode One of "occurrence" (default), "weight", "count".
-#' @param ranks,weight_col,count_col,weight_type Passed to [dv_build_tree()]
-#'   if `x` is raw (a tree carries its own `weight_type`).
+#' @param ranks,weight_col,count_col Passed to [dv_build_tree()] if `x` is
+#'   raw.
 #' @param colors Optional named color vector, keyed by taxon label (as from
 #'   [dv_palette()]) or by node `id` (the `id` column of the tree); ids are
 #'   looked up first. Default: [dv_palette()] of the labels of the tree drawn,
@@ -72,7 +72,7 @@ dv_sunburst <- function(x,
                         mode = c("occurrence", "weight", "count"),
                         ranks = NULL, weight_col = NULL, count_col = NULL,
                         colors = NULL, rotation = 90,
-                        title = "", subtitle = "", weight_type = "mass") {
+                        title = "", subtitle = "") {
   mode <- match.arg(mode)
 
   tree <- if (inherits(x, "dietview_tree")) {
@@ -82,8 +82,7 @@ dv_sunburst <- function(x,
       x,
       ranks = ranks,
       weight_col = weight_col,
-      count_col = count_col,
-      weight_type = weight_type
+      count_col = count_col
     )
   }
 
@@ -173,7 +172,7 @@ dv_sunburst <- function(x,
                                 mode = "occurrence", colors = NULL,
                                 rotation = 90, title = "", na_strata = "drop",
                                 stomach_col = NULL, min_stomachs = 0,
-                                weight_type = "mass", units = "stomachs") {
+                                units = "stomachs") {
   if (na_strata == "drop") {
     for (fc in facet_col) {
       v <- as.character(records[[fc]])
@@ -213,8 +212,7 @@ dv_sunburst <- function(x,
     few <- nrow(ce$sub) > 0L && !is.na(n_st) && n_st < min_stomachs
     if (nrow(ce$sub) > 0L && !few) {
       tr <- dv_build_tree(ce$sub, ranks = ranks,
-                          weight_col = weight_col, count_col = count_col,
-                          weight_type = weight_type)
+                          weight_col = weight_col, count_col = count_col)
       pp <- .dv_sb_prep(tr, mode, colors)
       fig <- plotly::add_trace(
         fig,

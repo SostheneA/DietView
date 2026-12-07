@@ -33,17 +33,6 @@ test_that("weight and count cannot be negative or infinite", {
   expect_error(dv_validate(d, spec), "finite")
 })
 
-test_that("wide-table collapse retains NA taxonomy groups and conserves reads", {
-  x <- data.frame(asv = c("A", "B", "C"), tax = c("x", NA, NA),
-                  S1 = c(10, 5, 7), S2 = c(0, 3, 2))
-  long <- dv_from_wide(x, id_cols = c("asv", "tax"), collapse_by = "tax")
-  expect_equal(sum(long$reads), 27)
-  expect_equal(long$reads[long$sample == "S1" & is.na(long$tax)], 12)
-  expect_equal(long$reads[long$sample == "S2" & is.na(long$tax)], 5)
-  expect_error(dv_from_wide(x, id_cols = c("asv", "tax"),
-                            collapse_by = "reads"), "cannot contain")
-})
-
 test_that("empty matrices are valid and unknown category errors are clear", {
   d <- data.frame(pred = "cod", stom = c("s1", "s2"), prey = "unknown",
                   weight = c(1, 2), phylum = NA_character_, class = NA_character_)
@@ -54,12 +43,10 @@ test_that("empty matrices are valid and unknown category errors are clear", {
   expect_error(dv_matrix(prep, category = "absent"), "category.*not found")
 })
 
-test_that("accumulation and aggregation reject invalid numerical parameters", {
+test_that("aggregation rejects invalid numerical parameters", {
   d <- data.frame(pred = "cod", stom = c("s1", "s2"), prey = "shrimp",
                   weight = 1, phylum = "Arthropoda", class = "Malacostraca")
   prep <- local_prep(d)
-  expect_error(dv_prey_accumulation(prep, permutations = 0), "positive whole")
-  expect_error(dv_prey_accumulation(prep, permutations = 1.5), "positive whole")
   expect_error(dv_aggregate_threshold(prep, threshold = Inf), "finite")
   expect_error(dv_aggregate_threshold(prep, threshold = 1,
                                       min_predators = NA_real_), "positive whole")

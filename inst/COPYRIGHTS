@@ -56,7 +56,3 @@ levels given readable labels, prey counts of 0 ("not counted") set to NA, and
 the WoRMS lineage moved to its own table.
 Details and a reproducible script are in data-raw/sgsl_data.R (source repo).
 
-Other example data
-------------------
-The Salish Sea harbour-seal DNA diet dataset is credited separately in
-R/data.R and its dataset documentation, under the original CC0 dedication.

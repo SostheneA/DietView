@@ -1,8 +1,8 @@
 ---
-title: "Predator-prey relationships: food web, overlap, size and %IRI"
+title: "Predator-prey relationships: food web, overlap and size"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Predator-prey relationships: food web, overlap, size and %IRI}
+  %\VignetteIndexEntry{Predator-prey relationships: food web, overlap and size}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -23,7 +23,6 @@ five commercial fish of the southern Gulf of St. Lawrence.
 | Who eats whom, and how much? | `dv_foodweb()` |
 | Do two predators, or two periods, eat the same prey? | `dv_overlap()` |
 | How does the diet change as the predator grows? | `dv_size_diet()` |
-| Which prey matter most, by the indices reviewers ask for? | `dv_iri()` |
 
 All four keep the rule of the package: prey not identified at the chosen rank
 form an explicit `"NA"` category, so the shares are shares of everything the
@@ -149,49 +148,10 @@ above 70 cm rest on fewer than ten fish and should not be read on their own.
 The size classes can be any column, for example the juvenile and adult
 classes of `size_class`. `plot = FALSE` gives the table behind the figure.
 
-## Which prey matter most: `dv_iri()`
-
-The index of relative importance (%IRI; Pinkas et al. 1971, Cortés 1997)
-combines occurrence, numbers and weight; its prey-specific form (%PSIRI;
-Brown et al. 2012) does so stomach by stomach and sums to 100 over prey.
-
-```{r iri}
-hake <- prep
-hake$data <- hake$data[hake$data$predator_common == "White hake", ]
-ir <- dv_iri(hake, rank = "family")
-ir_show <- ir[, c("taxon", "pct_fo", "pct_n", "pct_w", "pct_iri", "pct_psiri")]
-ir_show[, -1] <- round(ir_show[, -1], 1)
-head(ir_show, 8)
-attr(ir, "psiri_sum")
-```
-
-At family level the unidentified material ranks first: 62 % of white hake
-stomachs hold prey not identified to family. Dropping it (`include_na = FALSE`) would raise every other family's
-%IRI and hide how much of the diet the table cannot name.
-
-Both indices mix currencies that measure different things, and inherit their
-biases. They are given because reviewers and older studies ask for them;
-report the three currencies (`dv_foodweb()`) next to them. %PSIRI sums to a
-little under 100 here because some records have no count: those stomachs are
-left out of the prey-specific numbers.
-
 ## References
-
-Brown, S. C., Bizzarro, J. J., Cailliet, G. M., & Ebert, D. A. (2012).
-Breaking with tradition: redefining measures for diet description with a case
-study of the Aleutian skate *Bathyraja aleutica*. *Environmental Biology of
-Fishes*, 95, 3-20.
-
-Cortés, E. (1997). A critical review of methods of studying fish feeding based
-on analysis of stomach contents. *Canadian Journal of Fisheries and Aquatic
-Sciences*, 54, 726-738.
 
 Pianka, E. R. (1973). The structure of lizard communities. *Annual Review of
 Ecology and Systematics*, 4, 53-74.
-
-Pinkas, L., Oliphant, M. S., & Iverson, I. L. K. (1971). Food habits of
-albacore, bluefin tuna, and bonito in California waters. *Fish Bulletin*,
-152, 1-105.
 
 Schoener, T. W. (1970). Nonlinear parameters of niche-overlap. *Ecology*, 51,
 408-418.

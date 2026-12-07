@@ -1,4 +1,4 @@
-# dv_foodweb(), dv_overlap(), dv_size_diet(), dv_iri()
+# dv_foodweb(), dv_overlap(), dv_size_diet()
 
 sgsl_prep <- function(preds = c("Atlantic cod", "White hake", "Winter flounder")) {
   phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
@@ -89,30 +89,3 @@ test_that("dv_size_diet() orders size classes and draws one bar per class", {
   expect_error(dv_size_diet(cod, rank = "class"), "Name the size column")
 })
 
-test_that("dv_iri() gives %IRI summing to 100 and %PSIRI by Brown et al.", {
-  prep <- sgsl_prep("White hake")
-  # a few white hake stomachs hold only uncounted prey: %PSIRI is just below 100
-  ir <- suppressWarnings(dv_iri(prep, rank = "family"))
-  expect_equal(sum(ir$pct_iri), 100)
-  expect_equal(ir$iri, ir$pct_fo * (ir$pct_n + ir$pct_w))
-  expect_false(is.unsorted(rev(ir$pct_iri)))
-  expect_true(sum(ir$pct_psiri) <= 100 + 1e-9)
-  expect_equal(as.vector(attr(ir, "psiri_sum")), sum(ir$pct_psiri))
-  # a toy case worked by hand: two stomachs, prey A and B
-  toy <- data.frame(pred = "P", st = c("s1", "s1", "s2"), id = c(1, 2, 1),
-                    name = c("A", "B", "A"), n = c(1, 3, 2), w = c(4, 4, 2),
-                    kingdom = "Animalia", phylum = "Chordata", class = "C",
-                    order = "O", family = c("A", "B", "A"))
-  sp <- dv_spec(predator = "pred", stomach = "st", prey_id = "id", prey_name = "name",
-                weight = "w", count = "n",
-                ranks = c("kingdom", "phylum", "class", "order", "family"))
-  tp <- dv_prepare(toy, sp, taxonomy = "columns", verbose = FALSE)
-  ti <- dv_iri(tp, rank = "family")
-  A <- ti[ti$taxon == "A", ]; B <- ti[ti$taxon == "B", ]
-  expect_equal(A$pct_fo, 100); expect_equal(B$pct_fo, 50)
-  expect_equal(A$pct_n, 50); expect_equal(A$pct_w, 60)           # 3/6, 6/10
-  expect_equal(A$pn, (25 + 100) / 2); expect_equal(A$pw, (50 + 100) / 2)
-  expect_equal(B$pn, 75); expect_equal(B$pw, 50)
-  expect_equal(A$pct_psiri + B$pct_psiri, 100)
-  expect_equal(A$pct_psiri, 1 * (62.5 + 75) / 2)
-})

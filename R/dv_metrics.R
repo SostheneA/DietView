@@ -24,7 +24,7 @@
 #' To build the tree from a prepared dataset with the columns of its spec, use
 #' [dv_tree()].
 #'
-#' Lineage gaps (a rank absent from the reference taxonomy -- WoRMS, GBIF or a
+#' Lineage gaps (a rank absent from the reference taxonomy -- WoRMS or a
 #' user-supplied lineage -- above an identified taxon) are labelled
 #' `"<ancestor> (no <rank>)"` by [dv_prepare()]; a data.frame passed here
 #' directly is used as is, so such gaps appear as unidentified (`"NA"`) nodes.
@@ -36,12 +36,9 @@
 #' @param weight_col Name of the weight column (or `NULL` -> zero weight).
 #' @param count_col Name of a count column (or `NULL`: each record counts once).
 #' @param rank_labels Optional display labels for the ranks.
-#' @param weight_type What `weight_col` measures (`"mass"`, `"reads"` or
-#'   `"rra"`; see [dv_spec()]). It only changes the labels of the weight views
-#'   and is stored as the attribute `weight_type`.
 #' @return A `dietview_tree` data.frame: `id, label, parent, rank, value_item,
 #'   value_occ, value_w, pct_occ, pct_w`, with the attributes `currency`
-#'   (`"records"`, or `"numbers"` when `count_col` is given) and `weight_type`.
+#'   (`"records"`, or `"numbers"` when `count_col` is given).
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -64,8 +61,8 @@
 #' @export
 dv_build_tree <- function(df, ranks,
                           weight_col = NULL, count_col = NULL,
-                          rank_labels = NULL, weight_type = "mass") {
-  weight_type <- match.arg(weight_type, c("mass", "reads", "rra"))
+                          rank_labels = NULL) {
+  weight_type <- "mass"   # internal: labels of the weight views
   df <- as.data.frame(df)
   if (is.null(rank_labels)) rank_labels <- .dv_titlecase(ranks)
   n <- nrow(df)
@@ -221,8 +218,7 @@ dv_tree <- function(prep, currency = c("records", "numbers")) {
   stopifnot(inherits(prep, "dietview_prep"))
   currency <- match.arg(currency)
   dv_build_tree(prep$data, prep$ranks, weight_col = prep$spec$weight,
-                count_col = .dv_count_col(prep$spec, prep$data, currency),
-                weight_type = prep$spec$weight_type %||% "mass")
+                count_col = .dv_count_col(prep$spec, prep$data, currency))
 }
 
 # Internal: the count column to use for a currency ("records" -> NULL), with
@@ -242,17 +238,10 @@ dv_tree <- function(prep, currency = c("records", "numbers")) {
   cc
 }
 
-# Internal: labels of the weight views for each weight_type.
+# Internal: labels of the weight views (prey mass; the argument is kept so
+# that other weight types can be added).
 .dv_wlabels <- function(type = "mass") {
-  switch(type %||% "mass",
-    reads = list(title = "Reads (% of all reads)", value = "Reads",
-                 share = "Read share at this rank", home = "reads (% of all reads)",
-                 digits = 0L, mode = "Reads (% of all reads)"),
-    rra = list(title = "Relative read abundance (mean RRA over samples)",
-               value = "Summed sample proportions", share = "Mean RRA at this rank",
-               home = "relative read abundance (mean RRA over samples)",
-               digits = 2L, mode = "Relative read abundance (RRA)"),
-    list(title = "Weight (% of total weight)", value = "Weight",
-         share = "Weight share at this rank", home = "weight (% of total weight)",
-         digits = 1L, mode = "Weight (% of total weight)"))
+  list(title = "Weight (% of total weight)", value = "Weight",
+       share = "Weight share at this rank", home = "weight (% of total weight)",
+       digits = 1L, mode = "Weight (% of total weight)")
 }

@@ -15,7 +15,6 @@
 # (not committed).
 # ==============================================================================
 library(DietView)
-source("data-raw/cadi_explorer/species_photos.R")   # photos: outside the package
 
 ## 1. Same cleaning as the vignettes, then five commercial predators
 d0 <- sgsl_diet
@@ -61,19 +60,6 @@ out_dir <- Sys.getenv("DV_PKG_SITE_DIR", "pkgdown/assets/cadi-explorer-package")
 img_dir <- Sys.getenv("DV_PKG_IMAGE_DIR", "data-raw/cadi_images_package")
 unlink(out_dir, recursive = TRUE)
 dir.create(out_dir, recursive = TRUE)
-# identification photos and descriptions, fetched outside the package and
-# handed to the dashboard as local files with their credits
-latin <- tapply(dat$predator_latin, dat$predator_common, function(z) z[1])
-info <- lapply(stats::setNames(names(latin), names(latin)), function(p) {
-  a <- tryCatch(species_card_assets(p, latin = latin[[p]], image_dir = img_dir,
-                                    photo_source = c("inaturalist", "wikipedia"),
-                                    licenses = c("cc0", "cc-by", "cc-by-sa",
-                                                 "cc-by-nc", "cc-by-nc-sa")),
-                error = function(e) NULL)
-  if (is.null(a)) return(NULL)
-  list(desc = a$desc, photo = a$path,
-       credit = paste(c(a$credit, a$desc_credit), collapse = " | "), url = a$url)
-})
 dv_build_html(
   prep,
   output         = file.path(out_dir, "index.html"),
@@ -82,7 +68,9 @@ dv_build_html(
   cross          = list(c("size_bin", "period")),
   bands          = c("count", "occurrence", "weight"),
   length_col     = "length_cm",
-  species_info   = info,
+  photo_source   = c("inaturalist", "wikipedia"),
+  licenses       = c("cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"),
+  image_dir      = img_dir,
   self_contained = FALSE
 )
 message(">> Written: ", file.path(out_dir, "index.html"))

@@ -9,7 +9,7 @@
 #'   It must be unique across the whole table, not only within a predator.
 #' @param prey_name  Column with the prey latin name (used if `prey_id` is missing).
 #' @param prey_id    Column with the WoRMS AphiaID of the prey (preferred key).
-#' @param weight     Column with prey weight (for the weight currency). Optional.
+#' @param weight     Column with prey weight (for the weight currency, %W). Optional.
 #' @param count      Column with the number of prey individuals. Optional. It is
 #'   used only when an output is asked for the numbers currency
 #'   (`currency = "numbers"` in [dv_tree()], [dv_build_html()] and
@@ -23,25 +23,6 @@
 #'   columns, keep the default; otherwise they are filled by [dv_prepare()].
 #' @param predator_latin Optional column with the predator Latin name, shown
 #'   in italics under the common name on the cards of [dv_build_html()].
-#' @param weight_type What the `weight` column measures:
-#'   \itemize{
-#'     \item `"mass"` (default): prey mass; the weight views show %W;
-#'     \item `"reads"`: sequence reads (DNA metabarcoding); the weight views
-#'       show the pooled share of all reads;
-#'     \item `"rra"`: sequence reads, turned into relative read abundance by
-#'       [dv_prepare()]: the reads of each sample (the `stomach` column) are
-#'       divided by the sample total, so every sample weighs the same and the
-#'       weight share at a rank is the mean RRA over samples (Deagle et al.
-#'       2019, Molecular Ecology 28: 391-406). The raw reads are kept and the
-#'       proportions are added as a new column.
-#'   }
-#'   With reads, `stomach` is still the sampling unit (a stomach, a scat, a
-#'   pellet, a sample); `count` and `digestion` are usually absent.
-#' @param unit_label What one `stomach` is, for messages, the dashboard and
-#'   the Shiny app: `"stomach"` (default), `"scat"`, `"pellet"`, `"sample"`...
-#'   Give one word, or `c(singular, plural)` when the plural is not formed
-#'   with an "s". Argument and column names (`stomachs =`, `min_stomachs`,
-#'   `n_stomachs`) do not change.
 #'
 #' @return An object of class `dietview_spec`.
 #' @examples
@@ -65,26 +46,16 @@ dv_spec <- function(predator, stomach,
                     covariates = character(0),
                     ranks = c("kingdom", "phylum", "class", "order",
                               "family", "genus", "species"),
-                    predator_latin = NULL,
-                    weight_type = c("mass", "reads", "rra"),
-                    unit_label = "stomach") {
+                    predator_latin = NULL) {
   if (is.null(prey_name) && is.null(prey_id)) {
     stop("Provide at least one of `prey_name` or `prey_id`.", call. = FALSE)
   }
-  weight_type <- match.arg(weight_type)
-  if (!is.character(unit_label) || !length(unit_label) %in% 1:2 ||
-      anyNA(unit_label) || !all(nzchar(unit_label)))
-    stop("`unit_label` must be one word, or c(singular, plural).", call. = FALSE)
-  if (weight_type != "mass" && is.null(weight))
-    stop("weight_type = '", weight_type, "' needs the `weight` column (the reads).",
-         call. = FALSE)
   structure(
     list(predator = predator, stomach = stomach,
          prey_name = prey_name, prey_id = prey_id,
          weight = weight, count = count, digestion = digestion,
          covariates = covariates, ranks = ranks,
-         predator_latin = predator_latin, weight_type = weight_type,
-         unit_label = unit_label),
+         predator_latin = predator_latin),
     class = "dietview_spec"
   )
 }
@@ -213,7 +184,7 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
     zero <- !is.na(cnt) & cnt == 0
     if (any(zero))
       warning(sum(zero), " count value(s) are 0. A prey record holds at least ",
-              "one individual: use NA when the prey was not counted.", call. = FALSE)
+              "one individual: count an uncounted prey as 1.", call. = FALSE)
     fractional <- is.finite(cnt) & cnt != round(cnt)
     fractional[is.na(fractional)] <- FALSE
     if (any(fractional))

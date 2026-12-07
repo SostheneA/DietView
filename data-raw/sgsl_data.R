@@ -45,9 +45,9 @@ sgsl_diet <- data.frame(
   digestion_stage  = as.integer(d$digestion_level_id),
   digestion_label  = ifelse(is.na(d$digestion_level_id), "not recorded",
                             dig_lab[d$digestion_level_id]),
-  # 0 in the source means "not counted" (fragments, digested remains): NA
-  prey_count       = ifelse(d$number_of_prey > 0, as.integer(d$number_of_prey),
-                            NA_integer_),
+  # a prey present in a stomach is at least one individual: 0 in the source
+  # (fragments, digested remains not counted) becomes 1, a lower bound
+  prey_count       = pmax(as.integer(d$number_of_prey), 1L),
   prey_weight_g    = d$somatic_wt_g,
   set_id           = paste(d$cruise_number, d$set, sep = "-"),
   year             = as.integer(d$year),

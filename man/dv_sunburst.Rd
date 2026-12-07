@@ -13,14 +13,13 @@ dv_sunburst(
   colors = NULL,
   rotation = 90,
   title = "",
-  subtitle = "",
-  weight_type = "mass"
+  subtitle = ""
 )
 }
 \arguments{
 \item{x}{A \code{dietview_tree}, or a data.frame of records (then supply \code{ranks}
 and \code{weight_col}/\code{count_col}). Lineage gaps (a rank absent from the
-reference taxonomy -- WoRMS, GBIF or a user-supplied lineage -- above an
+reference taxonomy -- WoRMS or a user-supplied lineage -- above an
 identified taxon) are labelled \code{"<ancestor> (no <rank>)"} by
 \code{\link[=dv_prepare]{dv_prepare()}}; a data.frame passed here directly is used as is, so such
 gaps appear as unidentified (\code{"NA"}) nodes. Build the tree from a
@@ -28,8 +27,8 @@ gaps appear as unidentified (\code{"NA"}) nodes. Build the tree from a
 
 \item{mode}{One of "occurrence" (default), "weight", "count".}
 
-\item{ranks, weight_col, count_col, weight_type}{Passed to \code{\link[=dv_build_tree]{dv_build_tree()}}
-if \code{x} is raw (a tree carries its own \code{weight_type}).}
+\item{ranks, weight_col, count_col}{Passed to \code{\link[=dv_build_tree]{dv_build_tree()}} if \code{x} is
+raw.}
 
 \item{colors}{Optional named color vector, keyed by taxon label (as from
 \code{\link[=dv_palette]{dv_palette()}}) or by node \code{id} (the \code{id} column of the tree); ids are

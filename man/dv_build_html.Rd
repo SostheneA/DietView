@@ -13,6 +13,9 @@ dv_build_html(
   currency = c("records", "numbers"),
   length_col = NULL,
   species_info = list(),
+  image_dir = file.path(tempdir(), "dietview-images"),
+  photo_source = "none",
+  licenses = c("cc0", "cc-by", "cc-by-sa"),
   na_strata = c("drop", "show"),
   min_stomachs = 0,
   colors = NULL,
@@ -43,10 +46,13 @@ spec). See \code{\link[=dv_tree]{dv_tree()}}.}
 \item{length_col}{Optional numeric length column, to show length ranges on cards.}
 
 \item{species_info}{Optional named list, one element per predator (named
-as in the predator column), of \code{list(desc =, photo =, credit =, url =)}:
-a short description, the path of a local image file (jpg, png, webp or
-svg, embedded in the page), its credit line (author and license; give it
-whenever the photo is not yours) and an optional link for the credit.}
+as in the predator column), of
+\code{list(desc =, photo =, credit =, author =, license =, url =)}: a local
+photo and description take precedence over anything fetched online.}
+
+\item{image_dir, photo_source, licenses}{Passed to \code{\link[=dv_species_card_assets]{dv_species_card_assets()}}.
+Defaults: a folder in \code{\link[=tempdir]{tempdir()}}, no network access, and only openly
+licensed iNaturalist photos (CC0, CC BY, CC BY-SA).}
 
 \item{na_strata}{\code{"drop"} (default) leaves records with a missing covariate
 value out of that covariate's panels; \code{"show"} draws them in an "NA"
@@ -78,8 +84,9 @@ The output path, invisibly.
 }
 \description{
 Builds a dashboard from any prepared dataset: a searchable,
-sortable landing grid of predator cards (stomach counts, length range and,
-when you supply them, a photo and a description) plus one tab per predator. Each tab shows the diet in
+sortable landing grid of predator cards (Latin name, stomach counts, length
+range, ID photo, description) plus one tab per predator. Each tab shows the
+diet in
 bands of sunbursts (by default prey records as \% of all records and weight
 as \% of total weight; distinct prey items on request); each band repeats the
 same structure:
@@ -100,8 +107,11 @@ with the keyboard (Tab, then Enter or Space).
 
 By default the record band counts prey records, even when the spec declares
 a \code{count} column; set \code{currency = "numbers"} to count individuals (\%N)
-instead. The dashboard never touches the network: a card shows a photo or a
-description only when \code{species_info} gives them.
+instead. The default call touches neither the network nor the working
+directory: photos are fetched only with \code{photo_source = "inaturalist"} or
+\code{"wikipedia"}, and downloads go to a folder in \code{\link[=tempdir]{tempdir()}} unless
+\code{image_dir} says otherwise. Each card shows the photo's author and license,
+linked to the photo's page; see \code{\link[=dv_species_card_assets]{dv_species_card_assets()}}.
 }
 \examples{
 # the standard set-up: public ICES data, non-food items and nematodes dropped

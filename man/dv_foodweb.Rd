@@ -78,5 +78,5 @@ round(dv_foodweb(prep, rank = "class", format = "matrix"), 1)[, 1:5]
 }
 \seealso{
 \code{\link[=dv_overlap]{dv_overlap()}} for the diet overlap between the rows of this table,
-\code{\link[=dv_size_diet]{dv_size_diet()}} for the diet by size class, \code{\link[=dv_iri]{dv_iri()}} for \%IRI and \%PSIRI.
+\code{\link[=dv_size_diet]{dv_size_diet()}} for the diet by size class.
 }

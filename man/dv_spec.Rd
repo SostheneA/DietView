@@ -14,9 +14,7 @@ dv_spec(
   digestion = NULL,
   covariates = character(0),
   ranks = c("kingdom", "phylum", "class", "order", "family", "genus", "species"),
-  predator_latin = NULL,
-  weight_type = c("mass", "reads", "rra"),
-  unit_label = "stomach"
+  predator_latin = NULL
 )
 }
 \arguments{
@@ -29,7 +27,7 @@ It must be unique across the whole table, not only within a predator.}
 
 \item{prey_id}{Column with the WoRMS AphiaID of the prey (preferred key).}
 
-\item{weight}{Column with prey weight (for the weight currency). Optional.}
+\item{weight}{Column with prey weight (for the weight currency, \%W). Optional.}
 
 \item{count}{Column with the number of prey individuals. Optional. It is
 used only when an output is asked for the numbers currency
@@ -48,27 +46,6 @@ columns, keep the default; otherwise they are filled by \code{\link[=dv_prepare]
 
 \item{predator_latin}{Optional column with the predator Latin name, shown
 in italics under the common name on the cards of \code{\link[=dv_build_html]{dv_build_html()}}.}
-
-\item{weight_type}{What the \code{weight} column measures:
-\itemize{
-\item \code{"mass"} (default): prey mass; the weight views show \%W;
-\item \code{"reads"}: sequence reads (DNA metabarcoding); the weight views
-show the pooled share of all reads;
-\item \code{"rra"}: sequence reads, turned into relative read abundance by
-\code{\link[=dv_prepare]{dv_prepare()}}: the reads of each sample (the \code{stomach} column) are
-divided by the sample total, so every sample weighs the same and the
-weight share at a rank is the mean RRA over samples (Deagle et al.
-2019, Molecular Ecology 28: 391-406). The raw reads are kept and the
-proportions are added as a new column.
-}
-With reads, \code{stomach} is still the sampling unit (a stomach, a scat, a
-pellet, a sample); \code{count} and \code{digestion} are usually absent.}
-
-\item{unit_label}{What one \code{stomach} is, for messages, the dashboard and
-the Shiny app: \code{"stomach"} (default), \code{"scat"}, \code{"pellet"}, \code{"sample"}...
-Give one word, or \code{c(singular, plural)} when the plural is not formed
-with an "s". Argument and column names (\verb{stomachs =}, \code{min_stomachs},
-\code{n_stomachs}) do not change.}
 }
 \value{
 An object of class \code{dietview_spec}.

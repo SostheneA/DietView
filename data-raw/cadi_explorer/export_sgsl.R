@@ -5,7 +5,7 @@
 # survey data shipped with DietView. All diet computations are done by
 # DietView: dv_spec, dv_validate, dv_prepare, dv_build_tree,
 # dv_rank_table, dv_palette, dv_digestion_diagnostic, dv_summary,
-# (photos: species_photos.R, outside the package). This script only filters the raw table, calls
+# dv_species_card_assets. This script only filters the raw table, calls
 # DietView, and writes the results in the JSON layout the page (app.js) reads.
 #
 # Input : sgsl_diet, sgsl_lineage (DietView); fr_names.csv (French vernacular
@@ -21,7 +21,6 @@ suppressPackageStartupMessages({
   library(DietView)
   library(jsonlite)   # only used to write the JSON files
 })
-source(file.path("data-raw", "cadi_explorer", "species_photos.R"))
 
 out_dir   <- Sys.getenv("DV_OUT_DIR", "data")
 fetch_img <- !identical(Sys.getenv("DV_PHOTOS"), "0")
@@ -190,7 +189,7 @@ for (p in preds) {
   reg <- lapply(sort(unique(st$period)), function(r) list(period = r,
            n = sum(st$period == r), length = rng(st$length_cm[st$period == r])))
 
-  # Identification card: photo + text from iNaturalist (species_photos.R).
+  # Identification card: photo + text from iNaturalist through DietView.
   photo <- NULL; desc <- NULL; credit <- NULL
   cached <- list.files(img_dir, pattern = paste0("^", .slug(latin), "\\.(jpe?g|png)$"), full.names = TRUE)
   meta <- if (length(cached) && file.exists(sub("\\.[a-z]+$", ".json", cached[1])))
@@ -199,7 +198,7 @@ for (p in preds) {
     # a cached photo is reused only with its credit line
     photo <- cached[1]; desc <- meta$desc; credit <- meta$credit_all
   } else if (fetch_img) {
-    a <- tryCatch(species_card_assets(p, latin = latin, image_dir = img_dir,
+    a <- tryCatch(dv_species_card_assets(p, latin = latin, image_dir = img_dir,
                                          photo_source = c("inaturalist", "wikipedia"),
                                          licenses = photo_licenses), error = function(e) NULL)
     if (!is.null(a) && !is.null(a$path) && file.exists(a$path)) {

@@ -23,8 +23,8 @@ Phylum, ... Species, or unresolved), summarized as shares of records and of
 weight, overall or by any grouping columns (predator, year, region, a
 digestion stage, a method...). It says how much of the material a figure at
 a given rank rests on, and makes visible where identification stops: in a
-digested stomach, or where a metabarcoding marker or reference library
-cannot separate species. A lineage gap (\code{"<parent> (no <rank>)"}) is not
+digested stomach, or for remains that cannot be told apart below a coarse
+rank. A lineage gap (\code{"<parent> (no <rank>)"}) is not
 counted as an identification at that rank.
 }
 \examples{

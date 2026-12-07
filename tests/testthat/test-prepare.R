@@ -20,13 +20,12 @@ test_that("strict_covariates = FALSE really drops the missing covariate", {
   expect_equal(prep$spec$covariates, "period")
 })
 
-test_that("validation messages use the sampling-unit name", {
-  d <- data.frame(pred = c("seal", "sea lion"), samp = c("x1", "x1"),
-                  name = c("Clupea pallasii", "Merluccius productus"))
-  spec <- dv_spec(predator = "pred", stomach = "samp", prey_name = "name",
-                  unit_label = "scat")
-  expect_warning(dv_validate(d, spec, quiet = TRUE), "1 scat id\\(s\\) occur")
-  expect_warning(dv_validate(d, spec, quiet = TRUE), "Scat counts would merge")
+test_that("a stomach id shared by two predators is reported", {
+  d <- data.frame(pred = c("cod", "hake"), samp = c("x1", "x1"),
+                  name = c("Clupea harengus", "Crangon septemspinosa"))
+  spec <- dv_spec(predator = "pred", stomach = "samp", prey_name = "name")
+  expect_warning(dv_validate(d, spec, quiet = TRUE), "1 stomach id\\(s\\) occur")
+  expect_warning(dv_validate(d, spec, quiet = TRUE), "Stomach counts would merge")
 })
 
 test_that("taxonomy = 'table' matches numeric keys whatever their type", {

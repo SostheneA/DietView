@@ -38,23 +38,6 @@ test_that("dv_palette() gives each label one color and the NA category white", {
   expect_equal(dv_palette(c("B", "NA", "A"))[c("A", "B", "NA")], cols[c("A", "B", "NA")])
 })
 
-test_that("dv_prey_accumulation() is reproducible, non-decreasing and leaves the RNG alone", {
-  prep <- example_prep()
-  set.seed(5521)
-  before <- .Random.seed
-  a1 <- dv_prey_accumulation(prep, permutations = 10, seed = 7)
-  expect_identical(.Random.seed, before)
-  a2 <- dv_prey_accumulation(prep, permutations = 10, seed = 7)
-  expect_identical(a1, a2)
-  expect_false(is.unsorted(a1$mean_richness))
-  expect_equal(max(a1$n_stomachs),
-               length(unique(prep$data[[prep$spec$stomach]])))
-
-  by_pred <- dv_prey_accumulation(prep, by = prep$spec$predator,
-                                  permutations = 5, seed = 7)
-  expect_true(prep$spec$predator %in% names(by_pred))
-})
-
 test_that("per-predator aggregation: every category reaches the threshold within its predator", {
   prep <- example_prep()
   th <- 3

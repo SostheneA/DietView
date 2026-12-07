@@ -1,8 +1,9 @@
 #' Build a self-contained HTML diet dashboard
 #'
 #' Builds a dashboard from any prepared dataset: a searchable,
-#' sortable landing grid of predator cards (stomach counts, length range and,
-#' when you supply them, a photo and a description) plus one tab per predator. Each tab shows the diet in
+#' sortable landing grid of predator cards (Latin name, stomach counts, length
+#' range, ID photo, description) plus one tab per predator. Each tab shows the
+#' diet in
 #' bands of sunbursts (by default prey records as % of all records and weight
 #' as % of total weight; distinct prey items on request); each band repeats the
 #' same structure:
@@ -22,8 +23,11 @@
 #'
 #' By default the record band counts prey records, even when the spec declares
 #' a `count` column; set `currency = "numbers"` to count individuals (%N)
-#' instead. The dashboard never touches the network: a card shows a photo or a
-#' description only when `species_info` gives them.
+#' instead. The default call touches neither the network nor the working
+#' directory: photos are fetched only with `photo_source = "inaturalist"` or
+#' `"wikipedia"`, and downloads go to a folder in [tempdir()] unless
+#' `image_dir` says otherwise. Each card shows the photo's author and license,
+#' linked to the photo's page; see [dv_species_card_assets()].
 #'
 #' @param prep A `dietview_prep` from [dv_prepare()].
 #' @param output Output HTML path (required).
@@ -40,10 +44,12 @@
 #'   spec). See [dv_tree()].
 #' @param length_col Optional numeric length column, to show length ranges on cards.
 #' @param species_info Optional named list, one element per predator (named
-#'   as in the predator column), of `list(desc =, photo =, credit =, url =)`:
-#'   a short description, the path of a local image file (jpg, png, webp or
-#'   svg, embedded in the page), its credit line (author and license; give it
-#'   whenever the photo is not yours) and an optional link for the credit.
+#'   as in the predator column), of
+#'   `list(desc =, photo =, credit =, author =, license =, url =)`: a local
+#'   photo and description take precedence over anything fetched online.
+#' @param image_dir,photo_source,licenses Passed to [dv_species_card_assets()].
+#'   Defaults: a folder in [tempdir()], no network access, and only openly
+#'   licensed iNaturalist photos (CC0, CC BY, CC BY-SA).
 #' @param na_strata `"drop"` (default) leaves records with a missing covariate
 #'   value out of that covariate's panels; `"show"` draws them in an "NA"
 #'   panel. The aggregated sunburst always holds every record. Same argument in
@@ -97,6 +103,9 @@ dv_build_html <- function(prep, output,
                           currency = c("records", "numbers"),
                           length_col = NULL,
                           species_info = list(),
+                          image_dir = file.path(tempdir(), "dietview-images"),
+                          photo_source = "none",
+                          licenses = c("cc0", "cc-by", "cc-by-sa"),
                           na_strata = c("drop", "show"), min_stomachs = 0,
                           colors = NULL, title = "DietView",
                           self_contained = TRUE) {
@@ -107,6 +116,8 @@ dv_build_html <- function(prep, output,
   bands <- match.arg(bands, c("occurrence", "weight", "count"), several.ok = TRUE)
   na_strata <- match.arg(na_strata)
   .dv_check_min_stomachs(min_stomachs)
+  photo_source <- match.arg(photo_source, c("none", "inaturalist", "wikipedia"),
+                            several.ok = TRUE)
   spec <- prep$spec; d <- prep$data; ranks <- prep$ranks
   pcol <- spec$predator; scol <- spec$stomach
   wcol <- spec$weight;  ccol <- .dv_count_col(spec, d, currency)
@@ -114,10 +125,9 @@ dv_build_html <- function(prep, output,
 
   # one node dictionary and one palette, from the pooled tree of the whole prep:
   # every panel's tree is a subset of it, so a taxon has one color everywhere
-  wtype <- spec$weight_type %||% "mass"
+  wtype <- "mass"
   wl <- .dv_wlabels(wtype)
-  pooled <- dv_build_tree(d, ranks = ranks, weight_col = wcol, count_col = ccol,
-                          weight_type = wtype)
+  pooled <- dv_build_tree(d, ranks = ranks, weight_col = wcol, count_col = ccol)
   if (is.null(colors)) colors <- dv_palette(pooled$label)
   node_col <- unname(colors[pooled$id]); miss <- is.na(node_col)
   node_col[miss] <- unname(colors[pooled$label[miss]])
@@ -152,8 +162,7 @@ dv_build_html <- function(prep, output,
   subset_of <- function(recs, key) {
     k <- match(key, reg$keys)
     if (!is.na(k)) return(k - 1L)
-    tr <- dv_build_tree(recs, ranks = ranks, weight_col = wcol, count_col = ccol,
-                        weight_type = wtype)
+    tr <- dv_build_tree(recs, ranks = ranks, weight_col = wcol, count_col = ccol)
     idx <- match(tr$id, pooled$id)
     reg$subsets[[length(reg$subsets) + 1L]] <- list(
       n = idx - 1L, o = tr$value_occ, w = signif(tr$value_w, 6),
@@ -282,9 +291,10 @@ dv_build_html <- function(prep, output,
     # the index keeps ids unique ("A-b" and "A b" would otherwise collide)
     pid <- paste0("p", i, "_", gsub("[^A-Za-z0-9]", "_", p))
     view <- paste0("view_", pid)
-    a <- .dv_card_info(species_info[[p]], p)
     latin <- if (!is.null(spec$predator_latin) && spec$predator_latin %in% names(recs))
       stats::na.omit(as.character(recs[[spec$predator_latin]]))[1] else NA_character_
+    a <- dv_species_card_assets(p, latin, species_info[[p]], image_dir = image_dir,
+                                photo_source = photo_source, licenses = licenses)
     len_line <- if (!is.null(length_col) && length_col %in% names(recs))
       htmltools::tags$p(class = "card-stat", htmltools::tags$b("Length: "), rng(recs[[length_col]])) else NULL
 
@@ -294,7 +304,9 @@ dv_build_html <- function(prep, output,
       list(
         htmltools::tags$h3(class = "card-title", p),
         if (!is.na(latin)) htmltools::tags$p(class = "card-latin", htmltools::tags$i(latin)),
-        if (!is.null(a$desc)) htmltools::tags$p(class = "species-desc", a$desc),
+        if (!is.null(a$desc)) htmltools::tags$p(class = "species-desc", a$desc,
+                                                if (!is.null(a$desc_credit))
+                                                  htmltools::tags$span(class = "desc-credit", a$desc_credit)),
         htmltools::tags$div(
           class = "card-body",
           htmltools::tags$div(class = "card-stats",
@@ -350,6 +362,7 @@ dv_build_html <- function(prep, output,
       .photo-box{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 130px}
       .photo-credit{display:block;width:130px;font-size:.65rem;color:#777;line-height:1.2;margin-top:3px;text-align:right}
       .photo-credit a{color:#777}
+      .desc-credit{display:block;font-size:.65rem;font-style:normal;color:#999;margin-top:2px}
       .card-latin{margin:-6px 0 6px;color:#555;font-size:.85rem}
       .diet-band{margin-bottom:25px}
       .dv-few{color:#777;font-style:italic;padding:20px 0}

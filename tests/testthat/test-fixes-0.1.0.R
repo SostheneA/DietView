@@ -20,22 +20,6 @@ test_that("dv_overlap() leaves out a group with no weight instead of an all-zero
   expect_true(all(is.finite(dv_overlap(p, rank = "family", currency = "records"))))
 })
 
-test_that("dv_iri() warns for a group without weight", {
-  p <- pp_prep()
-  p$data$prey_weight_g[p$data$predator_common == "Atlantic cod"] <- NA
-  ir <- withCallingHandlers(
-    expect_warning(dv_iri(p, rank = "family"), "no prey weight"),
-    warning = function(w) if (grepl("PSIRI", conditionMessage(w)))
-      invokeRestart("muffleWarning"))
-  expect_true(all(is.na(ir$pct_iri[ir$predator_common == "Atlantic cod"])))
-})
-
-test_that("dv_iri() warns when %PSIRI falls short of 100", {
-  p <- pp_prep()
-  p$data$prey_count[p$data$predator_common == "Atlantic cod"] <- NA
-  expect_warning(suppressMessages(dv_iri(p, rank = "family")), "PSIRI")
-})
-
 test_that("dv_validate() warns on zero counts", {
   d <- data.frame(p = "A", s = c("1", "1"), id = c(1L, 2L), n = c(0L, 1L))
   expect_warning(dv_validate(d, dv_spec("p", "s", prey_id = "id", count = "n"),
@@ -48,11 +32,7 @@ test_that("sgsl_diet has no zero counts", {
 
 test_that("dv_size_diet() colors a prey as dv_palette() of the whole prep does", {
   p <- pp_prep()
-<<<<<<< ours
   p$data$size_bin <- cut(p$data$length_cm, c(0, 20, 40, 200), right = FALSE)
-=======
-  p$data$size_bin <- dv_size_bins(p$data$length_cm, c(0, 20, 40, 200))
->>>>>>> theirs
   fig <- dv_size_diet(p, size = "size_bin", rank = "class")
   pal <- dv_palette(DietView:::.dv_fill_na(unlist(p$data[p$ranks], use.names = FALSE)))
   tr <- plotly::plotly_build(fig)$x$data
@@ -60,9 +40,8 @@ test_that("dv_size_diet() colors a prey as dv_palette() of the whole prep does",
   expect_true(length(mal) >= 1L)
   expect_identical(unname(mal[[1]]$marker$color), unname(pal["Malacostraca"]))
 })
-<<<<<<< ours
 
-test_that("dashboard cards take a local photo and description, never the network", {
+test_that("dashboard cards take a local photo, description and Latin name", {
   prep <- example_prep()
   img <- tempfile(fileext = ".png"); on.exit(unlink(img), add = TRUE)
   # a 1 x 1 PNG
@@ -78,7 +57,7 @@ test_that("dashboard cards take a local photo and description, never the network
   expect_match(h, "data:image/png;base64,", fixed = TRUE)
   expect_match(h, "A test fish.", fixed = TRUE)
   expect_match(h, "Photo: me, CC0", fixed = TRUE)
-  expect_warning(.dv_card_info(list(photo = "no/such/file.jpg"), "x"), "could not be read")
+  a <- dv_species_card_assets("x", info = list(photo = "no/such/file.jpg"),
+                              image_dir = tempdir())
+  expect_null(a$uri)
 })
-=======
->>>>>>> theirs

@@ -2,7 +2,6 @@
 # dv_foodweb(): predator x prey shares at one rank, in every currency
 # dv_overlap(): diet overlap (Schoener, Pianka) between predators or strata
 # dv_size_diet(): diet composition by predator size class, as a table or a figure
-# dv_iri(): %IRI and %PSIRI, the composite indices of the diet literature
 
 # Internal: one row per group x taxon at one rank, with the raw sums needed by
 # every function of this file. `groups` are data columns (the predator first).
@@ -115,7 +114,7 @@
 #'   `" | "`), and with the number of stomachs of each row in the attribute
 #'   `"n_stomachs"`.
 #' @seealso [dv_overlap()] for the diet overlap between the rows of this table,
-#'   [dv_size_diet()] for the diet by size class, [dv_iri()] for %IRI and %PSIRI.
+#'   [dv_size_diet()] for the diet by size class.
 #' @examples
 #' phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
 #' dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
@@ -363,127 +362,4 @@ dv_size_diet <- function(prep, size, rank = "class",
                     margin = 0.06)
   plotly::layout(fig, barmode = "stack", legend = list(traceorder = "reversed"),
                  title = list(text = paste("Diet by", size, "at", tolower(rank_used), "level")))
-}
-
-#' Index of relative importance (%IRI) and prey-specific %PSIRI
-#'
-#' The composite importance indices of the diet literature, by predator (and
-#' optionally by covariate), at one rank.
-#'
-#' * %IRI (Pinkas et al. 1971; Cortés 1997): IRI = %FO x (%N + %W) for each
-#'   prey, then expressed as a percentage of the sum of IRI over prey.
-#' * %PSIRI (Brown et al. 2012): %PSIRI = FO x (%PN + %PW) / 2, with FO the
-#'   proportion of stomachs holding the prey, and %PN and %PW its prey-specific
-#'   abundances: the mean, over the stomachs holding the prey, of its share of
-#'   the numbers and of the weight of each stomach. %PSIRI sums to 100 over prey
-#'   and, unlike %IRI, is additive across ranks.
-#'
-#' Both indices mix currencies (occurrence, numbers, weight) that measure
-#' different things, and both inherit their biases: numbers favour small prey
-#' eaten in large numbers, weight favours large prey and slowly digested
-#' remains. They are given because reviewers and older studies ask for them;
-#' report the three currencies next to them ([dv_foodweb()] gives them).
-#'
-#' Unidentified material is kept as an `"NA"` prey by default, as everywhere in
-#' DietView. Without a `count` column in the spec, numbers are prey records
-#' (each record counts one). Records with no count or no weight contribute 0 to
-#' that currency. A stomach with no count (or no weight) for any of its prey
-#' still counts among the stomachs holding each of its prey, with a share of 0,
-#' so %PSIRI then sums to less than 100: the attribute `"psiri_sum"` gives the
-#' sum by group, and a warning names the groups below 99. A group with no
-#' weight at all gets `NA` for %PW and %IRI, with a warning.
-#'
-#' @inheritParams dv_foodweb
-#' @param rank The rank of the prey (default `"species"`, the usual resolution
-#'   of these indices; coarser ranks give fewer, larger categories).
-#' @return A data.frame with the predator column, the `by` column(s), `taxon`,
-#'   `pct_n`, `pct_w`, `pct_fo`, `iri`, `pct_iri`, `pn`, `pw` and `pct_psiri`,
-#'   sorted by decreasing %IRI within each group.
-#' @references Pinkas, L., Oliphant, M. S., & Iverson, I. L. K. (1971). Food
-#'   habits of albacore, bluefin tuna, and bonito in California waters. *Fish
-#'   Bulletin*, 152, 1-105.
-#'   Cortés, E. (1997). A critical review of methods of studying fish feeding
-#'   based on analysis of stomach contents. *Canadian Journal of Fisheries and
-#'   Aquatic Sciences*, 54, 726-738.
-#'   Brown, S. C., Bizzarro, J. J., Cailliet, G. M., & Ebert, D. A. (2012).
-#'   Breaking with tradition: redefining measures for diet description with a
-#'   case study of the Aleutian skate *Bathyraja aleutica*. *Environmental
-#'   Biology of Fishes*, 95, 3-20.
-#' @examples
-#' phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
-#' dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
-#' dat <- dat[dat$predator_common == "White hake", ]
-#' spec <- dv_spec(predator = "predator_common", stomach = "stomach_id",
-#'                 prey_id = "prey_aphia_id", prey_name = "prey_name",
-#'                 weight = "prey_weight_g", count = "prey_count")
-#' prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
-#'                    verbose = FALSE)
-#' ir <- dv_iri(prep, rank = "family")
-#' head(ir[, c("taxon", "pct_fo", "pct_n", "pct_w", "pct_iri", "pct_psiri")])
-#' @export
-dv_iri <- function(prep, rank = "species", by = NULL, include_na = TRUE) {
-  stopifnot(inherits(prep, "dietview_prep"))
-  pcol <- prep$spec$predator
-  wcol <- prep$spec$weight; ccol <- prep$spec$count
-  d <- prep$data
-  if (is.null(wcol) || !wcol %in% names(d))
-    stop("dv_iri() needs `weight` in the spec.", call. = FALSE)
-  groups <- c(pcol, by)
-  tb <- .dv_pp_shares(.dv_pp_table(prep, rank, groups, include_na))
-  has_n <- attr(tb, "has")[["number"]]
-  if (!has_n) {
-    message("No `count` in the spec: numbers are prey records.")
-    tb$number <- tb$n_records; tb$pct_number <- tb$pct_records
-  }
-  no_w <- unique(tb$.key[is.na(tb$pct_weight)])
-  if (length(no_w))
-    warning(length(no_w), " group(s) have no prey weight: their %IRI and %PW are NA ",
-            "(e.g. ", paste(utils::head(gsub("\r", " | ", no_w, fixed = TRUE), 3),
-                            collapse = ", "), ").", call. = FALSE)
-  tb$iri <- tb$pct_fo * (tb$pct_number + tb$pct_weight)
-  tb$pct_iri <- 100 * tb$iri / stats::ave(tb$iri, tb$.key, FUN = function(v) sum(v, na.rm = TRUE))
-
-  # prey-specific abundances, stomach by stomach
-  rank <- attr(tb, "rank")
-  sid <- as.character(d[[prep$spec$stomach]])
-  key <- do.call(paste, c(lapply(groups, function(g) as.character(d[[g]])), sep = "\r"))
-  lab <- .dv_taxon_label(d, prep$ranks, rank)
-  if (isTRUE(include_na)) lab[is.na(lab) | lab == ""] <- "NA"
-  keep <- !is.na(lab) & key %in% tb$.key
-  n <- if (has_n) .dv_as_num(d[[ccol]]) else rep(1, nrow(d))
-  w <- .dv_as_num(d[[wcol]])
-  n[is.na(n)] <- 0; w[is.na(w)] <- 0
-  st <- data.frame(key = key[keep], sid = sid[keep], taxon = lab[keep],
-                   n = n[keep], w = w[keep], stringsAsFactors = FALSE)
-  st <- stats::aggregate(cbind(n, w) ~ key + sid + taxon, data = st, FUN = sum)
-  st$n_st <- stats::ave(st$n, st$key, st$sid, FUN = sum)
-  st$w_st <- stats::ave(st$w, st$key, st$sid, FUN = sum)
-  st$pn <- ifelse(st$n_st > 0, 100 * st$n / st$n_st, NA_real_)
-  st$pw <- ifelse(st$w_st > 0, 100 * st$w / st$w_st, NA_real_)
-  cell <- paste(st$key, st$taxon, sep = "\t")
-  # mean over the stomachs holding the prey (stomachs without numbers or
-  # weight are left out of that mean, and count as 0 in the sum)
-  holds <- tapply(st$sid, cell, function(z) length(unique(z)))
-  pn <- tapply(st$pn, cell, function(v) sum(v, na.rm = TRUE)) / holds
-  pw <- tapply(st$pw, cell, function(v) sum(v, na.rm = TRUE)) / holds
-  tcell <- paste(tb$.key, tb$taxon, sep = "\t")
-  tb$pn <- as.numeric(pn[tcell]); tb$pw <- as.numeric(pw[tcell])
-  tb$pct_psiri <- (tb$pct_fo / 100) * (tb$pn + tb$pw) / 2
-
-  tb <- tb[order(tb$.key, -tb$pct_iri, tb$taxon), , drop = FALSE]
-  out <- data.frame(tb[groups], taxon = tb$taxon,
-                    pct_n = tb$pct_number, pct_w = tb$pct_weight, pct_fo = tb$pct_fo,
-                    iri = tb$iri, pct_iri = tb$pct_iri, pn = tb$pn, pw = tb$pw,
-                    pct_psiri = tb$pct_psiri, stringsAsFactors = FALSE, check.names = FALSE)
-  rownames(out) <- NULL
-  ps <- tapply(tb$pct_psiri, gsub("\r", " | ", tb$.key, fixed = TRUE), sum)
-  short <- ps[!is.na(ps) & ps < 99]
-  if (length(short))
-    warning(length(short), " group(s) have a %PSIRI summing to less than 99 (lowest: ",
-            names(short)[which.min(short)], ", ", round(min(short), 1), "): ",
-            "some stomachs have no count or no weight for any of their prey. ",
-            "See attr(, \"psiri_sum\").", call. = FALSE)
-  attr(out, "psiri_sum") <- ps
-  attr(out, "rank") <- rank
-  out
 }

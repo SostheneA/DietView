@@ -20,8 +20,9 @@ laboratory description (e.g. \code{"Eggs - unidentified"}).}
 \code{NA} when not recorded.}
 \item{digestion_label}{Readable digestion level: \code{"1 undigested"},
 \code{"2 slight"}, \code{"3 intermediate"}, \code{"4 advanced"} or \code{"not recorded"}.}
-\item{prey_count}{Number of prey individuals in the record; \code{NA} when the
-prey was not counted (fragments, digested remains; 0 in the source).}
+\item{prey_count}{Number of prey individuals in the record, at least 1:
+2,469 records whose prey were not counted (fragments, digested remains;
+0 in the source) count as one individual, a lower bound.}
 \item{prey_weight_g}{Prey wet weight (g).}
 \item{set_id}{Trawl set: survey trip and set number.}
 \item{year, month}{Date of the set.}

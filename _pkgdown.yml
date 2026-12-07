@@ -15,8 +15,7 @@ home:
     Turn a long table of stomach-content records into interactive, hierarchical
     views of predator diet, with prey identified only to coarse ranks kept as an
     explicit unidentified category, record and weight currencies, covariate
-    stratification and a digestion diagnostic. Also for DNA metabarcoding and
-    other compositional diet data.
+    stratification, predator-prey relationships and a digestion diagnostic.
   sidebar:
     structure: [links, license, community, citation, authors]
 
@@ -33,11 +32,9 @@ navbar:
         href: articles/getting-started.html
       - text: The DietView data model and input contract
         href: articles/data-model.html
-      - text: "Choose a complete workflow (data types, metrics and reporting)"
-        href: articles/reporting-by-data-type.html
       - text: "-------"
       - text: "Predator diets"
-      - text: "Predator-prey relationships: food web, overlap, size, %IRI"
+      - text: "Predator-prey relationships: food web, overlap, size"
         href: articles/predator-prey.html
       - text: The digestion identification bias
         href: articles/digestion.html
@@ -51,14 +48,6 @@ navbar:
         href: articles/cadi-explorer.html
       - text: "Stomach contents: public ICES survey"
         href: articles/case-study-ices.html
-      - text: "Scat DNA metabarcoding: Salish Sea study"
-        href: articles/case-study-dna-seals.html
-      - text: "ASV / OTU data: simulated read counts"
-        href: articles/case-study-asv-pipeline.html
-      - text: "Morphological remains: simulated pellets and scats"
-        href: articles/case-study-morphological-remains.html
-      - text: "Beyond stomachs: diets from scat DNA and prey remains"
-        href: articles/other-data.html
       - text: "-------"
       - text: "Outputs"
       - text: "Building a self-contained diet dashboard (and the Shiny app)"
@@ -79,16 +68,13 @@ reference:
     used in most vignettes and articles; public stomach-content data from the
     ICES Stomach Content Database (North Sea, Skagerrak-Kattegat and Baltic
     Sea, 2020-2024), used in the ICES case study; each with its frozen WoRMS
-    lineage; and the public DNA metabarcoding diet of Salish Sea harbour seals
-    (Thomas et al. 2022).
+    lineage.
   contents:
   - sgsl_diet
   - sgsl_lineage
   - ices_diet
   - ices_lineage
   - ices_lineage_raw
-  - salish_seal_dna
-  - salish_seal_lineage
 
 - title: 1 · Declare and validate your data
   desc: >
@@ -98,24 +84,15 @@ reference:
   - dv_spec
   - dv_validate
 
-- title: 1b · Bring other data shapes
-  desc: >
-    Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains)
-    into the long format, and split pipeline lineage strings into rank columns.
-  contents:
-  - dv_from_wide
-  - dv_parse_lineage
-
 - title: 2 · Attach and harmonize taxonomy
   desc: >
-    Resolve prey to the WoRMS classification (marine), the GBIF Backbone
-    (all kingdoms), or join your own lineage table, keeping unresolved prey as
+    Resolve prey to the WoRMS classification, or join your own lineage table,
+    keeping unresolved prey as
     an explicit unidentified category, logging every match for review and
     checking the lineages for inconsistencies.
   contents:
   - dv_prepare
   - dv_taxonomy_worms
-  - dv_taxonomy_gbif
   - dv_taxonomy_report
   - dv_lineage_check
   - dv_cache_clear
@@ -137,14 +114,12 @@ reference:
 
 - title: 5 · Predator-prey relationships
   desc: >
-    Who eats whom, how much two diets overlap, how a diet changes as the
-    predator grows, and the composite indices (%IRI, %PSIRI) of the diet
-    literature.
+    Who eats whom, how much two diets overlap, and how a diet changes as the
+    predator grows.
   contents:
   - dv_foodweb
   - dv_overlap
   - dv_size_diet
-  - dv_iri
 
 - title: 6 · Identification resolution and the digestion bias
   desc: >
@@ -160,16 +135,16 @@ reference:
     writes an R script reproducing the view on screen.
   contents:
   - dv_build_html
+  - dv_species_card_assets
   - run_dietview
 
 - title: 8 · Describe the sample, aggregate, export
   desc: >
-    Describe the sample, check sampling sufficiency, aggregate rare prey upward
+    Describe the sample, aggregate rare prey upward
     to a reproducible threshold, and export the stomach by prey matrix for
     multivariate analysis.
   contents:
   - dv_summary
-  - dv_prey_accumulation
   - dv_aggregate_threshold
   - dv_matrix
 

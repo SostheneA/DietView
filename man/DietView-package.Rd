@@ -18,8 +18,7 @@ declared covariate (period, year, size class, length bins, region, ...) can
 stratify the views, and \code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}} describes how
 identification depth changes with digestion state. Predator-prey links are
 summarized by \code{\link[=dv_foodweb]{dv_foodweb()}} (who eats whom), \code{\link[=dv_overlap]{dv_overlap()}} (diet
-overlap), \code{\link[=dv_size_diet]{dv_size_diet()}} (diet by predator size) and \code{\link[=dv_iri]{dv_iri()}} (\%IRI and
-\%PSIRI).
+overlap) and \code{\link[=dv_size_diet]{dv_size_diet()}} (diet by predator size).
 }
 \details{
 Main entry points: \code{\link[=dv_spec]{dv_spec()}}, \code{\link[=dv_prepare]{dv_prepare()}}, \code{\link[=dv_tree]{dv_tree()}},
