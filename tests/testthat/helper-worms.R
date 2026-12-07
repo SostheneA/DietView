@@ -5,7 +5,8 @@
 # - wm_classification_(id = ids): rows with an `id` column; a failed ID gives
 #   a warning (its message ends with the ID) and is left out;
 # - wm_records_names() / wm_records_taxamatch(names): one data.frame per name,
-#   empty for no match, "(204)" error when no name matches.
+#   empty for no match, "(204)" error when no name matches;
+# - wm_records_name(name): the one-name service, from the same fake.
 # A non-204 error of a per-item function fails the whole request, as a timeout
 # fails a whole batch request. .dv_sleep() is mocked so retries do not wait.
 
@@ -41,6 +42,13 @@ worms_vectorised <- function(record = NULL, classification = NULL,
     res
   }
   if (!is.null(names)) out$wm_records_names <- vec_names(names, "AphiaRecordsByNames")
+  # the one-name service, used when a batch request fails
+  if (!is.null(names)) out$wm_records_name <- function(name, fuzzy = TRUE, marine_only = TRUE, ...) {
+    x <- names(name, marine_only = marine_only)
+    x <- if (is.data.frame(x)) x else x[[1]]
+    if (!NROW(x)) stop("(204) No Content - AphiaRecordsByName")
+    x
+  }
   if (!is.null(taxamatch)) out$wm_records_taxamatch <- vec_names(taxamatch, "AphiaRecordsByMatchNames")
   out
 }

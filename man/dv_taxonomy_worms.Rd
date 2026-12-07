@@ -62,12 +62,16 @@ rescue a misspelling;
 \item \strong{unresolved} - nothing matched; all ranks stay \code{NA}.
 }
 Unaccepted names are followed to their accepted (valid) AphiaID before the
-lineage is fetched. Every prey carries a provenance record (\code{match_type},
+lineage is fetched. A species that WoRMS writes with its subgenus
+(\code{"Boreomysis (Boreomysis) arctica"}) is labelled without it
+(\code{"Boreomysis arctica"}). Every prey carries a provenance record (\code{match_type},
 \code{name_check}, \code{matched_name}, \code{aphia_used}, \code{n_candidates}, \code{homonym},
 \code{lineage_ok}, \code{retrieved}) so doubtful matches can be reviewed and corrected -
 see \code{\link[=dv_taxonomy_report]{dv_taxonomy_report()}}. Nothing is guessed silently: a fuzzy match is
 flagged, a name with several accepted WoRMS records is flagged as a possible
-homonym, and an unresolved prey keeps \code{NA} ranks and shows up as the explicit
+homonym (when one of them is an animal it is the one kept, as a prey is far
+more often an animal than a diatom or a plant of the same name: \code{"Rossia"}
+is both a bobtail squid and a diatom), and an unresolved prey keeps \code{NA} ranks and shows up as the explicit
 unidentified category downstream.
 }
 \details{
@@ -75,7 +79,7 @@ Requires the \pkg{worrms} package and internet access. Requests are
 batched: records are read for chunks of AphiaIDs (\code{\link[worrms:wm_record]{worrms::wm_record()}}),
 names are matched in chunks (\code{\link[worrms:wm_records_names]{worrms::wm_records_names()}},
 \code{\link[worrms:wm_records_taxamatch]{worrms::wm_records_taxamatch()}}) and classifications are requested per
-chunk (\code{\link[worrms:wm_classification_]{worrms::wm_classification_()}}); the chunk size is
+chunk (\code{\link[worrms:wm_classification]{worrms::wm_classification_()}}); the chunk size is
 \code{getOption("DietView.worms_chunk", 50)}. A failed request is retried up to
 \code{getOption("DietView.worms_retries", 3)} times, waiting 1, 2, 4 ... seconds
 between attempts; a "no match" answer from WoRMS (HTTP 204) is final and

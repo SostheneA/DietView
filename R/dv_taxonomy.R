@@ -19,12 +19,16 @@
 #'   \item **unresolved** - nothing matched; all ranks stay `NA`.
 #' }
 #' Unaccepted names are followed to their accepted (valid) AphiaID before the
-#' lineage is fetched. Every prey carries a provenance record (`match_type`,
+#' lineage is fetched. A species that WoRMS writes with its subgenus
+#' (`"Boreomysis (Boreomysis) arctica"`) is labelled without it
+#' (`"Boreomysis arctica"`). Every prey carries a provenance record (`match_type`,
 #' `name_check`, `matched_name`, `aphia_used`, `n_candidates`, `homonym`,
 #' `lineage_ok`, `retrieved`) so doubtful matches can be reviewed and corrected -
 #' see [dv_taxonomy_report()]. Nothing is guessed silently: a fuzzy match is
 #' flagged, a name with several accepted WoRMS records is flagged as a possible
-#' homonym, and an unresolved prey keeps `NA` ranks and shows up as the explicit
+#' homonym (when one of them is an animal it is the one kept, as a prey is far
+#' more often an animal than a diatom or a plant of the same name: `"Rossia"`
+#' is both a bobtail squid and a diatom), and an unresolved prey keeps `NA` ranks and shows up as the explicit
 #' unidentified category downstream.
 #'
 #' Requires the \pkg{worrms} package and internet access. Requests are
@@ -194,7 +198,7 @@ dv_taxonomy_worms <- function(keys,
           rk <- .dv_norm_rank(cl$rank)
           for (r in ranks) {
             h <- cl$scientificname[rk == r]
-            if (length(h)) out[[r]] <- h[1]
+            if (length(h)) out[[r]] <- .dv_drop_subgenus(h[1])
           }
           cache_set(paste0("id:", id), out)
           lin[[id]] <<- list(v = out, t = now)
@@ -212,6 +216,13 @@ dv_taxonomy_worms <- function(keys,
     # prefer an accepted record; otherwise follow valid_AphiaID
     ok <- if ("status" %in% names(df)) which(df$status == "accepted") else integer(0)
     i  <- if (length(ok)) ok[1] else 1L
+    # homonyms across kingdoms ("Rossia" is a squid and a diatom): a prey is
+    # far more often an animal, so an accepted Animalia record is preferred.
+    # The record stays flagged as a homonym for review.
+    if (length(ok) > 1L && "kingdom" %in% names(df)) {
+      an <- ok[df$kingdom[ok] %in% "Animalia"]
+      if (length(an)) i <- an[1]
+    }
     id <- if ("valid_AphiaID" %in% names(df) && !is.na(df$valid_AphiaID[i]))
       df$valid_AphiaID[i] else df$AphiaID[i]
     nmm <- if ("valid_name" %in% names(df) && !is.na(df$valid_name[i]))
@@ -222,13 +233,28 @@ dv_taxonomy_worms <- function(keys,
   # the key carries every option that changes the answer
   name_key <- function(nm) paste0("nm:", tolower(nm), if (fuzzy) ":f" else ":e",
                                   if (marine_only) ":m" else ":a")
-  name_pass <- function(nms, fun, type) {
+  name_pass <- function(nms, fun, type, single = NULL) {
     for (ch in chunks(nms)) {
       if (verbose) message(" WoRMS names (", type, "): ", length(ch), " name(s)")
       r <- ask(function() fun(ch, marine_only = marine_only))
+      if (isTRUE(r$failed) && !is.null(single)) {
+        # the batch service can fail while the one-name service still answers:
+        # ask name by name before giving up
+        if (verbose) message(" WoRMS batch request failed; trying the names one by one")
+        lst <- vector("list", length(ch)); failed <- character(0)
+        for (k in seq_along(ch)) {
+          rk <- ask(function() single(ch[k]))
+          if (isTRUE(rk$failed)) failed <- c(failed, ch[k])
+          else if (!isTRUE(rk$no_match)) lst[[k]] <- rk$value
+        }
+        nm_status[failed] <<- "failed"
+        r <- list(value = lst)
+        ch_ok <- !ch %in% failed
+      } else ch_ok <- rep(TRUE, length(ch))
       if (isTRUE(r$failed)) { nm_status[ch] <<- "failed"; next }
       lst <- if (isTRUE(r$no_match)) vector("list", length(ch)) else r$value
       for (k in seq_along(ch)) {
+        if (!ch_ok[k]) next
         p <- if (k <= length(lst)) pick(lst[[k]], type) else NULL
         if (!is.null(p)) {
           nm_res[[ch[k]]] <<- p; nm_status[[ch[k]]] <<- "ok"
@@ -245,7 +271,9 @@ dv_taxonomy_worms <- function(keys,
       if (!is.null(hit)) { nm_res[[nm]] <<- hit$v; nm_status[[nm]] <<- "ok" }
     }
     # exact: wm_records_names() matches the name as written (no wildcard)
-    name_pass(nms[!nms %in% names(nm_status)], worrms::wm_records_names, "exact")
+    name_pass(nms[!nms %in% names(nm_status)], worrms::wm_records_names, "exact",
+              single = function(nm) worrms::wm_records_name(nm, fuzzy = FALSE,
+                                                            marine_only = marine_only))
     # fuzzy: TAXAMATCH, which tolerates misspellings (a LIKE search does not)
     if (isTRUE(fuzzy))
       name_pass(nms[!nms %in% names(nm_status)], worrms::wm_records_taxamatch, "fuzzy")
@@ -381,6 +409,11 @@ dv_taxonomy_worms <- function(keys,
 
 # Internal: WoRMS rank names to DietView rank names. WoRMS qualifies some
 # ranks, e.g. "Phylum (Division)" for plants and algae.
+# Internal: WoRMS writes some species with their subgenus,
+# "Boreomysis (Boreomysis) arctica"; the label shown is "Boreomysis arctica".
+# A bare "Genus (Subgenus)" is left as it is.
+.dv_drop_subgenus <- function(x) sub("^(\\S+) \\([^()]+\\) (\\S.*)$", "\\1 \\2", x)
+
 .dv_norm_rank <- function(x) trimws(sub("\\s*\\(.*\\)\\s*$", "", tolower(as.character(x))))
 
 # Internal: write to a temporary file first, so an interrupted write never

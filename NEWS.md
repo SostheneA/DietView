@@ -14,6 +14,11 @@ one row per prey record.
   unaccepted names followed to the valid taxon, cached and logged).
   `dv_taxonomy_report()` lists the matches to review, `dv_lineage_check()`
   flags inconsistent lineages and `dv_cache_clear()` empties the cache.
+  When a name has several accepted WoRMS records and one is an animal, the
+  animal is kept (`"Rossia"` is a bobtail squid and a diatom) and the record
+  stays flagged as a homonym; a species written with its subgenus is
+  labelled without it; when the batch name service fails, the names are
+  looked up one by one before being reported as failed.
 * A rank absent from the reference taxonomy between two identified ranks is
   labeled `"<parent> (no <rank>)"` instead of being shown as unidentified.
 
