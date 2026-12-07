@@ -7,7 +7,7 @@ external parts. The identifiable fraction of a stomach sample can
 therefore differ from its original composition. Following the concern
 raised by Buckland et al. (2017),
 [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md)
-summarises taxonomic resolution by recorded digestion stage.
+summarizes taxonomic resolution by recorded digestion stage.
 
 The data are the stomach contents of the September bottom-trawl survey
 of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada; see

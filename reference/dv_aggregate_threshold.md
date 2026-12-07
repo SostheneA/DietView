@@ -64,7 +64,7 @@ is its residual, the records that settled there and not deeper, so a
 residual that itself falls below the threshold is moved up one more
 rank, and so on until every reported category reaches `threshold`
 stomachs (and `min_predators` predators). A residual whose node also has
-retained descendants is labelled `"<taxon> (other)"` in `prey_category`,
+retained descendants is labeled `"<taxon> (other)"` in `prey_category`,
 for example `"Malacostraca (other)"` for malacostracans other than the
 retained orders.
 

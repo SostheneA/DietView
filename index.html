@@ -116,7 +116,7 @@
 <li>
 <strong>taxonomy on demand</strong>: resolve prey against WoRMS by AphiaID (preferred) or name, following unaccepted names to their valid AphiaID, with exact matching first, then WoRMS TAXAMATCH for misspellings, and a provenance log to review; or join a lineage table for a fully offline, reproducible run; lineages are checked for inconsistencies;</li>
 <li>
-<strong>within-rank importance</strong> in two currencies (prey records and weight), where every taxonomic rank sums to 100 % and unidentified prey is an explicit <strong>NA</strong> category rather than a dropped row;</li>
+<strong>within-rank importance</strong> in records (or individuals) and in weight, where every taxonomic rank sums to 100 % and unidentified prey is an explicit <strong>NA</strong> category rather than a dropped row;</li>
 <li>
 <strong>predator-prey relationships</strong>: the predator x prey food web at any rank in four currencies (<code><a href="reference/dv_foodweb.html">dv_foodweb()</a></code>), diet overlap between predators or strata with Schoener’s or Pianka’s index (<code><a href="reference/dv_overlap.html">dv_overlap()</a></code>), and diet by predator size class (<code><a href="reference/dv_size_diet.html">dv_size_diet()</a></code>);</li>
 <li>
@@ -133,36 +133,7 @@
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
-<div class="section level3">
-<h3 id="complete-workflows">Complete workflows<a class="anchor" aria-label="anchor" href="#complete-workflows"></a>
-</h3>
-<p>Both case studies use real stomach-content data.</p>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr>
-<th>Type of input</th>
-<th>Complete worked example</th>
-<th>Source</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>Fish stomach contents</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/cadi-explorer.html">Southern Gulf of St. Lawrence: the CADI explorer</a></td>
-<td>Real data (DFO)</td>
-</tr>
-<tr>
-<td>Fish stomach contents</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/case-study-ices.html">ICES case study</a></td>
-<td>Real, public data</td>
-</tr>
-</tbody>
-</table>
-<p>All guides and case studies are available on the <a href="https://sosthenea.github.io/DietView/">documentation site</a>. Examples using published data are identified as such, and simulated exercises are labelled throughout. Their tables and figures are generated from the data specified in each vignette.</p>
-</div>
+<p>All guides and case studies are on the <a href="https://sosthenea.github.io/DietView/">documentation site</a>. The case studies use real stomach-content data; the simulated survey of “A known diet” is labeled as such.</p>
 <div class="section level3">
 <h3 id="start-here">Start here<a class="anchor" aria-label="anchor" href="#start-here"></a>
 </h3>
@@ -235,22 +206,22 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>7</td>
+<td>5</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/digestion.html">Digestion identification bias</a></td>
 <td>how identification degrades with digestion</td>
 </tr>
 <tr>
-<td>8</td>
+<td>6</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/taxonomy-worms.html">WoRMS taxonomy</a></td>
 <td>matching, provenance, and reviewing fuzzy hits</td>
 </tr>
 <tr>
-<td>9</td>
+<td>7</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/predator-prey.html">Predator-prey relationships</a></td>
 <td>food web, diet overlap, diet by size class</td>
 </tr>
 <tr>
-<td>10</td>
+<td>8</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/known-diet.html">A known diet</a></td>
 <td>a simulated survey: what keeping or dropping unidentified prey does</td>
 </tr>
@@ -272,7 +243,7 @@
 <th>What it covers</th>
 </tr></thead>
 <tbody><tr>
-<td>11</td>
+<td>9</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/dashboard.html">Self-contained dashboard and Shiny app</a></td>
 <td>bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer</td>
 </tr></tbody>

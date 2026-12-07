@@ -47,9 +47,9 @@ original data unchanged. The package provides:
   misspellings, and a provenance log to review; or join a lineage table
   for a fully offline, reproducible run; lineages are checked for
   inconsistencies;
-- **within-rank importance** in two currencies (prey records and
-  weight), where every taxonomic rank sums to 100 % and unidentified
-  prey is an explicit **NA** category rather than a dropped row;
+- **within-rank importance** in records (or individuals) and in weight,
+  where every taxonomic rank sums to 100 % and unidentified prey is an
+  explicit **NA** category rather than a dropped row;
 - **predator-prey relationships**: the predator x prey food web at any
   rank in four currencies
   ([`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)),
@@ -89,20 +89,10 @@ distributed with the R package stomachr (Lindmark 2026). See
 
 ## Documentation
 
-### Complete workflows
-
-Both case studies use real stomach-content data.
-
-| Type of input | Complete worked example | Source |
-|----|----|----|
-| Fish stomach contents | [Southern Gulf of St. Lawrence: the CADI explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.html) | Real data (DFO) |
-| Fish stomach contents | [ICES case study](https://sosthenea.github.io/DietView/articles/case-study-ices.html) | Real, public data |
-
-All guides and case studies are available on the [documentation
-site](https://sosthenea.github.io/DietView/). Examples using published
-data are identified as such, and simulated exercises are labelled
-throughout. Their tables and figures are generated from the data
-specified in each vignette.
+All guides and case studies are on the [documentation
+site](https://sosthenea.github.io/DietView/). The case studies use real
+stomach-content data; the simulated survey of “A known diet” is labeled
+as such.
 
 ### Start here
 
@@ -122,16 +112,16 @@ specified in each vignette.
 
 |  | Article | What it covers |
 |----|----|----|
-| 7 | [Digestion identification bias](https://sosthenea.github.io/DietView/articles/digestion.html) | how identification degrades with digestion |
-| 8 | [WoRMS taxonomy](https://sosthenea.github.io/DietView/articles/taxonomy-worms.html) | matching, provenance, and reviewing fuzzy hits |
-| 9 | [Predator-prey relationships](https://sosthenea.github.io/DietView/articles/predator-prey.html) | food web, diet overlap, diet by size class |
-| 10 | [A known diet](https://sosthenea.github.io/DietView/articles/known-diet.html) | a simulated survey: what keeping or dropping unidentified prey does |
+| 5 | [Digestion identification bias](https://sosthenea.github.io/DietView/articles/digestion.html) | how identification degrades with digestion |
+| 6 | [WoRMS taxonomy](https://sosthenea.github.io/DietView/articles/taxonomy-worms.html) | matching, provenance, and reviewing fuzzy hits |
+| 7 | [Predator-prey relationships](https://sosthenea.github.io/DietView/articles/predator-prey.html) | food web, diet overlap, diet by size class |
+| 8 | [A known diet](https://sosthenea.github.io/DietView/articles/known-diet.html) | a simulated survey: what keeping or dropping unidentified prey does |
 
 ### Outputs
 
 |  | Article | What it covers |
 |----|----|----|
-| 11 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
+| 9 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
 
 > ### 📘 Technical reference: the package companion
 >

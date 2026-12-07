@@ -2,9 +2,9 @@
 
 The sunburst answers “what did this predator eat?”. Diet studies then
 ask questions about the links between predators and prey: who eats whom,
-which predators share their prey, how a diet changes as the fish grows,
-and which prey matter most. This article answers each with one DietView
-function, on five commercial fish of the southern Gulf of St. Lawrence.
+which predators share their prey, and how a diet changes as the fish
+grows. This article answers each with one DietView function, on five
+commercial fish of the southern Gulf of St. Lawrence.
 
 | Question | Function |
 |----|----|
@@ -12,9 +12,9 @@ function, on five commercial fish of the southern Gulf of St. Lawrence.
 | Do two predators, or two periods, eat the same prey? | [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md) |
 | How does the diet change as the predator grows? | [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md) |
 
-All four keep the rule of the package: prey not identified at the chosen
-rank form an explicit `"NA"` category, so the shares are shares of
-everything the predator ate, unless you choose otherwise and say so.
+All three keep the rule of the package: prey not identified at the
+chosen rank form an explicit `"NA"` category, so the shares are shares
+of everything the predator ate, unless you choose otherwise and say so.
 
 ## The data
 

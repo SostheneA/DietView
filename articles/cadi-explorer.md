@@ -123,7 +123,7 @@ prep
 
 `gaps = "label"` names the ranks that WoRMS does not define for a group
 (for example the order of the polychaete family Maldanidae): they show
-as a grey “Polychaeta (no order)” wedge, not as unidentified material,
+as a gray “Polychaeta (no order)” wedge, not as unidentified material,
 which stays white.
 
 ## 1. What the package gives: `dv_build_html()`
@@ -152,20 +152,20 @@ dv_build_html(
 What the page holds, with no code beyond that call:
 
 - a landing grid of predator cards, searchable and sortable: stomach
-  count, length range and Latin name, photo with its author and licence,
+  count, length range and Latin name, photo with its author and license,
   and a short description;
 - one tab per predator, with three bands of sunbursts (distinct prey
   items, prey records, prey weight);
 - in each band, the pooled sunburst, then one row per covariate (period,
   size class, length bin, year, area), then length bins crossed with
   period;
-- the stomach count of every panel, and one colour per taxon on every
+- the stomach count of every panel, and one color per taxon on every
   panel.
 
-Colours: the CADI app’s colours, DietView’s default: one flat d3 colour
-per taxon at every rank
+Colors: the CADI app’s colors, DietView’s default: one flat d3 color per
+taxon at every rank
 ([`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md));
-unidentified material stays white and lineage gaps light grey.
+unidentified material stays white and lineage gaps light gray.
 
 The page needs no server: it opens from the disk, works offline, and
 with the default `self_contained = TRUE` it is a single file to email or
@@ -189,11 +189,11 @@ function:
 |----|----|
 | Home: one card per predator, with stomachs and length range per period | [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md) |
 | Identification card: photo, description, credits | [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md) |
-| Diet sunbursts, kingdom to species, unidentified material in white, lineage gaps in grey | [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md), `dv_prepare(gaps = "label")` |
+| Diet sunbursts, kingdom to species, unidentified material in white, lineage gaps in gray | [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md), `dv_prepare(gaps = "label")` |
 | Currencies: distinct items, occurrence, number, weight | `dv_build_tree(weight_col = , count_col = )` |
 | Panels by period, area, size class, length bin or year, and two covariates crossed | `dv_spec(covariates = )` |
 | Within-rank importance table, with CSV export | [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.md) |
-| Colours: one flat colour per taxon, the same on every page | [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md) |
+| Colors: one flat color per taxon, the same on every page | [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md) |
 | Digestion bias: finest identified rank by digestion level | [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md) |
 | Food web: predator x prey shares at any rank, as heatmap, sankey, network… | [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md) and [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.md) per predator |
 | Length bins, predator by predator | [`cut()`](https://rdrr.io/r/base/cut.html) |
@@ -224,9 +224,9 @@ Four things differ from the hand-built CADI site, on purpose:
   prey biomass.
 - **Plants, algae, foraminifera and nematodes are removed**, as in every
   DietView article.
-- **Lineage gaps are labelled**, as described above.
+- **Lineage gaps are labeled**, as described above.
 - **Photos are openly licensed.** Each predator photo comes from
-  iNaturalist or Wikimedia Commons under a Creative Commons licence,
+  iNaturalist or Wikimedia Commons under a Creative Commons license,
   with its credit on the card; photos under “all rights reserved” are
   not used.
 
@@ -368,4 +368,4 @@ such limit.
 - The weight currency is prey wet weight.
 - Each panel prints its number of stomachs; small panels are shown, not
   hidden.
-- Each photo keeps its credit and licence.
+- Each photo keeps its credit and license.

@@ -2,7 +2,7 @@
 
 To use DietView with a new dataset, begin by identifying the sampling
 unit and the columns that describe each taxonomic observation.
-Stomach-content data are usually organised as one row per recorded prey
+Stomach-content data are usually organized as one row per recorded prey
 category in a stomach. A specification links those columns to DietView’s
 functions for taxonomy, summaries, figures and dashboards.
 
@@ -217,5 +217,6 @@ The later steps
 [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md),
 [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md))
 read the column names from the specification, never from your code. The
-article “Adapting DietView to your own survey” goes through the other
-choices you make with a new table.
+[technical
+reference](https://sosthenea.github.io/DietView/articles/technical-reference.html)
+describes every role of the specification.

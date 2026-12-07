@@ -130,7 +130,7 @@ the column-role mapping and display ranks, including `predator`,
 `data` (long table with rank columns attached), `spec`, `ranks`,
 `taxonomy_source`, `taxonomy_log` (NULL unless taxonomy = `"worms"`; its
 ID column is `aphia_used`). Its
-[`print()`](https://rdrr.io/r/base/print.html) summarises counts, ranks,
+[`print()`](https://rdrr.io/r/base/print.html) summarizes counts, ranks,
 covariates, and the match breakdown.
 
 **`dietview_tree`** (from
@@ -154,7 +154,7 @@ brief:
   (non-numeric weights, zero counts, stomach ids shared by predators).
 - **[`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md)**:
   validate + attach lineage via `columns` / `table` / `worms` / `auto`;
-  normalise “NA”/“” to real `NA`; label lineage gaps.
+  normalize “NA”/“” to real `NA`; label lineage gaps.
 - **[`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.md)**:
   resolve prey to WoRMS (id/exact/fuzzy/unresolved), follow unaccepted
   names to valid AphiaID, cache, log provenance.
@@ -170,9 +170,9 @@ brief:
   render the multi-rank sunburst; fixed orientation, currency-dependent
   sizing and hover.
 - **[`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)**:
-  the default colours: one flat d3 colour per taxon label, assigned in
+  the default colors: one flat d3 color per taxon label, assigned in
   sorted order so it is stable; NA forced white, lineage gaps light
-  grey.
+  gray.
 - **[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)**:
   predator (x covariate) x prey at one rank, with %FO over the group’s
   stomachs and the shares of records, individuals and weight; long table
@@ -218,7 +218,7 @@ brief:
 carries three quantities through the tree: `value_item` (distinct
 items), `value_occ` (occurrence), `value_w` (weight). Missing ranks are
 filled with the explicit “NA” string so they become real nodes. Records
-are summarised at the finest rank into leaves, then the function loops
+are summarized at the finest rank into leaves, then the function loops
 from the coarsest rank inward, grouping leaves by the prefix of ranks
 and summing:
 

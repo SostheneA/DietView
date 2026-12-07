@@ -70,7 +70,7 @@ use
 [`dv_tree()`](https://sosthenea.github.io/DietView/reference/dv_tree.md).
 
 Lineage gaps (a rank absent from the reference taxonomy – WoRMS or a
-user-supplied lineage – above an identified taxon) are labelled
+user-supplied lineage – above an identified taxon) are labeled
 `"<ancestor> (no <rank>)"` by
 [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md);
 a data.frame passed here directly is used as is, so such gaps appear as
