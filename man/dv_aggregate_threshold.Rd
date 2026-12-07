@@ -49,7 +49,7 @@ its residual, the records that settled there and not deeper, so a residual
 that itself falls below the threshold is moved up one more rank, and so on
 until every reported category reaches \code{threshold} stomachs (and
 \code{min_predators} predators). A residual whose node also has retained
-descendants is labelled \code{"<taxon> (other)"} in \code{prey_category}, for example
+descendants is labeled \code{"<taxon> (other)"} in \code{prey_category}, for example
 \code{"Malacostraca (other)"} for malacostracans other than the retained orders.
 
 Three architectures are expressed through two arguments:

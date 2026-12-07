@@ -14,8 +14,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
 
 The sunburst answers "what did this predator eat?". Diet studies then ask
 questions about the links between predators and prey: who eats whom, which
-predators share their prey, how a diet changes as the fish grows, and which
-prey matter most. This article answers each with one DietView function, on
+predators share their prey, and how a diet changes as the fish grows. This
+article answers each with one DietView function, on
 five commercial fish of the southern Gulf of St. Lawrence.
 
 | Question | Function |
@@ -24,7 +24,7 @@ five commercial fish of the southern Gulf of St. Lawrence.
 | Do two predators, or two periods, eat the same prey? | `dv_overlap()` |
 | How does the diet change as the predator grows? | `dv_size_diet()` |
 
-All four keep the rule of the package: prey not identified at the chosen rank
+All three keep the rule of the package: prey not identified at the chosen rank
 form an explicit `"NA"` category, so the shares are shares of everything the
 predator ate, unless you choose otherwise and say so.
 

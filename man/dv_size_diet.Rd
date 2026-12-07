@@ -50,7 +50,7 @@ Size classes are ordered by their factor levels, or else by the first
 number of their label (\code{"[5, 10)"} before \code{"[10, 20)"}). The figure keeps the
 \code{top} prey with the largest share over all bars and lumps the others into
 \code{"Other prey"} (gray); unidentified material stays a white \code{"NA"} segment,
-so each bar sums to 100. Each bar is labelled with its number of stomachs:
+so each bar sums to 100. Each bar is labeled with its number of stomachs:
 read classes with few stomachs with care.
 }
 \examples{

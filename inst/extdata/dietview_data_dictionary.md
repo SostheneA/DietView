@@ -31,7 +31,7 @@ map them to DietView roles once with `dv_spec()`.
 | `aphia_id` | `prey_id` | one of id/name | int | WoRMS AphiaID of the prey; empty when none applies. |
 | `verified_name` | `prey_name` | one of id/name | chr | Scientific name at the rank reached by identification. |
 | `prey_weight` | `weight` | no | num | Wet weight of that prey in that stomach, in grams. |
-| `number_of_prey` | `count` | no | int | Number of individuals; empty when they cannot be counted (e.g. unidentified material). |
+| `number_of_prey` | `count` | no | int | Number of individuals, at least 1: a prey present but not counted (fragments, unidentified material) counts as 1, a lower bound; leave it empty only when nothing is known. |
 | `digestion_level_id` | `digestion` | no | int | 1 = fresh, 2 = slightly digested, 3 = partly digested, 4 = well digested, 5 = unrecognizable. |
 | `period`, `year`, `size_class`, `size_bin`, `region` | covariates | no | chr/int | Strata. Size bins are per predator. |
 | `somatic_length_cm` | none | no | num | Predator total length (cm), source of the size strata. |
