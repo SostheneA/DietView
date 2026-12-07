@@ -266,7 +266,7 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 #' number of their label (`"[5, 10)"` before `"[10, 20)"`). The figure keeps the
 #' `top` prey with the largest share over all bars and lumps the others into
 #' `"Other prey"` (gray); unidentified material stays a white `"NA"` segment,
-#' so each bar sums to 100. Each bar is labelled with its number of stomachs:
+#' so each bar sums to 100. Each bar is labeled with its number of stomachs:
 #' read classes with few stomachs with care.
 #'
 #' @inheritParams dv_foodweb

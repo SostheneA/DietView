@@ -54,8 +54,8 @@ original data unchanged. The package provides:
   misspellings, and a provenance log to review; resolve terrestrial and
   freshwater prey against the GBIF Backbone with the same rules; or join
   a lineage table for a fully offline, reproducible run;
-- **within-rank importance** in two currencies (prey records and
-  weight), where every taxonomic rank sums to 100 % and unidentified
+- **within-rank importance** in records (or individuals) and in
+  weight, where every taxonomic rank sums to 100 % and unidentified
   prey is an explicit **NA** category rather than a dropped row;
 - **predator-prey relationships**: the predator x prey food web at any
   rank in four currencies (`dv_foodweb()`), diet overlap between
@@ -127,7 +127,7 @@ Start with the [workflow selection and reporting guide](https://sosthenea.github
 
 All guides and case studies are available on the
 [documentation site](https://sosthenea.github.io/DietView/). Examples using
-published data are identified as such, and simulated exercises are labelled
+published data are identified as such, and simulated exercises are labeled
 throughout. Their tables and figures are generated from the data specified in
 each vignette.
 
@@ -149,17 +149,17 @@ each vignette.
 
 |  | Article | What it covers |
 |----|----|----|
-| 7 | [Digestion identification bias](https://sosthenea.github.io/DietView/articles/digestion.html) | how identification degrades with digestion |
-| 8 | [WoRMS taxonomy](https://sosthenea.github.io/DietView/articles/taxonomy-worms.html) | matching, provenance, and reviewing fuzzy hits |
-| 8b | [Beyond stomachs](https://sosthenea.github.io/DietView/articles/other-data.html) | diets from scat DNA (harbour seals), RRA, ASV tables, prey remains, GBIF |
-| 9 | [Predator-prey relationships](https://sosthenea.github.io/DietView/articles/predator-prey.html) | food web, diet overlap, diet by size class |
-| 10 | [A known diet](https://sosthenea.github.io/DietView/articles/known-diet.html) | a simulated survey: what keeping or dropping unidentified prey does |
+| 5 | [Digestion identification bias](https://sosthenea.github.io/DietView/articles/digestion.html) | how identification degrades with digestion |
+| 6 | [WoRMS taxonomy](https://sosthenea.github.io/DietView/articles/taxonomy-worms.html) | matching, provenance, and reviewing fuzzy hits |
+| 7 | [Beyond stomachs](https://sosthenea.github.io/DietView/articles/other-data.html) | diets from scat DNA (harbour seals), RRA, ASV tables, prey remains, GBIF |
+| 8 | [Predator-prey relationships](https://sosthenea.github.io/DietView/articles/predator-prey.html) | food web, diet overlap, diet by size class |
+| 9 | [A known diet](https://sosthenea.github.io/DietView/articles/known-diet.html) | a simulated survey: what keeping or dropping unidentified prey does |
 
 ### Outputs
 
 |  | Article | What it covers |
 |----|----|----|
-| 11 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
+| 10 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
 
 > ### 📘 Technical reference: the package companion
 >

@@ -18,7 +18,7 @@ type of prey and the structures that survive. Soft-bodied organisms may lose
 diagnostic features sooner than prey with otoliths or hard external parts.
 The identifiable fraction of a stomach sample can therefore differ from its
 original composition. Following the concern raised by Buckland et al. (2017),
-`dv_digestion_diagnostic()` summarises taxonomic resolution by recorded
+`dv_digestion_diagnostic()` summarizes taxonomic resolution by recorded
 digestion stage.
 
 The data are the stomach contents of the September bottom-trawl survey of the

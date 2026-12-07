@@ -52,7 +52,7 @@ Source attribution:
   Fisheries and Oceans Canada, Gulf Region.
 
 Adaptations made for DietView: columns were selected and renamed, digestion
-levels given readable labels, prey counts of 0 ("not counted") set to NA, and
+levels given readable labels, prey counts of 0 ("not counted") set to 1, and
 the WoRMS lineage moved to its own table.
 Details and a reproducible script are in data-raw/sgsl_data.R (source repo).
 
