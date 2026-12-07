@@ -5,8 +5,8 @@ For each record, the finest rank at which the prey was identified
 records and of weight, overall or by any grouping columns (predator,
 year, region, a digestion stage, a method...). It says how much of the
 material a figure at a given rank rests on, and makes visible where
-identification stops: in a digested stomach, or where a metabarcoding
-marker or reference library cannot separate species. A lineage gap
+identification stops: in a digested stomach, or for remains that cannot
+be told apart below a coarse rank. A lineage gap
 (`"<parent> (no <rank>)"`) is not counted as an identification at that
 rank.
 

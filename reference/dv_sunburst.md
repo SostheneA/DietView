@@ -25,8 +25,7 @@ dv_sunburst(
   colors = NULL,
   rotation = 90,
   title = "",
-  subtitle = "",
-  weight_type = "mass"
+  subtitle = ""
 )
 ```
 
@@ -36,7 +35,7 @@ dv_sunburst(
 
   A `dietview_tree`, or a data.frame of records (then supply `ranks` and
   `weight_col`/`count_col`). Lineage gaps (a rank absent from the
-  reference taxonomy – WoRMS, GBIF or a user-supplied lineage – above an
+  reference taxonomy – WoRMS or a user-supplied lineage – above an
   identified taxon) are labelled `"<ancestor> (no <rank>)"` by
   [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md);
   a data.frame passed here directly is used as is, so such gaps appear
@@ -49,11 +48,11 @@ dv_sunburst(
 
   One of "occurrence" (default), "weight", "count".
 
-- ranks, weight_col, count_col, weight_type:
+- ranks, weight_col, count_col:
 
   Passed to
   [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md)
-  if `x` is raw (a tree carries its own `weight_type`).
+  if `x` is raw.
 
 - colors:
 

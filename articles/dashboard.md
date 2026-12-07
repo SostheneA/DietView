@@ -213,33 +213,53 @@ most of it the plotly.js library, and builds in seconds. With
 file instead, and the HTML itself is a few hundred kB.
 
 To show individuals (%N) rather than records in the second band, add
-`currency = "numbers"`. Records whose prey were not counted (fragments,
-digested remains: `prey_count` is `NA`) then count for nothing, with a
-warning.
+`currency = "numbers"`. Prey that were not counted (fragments, digested
+remains) count as one individual in `sgsl_diet`, a lower bound.
 
 ## Identification cards
 
-Each predator card shows the common name, the Latin name (the
+Each predator card shows the common and Latin names (the
 `predator_latin` column of the spec), the number of stomachs and, with
-`length_col`, the length range. A card can also show a short description
-and a photo that you supply in `species_info`. DietView never looks
-anything up online: the photo is a file on your disk, embedded in the
-HTML so the page stays one file. Give its credit (author and license)
-whenever the photo is not yours.
+`length_col`, the length range, and can show a photo and a short
+description. DietView looks for a photo in this order: a local file you
+name in `species_info`, a local file in `image_dir` named after the
+predator or its Latin name, then, if you ask for it, an openly licensed
+photo from iNaturalist (`photo_source = "inaturalist"`) or from
+Wikipedia and Wikimedia Commons (`photo_source = "wikipedia"`). The
+photo is embedded in the HTML file, so the file stays complete on its
+own. To control what is shown, supply your own description and photo:
 
 ``` r
 
 info <- list(
   "Atlantic cod" = list(
-    desc   = "Demersal gadid; in the southern Gulf it eats shrimps, crabs and fish.",
-    photo  = "images/atlantic_cod.jpg",
-    credit = "Photo: Jane Doe, CC BY 4.0",
-    url    = "https://example.org/photo-page"
+    desc  = "Demersal gadid; in the southern Gulf it eats shrimps, crabs and fish.",
+    photo = "images/atlantic_cod.jpg"
   )
 )
 dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
-              species_info = info)
+              species_info = info, image_dir = "images")
 ```
+
+To fill the cards from iNaturalist, the predators’ Latin names must be
+in the spec; `sgsl_diet` has them in `predator_latin` (for example
+*Gadus morhua*, *Hippoglossoides platessoides*). Then ask for that
+source:
+
+``` r
+
+dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
+              strata = c("period", "area", "length_class"),
+              length_col = "length_cm",
+              photo_source = "inaturalist",
+              image_dir = file.path(tempdir(), "dietview-images"))
+```
+
+This needs an internet connection. Only photos under CC0, CC BY or CC
+BY-SA are used unless you widen `licenses`, and each card shows the
+photographer and the license, linked to the photo’s page on iNaturalist.
+Keep those credits: they are the condition under which the photos may be
+reused. Check the credit line on each card before you share the file.
 
 ## Writing to a folder
 

@@ -274,9 +274,7 @@ rank. The reported percentages partition **included prey records**; they
 are not sample-level frequency of occurrence (%FO), prey biomass, or
 prey-consumption estimates. When comparing strata, build a shared
 palette from the pooled data and pass it to every panel (see the
-dashboard vignette). For guidance on other sample types and
-denominators, see the [reporting
-guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.html).
+dashboard vignette).
 
 ## 7. Digestion
 

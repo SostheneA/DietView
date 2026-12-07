@@ -135,8 +135,6 @@ One call writes the whole dashboard:
 
 ``` r
 
-# info: one list(desc, photo, credit, url) per predator, built in
-# data-raw/cadi_explorer/build_package.R
 dv_build_html(
   prep,
   output       = "cadi-explorer-package/index.html",
@@ -145,7 +143,8 @@ dv_build_html(
   cross        = list(c("size_bin", "period")),
   bands        = c("count", "occurrence", "weight"),
   length_col   = "length_cm",
-  species_info = info,     # photos and descriptions, fetched outside DietView
+  photo_source = c("inaturalist", "wikipedia"),
+  licenses     = c("cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"),
   self_contained = FALSE
 )
 ```
@@ -153,8 +152,8 @@ dv_build_html(
 What the page holds, with no code beyond that call:
 
 - a landing grid of predator cards, searchable and sortable: stomach
-  count, length range and Latin name, plus the photo (with its author
-  and licence) and the short description given in `species_info`;
+  count, length range and Latin name, photo with its author and licence,
+  and a short description;
 - one tab per predator, with three bands of sunbursts (distinct prey
   items, prey records, prey weight);
 - in each band, the pooled sunburst, then one row per covariate (period,
@@ -189,7 +188,7 @@ function:
 | In the explorer | DietView |
 |----|----|
 | Home: one card per predator, with stomachs and length range per period | [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md) |
-| Identification card: photo, description, credits | `dv_build_html(species_info = )`; the photos are fetched by `data-raw/cadi_explorer/species_photos.R`, outside the package |
+| Identification card: photo, description, credits | [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md) |
 | Diet sunbursts, kingdom to species, unidentified material in white, lineage gaps in grey | [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md), `dv_prepare(gaps = "label")` |
 | Currencies: distinct items, occurrence, number, weight | `dv_build_tree(weight_col = , count_col = )` |
 | Panels by period, area, size class, length bin or year, and two covariates crossed | `dv_spec(covariates = )` |

@@ -59,8 +59,9 @@ A data frame with 42,126 rows and 25 columns:
 
 - prey_count:
 
-  Number of prey individuals in the record; `NA` when the prey was not
-  counted (fragments, digested remains; 0 in the source).
+  Number of prey individuals in the record, at least 1: 2,469 records
+  whose prey were not counted (fragments, digested remains; 0 in the
+  source) count as one individual, a lower bound.
 
 - prey_weight_g:
 

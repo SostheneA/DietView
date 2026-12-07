@@ -21,10 +21,9 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
-    <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
@@ -32,10 +31,6 @@
     <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
     <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
@@ -68,8 +63,7 @@
 <span>  <span class="va">ranks</span>,</span>
 <span>  weight_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  count_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rank_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  weight_type <span class="op">=</span> <span class="st">"mass"</span></span>
+<span>  rank_labels <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -96,17 +90,11 @@
 <dt id="arg-rank-labels">rank_labels<a class="anchor" aria-label="anchor" href="#arg-rank-labels"></a></dt>
 <dd><p>Optional display labels for the ranks.</p></dd>
 
-
-<dt id="arg-weight-type">weight_type<a class="anchor" aria-label="anchor" href="#arg-weight-type"></a></dt>
-<dd><p>What <code>weight_col</code> measures (<code>"mass"</code>, <code>"reads"</code> or
-<code>"rra"</code>; see <code><a href="dv_spec.html">dv_spec()</a></code>). It only changes the labels of the weight views
-and is stored as the attribute <code>weight_type</code>.</p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>dietview_tree</code> data.frame: <code>id, label, parent, rank, value_item, value_occ, value_w, pct_occ, pct_w</code>, with the attributes <code>currency</code>
-(<code>"records"</code>, or <code>"numbers"</code> when <code>count_col</code> is given) and <code>weight_type</code>.</p>
+(<code>"records"</code>, or <code>"numbers"</code> when <code>count_col</code> is given).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -126,7 +114,7 @@ unidentified node included. Within each parent, unidentified nodes are placed
 last.</p>
 <p>To build the tree from a prepared dataset with the columns of its spec, use
 <code><a href="dv_tree.html">dv_tree()</a></code>.</p>
-<p>Lineage gaps (a rank absent from the reference taxonomy – WoRMS, GBIF or a
+<p>Lineage gaps (a rank absent from the reference taxonomy – WoRMS or a
 user-supplied lineage – above an identified taxon) are labelled
 <code>"&lt;ancestor&gt; (no &lt;rank&gt;)"</code> by <code><a href="dv_prepare.html">dv_prepare()</a></code>; a data.frame passed here
 directly is used as is, so such gaps appear as unidentified (<code>"NA"</code>) nodes.

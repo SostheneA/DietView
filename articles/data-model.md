@@ -126,11 +126,11 @@ table, and DietView does not use it. Every per-stomach measure is
 therefore taken over the stomachs with at least one record: the
 frequency of occurrence reported by
 [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
-is among feeding fish, not among all fish sampled. This is the
-denominator of the classical indices (%IRI, %PSIRI), and it is the one
-to state in a methods section. The proportion of empty stomachs
-describes feeding activity, not diet; compute it from your sampling
-table, outside DietView.
+is among feeding fish, not among all fish sampled. This is the usual
+denominator of the diet literature, and it is the one to state in a
+methods section. The proportion of empty stomachs describes feeding
+activity, not diet; compute it from your sampling table, outside
+DietView.
 
 ## Records and counts
 

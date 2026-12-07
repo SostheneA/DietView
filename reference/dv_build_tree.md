@@ -10,8 +10,7 @@ dv_build_tree(
   ranks,
   weight_col = NULL,
   count_col = NULL,
-  rank_labels = NULL,
-  weight_type = "mass"
+  rank_labels = NULL
 )
 ```
 
@@ -37,19 +36,12 @@ dv_build_tree(
 
   Optional display labels for the ranks.
 
-- weight_type:
-
-  What `weight_col` measures (`"mass"`, `"reads"` or `"rra"`; see
-  [`dv_spec()`](https://sosthenea.github.io/DietView/reference/dv_spec.md)).
-  It only changes the labels of the weight views and is stored as the
-  attribute `weight_type`.
-
 ## Value
 
 A `dietview_tree` data.frame:
 `id, label, parent, rank, value_item, value_occ, value_w, pct_occ, pct_w`,
 with the attributes `currency` (`"records"`, or `"numbers"` when
-`count_col` is given) and `weight_type`.
+`count_col` is given).
 
 ## Details
 
@@ -77,8 +69,8 @@ To build the tree from a prepared dataset with the columns of its spec,
 use
 [`dv_tree()`](https://sosthenea.github.io/DietView/reference/dv_tree.md).
 
-Lineage gaps (a rank absent from the reference taxonomy – WoRMS, GBIF or
-a user-supplied lineage – above an identified taxon) are labelled
+Lineage gaps (a rank absent from the reference taxonomy – WoRMS or a
+user-supplied lineage – above an identified taxon) are labelled
 `"<ancestor> (no <rank>)"` by
 [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md);
 a data.frame passed here directly is used as is, so such gaps appear as

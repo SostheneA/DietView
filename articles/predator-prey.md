@@ -1,4 +1,4 @@
-# Predator-prey relationships: food web, overlap, size and %IRI
+# Predator-prey relationships: food web, overlap and size
 
 The sunburst answers “what did this predator eat?”. Diet studies then
 ask questions about the links between predators and prey: who eats whom,
@@ -11,7 +11,6 @@ function, on five commercial fish of the southern Gulf of St. Lawrence.
 | Who eats whom, and how much? | [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md) |
 | Do two predators, or two periods, eat the same prey? | [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md) |
 | How does the diet change as the predator grows? | [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md) |
-| Which prey matter most, by the indices reviewers ask for? | [`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md) |
 
 All four keep the rule of the package: prey not identified at the chosen
 rank form an explicit `"NA"` category, so the shares are shares of
@@ -69,9 +68,9 @@ fw_cod <- fw[fw$predator_common == "Atlantic cod", cols]
 fw_cod[, -(1:2)] <- round(fw_cod[, -(1:2)], 1)
 head(fw_cod, 6)
 #>    predator_common        taxon pct_fo pct_records pct_number pct_weight
-#> 19    Atlantic cod    Teleostei   38.3        25.2       21.0       50.3
+#> 19    Atlantic cod    Teleostei   38.3        25.2       20.9       50.3
 #> 20    Atlantic cod Malacostraca   87.9        56.0       61.5       38.0
-#> 21    Atlantic cod           NA   31.4         7.4        5.9        3.5
+#> 21    Atlantic cod           NA   31.4         7.4        6.1        3.5
 #> 22    Atlantic cod   Polychaeta   32.3         7.6        6.5        2.6
 #> 23    Atlantic cod     Bivalvia    6.6         1.6        1.3        2.4
 #> 24    Atlantic cod  Cephalopoda    0.7         0.2        0.1        1.7
@@ -194,64 +193,10 @@ than ten fish and should not be read on their own. The size classes can
 be any column, for example the juvenile and adult classes of
 `size_class`. `plot = FALSE` gives the table behind the figure.
 
-## Which prey matter most: `dv_iri()`
-
-The index of relative importance (%IRI; Pinkas et al. 1971, Cortés 1997)
-combines occurrence, numbers and weight; its prey-specific form (%PSIRI;
-Brown et al. 2012) does so stomach by stomach and sums to 100 over prey.
-
-``` r
-
-hake <- prep
-hake$data <- hake$data[hake$data$predator_common == "White hake", ]
-ir <- dv_iri(hake, rank = "family")
-ir_show <- ir[, c("taxon", "pct_fo", "pct_n", "pct_w", "pct_iri", "pct_psiri")]
-ir_show[, -1] <- round(ir_show[, -1], 1)
-head(ir_show, 8)
-#>          taxon pct_fo pct_n pct_w pct_iri pct_psiri
-#> 1           NA   61.9  33.7  23.7    68.2      37.2
-#> 2   Pandalidae   28.9   8.6  20.8    16.3      19.5
-#> 3  Crangonidae   24.3  19.5   2.9    10.4      13.8
-#> 4 Euphausiidae    4.2  18.4   0.6     1.5       3.1
-#> 5   Gammaridae   15.5   3.0   0.3     1.0       4.0
-#> 6   Hyperiidae    8.2   3.0   0.4     0.5       3.7
-#> 7   Sebastidae    1.7   0.4  16.2     0.5       1.6
-#> 8    Clupeidae    2.1   0.5  12.5     0.5       1.8
-attr(ir, "psiri_sum")
-#> White hake 
-#>   98.22176
-```
-
-At family level the unidentified material ranks first: 62 % of white
-hake stomachs hold prey not identified to family. Dropping it
-(`include_na = FALSE`) would raise every other family’s %IRI and hide
-how much of the diet the table cannot name.
-
-Both indices mix currencies that measure different things, and inherit
-their biases. They are given because reviewers and older studies ask for
-them; report the three currencies
-([`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md))
-next to them. %PSIRI sums to a little under 100 here because some
-records have no count: those stomachs are left out of the prey-specific
-numbers.
-
 ## References
-
-Brown, S. C., Bizzarro, J. J., Cailliet, G. M., & Ebert, D. A. (2012).
-Breaking with tradition: redefining measures for diet description with a
-case study of the Aleutian skate *Bathyraja aleutica*. *Environmental
-Biology of Fishes*, 95, 3-20.
-
-Cortés, E. (1997). A critical review of methods of studying fish feeding
-based on analysis of stomach contents. *Canadian Journal of Fisheries
-and Aquatic Sciences*, 54, 726-738.
 
 Pianka, E. R. (1973). The structure of lizard communities. *Annual
 Review of Ecology and Systematics*, 4, 53-74.
-
-Pinkas, L., Oliphant, M. S., & Iverson, I. L. K. (1971). Food habits of
-albacore, bluefin tuna, and bonito in California waters. *Fish
-Bulletin*, 152, 1-105.
 
 Schoener, T. W. (1970). Nonlinear parameters of niche-overlap.
 *Ecology*, 51, 408-418.

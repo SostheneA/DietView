@@ -16,11 +16,9 @@ Predator-prey links are summarized by
 [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
 (who eats whom),
 [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)
-(diet overlap),
+(diet overlap) and
 [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
-(diet by predator size) and
-[`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md)
-(%IRI and %PSIRI).
+(diet by predator size).
 
 ## Details
 

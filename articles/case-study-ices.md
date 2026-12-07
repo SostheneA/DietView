@@ -20,7 +20,7 @@ are calculated from the data using the accompanying code.
 6.  [Figures](#figures)
 7.  [Identification and digestion](#digestion)
 8.  [Comparisons within cod](#comparisons)
-9.  [Sampling sufficiency](#sufficiency)
+9.  [Sample description](#sufficiency)
 10. [Resolution-robust aggregation and diet overlap](#aggregation)
 11. [Outputs: dashboard and app](#outputs)
 12. [Findings and limitations](#learned)
@@ -255,7 +255,7 @@ is.null(prep$taxonomy_log)
 #> [1] TRUE
 tryCatch(dv_taxonomy_report(prep, which = "review"),
          error = function(e) conditionMessage(e))
-#> [1] "No taxonomy log: this object was not prepared with taxonomy = 'worms' or 'gbif'."
+#> [1] "No taxonomy log: this object was not prepared with taxonomy = 'worms'."
 ```
 
 What we can check offline is the depth of identification: the WoRMS rank
@@ -742,9 +742,10 @@ Region, period and length are also confounded here (the Baltic samples
 come from different surveys and years), so these are descriptions of the
 samples, not effects.
 
-## 9. Sampling sufficiency
+## 9. Sample description
 
-*Have we sampled enough stomachs to describe each diet?*
+*How many stomachs, records and prey families does each predator rest
+on?*
 
 ``` r
 
@@ -759,51 +760,18 @@ dv_summary(prep4)
 #> 2    10226.583
 #> 3     2028.399
 #> 4     1020.806
-dv_summary(prep4, rank = "family")[, c("predator_common", "n_stomachs", "n_taxa")]
+sm_fam <- dv_summary(prep4, rank = "family")
+sm_fam[, c("predator_common", "n_stomachs", "n_taxa")]
 #>     predator_common n_stomachs n_taxa
 #> 1 Atlantic mackerel       1048      3
 #> 2      Atlantic cod        991     67
 #> 3           Whiting        892     39
 #> 4   European plaice        729     37
+fam_n <- setNames(sm_fam$n_taxa, sm_fam$predator_common)
 ```
 
 `n_taxa` at the finest label mixes ranks (a family and a species in it
-count twice); at family rank it counts families. Accumulation curves,
-averaged over random orderings of the stomachs, show whether new
-stomachs still bring new families:
-
-``` r
-
-acc <- dv_prey_accumulation(prep4, by = "predator_common", rank = "family",
-                            permutations = 50, seed = 1)
-cols <- c("#1f77b4", "#d62728", "#2ca02c", "#9467bd")
-plot(NA, xlim = c(0, max(acc$n_stomachs)), ylim = c(0, max(acc$mean_richness)),
-     xlab = "Stomachs", ylab = "Families (mean of 50 orderings)")
-for (i in seq_along(m4)) with(acc[acc$predator_common == m4[i], ],
-                               lines(n_stomachs, mean_richness, col = cols[i], lwd = 2))
-legend("bottomright", m4, col = cols, lwd = 2, bty = "n")
-```
-
-![](case-study-ices_files/figure-html/accumulation-1.png)
-
-``` r
-
-gain <- sapply(m4, function(p) {
-  a <- acc[acc$predator_common == p, ]; n <- nrow(a)
-  c(stomachs = a$n_stomachs[n], families = round(a$mean_richness[n], 1),
-    last_100 = round(a$mean_richness[n] - a$mean_richness[n - 100], 1))
-})
-gain
-#>          Atlantic mackerel Atlantic cod European plaice Whiting
-#> stomachs              1048        991.0           729.0   892.0
-#> families                 3         67.0            37.0    39.0
-#> last_100                 0          1.8             2.2     1.6
-```
-
-`last_100` is the number of new families brought by the last 100
-stomachs. A curve that still rises (cod: 1.8 families in its last 100
-stomachs) means rare prey are still being found; the common part of the
-diet, which dominates the shares, settles much earlier.
+count twice); at family rank it counts families.
 
 ## 10. Resolution-robust aggregation and diet overlap
 
@@ -928,8 +896,7 @@ assessing the sampling design, non-independence and zero structure.
 Each dashboard card shows the predator’s common and Latin names, its
 number of stomachs and its length range. A short description, and a
 photo with its credit, can be added from local files with
-`species_info`; DietView never fetches pictures online. Here, a
-placeholder image per predator:
+`species_info`. Offline, here is a placeholder image per predator:
 
 ``` r
 
@@ -945,6 +912,20 @@ info <- lapply(setNames(m4, m4), function(p) {
                       length(unique(by_pred[[p]]$data$stomach_id))),
        photo = f, credit = "DietView placeholder, CC0")
 })
+```
+
+With network access,
+[`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)
+fetches an openly licensed iNaturalist photo, with its author and
+license; only the licenses you list are accepted.
+`dv_build_html(photo_source = "inaturalist")` does it for every card.
+
+``` r
+
+dv_species_card_assets("Atlantic cod", latin = "Gadus morhua",
+                       photo_source = "inaturalist",
+                       licenses = c("cc0", "cc-by", "cc-by-sa"),
+                       image_dir = img)
 ```
 
 ### The dashboard
@@ -1039,4 +1020,4 @@ The limits are those of the data, and they bound every sentence above:
   and take percentile intervals of `pct_occ` and `pct_w`), or over hauls
   when fish from one haul share a meal.
 
-*This article ran in about 13 seconds.*
+*This article ran in about 8 seconds.*

@@ -83,9 +83,7 @@ every stomach.
 [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)
 for the diet overlap between the rows of this table,
 [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
-for the diet by size class,
-[`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md)
-for %IRI and %PSIRI.
+for the diet by size class.
 
 ## Examples
 

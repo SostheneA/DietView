@@ -11,11 +11,6 @@ can come from:
   see
   [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.md));
 
-- `"gbif"` - fetch the lineage from the GBIF Backbone Taxonomy by GBIF
-  taxon key/name (all kingdoms, terrestrial and freshwater prey; a
-  frozen checklist, see
-  [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_gbif.md));
-
 - `"table"` - join a lineage table you supply via `lineage`;
 
 - `"auto"` - use columns if present, else `lineage` if given, else
@@ -31,10 +26,9 @@ dropped.
 dv_prepare(
   data,
   spec,
-  taxonomy = c("auto", "columns", "worms", "gbif", "table"),
+  taxonomy = c("auto", "columns", "worms", "table"),
   lineage = NULL,
   fuzzy = TRUE,
-  kingdom = NULL,
   marine_only = TRUE,
   cache_dir = tools::R_user_dir("DietView", "cache"),
   cache_max_age = 180,
@@ -57,8 +51,7 @@ dv_prepare(
 
 - taxonomy:
 
-  One of "auto", "columns", "worms", "gbif", "table". `"auto"` never
-  picks `"gbif"`: ask for it explicitly.
+  One of "auto", "columns", "worms", "table".
 
 - lineage:
 
@@ -67,32 +60,24 @@ dv_prepare(
 
 - fuzzy:
 
-  For `taxonomy = "worms"` or `"gbif"`: when the exact name fails, try
-  fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching; default
-  `TRUE`). Fuzzy hits are flagged, never silent - review them with
+  For `taxonomy = "worms"`: when the exact name fails, try fuzzy
+  matching (WoRMS TAXAMATCH; default `TRUE`). Fuzzy hits are flagged,
+  never silent: review them with
   [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.md).
-
-- kingdom:
-
-  For `taxonomy = "gbif"`: an optional kingdom hint, e.g. `"Animalia"`.
-  See
-  [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_gbif.md).
 
 - marine_only:
 
   For `taxonomy = "worms"`: restrict name matching to marine taxa
-  (default `TRUE`). Set `FALSE` for freshwater or terrestrial prey; for
-  diets that are mostly non-marine, `taxonomy = "gbif"` is usually the
-  better source.
+  (default `TRUE`). Set `FALSE` for freshwater or terrestrial prey.
 
 - cache_dir:
 
-  Cache directory for the WoRMS and GBIF paths. `NULL` disables caching.
+  Cache directory for the WoRMS lookups. `NULL` disables caching.
 
 - cache_max_age:
 
-  For the WoRMS and GBIF paths: cached lookups older than this many days
-  are fetched again (default 180). See
+  For the WoRMS path: cached lookups older than this many days are
+  fetched again (default 180). See
   [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.md).
 
 - strict_covariates:
@@ -118,21 +103,19 @@ dv_prepare(
 
 An object of class `dietview_prep`: a list with `data`, `spec` (minus
 any dropped covariates), `ranks`, `taxonomy_source` (the taxonomy path
-actually used) and `taxonomy_log`. When `taxonomy = "worms"` or
-`"gbif"`, `taxonomy_log` is the per-prey provenance table, with the
-attributes `retrieved` (time of the run), `source` (`"WoRMS"` or
-`"GBIF Backbone"`) and, for WoRMS, `worrms_version`; otherwise it is
-`NULL`. Its ID column is `aphia_used` for WoRMS and `gbif_key` for GBIF.
+actually used) and `taxonomy_log`. When `taxonomy = "worms"`,
+`taxonomy_log` is the per-prey provenance table, with the attributes
+`retrieved` (time of the run), `source` (`"WoRMS"`) and
+`worrms_version`; otherwise it is `NULL`. Its ID column is `aphia_used`.
 The attribute `lineage_gaps` is a named integer vector: the number of
 records whose rank was filled as a lineage gap, per rank.
 
 ## Details
 
-With `taxonomy = "worms"` or `"gbif"`, each record is keyed by its
-AphiaID (or GBIF taxon key) when it has one and by its own prey name
-otherwise, so records without an AphiaID never share a lineage by
-accident. Records with neither key stay fully unidentified, with a
-warning.
+With `taxonomy = "worms"`, each record is keyed by its AphiaID when it
+has one and by its own prey name otherwise, so records without an
+AphiaID never share a lineage by accident. Records with neither key stay
+fully unidentified, with a warning.
 
 Some groups have no taxon at a rank in WoRMS: several polychaete
 families have no order, lancelets have no order and Priapulida have no

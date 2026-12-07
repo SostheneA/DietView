@@ -1,16 +1,15 @@
 # Build a self-contained HTML diet dashboard
 
 Builds a dashboard from any prepared dataset: a searchable, sortable
-landing grid of predator cards (stomach counts, length range and, when
-you supply them, a photo and a description) plus one tab per predator.
-Each tab shows the diet in bands of sunbursts (by default prey records
-as % of all records and weight as % of total weight; distinct prey items
-on request); each band repeats the same structure: an aggregated
-sunburst, one row of sunbursts per declared covariate, and optionally
-crossed rows (e.g. length bins split by period). Records whose covariate
-is `NA` are left out of that covariate's rows by default
-(`na_strata = "drop"`); `na_strata = "show"` gives them an "NA" panel,
-as in
+landing grid of predator cards (Latin name, stomach counts, length
+range, ID photo, description) plus one tab per predator. Each tab shows
+the diet in bands of sunbursts (by default prey records as % of all
+records and weight as % of total weight; distinct prey items on
+request); each band repeats the same structure: an aggregated sunburst,
+one row of sunbursts per declared covariate, and optionally crossed rows
+(e.g. length bins split by period). Records whose covariate is `NA` are
+left out of that covariate's rows by default (`na_strata = "drop"`);
+`na_strata = "show"` gives them an "NA" panel, as in
 [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md).
 
 ## Usage
@@ -25,6 +24,9 @@ dv_build_html(
   currency = c("records", "numbers"),
   length_col = NULL,
   species_info = list(),
+  image_dir = file.path(tempdir(), "dietview-images"),
+  photo_source = "none",
+  licenses = c("cc0", "cc-by", "cc-by-sa"),
   na_strata = c("drop", "show"),
   min_stomachs = 0,
   colors = NULL,
@@ -73,10 +75,18 @@ dv_build_html(
 - species_info:
 
   Optional named list, one element per predator (named as in the
-  predator column), of `list(desc =, photo =, credit =, url =)`: a short
-  description, the path of a local image file (jpg, png, webp or svg,
-  embedded in the page), its credit line (author and license; give it
-  whenever the photo is not yours) and an optional link for the credit.
+  predator column), of
+  `list(desc =, photo =, credit =, author =, license =, url =)`: a local
+  photo and description take precedence over anything fetched online.
+
+- image_dir, photo_source, licenses:
+
+  Passed to
+  [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md).
+  Defaults: a folder in
+  [`tempdir()`](https://rdrr.io/r/base/tempfile.html), no network
+  access, and only openly licensed iNaturalist photos (CC0, CC BY, CC
+  BY-SA).
 
 - na_strata:
 
@@ -135,8 +145,13 @@ Space).
 
 By default the record band counts prey records, even when the spec
 declares a `count` column; set `currency = "numbers"` to count
-individuals (%N) instead. The dashboard never touches the network: a
-card shows a photo or a description only when `species_info` gives them.
+individuals (%N) instead. The default call touches neither the network
+nor the working directory: photos are fetched only with
+`photo_source = "inaturalist"` or `"wikipedia"`, and downloads go to a
+folder in [`tempdir()`](https://rdrr.io/r/base/tempfile.html) unless
+`image_dir` says otherwise. Each card shows the photo's author and
+license, linked to the photo's page; see
+[`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md).
 
 ## Examples
 
