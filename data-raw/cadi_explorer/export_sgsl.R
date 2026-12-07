@@ -212,7 +212,7 @@ for (p in preds) {
     n_stomachs = nrow(st), n_records = nrow(dp), length = rng(st$length_cm),
     period_stats = reg, has_weight = TRUE, has_count = TRUE, has_digestion = TRUE,
     covariates = lapply(stats::setNames(covs, covs), function(cv) sort(unique(norm(dp[[cv]])))),
-    desc = if (!is.null(desc)) .u8(desc), photo = if (!is.null(photo)) sub(paste0("^", out_dir, "/"), "data/", photo),
+    desc = if (!is.null(desc)) .u8(desc), photo = if (!is.null(photo)) paste0("data/images/", basename(photo)),
     credit = if (!is.null(credit)) .u8(credit))
 
   wr <- within_rank(dp)
