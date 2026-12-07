@@ -16,8 +16,7 @@ dv_matrix(
   unit = NULL,
   rank = NULL,
   currency = c("weight", "occurrence", "fo"),
-  include_na = TRUE,
-  include_empty = FALSE
+  include_na = TRUE
 )
 ```
 
@@ -56,14 +55,6 @@ dv_matrix(
 - include_na:
 
   Keep an explicit unidentified column.
-
-- include_empty:
-
-  Add an all-zero row for every empty stomach (default `FALSE`). Needs a
-  stomach table in `prep` (see
-  [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md))
-  and `unit` to be the stomach column. Without a stomach table the
-  matrix holds only stomachs with records.
 
 ## Value
 

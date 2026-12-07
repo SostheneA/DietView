@@ -19,17 +19,15 @@ reporting limitations.
 
 | Your data | Full worked example | What you can describe |
 |----|----|----|
-| Prey in dissected stomachs | [Real ICES stomach survey](https://sosthenea.github.io/DietView/articles/case-study-ices.md) | Records, prey numbers, mass, %FO, emptiness, digestion and hierarchical identification |
+| Prey in dissected stomachs | [Real ICES stomach survey](https://sosthenea.github.io/DietView/articles/case-study-ices.md) | Records, prey numbers, mass, %FO, digestion and hierarchical identification |
 | Real DNA detections in scats | [Real Salish Sea harbour seal DNA](https://sosthenea.github.io/DietView/articles/case-study-dna-seals.md) | DNA detection, mean sample RRA, laboratory/seasonal strata and classification resolution |
 | Raw ASV/OTU by sample table | [ASV → taxon → RRA](https://sosthenea.github.io/DietView/articles/case-study-asv-pipeline.md) | Reads per sequence, taxon assignments, pooled reads versus mean RRA; fully simulated |
 | Pellets, regurgitates, morphological scat remains | [Morphological remains](https://sosthenea.github.io/DietView/articles/case-study-morphological-remains.md) | Recovered prey records, defensibly estimated individuals and sample detection; fully simulated |
 
 For the foundations see [Getting
-started](https://sosthenea.github.io/DietView/articles/getting-started.md),
-the [data
-model](https://sosthenea.github.io/DietView/articles/data-model.md), and
-the [full function
-tour](https://sosthenea.github.io/DietView/articles/tour.md). For
+started](https://sosthenea.github.io/DietView/articles/getting-started.md)
+and the [data
+model](https://sosthenea.github.io/DietView/articles/data-model.md). For
 alternative lineage formats see [Beyond
 stomachs](https://sosthenea.github.io/DietView/articles/other-data.md).
 
@@ -38,13 +36,12 @@ stomachs](https://sosthenea.github.io/DietView/articles/other-data.md).
 | Question | DietView output | Denominator / unit | Important caveat |
 |----|----|----|----|
 | What share of prey **records** is in this taxon? | `dv_rank_table(dv_tree(prep), rank)$pct_occ` | All included records at that rank | Not classical %FO; multiple records may occur in one sample |
-| What proportion of units detect this taxon? | `dv_fo_table(prep, rank, denominator = "nonempty" or "examined")$pct_fo` | Unique units; include empty units only with an inventory | In DNA, detection ≠ feeding probability |
+| What proportion of units detect this taxon? | `dv_foodweb(prep, rank)$pct_fo` | Unique units with at least one record | In DNA, detection ≠ feeding probability |
 | What share of estimated **individuals**? | `dv_tree(prep, currency = "numbers")` then `pct_occ` | Sum of the declared integer `count` | Do not supply fragments, ASV reads or arbitrary scores as individuals |
 | What share of measured **mass**? | `pct_w` with `weight_type = "mass"` | Sum of the specified grams or kg | Recovered mass ≠ consumed biomass |
 | What share of pooled sequence reads? | `pct_w` with `weight_type = "reads"` | All reads in the prepared records | High-depth libraries dominate |
 | What is the mean normalized DNA signal? | `pct_w` with `weight_type = "rra"` | Sample-level proportions normalized to one, then pooled | Same weight per represented read-positive sample, not a biomass estimate; separate failed assays |
 | How finely is material identified? | `dv_resolution(prep)` | Record/quantity shares by finest rank | Resolution reflects methods, references and preservation |
-| Did a sample yield no prey data? | `dv_prepare(..., stomachs = inventory, empty_col = ...)` | All examined units, with statuses | Differentiate true empty, known zero and failed/unknown samples |
 
 **Terminology.** Some function argument and return-column names still
 say `stomach` even when the unit is a scat, a pellet or a regurgitate:
@@ -64,9 +61,9 @@ sunburst but do not estimate the same ecological quantity.
 **2. Always state the denominator.** The taxonomic tree partitions all
 included observations at each rank, including unknown nodes; its shares
 add to 100% by rank. %FO is the fraction of *sampling units containing*
-a taxon; it generally does **not** add to 100% across taxa. Distinguish
-the denominator of examined units from nonempty units; both are valid
-for different questions if explicitly reported.
+a taxon; it generally does **not** add to 100% across taxa. DietView
+takes it over the units with at least one record; report the number of
+units examined next to it.
 
 **3. Unidentified does not mean absent.** A material identified only as
 a fish remains in the denominator. A DNA read unassigned to species must

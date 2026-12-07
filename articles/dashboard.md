@@ -39,9 +39,8 @@ dat <- dat[dat$predator_common %in% top, ]
 Diets change with predator size, so length is the first stratum most
 people want. One set of length classes does not fit four predators of
 different sizes: a 25 cm yellowtail flounder is a mid-sized adult, a 25
-cm cod a young fish.
-[`dv_size_bins()`](https://sosthenea.github.io/DietView/reference/dv_size_bins.md)
-cuts lengths with breaks you choose, so give each predator its own:
+cm cod a young fish. [`cut()`](https://rdrr.io/r/base/cut.html) makes
+length classes from breaks you choose, so give each predator its own:
 
 ``` r
 
@@ -67,7 +66,8 @@ breaks <- list(
 dat$length_class <- NA_character_
 for (p in names(breaks)) {
   i <- dat$predator_common == p
-  dat$length_class[i] <- as.character(dv_size_bins(dat$length_cm[i], breaks[[p]]))
+  dat$length_class[i] <- as.character(cut(dat$length_cm[i], breaks[[p]],
+                                          right = FALSE, include.lowest = TRUE))
 }
 ```
 
@@ -81,23 +81,23 @@ stom <- unique(dat[, c("stomach_id", "predator_common", "length_class",
 lapply(split(stom$length_class, stom$predator_common), table, useNA = "ifany")
 #> $`American plaice`
 #> 
-#>  [0, 20) [20, 25) [25, 30) [30, 55]     <NA> 
-#>      317      375      390      304        3 
+#>  [0,20) [20,25) [25,30) [30,55]    <NA> 
+#>     317     375     390     304       3 
 #> 
 #> $`Atlantic cod`
 #> 
-#>   [0, 20)  [20, 30)  [30, 40)  [40, 50) [50, 100]      <NA> 
-#>       195       477       617       842       392        16 
+#>   [0,20)  [20,30)  [30,40)  [40,50) [50,100]     <NA> 
+#>      195      477      617      842      392       16 
 #> 
 #> $`Thorny skate`
 #> 
-#>  [0, 20) [20, 30) [30, 40) [40, 60]     <NA> 
-#>      253      226      109      122        5 
+#>  [0,20) [20,30) [30,40) [40,60]    <NA> 
+#>     253     226     109     122       5 
 #> 
 #> $`Yellowtail flounder`
 #> 
-#>  [0, 20) [20, 25) [25, 35] 
-#>      177      326      220
+#>  [0,20) [20,25) [25,35] 
+#>     177     326     220
 ```
 
 The breaks above were chosen so that every class holds about a hundred
@@ -213,52 +213,33 @@ most of it the plotly.js library, and builds in seconds. With
 file instead, and the HTML itself is a few hundred kB.
 
 To show individuals (%N) rather than records in the second band, add
-`currency = "numbers"`. Every record of the survey data has a count, so
-the band then shows the share of prey individuals.
+`currency = "numbers"`. Records whose prey were not counted (fragments,
+digested remains: `prey_count` is `NA`) then count for nothing, with a
+warning.
 
 ## Identification cards
 
-Each predator card can show a photo and a short description. DietView
-looks for a photo in this order: a local file you name in
-`species_info`, a local file in `image_dir` named after the predator or
-its Latin name, then, if you ask for it, an openly licensed photo from
-iNaturalist (`photo_source = "inaturalist"`) or from Wikipedia and
-Wikimedia Commons (`photo_source = "wikipedia"`). The photo is embedded
-in the HTML file, so the file stays complete on its own. To control what
-is shown, supply your own description and photo:
+Each predator card shows the common name, the Latin name (the
+`predator_latin` column of the spec), the number of stomachs and, with
+`length_col`, the length range. A card can also show a short description
+and a photo that you supply in `species_info`. DietView never looks
+anything up online: the photo is a file on your disk, embedded in the
+HTML so the page stays one file. Give its credit (author and license)
+whenever the photo is not yours.
 
 ``` r
 
 info <- list(
   "Atlantic cod" = list(
-    desc  = "Demersal gadid; in the southern Gulf it eats shrimps, crabs and fish.",
-    photo = "images/atlantic_cod.jpg"
+    desc   = "Demersal gadid; in the southern Gulf it eats shrimps, crabs and fish.",
+    photo  = "images/atlantic_cod.jpg",
+    credit = "Photo: Jane Doe, CC BY 4.0",
+    url    = "https://example.org/photo-page"
   )
 )
 dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
-              species_info = info, image_dir = "images")
+              species_info = info)
 ```
-
-To fill the cards from iNaturalist, the predators’ Latin names must be
-in the spec; `sgsl_diet` has them in `predator_latin` (for example
-*Gadus morhua*, *Hippoglossoides platessoides*). Then ask for that
-source:
-
-``` r
-
-dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
-              strata = c("period", "area", "length_class"),
-              length_col = "length_cm",
-              photo_source = "inaturalist",
-              image_dir = file.path(tempdir(), "dietview-images"))
-```
-
-This needs an internet connection. Only photos under CC0, CC BY or CC
-BY-SA are used unless you widen `licenses`, and each card shows the
-photographer and the license, linked to the photo’s page on iNaturalist.
-Keep those credits: they are the condition under which the photos may be
-reused. Check the credit line on each card before you share the file.
-The article on species cards gives the details.
 
 ## Writing to a folder
 
@@ -281,3 +262,30 @@ built it, opens in any browser and needs neither R nor an internet
 connection. Say on the page, or next to it, where the data come from:
 here the September bottom-trawl survey of the southern Gulf of
 St. Lawrence, Fisheries and Oceans Canada.
+
+## Exploring interactively: the Shiny app
+
+[`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md)
+opens the same views in a Shiny app on your own machine: pick a
+predator, size the wedges by records, weight or distinct prey items,
+merge rare prey up their lineage with
+[`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md),
+facet by one covariate or cross two, and read the rank table, the
+frequency of occurrence (from
+[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md))
+and the digestion diagnostic at a chosen rank.
+
+``` r
+
+run_dietview(prep)                          # needs the 'shiny' package
+run_dietview(prep, currency = "numbers")    # wedges sized by prey individuals
+run_dietview(prep, na_strata = "show")      # an "NA" panel for missing strata
+```
+
+Its **Reproduce** tab writes an R script that rebuilds the current view
+with exported functions only, and offers the script, the prepared data
+it reads (`dietview_prep.rds`) and the current tables as downloads. Use
+the app to explore; use
+[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
+for a file to archive, email or put on a web server, which the reader
+opens without R.

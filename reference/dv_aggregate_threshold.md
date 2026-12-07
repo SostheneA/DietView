@@ -90,11 +90,6 @@ begin with, and the `other_label` group). A convenience column
 `prey_category` (the settled label) and `prey_rank` (the rank it settled
 at) are added, so the result can also feed a flat set x category matrix.
 
-## See also
-
-[`dv_threshold_sweep()`](https://sosthenea.github.io/DietView/reference/dv_threshold_sweep.md)
-to run this across many thresholds.
-
 ## Examples
 
 ``` r

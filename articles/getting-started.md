@@ -207,8 +207,9 @@ A note on names: `pct_occ` is a share of records. It is not the
 frequency of occurrence (%FO) of the diet literature, which is the
 proportion of stomachs containing a prey and does not add up across
 prey.
-[`dv_fo_table()`](https://sosthenea.github.io/DietView/reference/dv_fo_table.md)
-gives %FO. Take cod alone, prepared the same way:
+[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
+gives %FO, next to the shares of records, individuals and weight. Take
+cod alone, prepared the same way:
 
 ``` r
 
@@ -216,23 +217,23 @@ cod <- dat[dat$predator_common == "Atlantic cod", ]
 prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = sgsl_lineage,
                        verbose = FALSE)
 cls_cod <- dv_rank_table(dv_tree(prep_cod), "Class")
-fo_cod  <- dv_fo_table(prep_cod, rank = "class")
-head(fo_cod, 4)
-#>    rank        taxon n_stomachs n_total pct_fo
-#> 1 class Malacostraca       2231    2539  87.87
-#> 2 class    Teleostei        972    2539  38.28
-#> 3 class   Polychaeta        821    2539  32.34
-#> 4 class           NA        797    2539  31.39
+fo_cod  <- dv_foodweb(prep_cod, rank = "class")
+fo_cod  <- fo_cod[order(-fo_cod$pct_fo), ]
+head(fo_cod[, c("taxon", "n_stomachs", "n_total", "pct_fo", "pct_records", "pct_weight")], 4)
+#>          taxon n_stomachs n_total   pct_fo pct_records pct_weight
+#> 2 Malacostraca       2231    2539 87.86924   56.002825  38.038665
+#> 1    Teleostei        972    2539 38.28279   25.158898  50.273906
+#> 4   Polychaeta        821    2539 32.33557    7.565325   2.638699
+#> 3           NA        797    2539 31.39031    7.362288   3.530867
 ```
 
 Malacostraca are 56.0% of cod’s prey records but turn up in 87.9% of its
 2,539 stomachs; fish are 25.2% of the records and are found in 38.3% of
 the stomachs. The two measures answer different questions (“what share
 of the records?” and “how many fish ate it?”), and the gap between them
-grows when a stomach holds several records of the same prey. These are
-non-empty stomachs only: the survey data here hold no empty stomach, so
-%FO cannot be taken over all stomachs examined. The ICES case study
-shows how to add them (`dv_prepare(stomachs = )`).
+grows when a stomach holds several records of the same prey. %FO is
+taken over the stomachs holding prey, the usual denominator of the diet
+literature; empty stomachs are not diet records.
 
 ## 5. How much was identified?
 
@@ -263,15 +264,18 @@ dv_sunburst(dv_tree(prep_cod), mode = "occurrence",
             title = "Atlantic cod, share of prey records")
 ```
 
-The interactive figure above can be explored by hovering over wedges.
-The center is the kingdom ring and each ring outward is one rank finer.
-White wedges with gray edges are records not identified at that rank.
-The reported percentages partition **included prey records**; they are
-not sample-level frequency of occurrence (%FO), prey biomass, or
+On the [package
+website](https://sosthenea.github.io/DietView/articles/getting-started.html)
+the interactive figure is drawn above; it is left out of the installed
+vignette to keep the package small. Hover over a wedge to read its
+values. The center is the kingdom ring and each ring outward is one rank
+finer. White wedges with gray edges are records not identified at that
+rank. The reported percentages partition **included prey records**; they
+are not sample-level frequency of occurrence (%FO), prey biomass, or
 prey-consumption estimates. When comparing strata, build a shared
-palette from the pooled data and pass it to every panel (see the article
-on covariates). For guidance on other sample types and denominators, see
-the [reporting
+palette from the pooled data and pass it to every panel (see the
+dashboard vignette). For guidance on other sample types and
+denominators, see the [reporting
 guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.html).
 
 ## 7. Digestion

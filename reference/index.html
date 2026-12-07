@@ -20,33 +20,25 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -82,7 +74,7 @@
       </dl></div><div class="section level2">
       <h2 id="example-data">Example data<a class="anchor" aria-label="anchor" href="#example-data"></a></h2>
 
-      <div class="section-desc"><p>Stomach contents of the September bottom-trawl survey of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019), used in most vignettes and articles; public stomach-content data from the ICES Stomach Content Database (North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024), with empty stomachs, used in the ICES case study; each with its frozen WoRMS lineage; and the public DNA metabarcoding diet of Salish Sea harbour seals (Thomas et al. 2022).</p></div>
+      <div class="section-desc"><p>Stomach contents of the September bottom-trawl survey of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019), used in most vignettes and articles; public stomach-content data from the ICES Stomach Content Database (North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024), used in the ICES case study; each with its frozen WoRMS lineage; and the public DNA metabarcoding diet of Salish Sea harbour seals (Thomas et al. 2022).</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -109,13 +101,6 @@
 
         </dt>
         <dd>Stomach contents of North-East Atlantic fishes (ICES, 2020-2024)</dd>
-
-        <dt>
-
-          <code><a href="ices_stomachs.html">ices_stomachs</a></code>
-
-        </dt>
-        <dd>Sampled stomachs of the ICES example data, empty ones included</dd>
 
         <dt>
 
@@ -191,9 +176,9 @@
         </dt>
         <dd>Split a lineage string into rank columns</dd>
       </dl></div><div class="section level2">
-      <h2 id="-attach-taxonomy">2 · Attach taxonomy<a class="anchor" aria-label="anchor" href="#-attach-taxonomy"></a></h2>
+      <h2 id="-attach-and-harmonize-taxonomy">2 · Attach and harmonize taxonomy<a class="anchor" aria-label="anchor" href="#-attach-and-harmonize-taxonomy"></a></h2>
 
-      <div class="section-desc"><p>Resolve prey to the WoRMS classification (marine), the GBIF Backbone (all kingdoms), or join your own lineage table, keeping unresolved prey as an explicit unidentified category and logging every match for review.</p></div>
+      <div class="section-desc"><p>Resolve prey to the WoRMS classification (marine), the GBIF Backbone (all kingdoms), or join your own lineage table, keeping unresolved prey as an explicit unidentified category, logging every match for review and checking the lineages for inconsistencies.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -242,30 +227,7 @@
         </dt>
         <dd>Delete the WoRMS and GBIF lookup caches</dd>
       </dl></div><div class="section level2">
-      <h2 id="-build-covariates">3 · Build covariates<a class="anchor" aria-label="anchor" href="#-build-covariates"></a></h2>
-
-      <div class="section-desc"><p>Derive periods and length bins to stratify the views.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dv_add_period.html">dv_add_period()</a></code>
-
-        </dt>
-        <dd>Derive a period covariate from year</dd>
-
-        <dt>
-
-          <code><a href="dv_size_bins.html">dv_size_bins()</a></code>
-
-        </dt>
-        <dd>Build per-group length bins</dd>
-      </dl></div><div class="section level2">
-      <h2 id="-compute-within-rank-importance">4 · Compute within-rank importance<a class="anchor" aria-label="anchor" href="#-compute-within-rank-importance"></a></h2>
+      <h2 id="-compute-within-rank-importance">3 · Compute within-rank importance<a class="anchor" aria-label="anchor" href="#-compute-within-rank-importance"></a></h2>
 
       <div class="section-desc"><p>Aggregate records into a multi-rank tree where each rank sums to 100 percent, unidentified records included, by prey records (or numbers) and by weight.</p></div>
 
@@ -295,9 +257,9 @@
         </dt>
         <dd>Importance table for one rank</dd>
       </dl></div><div class="section level2">
-      <h2 id="-draw-figures">5 · Draw figures<a class="anchor" aria-label="anchor" href="#-draw-figures"></a></h2>
+      <h2 id="-draw-figures">4 · Draw figures<a class="anchor" aria-label="anchor" href="#-draw-figures"></a></h2>
 
-      <div class="section-desc"><p>Render the multi-rank sunburst. One flat color per taxon by default (dv_palette()); dv_palette_tree() shades each phylum instead.</p></div>
+      <div class="section-desc"><p>Render the multi-rank sunburst, one flat color per taxon.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -317,54 +279,8 @@
 
         </dt>
         <dd>Build a color dictionary for taxon labels</dd>
-
-        <dt>
-
-          <code><a href="dv_palette_tree.html">dv_palette_tree()</a></code>
-
-        </dt>
-        <dd>Colors that follow the taxonomic hierarchy</dd>
       </dl></div><div class="section level2">
-      <h2 id="-identification-resolution-and-the-digestion-bias">6 · Identification resolution and the digestion bias<a class="anchor" aria-label="anchor" href="#-identification-resolution-and-the-digestion-bias"></a></h2>
-
-      <div class="section-desc"><p>The finest rank each record reaches, overall or by any grouping (predator, method, year), and split by digestion stage.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dv_resolution.html">dv_resolution()</a></code>
-
-        </dt>
-        <dd>Identification resolution: the finest rank each record reaches</dd>
-
-        <dt>
-
-          <code><a href="dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code>
-
-        </dt>
-        <dd>Identification resolution versus digestion level</dd>
-      </dl></div><div class="section level2">
-      <h2 id="-species-identification-cards">7 · Species identification cards<a class="anchor" aria-label="anchor" href="#-species-identification-cards"></a></h2>
-
-
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dv_species_card_assets.html">dv_species_card_assets()</a></code>
-
-        </dt>
-        <dd>Resolve an identification photo and description for a predator</dd>
-      </dl></div><div class="section level2">
-      <h2 id="-b-predator-prey-relationships">7b · Predator-prey relationships<a class="anchor" aria-label="anchor" href="#-b-predator-prey-relationships"></a></h2>
+      <h2 id="-predator-prey-relationships">5 · Predator-prey relationships<a class="anchor" aria-label="anchor" href="#-predator-prey-relationships"></a></h2>
 
       <div class="section-desc"><p>Who eats whom, how much two diets overlap, how a diet changes as the predator grows, and the composite indices (%IRI, %PSIRI) of the diet literature.</p></div>
 
@@ -401,10 +317,32 @@
         </dt>
         <dd>Index of relative importance (%IRI) and prey-specific %PSIRI</dd>
       </dl></div><div class="section level2">
-      <h2 id="-share-a-dashboard-or-explore-interactively"></h2><li>Share a dashboard or explore interactively</li>
+      <h2 id="-identification-resolution-and-the-digestion-bias">6 · Identification resolution and the digestion bias<a class="anchor" aria-label="anchor" href="#-identification-resolution-and-the-digestion-bias"></a></h2>
+
+      <div class="section-desc"><p>The finest rank each record reaches, overall or by any grouping (predator, method, year), and split by digestion stage.</p></div>
+
+      <dl></dl></div><div class="section level2">
 
 
-      <div class="section-desc"><p>A self-contained HTML dashboard to share, a Shiny explorer to work in, and an R script that reproduces one view.</p></div>
+
+
+      <dl><dt>
+
+          <code><a href="dv_resolution.html">dv_resolution()</a></code>
+
+        </dt>
+        <dd>Identification resolution: the finest rank each record reaches</dd>
+
+        <dt>
+
+          <code><a href="dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code>
+
+        </dt>
+        <dd>Identification resolution versus digestion level</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-share-a-dashboard-or-explore-interactively">7 · Share a dashboard or explore interactively<a class="anchor" aria-label="anchor" href="#-share-a-dashboard-or-explore-interactively"></a></h2>
+
+      <div class="section-desc"><p>A self-contained HTML dashboard to share, and a Shiny explorer that also writes an R script reproducing the view on screen.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -424,18 +362,10 @@
 
         </dt>
         <dd>Launch the interactive DietView app</dd>
-
-        <dt>
-
-          <code><a href="dv_script.html">dv_script()</a></code>
-
-        </dt>
-        <dd>Write a reproducible R script for one DietView analysis</dd>
       </dl></div><div class="section level2">
-      <h2 id="-explore-aggregate-and-export"></h2><li>Explore, aggregate, and export</li>
+      <h2 id="-describe-the-sample-aggregate-export">8 · Describe the sample, aggregate, export<a class="anchor" aria-label="anchor" href="#-describe-the-sample-aggregate-export"></a></h2>
 
-
-      <div class="section-desc"><p>Describe the sample, check sampling sufficiency, report classical frequency of occurrence, aggregate rare prey upward to a reproducible threshold, and export the sampling-unit by prey-category matrix for downstream multivariate analysis.</p></div>
+      <div class="section-desc"><p>Describe the sample, check sampling sufficiency, aggregate rare prey upward to a reproducible threshold, and export the stomach by prey matrix for multivariate analysis.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -458,24 +388,10 @@
 
         <dt>
 
-          <code><a href="dv_fo_table.html">dv_fo_table()</a></code>
-
-        </dt>
-        <dd>Frequency of occurrence per rank (the Buckland Table B1 layout)</dd>
-
-        <dt>
-
           <code><a href="dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code>
 
         </dt>
         <dd>Aggregate rare prey upward to a stomach-frequency threshold</dd>
-
-        <dt>
-
-          <code><a href="dv_threshold_sweep.html">dv_threshold_sweep()</a></code>
-
-        </dt>
-        <dd>Count diet categories across a sweep of thresholds</dd>
 
         <dt>
 

@@ -22,33 +22,25 @@ optionally by covariate), at one rank."><meta property="og:image" content="https
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -123,9 +115,11 @@ report the three currencies next to them (<code><a href="dv_foodweb.html">dv_foo
 <p>Unidentified material is kept as an <code>"NA"</code> prey by default, as everywhere in
 DietView. Without a <code>count</code> column in the spec, numbers are prey records
 (each record counts one). Records with no count or no weight contribute 0 to
-that currency; stomachs with no count (or no weight) at all are left out of
-%PN (or %PW), so %PSIRI then sums to less than 100: the
-attribute <code>"psiri_sum"</code> gives the sum by group.</p>
+that currency. A stomach with no count (or no weight) for any of its prey
+still counts among the stomachs holding each of its prey, with a share of 0,
+so %PSIRI then sums to less than 100: the attribute <code>"psiri_sum"</code> gives the
+sum by group, and a warning names the groups below 99. A group with no
+weight at all gets <code>NA</code> for %PW and %IRI, with a warning.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -152,6 +146,7 @@ Biology of Fishes</em>, 95, 3-20.</p>
 <span class="r-in"><span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="fu"><a href="dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">sgsl_lineage</span>,</span></span>
 <span class="r-in"><span>                   verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ir</span> <span class="op">&lt;-</span> <span class="fu">dv_iri</span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"family"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>1 group(s) have a %PSIRI summing to less than 99 (lowest: White hake, 98.2): some stomachs have no count or no weight for any of their prey. See attr(, "psiri_sum").</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ir</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"taxon"</span>, <span class="st">"pct_fo"</span>, <span class="st">"pct_n"</span>, <span class="st">"pct_w"</span>, <span class="st">"pct_iri"</span>, <span class="st">"pct_psiri"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          taxon    pct_fo     pct_n      pct_w    pct_iri pct_psiri</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1           NA 61.924686 33.726128 23.6612477 68.1752259 37.194642</span>

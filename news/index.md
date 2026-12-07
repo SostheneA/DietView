@@ -25,17 +25,14 @@
   %IRI (Pinkas et al. 1971) and %PSIRI (Brown et al. 2012).
 - New article “Predator-prey relationships: food web, overlap, size and
   %IRI”.
-- One flat color per taxon is now the default of
+- One flat color per taxon is the only palette of
   [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md),
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md),
-  [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md)
+  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
   and
-  [`dv_script()`](https://sosthenea.github.io/DietView/reference/dv_script.md)
+  [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md)
   ([`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md),
   which now sorts the labels so a taxon’s color does not depend on their
   order).
-  [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md),
-  the shading by lineage, is the alternative.
   [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
   takes `colors`, as
   [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md)
@@ -46,6 +43,60 @@
   mentions of catch and community data: DietView describes predator
   diets, from stomachs, scat DNA or prey remains.
 
+\<\<\<\<\<\<\< ours \## Pruned: what does not describe a diet
+
+- Removed the empty-stomach (vacuity) machinery: the `stomachs` and
+  `empty_col` arguments of
+  [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md),
+  the vacuity columns of
+  [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md),
+  `dv_fo_table(denominator = "examined")`, `dv_matrix(include_empty = )`
+  and the `ices_stomachs` dataset. Vacuity describes feeding activity,
+  not diet; %FO is over the stomachs holding prey.
+- Removed `dv_fo_table()`:
+  [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
+  gives %FO (`pct_fo`) next to the other currencies, and the Shiny app’s
+  frequency-of-occurrence tab uses it.
+- Removed `dv_species_card_assets()` and the `image_dir`, `photo_source`
+  and `licenses` arguments of
+  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md):
+  the dashboard never goes online. A card shows a description and a
+  local photo given in `species_info`, and now the predator’s Latin
+  name. The photo fetcher of the CADI pages lives in
+  `data-raw/cadi_explorer/species_photos.R`. `knitr` moves to Suggests.
+- Removed `dv_palette_tree()`, `dv_threshold_sweep()` (a loop over
+  [`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md)),
+  and `dv_add_period()` and `dv_size_bins()` (use
+  [`cut()`](https://rdrr.io/r/base/cut.html)).
+- `dv_script()` is internal: it writes the script of the Shiny app’s
+  Reproduce tab.
+- Documentation: the articles “A guided tour”, “Exploring and
+  aggregating”, “Covariate stratification”, “Adapting DietView”,
+  “Within-rank importance”, “Species identification cards” and “The
+  interactive Shiny explorer” are folded into the remaining vignettes
+  (the app now has a section of the dashboard vignette).
+
+======= \>\>\>\>\>\>\> theirs \## Fixes
+
+- [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)
+  leaves out, with a warning, a group with nothing in the chosen
+  currency (e.g. no weight recorded). It used to give it an all-zero
+  diet, hence a Schoener index of 0.5 and a Pianka index of NaN against
+  every other group.
+- [`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md)
+  warns when a group has no prey weight (its %IRI is NA) and when %PSIRI
+  sums to less than 99 for a group (stomachs without counts or weights).
+- [`dv_validate()`](https://sosthenea.github.io/DietView/reference/dv_validate.md)
+  warns on counts of 0: a prey record holds at least one individual, and
+  a prey not counted is `NA`.
+- `sgsl_diet$prey_count` is `NA`, no longer 0, for the 2,469 records
+  whose prey were not counted in the source.
+- [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
+  colors each prey as the sunburst and the dashboard do (the palette of
+  every taxon of `prep`), no longer from the prey shown only.
+- The sunburst of “Getting started” is drawn on the website only, so the
+  installed package stays under 5 MB.
+
 ### Example data
 
 - New datasets `sgsl_diet` and `sgsl_lineage`: 42,126 prey records from
@@ -53,10 +104,8 @@
   survey of the southern Gulf of St. Lawrence (Fisheries and Oceans
   Canada, 2004-2006 and 2018-2019), with their frozen WoRMS lineage. The
   vignettes “Getting started”, “Identification depth and digestion” and
-  “Building a self-contained diet dashboard”, and the articles on
-  covariates, species cards, the Shiny app and the guided tour, now use
-  them. The ICES data stay for the ICES case study and the articles that
-  need empty stomachs.
+  “Building a self-contained diet dashboard” now use them. The ICES data
+  stay for the ICES case study.
 - New article “Rebuilding the CADI diet explorer with DietView”: five
   commercial fish of the survey, shown as two explorers published with
   the pkgdown site, the dashboard

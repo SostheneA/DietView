@@ -59,9 +59,12 @@ gives them).
 Unidentified material is kept as an `"NA"` prey by default, as
 everywhere in DietView. Without a `count` column in the spec, numbers
 are prey records (each record counts one). Records with no count or no
-weight contribute 0 to that currency; stomachs with no count (or no
-weight) at all are left out of %PN (or %PW), so %PSIRI then sums to less
-than 100: the attribute `"psiri_sum"` gives the sum by group.
+weight contribute 0 to that currency. A stomach with no count (or no
+weight) for any of its prey still counts among the stomachs holding each
+of its prey, with a share of 0, so %PSIRI then sums to less than 100:
+the attribute `"psiri_sum"` gives the sum by group, and a warning names
+the groups below 99. A group with no weight at all gets `NA` for %PW and
+%IRI, with a warning.
 
 ## References
 
@@ -87,6 +90,7 @@ spec <- dv_spec(predator = "predator_common", stomach = "stomach_id",
 prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
 ir <- dv_iri(prep, rank = "family")
+#> Warning: 1 group(s) have a %PSIRI summing to less than 99 (lowest: White hake, 98.2): some stomachs have no count or no weight for any of their prey. See attr(, "psiri_sum").
 head(ir[, c("taxon", "pct_fo", "pct_n", "pct_w", "pct_iri", "pct_psiri")])
 #>          taxon    pct_fo     pct_n      pct_w    pct_iri pct_psiri
 #> 1           NA 61.924686 33.726128 23.6612477 68.1752259 37.194642

@@ -42,33 +42,25 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul>
 </li>
@@ -208,19 +200,22 @@ run.</p>
         +-------------------+--------------------+
         v                   v                    v
   dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
-  dv_build_html() / run_dietview() / dv_script()</code></pre>
+  dv_build_html() / run_dietview()
+  dv_foodweb() / dv_overlap() / dv_size_diet() / dv_iri()</code></pre>
 <p>A typical analysis begins by reshaping data, where necessary, with
 <code><a href="../reference/dv_from_wide.html">dv_from_wide()</a></code> or <code><a href="../reference/dv_parse_lineage.html">dv_parse_lineage()</a></code>. Column
 roles are declared with <code><a href="../reference/dv_spec.html">dv_spec()</a></code> and checked with
 <code><a href="../reference/dv_validate.html">dv_validate()</a></code>. <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> attaches taxonomy;
 WoRMS, GBIF, matching reports and lineage checks support that step.
-<code><a href="../reference/dv_add_period.html">dv_add_period()</a></code> and <code><a href="../reference/dv_size_bins.html">dv_size_bins()</a></code> provide
-grouping variables, while <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> and
+Grouping variables (periods, length classes) are ordinary columns made
+with <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>, while <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> and
 <code><a href="../reference/dv_rank_table.html">dv_rank_table()</a></code> calculate summaries. Figures and
 interactive outputs use <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code>,
-<code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> or <code><a href="../reference/run_dietview.html">run_dietview()</a></code>. The
-remaining functions handle taxonomic resolution, digestion, species
-cards, sampling summaries, aggregation and export.</p>
+<code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> or <code><a href="../reference/run_dietview.html">run_dietview()</a></code>.
+Predator-prey relationships are described by <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>,
+<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code>, <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> and
+<code><a href="../reference/dv_iri.html">dv_iri()</a></code>. The remaining functions handle taxonomic
+resolution, digestion, sampling summaries, aggregation and export.</p>
 </div>
 <div class="section level2">
 <h2 id="data-structures">Data structures<a class="anchor" aria-label="anchor" href="#data-structures"></a>
@@ -242,8 +237,7 @@ columns attached), <code>spec</code>, <code>ranks</code>,
 <code>taxonomy_source</code>, <code>taxonomy_log</code> (NULL unless
 taxonomy = <code>"worms"</code> or <code>"gbif"</code>; its ID column is
 <code>aphia_used</code> or <code>gbif_key</code>, its attribute
-<code>source</code> names the authority) and, optionally,
-<code>stomachs</code> (the examined units). Its <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>
+<code>source</code> names the authority). Its <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>
 summarises counts (in the spec’s unit), ranks, covariates, and the match
 breakdown.</p>
 <p><strong><code>dietview_tree</code></strong> (from
@@ -301,10 +295,6 @@ kingdom alone counts as no match.</li>
 matches to review (fuzzy, higher rank, low confidence, homonyms,
 unresolved, synonyms), sorted by records affected; optional CSV.</li>
 <li>
-<strong><code><a href="../reference/dv_add_period.html">dv_add_period()</a></code> /
-<code><a href="../reference/dv_size_bins.html">dv_size_bins()</a></code></strong>: derive period and length-bin
-covariates with auto labels.</li>
-<li>
 <strong><code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code></strong>: the metrics core:
 roll leaves up rank by rank, guarantee the total invariant, compute
 within-rank shares in both currencies.</li>
@@ -317,9 +307,7 @@ sunburst; fixed orientation, currency-dependent sizing and hover.</li>
 <li>
 <strong><code><a href="../reference/dv_palette.html">dv_palette()</a></code></strong>: the default colours: one
 flat d3 colour per taxon label, assigned in sorted order so it is
-stable; NA forced white, lineage gaps light grey.
-<strong><code><a href="../reference/dv_palette_tree.html">dv_palette_tree()</a></code></strong>: the alternative, one
-hue per phylum with tints.</li>
+stable; NA forced white, lineage gaps light grey.</li>
 <li>
 <strong><code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code></strong>: predator (x covariate) x
 prey at one rank, with %FO over the group’s stomachs and the shares of
@@ -339,16 +327,27 @@ or by any grouping columns; needs no digestion column.</li>
 <strong><code><a href="../reference/dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code></strong>: the same by
 digestion level, optionally crossed with a covariate.</li>
 <li>
-<strong><code><a href="../reference/dv_species_card_assets.html">dv_species_card_assets()</a></code></strong>: resolve an
-ID photo + description as a base64 data URI; graceful offline
-fallback.</li>
-<li>
 <strong><code><a href="../reference/dv_build_html.html">dv_build_html()</a></code></strong>: assemble and render
 the self-contained dashboard (searchable cards + per-predator tabs, up
-to three bands).</li>
+to three bands); a card shows a description and a local photo when
+<code>species_info</code> gives them.</li>
 <li>
 <strong><code><a href="../reference/run_dietview.html">run_dietview()</a></code></strong>: the interactive Shiny
-explorer.</li>
+explorer; its Reproduce tab writes an R script that rebuilds the current
+view.</li>
+<li>
+<strong><code><a href="../reference/dv_summary.html">dv_summary()</a></code></strong>,
+<strong><code><a href="../reference/dv_prey_accumulation.html">dv_prey_accumulation()</a></code></strong>: sample structure
+per predator, and prey accumulation curves for sample sufficiency.</li>
+<li>
+<strong><code><a href="../reference/dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code></strong>: merge rare
+prey up their lineage until every category reaches a stated number of
+stomachs. <strong><code><a href="../reference/dv_matrix.html">dv_matrix()</a></code></strong>: stomach x prey
+matrix for multivariate analysis.
+<strong><code><a href="../reference/dv_lineage_check.html">dv_lineage_check()</a></code></strong>: flag inconsistent
+lineages (multiple parents, near-duplicate names, genus mismatches).
+<strong><code><a href="../reference/dv_cache_clear.html">dv_cache_clear()</a></code></strong>: empty the taxonomy
+cache.</li>
 <li>
 <strong><code>print.dietview_prep()</code></strong>: compact console
 summary.</li>
@@ -503,11 +502,10 @@ foraminifera, and nematodes:</p>
 <span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">sgsl_lineage</span>,</span>
 <span>                   verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><strong>The ICES datasets</strong> (<code>data/</code>, lazy-loaded;
-documented in <code><a href="../reference/ices_diet.html">?ices_diet</a></code>), the data of the ICES case study
-and of the articles that need empty stomachs. They are a public extract
-of the ICES Stomach Content Database (ICES, Copenhagen), distributed
-with the R package stomachr (Lindmark 2026), and built by
-<code>data-raw/ices_data.R</code>.</p>
+documented in <code><a href="../reference/ices_diet.html">?ices_diet</a></code>), the data of the ICES case study.
+They are a public extract of the ICES Stomach Content Database (ICES,
+Copenhagen), distributed with the R package stomachr (Lindmark 2026),
+and built by <code>data-raw/ices_data.R</code>.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -530,12 +528,6 @@ weight, length, haul, date, position, region, predator length and
 weight</td>
 </tr>
 <tr class="even">
-<td><code>ices_stomachs</code></td>
-<td>8,886 stomachs</td>
-<td>every sampled stomach of 23 predators, 1,197 flagged empty: the
-sampling frame for the share of empty stomachs</td>
-</tr>
-<tr class="odd">
 <td><code>ices_lineage</code></td>
 <td>461 AphiaIDs</td>
 <td>the frozen WoRMS lineage (kingdom to species, plus
@@ -641,8 +633,8 @@ tables.</p>
 <p>Any survey works once it is shaped to one-row-per-prey-record and
 mapped with <code><a href="../reference/dv_spec.html">dv_spec()</a></code>. Freeze taxonomy into a lineage table
 for a fully offline run; pass custom <code>ranks</code> or
-<code>colors</code>; add covariates and derive periods/size bins with
-the helpers; use GBIF for non-marine prey. See the <a href="extending.html">Adapting DietView</a> article, and <a href="other-data.html">Beyond stomachs</a> for DNA metabarcoding, scats
+<code>colors</code>; add covariates (periods, length classes made with
+<code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>); use GBIF for non-marine prey. See <a href="other-data.html">Beyond stomachs</a> for DNA metabarcoding, scats
 and other compositional data. Stable isotopes and fatty acids, which
 estimate source contributions rather than identify prey, are out of
 scope.</p>

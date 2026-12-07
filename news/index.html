@@ -20,33 +20,25 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -74,13 +66,33 @@
 <li>New <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>: diet composition by predator size class, as a table or as stacked bars, one panel per predator.</li>
 <li>New <code><a href="../reference/dv_iri.html">dv_iri()</a></code>: %IRI (Pinkas et al. 1971) and %PSIRI (Brown et al. 2012).</li>
 <li>New article “Predator-prey relationships: food web, overlap, size and %IRI”.</li>
-<li>One flat color per taxon is now the default of <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code>, <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code>, <code><a href="../reference/run_dietview.html">run_dietview()</a></code> and <code><a href="../reference/dv_script.html">dv_script()</a></code> (<code><a href="../reference/dv_palette.html">dv_palette()</a></code>, which now sorts the labels so a taxon’s color does not depend on their order). <code><a href="../reference/dv_palette_tree.html">dv_palette_tree()</a></code>, the shading by lineage, is the alternative. <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> takes <code>colors</code>, as <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code> does.</li>
+<li>One flat color per taxon is the only palette of <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code>, <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> and <code><a href="../reference/run_dietview.html">run_dietview()</a></code> (<code><a href="../reference/dv_palette.html">dv_palette()</a></code>, which now sorts the labels so a taxon’s color does not depend on their order). <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> takes <code>colors</code>, as <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code> does.</li>
 <li>Removed <code>dv_deploy()</code>: give <code>dv_build_html(output = )</code> a path in the folder you serve.</li>
 <li>Removed the survey-catch and benthic-community case studies, and the mentions of catch and community data: DietView describes predator diets, from stomachs, scat DNA or prey remains.</li>
+</ul><p>&lt;&lt;&lt;&lt;&lt;&lt;&lt; ours ## Pruned: what does not describe a diet</p>
+<ul><li>Removed the empty-stomach (vacuity) machinery: the <code>stomachs</code> and <code>empty_col</code> arguments of <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code>, the vacuity columns of <code><a href="../reference/dv_summary.html">dv_summary()</a></code>, <code>dv_fo_table(denominator = "examined")</code>, <code>dv_matrix(include_empty = )</code> and the <code>ices_stomachs</code> dataset. Vacuity describes feeding activity, not diet; %FO is over the stomachs holding prey.</li>
+<li>Removed <code>dv_fo_table()</code>: <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> gives %FO (<code>pct_fo</code>) next to the other currencies, and the Shiny app’s frequency-of-occurrence tab uses it.</li>
+<li>Removed <code>dv_species_card_assets()</code> and the <code>image_dir</code>, <code>photo_source</code> and <code>licenses</code> arguments of <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code>: the dashboard never goes online. A card shows a description and a local photo given in <code>species_info</code>, and now the predator’s Latin name. The photo fetcher of the CADI pages lives in <code>data-raw/cadi_explorer/species_photos.R</code>. <code>knitr</code> moves to Suggests.</li>
+<li>Removed <code>dv_palette_tree()</code>, <code>dv_threshold_sweep()</code> (a loop over <code><a href="../reference/dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code>), and <code>dv_add_period()</code> and <code>dv_size_bins()</code> (use <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>).</li>
+<li>
+<code>dv_script()</code> is internal: it writes the script of the Shiny app’s Reproduce tab.</li>
+<li>Documentation: the articles “A guided tour”, “Exploring and aggregating”, “Covariate stratification”, “Adapting DietView”, “Within-rank importance”, “Species identification cards” and “The interactive Shiny explorer” are folded into the remaining vignettes (the app now has a section of the dashboard vignette).</li>
+</ul><p>======= &gt;&gt;&gt;&gt;&gt;&gt;&gt; theirs ## Fixes</p>
+<ul><li>
+<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> leaves out, with a warning, a group with nothing in the chosen currency (e.g. no weight recorded). It used to give it an all-zero diet, hence a Schoener index of 0.5 and a Pianka index of NaN against every other group.</li>
+<li>
+<code><a href="../reference/dv_iri.html">dv_iri()</a></code> warns when a group has no prey weight (its %IRI is NA) and when %PSIRI sums to less than 99 for a group (stomachs without counts or weights).</li>
+<li>
+<code><a href="../reference/dv_validate.html">dv_validate()</a></code> warns on counts of 0: a prey record holds at least one individual, and a prey not counted is <code>NA</code>.</li>
+<li>
+<code>sgsl_diet$prey_count</code> is <code>NA</code>, no longer 0, for the 2,469 records whose prey were not counted in the source.</li>
+<li>
+<code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> colors each prey as the sunburst and the dashboard do (the palette of every taxon of <code>prep</code>), no longer from the prey shown only.</li>
+<li>The sunburst of “Getting started” is drawn on the website only, so the installed package stays under 5 MB.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="example-data-0-1-0">Example data<a class="anchor" aria-label="anchor" href="#example-data-0-1-0"></a></h3>
-<ul><li>New datasets <code>sgsl_diet</code> and <code>sgsl_lineage</code>: 42,126 prey records from 15,854 stomachs of 40 fish species from the September bottom-trawl survey of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019), with their frozen WoRMS lineage. The vignettes “Getting started”, “Identification depth and digestion” and “Building a self-contained diet dashboard”, and the articles on covariates, species cards, the Shiny app and the guided tour, now use them. The ICES data stay for the ICES case study and the articles that need empty stomachs.</li>
+<ul><li>New datasets <code>sgsl_diet</code> and <code>sgsl_lineage</code>: 42,126 prey records from 15,854 stomachs of 40 fish species from the September bottom-trawl survey of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019), with their frozen WoRMS lineage. The vignettes “Getting started”, “Identification depth and digestion” and “Building a self-contained diet dashboard” now use them. The ICES data stay for the ICES case study.</li>
 <li>New article “Rebuilding the CADI diet explorer with DietView”: five commercial fish of the survey, shown as two explorers published with the pkgdown site, the dashboard <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> writes in one call and the diet explorer website DietView grew out of, now computed by DietView.</li>
 </ul></div>
 <div class="section level3">

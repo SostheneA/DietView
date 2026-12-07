@@ -46,9 +46,7 @@ run_dietview(
   instead of a sunburst; e.g. with `min_stomachs = 10` a year with 4
   stomachs is not drawn, while a year with 522 is. The unfaceted
   sunburst is always drawn. Same argument in
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
-  and
-  [`dv_script()`](https://sosthenea.github.io/DietView/reference/dv_script.md).
+  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md).
 
 - ...:
 
@@ -78,10 +76,8 @@ shown in an "NA" panel with `na_strata = "show"`), the rank table, the
 frequency of occurrence at the chosen rank, the digestion diagnostic
 (when a digestion column is declared) and a "Reproduce" tab. That tab
 shows the R script that rebuilds the current view with exported
-functions only (see
-[`dv_script()`](https://sosthenea.github.io/DietView/reference/dv_script.md))
-and offers the script, the prepared data it reads and the current tables
-as downloads.
+functions only and offers the script, the prepared data it reads and the
+current tables as downloads.
 
 ## Examples
 

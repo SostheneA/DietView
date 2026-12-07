@@ -198,19 +198,19 @@ head(family[order(-family$pct_w),
 
 ``` r
 
-fo <- dv_fo_table(prep, rank = "family", denominator = "nonempty")
+fo <- dv_foodweb(prep, rank = "family")
 head(fo[order(-fo$pct_fo), c("taxon", "n_stomachs", "n_total", "pct_fo")], 10)
-#>             taxon n_stomachs n_total pct_fo
-#> 1       Clupeidae       1948    4625  42.12
-#> 2    Merlucciidae       1755    4625  37.95
-#> 3      Salmonidae       1309    4625  28.30
-#> 4         Gadidae        803    4625  17.36
-#> 5        Cottidae        610    4625  13.19
-#> 6  Batrachoididae        608    4625  13.15
-#> 7    Embiotocidae        595    4625  12.86
-#> 8  Pleuronectidae        420    4625   9.08
-#> 9     Engraulidae        233    4625   5.04
-#> 10       Alosidae        229    4625   4.95
+#>             taxon n_stomachs n_total    pct_fo
+#> 2       Clupeidae       1948    4625 42.118919
+#> 1    Merlucciidae       1755    4625 37.945946
+#> 3      Salmonidae       1309    4625 28.302703
+#> 6         Gadidae        803    4625 17.362162
+#> 5        Cottidae        610    4625 13.189189
+#> 7  Batrachoididae        608    4625 13.145946
+#> 4    Embiotocidae        595    4625 12.864865
+#> 8  Pleuronectidae        420    4625  9.081081
+#> 9     Engraulidae        233    4625  5.037838
+#> 10       Alosidae        229    4625  4.951351
 ```
 
 At each taxonomic rank, DietView retains an unidentified category. A

@@ -58,13 +58,12 @@ head(records[, c("pellet_id", "predator", "prey_name", "n_individuals")])
 #> 6     PEL05 Illustrative predator A             Clupea harengus             2
 ```
 
-## Validate the long table and examined-sample inventory
+## Validate the long table
 
-The inventory must keep the **two sampled pellets with no prey
-records**. Otherwise they disappear from the long table and the
-proportion of sampled pellets with detections is exaggerated. A real
-zero needs a clear field protocol: an empty bag, an uninformative sample
-or a pellet with no identifiable remains may represent different states.
+The two sampled pellets with no prey records have no row in the long
+table: DietView describes the remains that were found. Keep the
+inventory (`frame`) next to the analysis, to report how many pellets
+were examined.
 
 ``` r
 
@@ -82,8 +81,7 @@ c(examined = nrow(frame), with_remains = length(unique(records$pellet_id)),
 spec <- dv_spec(predator = "predator", stomach = "pellet_id",
                 prey_name = "prey_name", count = "n_individuals",
                 unit_label = "pellet", covariates = c("season", "site"))
-prep <- dv_prepare(records, spec, taxonomy = "columns",
-                   stomachs = frame, empty_col = "empty", verbose = FALSE)
+prep <- dv_prepare(records, spec, taxonomy = "columns", verbose = FALSE)
 prep
 #> <dietview_prep>
 #>   records   : 53 
@@ -91,8 +89,7 @@ prep
 #>   predators : 2 
 #>   ranks     : kingdom > phylum > class > order > family > genus > species 
 #>   covariates: season, site 
-#>   source    : columns 
-#>   examined  : 24 pellets, 2 empty
+#>   source    : columns
 ```
 
 The rank columns are *explicitly assigned* for the simulated data; do
@@ -134,25 +131,25 @@ head(num[, c("label", "pct_occ")])  # numerical share (%N)
 by the `currency` attribute, so report it as record share or numerical
 share (%N) accordingly.
 
-The denominator of %FO must be declared. Here, all 24 pellets were
-examined, and the inventory includes the empty ones.
+The denominator of %FO must be declared.
+[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
+takes it over the pellets holding remains; state it, and give the number
+of pellets examined (`nrow(frame)`) next to it.
 
 ``` r
 
-fo_nonempty <- dv_fo_table(prep, rank = "class",
-                           denominator = "nonempty")
-fo_examined <- dv_fo_table(prep, rank = "class",
-                           denominator = "examined")
-head(fo_nonempty[, c("taxon", "n_stomachs", "n_total", "pct_fo")])
-#>          taxon n_stomachs n_total pct_fo
-#> 1 Malacostraca         17      22  77.27
-#> 2           NA         16      22  72.73
-#> 3  Actinopteri         14      22  63.64
-head(fo_examined[, c("taxon", "n_stomachs", "n_total", "pct_fo")])
-#>          taxon n_stomachs n_total pct_fo
-#> 1 Malacostraca         17      24  70.83
-#> 2           NA         16      24  66.67
-#> 3  Actinopteri         14      24  58.33
+fo <- dv_foodweb(prep, rank = "class")
+head(fo[order(-fo$pct_fo), c("taxon", "n_stomachs", "n_total", "pct_fo")])
+#>          taxon n_stomachs n_total    pct_fo
+#> 4 Malacostraca         11      11 100.00000
+#> 1           NA          9      11  81.81818
+#> 6  Actinopteri          8      11  72.72727
+#> 5           NA          7      11  63.63636
+#> 2  Actinopteri          6      11  54.54545
+#> 3 Malacostraca          6      11  54.54545
+c(examined = nrow(frame), with_remains = fo$n_total[1])
+#>     examined with_remains 
+#>           24           11
 ```
 
 The `n_stomachs` and `n_total` names in DietView’s output are historical
@@ -192,16 +189,14 @@ not use
 unless genuine, interpretable digestion stages were recorded for the
 sampled units or prey remains.
 
-## Export with explicitly represented empty pellets
+## Export as a pellet x prey matrix
 
 ``` r
 
-m <- dv_matrix(prep, rank = "family", currency = "fo",
-               include_empty = TRUE)
+m <- dv_matrix(prep, rank = "family", currency = "fo")
 c(pellets = nrow(m), columns = ncol(m))
 #> pellets columns 
-#>      24       3
-stopifnot(nrow(m) == nrow(frame))
+#>      22       3
 head(rowSums(m))
 #> PEL02 PEL03 PEL04 PEL05 PEL06 PEL07 
 #>     1     2     2     2     3     3
@@ -210,9 +205,7 @@ utils::write.csv(m, file.path(tempdir(), "pellet_presence_matrix.csv"))
 
 Here `currency = "fo"` produces a 0/1 **pellet × prey category** matrix.
 A zero is *no recorded remains* in that pellet, not proof the prey was
-not eaten. The sampling inventory retains the two observed empty pellets
-as all-zero rows; a blank or failed laboratory examination should
-instead be flagged as unknown, not automatically counted as empty.
+not eaten. Pellets without remains are not rows of the matrix.
 
 ``` r
 

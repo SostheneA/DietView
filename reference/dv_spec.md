@@ -76,10 +76,9 @@ dv_spec(
 
 - predator_latin:
 
-  Optional column with the predator Latin name (used to look up
-  identification photos when
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
-  is given a `photo_source`).
+  Optional column with the predator Latin name, shown in italics under
+  the common name on the cards of
+  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md).
 
 - weight_type:
 

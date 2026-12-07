@@ -33,8 +33,8 @@ dv_summary(prep, by = NULL, rank = NULL)
 
 A data.frame with one row per predator (and per `by` level), with
 `n_stomachs`, `n_records`, `n_taxa`, `records_per_stomach`, and, when a
-weight column is declared, `total_weight`; with a stomach table, also
-`n_examined`, `n_empty` and `pct_vacuity`.
+weight column is declared, `total_weight`. The table holds the stomachs
+with prey records only: empty stomachs are not part of a diet table.
 
 ## Details
 
@@ -43,15 +43,6 @@ record, which mixes ranks: a stomach with *Themisto libellula* and
 "Amphipoda" counts two taxa although *Themisto* is an amphipod, so
 `n_taxa` overstates richness, more so as digestion advances. Give `rank`
 to count taxa at one stated rank instead, unidentified records excluded.
-
-A long prey-record table represents only non-empty stomachs. When `prep`
-was built with `stomachs` (the table of every examined stomach, see
-[`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md)),
-the summary also reports `n_examined` (stomachs examined: with records
-or empty), `n_empty` and `pct_vacuity` (percentage of examined stomachs
-that were empty). Stomachs of unknown status (no record and not flagged
-empty) are left out of all three. Without `stomachs`, vacuity cannot be
-computed and these columns are absent.
 
 ## Examples
 
@@ -218,19 +209,6 @@ dv_summary(prep, by = "region")
 #> 46                3.00      23.5770
 #> 47                1.00      16.4910
 #> 48                5.00       0.8220
-# with every examined stomach, empty ones included: vacuity per predator
-prep_st <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
-                      stomachs = ices_stomachs, empty_col = "stomach_empty",
-                      verbose = FALSE)
-head(dv_summary(prep_st)[, c("predator_common", "n_stomachs", "n_examined",
-                            "n_empty", "pct_vacuity")])
-#>           predator_common n_stomachs n_examined n_empty pct_vacuity
-#> 1       Atlantic mackerel       1048       1051       3         0.3
-#> 2            Atlantic cod        991       1059      68         6.4
-#> 3                 Whiting        892       1186     294        24.8
-#> 4         European plaice        729       1367     638        46.7
-#> 5 Atlantic horse mackerel        135        196      61        31.1
-#> 6           European hake        106        138      32        23.2
 head(dv_summary(prep, rank = "class"))
 #>           predator_common n_stomachs n_records n_taxa records_per_stomach
 #> 1       Atlantic mackerel       1048      1593      2                1.52

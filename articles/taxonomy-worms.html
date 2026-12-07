@@ -42,33 +42,25 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul>
 </li>
@@ -299,14 +291,20 @@ statement:</p>
 <code class="sourceCode R"><span><span class="va">cod</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span> <span class="op">==</span> <span class="st">"Atlantic cod"</span>, <span class="op">]</span></span>
 <span><span class="va">prep_raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">cod</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">ices_lineage_raw</span>,</span>
 <span>                       verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">fo_split</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_fo_table.html">dv_fo_table</a></span><span class="op">(</span><span class="va">prep_raw</span>, rank <span class="op">=</span> <span class="st">"species"</span><span class="op">)</span></span>
+<span><span class="va">fo_of</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span>             <span class="co"># frequency of occurrence, most frequent first</span></span>
+<span>  <span class="va">fw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_foodweb.html">dv_foodweb</a></span><span class="op">(</span><span class="va">p</span>, rank <span class="op">=</span> <span class="st">"species"</span><span class="op">)</span></span>
+<span>  <span class="va">fw</span> <span class="op">&lt;-</span> <span class="va">fw</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">fw</span><span class="op">$</span><span class="va">pct_fo</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"taxon"</span>, <span class="st">"n_stomachs"</span>, <span class="st">"n_total"</span>, <span class="st">"pct_fo"</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="va">fw</span><span class="op">$</span><span class="va">pct_fo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fw</span><span class="op">$</span><span class="va">pct_fo</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="va">fw</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">fo_split</span> <span class="op">&lt;-</span> <span class="fu">fo_of</span><span class="op">(</span><span class="va">prep_raw</span><span class="op">)</span></span>
 <span><span class="va">fo_split</span><span class="op">[</span><span class="va">fo_split</span><span class="op">$</span><span class="va">taxon</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">pairs</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;       rank                    taxon n_stomachs n_total pct_fo</span></span>
-<span><span class="co">#&gt; 5  species       Aphrodita aculeata         42     991   4.24</span></span>
-<span><span class="co">#&gt; 6  species       Aphrodite aculeata         25     991   2.52</span></span>
-<span><span class="co">#&gt; 9  species      Trisopterus esmarki         21     991   2.12</span></span>
-<span><span class="co">#&gt; 14 species     Trisopterus esmarkii         15     991   1.51</span></span>
-<span><span class="co">#&gt; 57 species Lumpenus lampetraeformis          1     991   0.10</span></span></code></pre></div>
+<span><span class="co">#&gt;                       taxon n_stomachs n_total pct_fo</span></span>
+<span><span class="co">#&gt; 15       Aphrodita aculeata         42     991   4.24</span></span>
+<span><span class="co">#&gt; 13       Aphrodite aculeata         25     991   2.52</span></span>
+<span><span class="co">#&gt; 6       Trisopterus esmarki         21     991   2.12</span></span>
+<span><span class="co">#&gt; 9      Trisopterus esmarkii         15     991   1.51</span></span>
+<span><span class="co">#&gt; 33 Lumpenus lampetraeformis          1     991   0.10</span></span></code></pre></div>
 <p><code>ices_lineage</code> was corrected once, in
 <code>data-raw/ices_data.R</code>, by giving each unaccepted AphiaID the
 lineage of its accepted record; the keys are unchanged, so the same
@@ -322,12 +320,12 @@ records join to the accepted name and the check is clean:</p>
 <span><span class="co">#&gt; 317        298205 Lumpenus lampretaeformis Lumpenus lampretaeformis</span></span>
 <span><span class="va">prep_cod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">cod</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">ices_lineage</span>,</span>
 <span>                       verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">fo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_fo_table.html">dv_fo_table</a></span><span class="op">(</span><span class="va">prep_cod</span>, rank <span class="op">=</span> <span class="st">"species"</span><span class="op">)</span></span>
+<span><span class="va">fo</span> <span class="op">&lt;-</span> <span class="fu">fo_of</span><span class="op">(</span><span class="va">prep_cod</span><span class="op">)</span></span>
 <span><span class="va">fo</span><span class="op">[</span><span class="va">fo</span><span class="op">$</span><span class="va">taxon</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">pairs</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;       rank                    taxon n_stomachs n_total pct_fo</span></span>
-<span><span class="co">#&gt; 3  species       Aphrodita aculeata         67     991   6.76</span></span>
-<span><span class="co">#&gt; 6  species     Trisopterus esmarkii         36     991   3.63</span></span>
-<span><span class="co">#&gt; 55 species Lumpenus lampretaeformis          1     991   0.10</span></span></code></pre></div>
+<span><span class="co">#&gt;                       taxon n_stomachs n_total pct_fo</span></span>
+<span><span class="co">#&gt; 8        Aphrodita aculeata         67     991   6.76</span></span>
+<span><span class="co">#&gt; 4      Trisopterus esmarkii         36     991   3.63</span></span>
+<span><span class="co">#&gt; 31 Lumpenus lampretaeformis          1     991   0.10</span></span></code></pre></div>
 <p>With your own frozen table, make the same correction in the script
 that builds it, one line per pair, and keep the comment, so the change
 is visible.</p>

@@ -57,11 +57,10 @@ dv_sunburst(
 
 - colors:
 
-  Optional named color vector, keyed by node `id` (as from
-  [`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md))
-  or by taxon label (as from
-  [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md));
-  ids are looked up first. Default:
+  Optional named color vector, keyed by taxon label (as from
+  [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md))
+  or by node `id` (the `id` column of the tree); ids are looked up
+  first. Default:
   [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md)
   of the labels of the tree drawn, one flat color per taxon. To keep
   colors identical across panels, build one palette from the pooled tree

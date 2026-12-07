@@ -119,45 +119,18 @@ Both choices belong to the analyst, which is why the data keep these
 records and the filter is written out in the code. Dropping them also
 removes 9 stomachs whose only records were nematodes or non-food items.
 
-## Empty stomachs live in `ices_stomachs`
+## Empty stomachs are not diet records
 
-A stomach with no prey has no prey record, so it has no row in
-`ices_diet`. The companion table `ices_stomachs` has one row per sampled
-stomach, empty or not:
-
-``` r
-
-st <- ices_stomachs
-st$status <- ifelse(st$stomach_id %in% ices_diet$stomach_id, "with prey records",
-             ifelse(st$stomach_empty %in% 1, "flagged empty", "no record, no flag"))
-table(st$status)
-#> 
-#>      flagged empty no record, no flag  with prey records 
-#>               1197               3458               4231
-table(st$country, st$status)
-#>     
-#>      flagged empty no record, no flag with prey records
-#>   BE            45                  2               195
-#>   DE           117                 25               420
-#>   DK           595                  7              1861
-#>   NL           379                  0               586
-#>   NO            61                 30                69
-#>   SE             0               3394              1100
-```
-
-Of the 8,886 stomachs, 4,231 have at least one record and 1,197 are
-flagged empty. The other 3,458 have no record and no flag: almost all
-(3,394) are Swedish, and the Swedish data do not report the empty flag,
-so these stomachs are most likely empty, but the data do not say so.
-
-This matters for every per-stomach measure. DietView counts the stomachs
-it sees, so the denominator of
-[`dv_fo_table()`](https://sosthenea.github.io/DietView/reference/dv_fo_table.md)
-is the number of stomachs with at least one record: frequency of
-occurrence among feeding fish, not among all fish sampled. For cod,
-`ices_stomachs` holds 2,055 stomachs, while the prepared data below hold
-991. Use `ices_stomachs` for the proportion of empty stomachs or the
-number of fish sampled per stratum.
+A stomach with no prey has no prey record, so it has no row in a diet
+table, and DietView does not use it. Every per-stomach measure is
+therefore taken over the stomachs with at least one record: the
+frequency of occurrence reported by
+[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
+is among feeding fish, not among all fish sampled. This is the
+denominator of the classical indices (%IRI, %PSIRI), and it is the one
+to state in a methods section. The proportion of empty stomachs
+describes feeding activity, not diet; compute it from your sampling
+table, outside DietView.
 
 ## Records and counts
 

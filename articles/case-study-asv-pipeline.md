@@ -254,13 +254,14 @@ dv_rank_table(tree, "Family")
 #> 18    Clupeidae          1         3 13.043478 1.65892483 27.648747
 #> 20           NA          1         3 13.043478 0.94147157 15.691193
 #> 21  Loliginidae          1         2  8.695652 0.39357596  6.559599
-dv_fo_table(prep, rank = "family")
-#>     rank        taxon n_stomachs n_total pct_fo
-#> 1 family           NA          6       6 100.00
-#> 2 family    Clupeidae          3       6  50.00
-#> 3 family Euphausiidae          3       6  50.00
-#> 4 family      Gadidae          3       6  50.00
-#> 5 family  Loliginidae          2       6  33.33
+fo <- dv_foodweb(prep, rank = "family")
+fo[order(-fo$pct_fo), c("taxon", "n_stomachs", "n_total", "pct_fo")]
+#>          taxon n_stomachs n_total    pct_fo
+#> 3           NA          6       6 100.00000
+#> 1      Gadidae          3       6  50.00000
+#> 2    Clupeidae          3       6  50.00000
+#> 4 Euphausiidae          3       6  50.00000
+#> 5  Loliginidae          2       6  33.33333
 dv_resolution(prep)
 #>   finest_rank n_records     weight p_records  p_weight
 #> 1       Order         3 0.94147157 13.043478 15.691193

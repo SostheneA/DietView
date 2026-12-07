@@ -39,8 +39,6 @@ dv_prepare(
   cache_dir = tools::R_user_dir("DietView", "cache"),
   cache_max_age = 180,
   strict_covariates = TRUE,
-  stomachs = NULL,
-  empty_col = NULL,
   gaps = c("label", "keep"),
   verbose = TRUE
 )
@@ -104,41 +102,6 @@ dv_prepare(
   if `TRUE` (default) a declared covariate missing from `data` is an
   error; if `FALSE` it is dropped from the returned spec with a warning.
 
-- stomachs:
-
-  Optional data.frame with one row per examined stomach, empty ones
-  included (e.g.
-  [ices_stomachs](https://sosthenea.github.io/DietView/reference/ices_stomachs.md)):
-  the stomach column of the spec, plus optionally the predator and
-  covariate columns and an empty flag (see `empty_col`). It is stored as
-  `prep$stomachs` and lets
-  [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md)
-  report vacuity,
-  [`dv_fo_table()`](https://sosthenea.github.io/DietView/reference/dv_fo_table.md)
-  use all examined stomachs as the denominator, and
-  [`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.md)
-  add rows for empty stomachs. Without it, a long prey table holds only
-  non-empty stomachs: %FO is over non-empty stomachs and the matrix has
-  no empty rows. Stomachs of predators absent from `data` are ignored,
-  so the full sampling frame can be passed with a subset of the
-  predators. Stomachs whose records were all removed before
-  `dv_prepare()` (e.g. they held only non-food items or nematodes) are
-  counted neither as empty nor as examined; to count them as examined
-  but empty, flag them empty in `stomachs` before calling
-  `dv_prepare()`. Two checks warn once, with a count and up to three
-  example ids: stomachs that have prey records but are absent from
-  `stomachs` (counted as examined and non-empty), and stomachs whose
-  predator in `stomachs` differs from the predator of their records (the
-  predator of the records is used).
-
-- empty_col:
-
-  Optional column of `stomachs` flagging empty stomachs (logical, or
-  0/1). With it, a stomach without records counts as empty only when
-  flagged; one that is neither flagged nor in `data` has an unknown
-  status and is left out of every count. Without it, every stomach of
-  `stomachs` without a record in `data` counts as empty.
-
 - gaps:
 
   How to show a rank that has no taxon in the lineage between two
@@ -161,10 +124,7 @@ attributes `retrieved` (time of the run), `source` (`"WoRMS"` or
 `"GBIF Backbone"`) and, for WoRMS, `worrms_version`; otherwise it is
 `NULL`. Its ID column is `aphia_used` for WoRMS and `gbif_key` for GBIF.
 The attribute `lineage_gaps` is a named integer vector: the number of
-records whose rank was filled as a lineage gap, per rank. With
-`stomachs`, the list also holds `stomachs`: the examined stomachs, with
-their stomach, predator and covariate columns and a logical `empty_flag`
-column.
+records whose rank was filled as a lineage gap, per rank.
 
 ## Details
 

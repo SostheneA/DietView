@@ -56,16 +56,14 @@ dat <- d2[d2$predator_common %in% commercial, ]
 
 The survey data hold stomachs with at least one prey; empty stomachs
 were not kept. The explorers therefore describe the diet of fish that
-had eaten, and they show no vacuity and no frequency of occurrence over
-all stomachs examined. The ICES case study shows how to add both when
-the empty stomachs are known.
+had eaten, and frequency of occurrence is over the stomachs holding
+prey.
 
 ## Length bins, predator by predator
 
 The CADI explorer used 10 cm bins by default and merged the bins that
 held too few fish. Three of the five predators had merged bins; the same
-rules, with
-[`dv_size_bins()`](https://sosthenea.github.io/DietView/reference/dv_size_bins.md):
+rules, with [`cut()`](https://rdrr.io/r/base/cut.html):
 
 ``` r
 
@@ -79,7 +77,8 @@ for (p in unique(dat$predator_common)) {
   br <- custom_breaks[[p]]
   if (is.null(br)) br <- seq(0, 100, by = 10)
   i <- dat$predator_common == p
-  dat$size_bin[i] <- as.character(dv_size_bins(dat$length_cm[i], br))
+  dat$size_bin[i] <- as.character(cut(dat$length_cm[i], br, right = FALSE,
+                                     include.lowest = TRUE))
 }
 dat$year <- as.character(dat$year)
 c(records_without_bin = sum(is.na(dat$size_bin)),
@@ -136,6 +135,8 @@ One call writes the whole dashboard:
 
 ``` r
 
+# info: one list(desc, photo, credit, url) per predator, built in
+# data-raw/cadi_explorer/build_package.R
 dv_build_html(
   prep,
   output       = "cadi-explorer-package/index.html",
@@ -144,8 +145,7 @@ dv_build_html(
   cross        = list(c("size_bin", "period")),
   bands        = c("count", "occurrence", "weight"),
   length_col   = "length_cm",
-  photo_source = c("inaturalist", "wikipedia"),
-  licenses     = c("cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nc-sa"),
+  species_info = info,     # photos and descriptions, fetched outside DietView
   self_contained = FALSE
 )
 ```
@@ -153,8 +153,8 @@ dv_build_html(
 What the page holds, with no code beyond that call:
 
 - a landing grid of predator cards, searchable and sortable: stomach
-  count, length range, photo with its author and licence, and a short
-  description;
+  count, length range and Latin name, plus the photo (with its author
+  and licence) and the short description given in `species_info`;
 - one tab per predator, with three bands of sunbursts (distinct prey
   items, prey records, prey weight);
 - in each band, the pooled sunburst, then one row per covariate (period,
@@ -189,7 +189,7 @@ function:
 | In the explorer | DietView |
 |----|----|
 | Home: one card per predator, with stomachs and length range per period | [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md) |
-| Identification card: photo, description, credits | [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md) |
+| Identification card: photo, description, credits | `dv_build_html(species_info = )`; the photos are fetched by `data-raw/cadi_explorer/species_photos.R`, outside the package |
 | Diet sunbursts, kingdom to species, unidentified material in white, lineage gaps in grey | [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md), `dv_prepare(gaps = "label")` |
 | Currencies: distinct items, occurrence, number, weight | `dv_build_tree(weight_col = , count_col = )` |
 | Panels by period, area, size class, length bin or year, and two covariates crossed | `dv_spec(covariates = )` |
@@ -197,7 +197,7 @@ function:
 | Colours: one flat colour per taxon, the same on every page | [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md) |
 | Digestion bias: finest identified rank by digestion level | [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md) |
 | Food web: predator x prey shares at any rank, as heatmap, sankey, network… | [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md) and [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.md) per predator |
-| Length bins, predator by predator | [`dv_size_bins()`](https://sosthenea.github.io/DietView/reference/dv_size_bins.md) |
+| Length bins, predator by predator | [`cut()`](https://rdrr.io/r/base/cut.html) |
 | “Reproduce this view in R”, under each view | the calls for the current selection |
 
 What it adds to the package dashboard is the page, not the analysis: a
@@ -279,8 +279,10 @@ panel("2004-2006")
 panel("2018-2019")
 ```
 
-The article on covariates reads these two panels in detail, and shows
-that part of the difference between them is a difference in cod size.
+Part of the difference between the two panels is a difference in cod
+size:
+[`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
+shows the diet by length class.
 
 ### The digestion tab
 

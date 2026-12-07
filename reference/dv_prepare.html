@@ -42,33 +42,25 @@ unidentified category below the deepest identified rank – never dropped."><met
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -114,8 +106,6 @@ unidentified category below the deepest identified rank – never dropped.</p>
 <span>  cache_dir <span class="op">=</span> <span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">R_user_dir</a></span><span class="op">(</span><span class="st">"DietView"</span>, <span class="st">"cache"</span><span class="op">)</span>,</span>
 <span>  cache_max_age <span class="op">=</span> <span class="fl">180</span>,</span>
 <span>  strict_covariates <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  stomachs <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  empty_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  gaps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span>, <span class="st">"keep"</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -177,34 +167,6 @@ declared covariate missing from <code>data</code> is an error; if <code>FALSE</c
 from the returned spec with a warning.</p></dd>
 
 
-<dt id="arg-stomachs">stomachs<a class="anchor" aria-label="anchor" href="#arg-stomachs"></a></dt>
-<dd><p>Optional data.frame with one row per examined stomach, empty
-ones included (e.g. <a href="ices_stomachs.html">ices_stomachs</a>): the stomach column of the spec, plus
-optionally the predator and covariate columns and an empty flag (see
-<code>empty_col</code>). It is stored as <code>prep$stomachs</code> and lets <code><a href="dv_summary.html">dv_summary()</a></code>
-report vacuity, <code><a href="dv_fo_table.html">dv_fo_table()</a></code> use all examined stomachs as the
-denominator, and <code><a href="dv_matrix.html">dv_matrix()</a></code> add rows for empty stomachs. Without it, a
-long prey table holds only non-empty stomachs: %FO is over non-empty
-stomachs and the matrix has no empty rows. Stomachs of predators absent
-from <code>data</code> are ignored, so the full sampling frame can be passed with a
-subset of the predators. Stomachs whose records were all removed before
-<code>dv_prepare()</code> (e.g. they held only non-food items or nematodes) are
-counted neither as empty nor as examined; to count them as examined but
-empty, flag them empty in <code>stomachs</code> before calling <code>dv_prepare()</code>. Two
-checks warn once, with a count and up to three example ids: stomachs that
-have prey records but are absent from <code>stomachs</code> (counted as examined and
-non-empty), and stomachs whose predator in <code>stomachs</code> differs from the
-predator of their records (the predator of the records is used).</p></dd>
-
-
-<dt id="arg-empty-col">empty_col<a class="anchor" aria-label="anchor" href="#arg-empty-col"></a></dt>
-<dd><p>Optional column of <code>stomachs</code> flagging empty stomachs
-(logical, or 0/1). With it, a stomach without records counts as empty only
-when flagged; one that is neither flagged nor in <code>data</code> has an unknown
-status and is left out of every count. Without it, every stomach of
-<code>stomachs</code> without a record in <code>data</code> counts as empty.</p></dd>
-
-
 <dt id="arg-gaps">gaps<a class="anchor" aria-label="anchor" href="#arg-gaps"></a></dt>
 <dd><p>How to show a rank that has no taxon in the lineage between two
 identified ranks: <code>"label"</code> (default) fills it with
@@ -226,9 +188,7 @@ actually used) and <code>taxonomy_log</code>. When <code>taxonomy = "worms"</cod
 and, for WoRMS, <code>worrms_version</code>; otherwise it is <code>NULL</code>. Its ID column is
 <code>aphia_used</code> for WoRMS and <code>gbif_key</code> for GBIF.
 The attribute <code>lineage_gaps</code> is a named integer vector: the number of
-records whose rank was filled as a lineage gap, per rank. With <code>stomachs</code>,
-the list also holds <code>stomachs</code>: the examined stomachs, with their stomach,
-predator and covariate columns and a logical <code>empty_flag</code> column.</p>
+records whose rank was filled as a lineage gap, per rank.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

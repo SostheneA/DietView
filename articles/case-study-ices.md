@@ -22,7 +22,7 @@ are calculated from the data using the accompanying code.
 8.  [Comparisons within cod](#comparisons)
 9.  [Sampling sufficiency](#sufficiency)
 10. [Resolution-robust aggregation and diet overlap](#aggregation)
-11. [Outputs: dashboard, species cards, app](#outputs)
+11. [Outputs: dashboard and app](#outputs)
 12. [Findings and limitations](#learned)
 
 ``` r
@@ -37,10 +37,9 @@ pc <- function(x, d = 1) formatC(x, format = "f", digits = d)   # format a %
 *What is in the data, where does it come from, and how many fish were
 sampled?*
 
-Three tables ship with DietView. `ices_diet` has one row per prey
-record, `ices_stomachs` one row per sampled stomach (empty ones
-included), and `ices_lineage` the frozen WoRMS classification of every
-prey. Source: ICES Stomach Content Database, ICES, Copenhagen; extract
+Two tables ship with DietView. `ices_diet` has one row per prey record
+and `ices_lineage` the frozen WoRMS classification of every prey.
+Source: ICES Stomach Content Database, ICES, Copenhagen; extract
 distributed with the R package stomachr (Lindmark 2026). See
 [`?ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)
 for the details and the corrections made when the tables were built.
@@ -49,85 +48,42 @@ for the details and the corrections made when the tables were built.
 
 c(records  = nrow(ices_diet),
   stomachs = length(unique(ices_diet$stomach_id)),
-  sampled  = nrow(ices_stomachs),
   predators = length(unique(ices_diet$predator_common)))
-#>   records  stomachs   sampled predators 
-#>      9639      4231      8886        22
+#>   records  stomachs predators 
+#>      9639      4231        22
 ```
 
-A stomach falls in one of three groups: it has prey records, it is
-flagged empty, or it has no record and no “empty” flag, so its content
-is unknown. The last group matters: it must not be counted as empty.
-Pass the stomach table to
-[`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md)
-with `stomachs` and the flag with `empty_col`; the printed object counts
-the three groups and
-[`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md)
-gives the vacuity (percentage of examined stomachs that were empty),
-stomachs of unknown status left out:
-
-``` r
-
-st <- ices_stomachs
-prep0 <- dv_prepare(ices_diet,
-                    dv_spec(predator = "predator_common", stomach = "stomach_id",
-                            prey_id = "prey_aphia_id", prey_name = "prey_name"),
-                    taxonomy = "table", lineage = ices_lineage,
-                    stomachs = st, empty_col = "stomach_empty", verbose = FALSE)
-prep0
-#> <dietview_prep>
-#>   records   : 9639 
-#>   stomachs  : 4231 
-#>   predators : 22 
-#>   ranks     : kingdom > phylum > class > order > family > genus > species 
-#>   covariates:  
-#>   source    : table 
-#>   examined  : 5427 stomachs, 1196 empty (3458 of unknown status)
-vac_tab <- dv_summary(prep0)[, c("predator_common", "n_stomachs", "n_examined",
-                                "n_empty", "pct_vacuity")]
-head(vac_tab, 8)
-#>           predator_common n_stomachs n_examined n_empty pct_vacuity
-#> 1       Atlantic mackerel       1051       1054       3         0.3
-#> 2            Atlantic cod        993       1061      68         6.4
-#> 3                 Whiting        896       1190     294        24.7
-#> 4         European plaice        729       1367     638        46.7
-#> 5 Atlantic horse mackerel        135        196      61        31.1
-#> 6           European hake        106        138      32        23.2
-#> 7             Tub gurnard         90        112      22        19.6
-#> 8            Thorny skate         48         53       5         9.4
-```
-
-Of the 8886 stomachs, 1197 are flagged empty and 3458 have an unknown
-status. Among the four main predators, the share of empty stomachs
-(vacuity) ranges from 0.3% (Atlantic mackerel) to 46.7% (European
-plaice). This can only be computed from `ices_stomachs`: a long prey
-table holds no empty stomachs.
+Every stomach here holds at least one prey record: a diet table has no
+row for an empty stomach, and DietView describes what was eaten.
+Frequencies of occurrence below are therefore over the stomachs holding
+prey.
 
 The sampling is uneven in space and time, which will matter for every
 comparison:
 
 ``` r
 
+st <- unique(ices_diet[, c("stomach_id", "predator_common", "region", "year", "quarter")])
 table(st$region, st$year)
 #>                     
 #>                      2020 2021 2022 2023 2024
-#>   Baltic Sea           33    0  180  233  264
-#>   North Sea             0   52 2195 1212 1755
-#>   Skagerrak-Kattegat    0    0 1027  820 1115
+#>   Baltic Sea           13    0  156  201  179
+#>   North Sea             0    4 1601  740  673
+#>   Skagerrak-Kattegat    0    0  185   69  410
 with(st[st$predator_common %in% m4, ], table(predator_common, year))
 #>                    year
 #> predator_common     2020 2021 2022 2023 2024
-#>   Atlantic cod         0   52  270 1419  314
-#>   Atlantic mackerel    0    0 1054    0    0
-#>   European plaice      0    0    0    0 2120
-#>   Whiting             33    0 1994  358    0
+#>   Atlantic cod         0    4  224  523  242
+#>   Atlantic mackerel    0    0 1051    0    0
+#>   European plaice      0    0    0    0  729
+#>   Whiting             13    0  629  254    0
 with(st[st$predator_common %in% m4, ], table(predator_common, quarter))
 #>                    quarter
 #> predator_common        1    2    3    4
-#>   Atlantic cod      1208    0  428  419
-#>   Atlantic mackerel    0 1054    0    0
-#>   European plaice    984    0 1136    0
-#>   Whiting           1262    0 1032   91
+#>   Atlantic cod       572    0   97  324
+#>   Atlantic mackerel    0 1051    0    0
+#>   European plaice    168    0  561    0
+#>   Whiting            554    0  277   65
 ```
 
 Mackerel were sampled in a single year and quarter, plaice in a single
@@ -252,13 +208,11 @@ the data or the decisions change:
 cat(sprintf(paste(
   "We used %d prey records from %d stomachs of %d predator species",
   "(ICES Stomach Content Database, %d-%d). %d non-food records and %d nematode",
-  "records (mostly parasites) were excluded. %d sampled stomachs were flagged",
-  "empty and %d had no record and no flag; these were excluded from diet",
-  "composition. %d records (%s%%) lacked a weight and %d (%s%%) a digestion stage."),
+  "records (mostly parasites) were excluded. %d records (%s%%) lacked a weight",
+  "and %d (%s%%) a digestion stage."),
   rep_clean$n_records, rep_clean$n_stomachs, rep_clean$n_predators,
   min(dat$year), max(dat$year),
   sum(ices_diet$item_type == "non_food"), sum(is_nem),
-  n_flagged, n_unknown,
   rep_clean$n_missing_weight, pc(100 * rep_clean$n_missing_weight / rep_clean$n_records),
   sum(dat$digestion_label == "not recorded"),
   pc(100 * mean(dat$digestion_label == "not recorded"))))
@@ -266,10 +220,8 @@ cat(sprintf(paste(
 
 We used 8530 prey records from 4222 stomachs of 22 predator species
 (ICES Stomach Content Database, 2020-2024). 67 non-food records and 1042
-nematode records (mostly parasites) were excluded. 1197 sampled stomachs
-were flagged empty and 3458 had no record and no flag; these were
-excluded from diet composition. 531 records (6.2%) lacked a weight and
-2269 (26.6%) a digestion stage.
+nematode records (mostly parasites) were excluded. 531 records (6.2%)
+lacked a weight and 2269 (26.6%) a digestion stage.
 
 Dropping nematodes removed every record of 9 stomachs, which held
 nothing else.
@@ -352,7 +304,8 @@ close to the quartiles of each predator’s lengths.
 
 ``` r
 
-dat$period <- dv_add_period(dat$year, breaks = c(2020, 2022, 2024))
+dat$period <- cut(dat$year, breaks = c(2020, 2022, 2024), include.lowest = TRUE,
+                  labels = c("2020-2022", "2023-2024"))
 table(dat$period)
 #> 
 #> 2020-2022 2023-2024 
@@ -365,21 +318,22 @@ len_breaks <- list("Atlantic mackerel" = c(15, 28, 34, 50),
 dat$length_class <- NA_character_
 for (p in m4) {
   i <- dat$predator_common == p
-  dat$length_class[i] <- as.character(dv_size_bins(dat$length_cm[i], len_breaks[[p]]))
+  dat$length_class[i] <- as.character(cut(dat$length_cm[i], len_breaks[[p]],
+                                          right = FALSE, include.lowest = TRUE))
 }
 with(dat[dat$predator_common %in% m4, ], table(predator_common, length_class))
 #>                    length_class
-#> predator_common     [0, 25) [10, 22) [15, 28) [20, 28) [22, 30) [25, 40)
-#>   Atlantic cod          635        0        0        0        0      939
-#>   Atlantic mackerel       0        0      341        0        0        0
-#>   European plaice         0      506        0        0      808        0
-#>   Whiting                 0        0        0      691        0        0
+#> predator_common     [0,25) [10,22) [15,28) [20,28) [22,30) [25,40) [28,34)
+#>   Atlantic cod         635       0       0       0       0     939       0
+#>   Atlantic mackerel      0       0     341       0       0       0     604
+#>   European plaice        0     506       0       0     808       0       0
+#>   Whiting                0       0       0     691       0       0       0
 #>                    length_class
-#> predator_common     [28, 34) [28, 50] [30, 60] [34, 50] [40, 110] [5, 20)
-#>   Atlantic cod             0        0        0        0       730       0
-#>   Atlantic mackerel      604        0        0      648         0       0
-#>   European plaice          0        0      576        0         0       0
-#>   Whiting                  0      411        0        0         0     503
+#> predator_common     [28,50] [30,60] [34,50] [40,110] [5,20)
+#>   Atlantic cod            0       0       0      730      0
+#>   Atlantic mackerel       0       0     648        0      0
+#>   European plaice         0     576       0        0      0
+#>   Whiting               411       0       0        0    503
 ```
 
 The analysis from here on uses the four predators, with the new
@@ -589,7 +543,7 @@ large record share, a taxon present once in many stomachs a large %FO.
 
 ``` r
 
-fo <- dv_fo_table(prep4, rank = "class", by = "predator_common")
+fo <- dv_foodweb(prep4, rank = "class")       # %FO is the column pct_fo
 fo_vs <- do.call(rbind, lapply(m4, function(p) {
   r <- dv_rank_table(tr_rec[[p]], "Class")
   f <- fo[fo$predator_common == p, ]
@@ -600,13 +554,13 @@ fo_vs <- do.call(rbind, lapply(m4, function(p) {
 fo_vs <- fo_vs[fo_vs$taxon != "NA", ]      # identified classes only
 fo_vs$gap <- fo_vs$pct_FO - fo_vs$pct_R
 head(fo_vs[order(-abs(fo_vs$gap)), ], 6)
-#>             predator        taxon pct_R pct_FO rec_per_stomach    gap
-#> 23   European plaice   Polychaeta  27.9  53.77            1.34  25.87
-#> 24   European plaice  Ophiuroidea  23.4  45.40            1.34  22.00
-#> 25   European plaice     Bivalvia  14.0  34.98            1.04  20.98
-#> 6       Atlantic cod Malacostraca  43.4  62.36            1.62  18.96
-#> 27   European plaice Malacostraca  11.3  21.81            1.34  10.51
-#> 2  Atlantic mackerel    Teleostei  21.8  11.64            2.85 -10.16
+#>             predator        taxon pct_R   pct_FO rec_per_stomach       gap
+#> 23   European plaice   Polychaeta  27.9 53.77229            1.34  25.87229
+#> 24   European plaice  Ophiuroidea  23.4 45.40466            1.34  22.00466
+#> 25   European plaice     Bivalvia  14.0 34.97942            1.04  20.97942
+#> 6       Atlantic cod Malacostraca  43.4 62.36125            1.62  18.96125
+#> 27   European plaice Malacostraca  11.3 21.81070            1.34  10.51070
+#> 2  Atlantic mackerel    Teleostei  21.8 11.64122            2.85 -10.15878
 id <- fo$taxon != "NA"
 fo_sum <- tapply(fo$pct_fo[id], fo$predator_common[id], sum)
 round(fo_sum[m4])
@@ -614,17 +568,17 @@ round(fo_sum[m4])
 #>                12               121               167                76
 ```
 
-The largest gap is for Polychaeta in European plaice: found in 53.77% of
-stomachs but 27.9% of records. Two things drive the gap. First, the
-record share has all records as its denominator, and a European plaice
-stomach holds 2.59 records on average, so a taxon present once per
-stomach gets a record share well below its %FO. Second, a taxon recorded
-several times per stomach (`rec_per_stomach` above 1) gains record share
-relative to %FO. %FO is also not additive: a stomach with fish and
-shrimp counts in both, so %FO over the identified classes sums to 12 to
-167% here, while the record share sums to exactly 100% with the
-unidentified nodes. Report %FO next to the record share, never in its
-place.
+The largest gap is for Polychaeta in European plaice: found in
+53.7722908% of stomachs but 27.9% of records. Two things drive the gap.
+First, the record share has all records as its denominator, and a
+European plaice stomach holds 2.59 records on average, so a taxon
+present once per stomach gets a record share well below its %FO. Second,
+a taxon recorded several times per stomach (`rec_per_stomach` above 1)
+gains record share relative to %FO. %FO is also not additive: a stomach
+with fish and shrimp counts in both, so %FO over the identified classes
+sums to 12 to 167% here, while the record share sums to exactly 100%
+with the unidentified nodes. Report %FO next to the record share, never
+in its place.
 
 ## 6. Figures
 
@@ -633,9 +587,7 @@ place.
 One palette is built from the pooled tree of the four predators, so a
 taxon has the same color in every panel.
 [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.md),
-the default, gives each taxon its own flat color;
-[`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)
-would color by branch instead (each phylum a hue).
+the default, gives each taxon its own flat color.
 
 ``` r
 
@@ -752,14 +704,14 @@ compare <- function(col) {
 #> Bivalvia            1.9       1.2                0.0
 #> stomachs          198.0     731.0               62.0
 (cod_length <- compare("length_class"))
-#>              [0, 25) [25, 40) [40, 110]
-#> Malacostraca    58.0     40.6      34.2
-#> Teleostei       14.2     23.9      42.5
-#> NA              18.6     21.1      14.7
-#> Polychaeta       6.3      7.0       5.2
-#> Ophiuroidea      0.9      3.2       1.9
-#> Bivalvia         0.5      2.4       0.4
-#> stomachs       346.0    418.0     227.0
+#>              [0,25) [25,40) [40,110]
+#> Malacostraca   58.0    40.6     34.2
+#> Teleostei      14.2    23.9     42.5
+#> NA             18.6    21.1     14.7
+#> Polychaeta      6.3     7.0      5.2
+#> Ophiuroidea     0.9     3.2      1.9
+#> Bivalvia        0.5     2.4      0.4
+#> stomachs      346.0   418.0    227.0
 (cod_period <- compare("period"))
 #>              2020-2022 2023-2024
 #> Malacostraca      57.6      38.4
@@ -773,13 +725,13 @@ compare <- function(col) {
                    table(length_class, period)))
 #>             period
 #> length_class 2020-2022 2023-2024
-#>    [0, 25)         108       238
-#>    [25, 40)         76       342
-#>    [40, 110]        43       184
+#>     [0,25)         108       238
+#>     [25,40)         76       342
+#>     [40,110]        43       184
 ```
 
-Fish (Teleostei) make 14.2% of the records of cod \[0, 25) cm and 42.5%
-of cod \[40, 110\] cm: the shift towards fish with size is the clearest
+Fish (Teleostei) make 14.2% of the records of cod \[0,25) cm and 42.5%
+of cod \[40,110\] cm: the shift towards fish with size is the clearest
 contrast in these data. Between regions, malacostracans range from 35.6%
 to 45.3%. `NA` here sums the unidentified nodes of all branches. The
 smallest single stratum has 62 stomachs, but crossing length class with
@@ -867,7 +819,12 @@ the cost of each choice:
 n_stom <- tapply(prep4$data$stomach_id, prep4$data$predator_common,
                  function(x) length(unique(x)))
 th <- ceiling(0.01 * min(n_stom))
-sw <- dv_threshold_sweep(prep4, sort(unique(c(1, 2, 5, th, 10, 20, 50))))
+sw <- do.call(rbind, lapply(sort(unique(c(1, 2, 5, th, 10, 20, 50))), function(x) {
+  pr <- dv_aggregate_threshold(prep4, x)$data$prey_rank
+  data.frame(threshold = x,
+             n_categories = length(unique(na.omit(dv_aggregate_threshold(prep4, x)$data$prey_category_id))),
+             pct_coarser = round(100 * mean(is.na(pr) | pr != "species"), 2))
+}))
 sw
 #>   threshold n_categories pct_coarser
 #> 1         1          218       82.95
@@ -962,55 +919,32 @@ matrix (`m_st`) could support a separately designed multivariate
 analysis (for example, using `vegan::vegdist(m_st, "bray")`), after
 assessing the sampling design, non-independence and zero structure.
 
-## 11. Outputs: dashboard, species cards, app
+## 11. Outputs: dashboard and app
 
 *How do we share the results with people who will not run R?*
 
-### Species cards
+### Predator cards
 
-Each dashboard card can show a photo with its author and license.
-Offline, we draw a placeholder for each predator with
-[`grDevices::png()`](https://rdrr.io/r/grDevices/png.html), name it
-after the predator in the image folder, and give the credit fields
-explicitly.
+Each dashboard card shows the predator’s common and Latin names, its
+number of stomachs and its length range. A short description, and a
+photo with its credit, can be added from local files with
+`species_info`; DietView never fetches pictures online. Here, a
+placeholder image per predator:
 
 ``` r
 
 img <- file.path(tempdir(), "ices-images")
 dir.create(img, showWarnings = FALSE)
-for (p in m4) {
-  grDevices::png(file.path(img, paste0(tolower(gsub("[^A-Za-z0-9]+", "_", p)), ".png")),
-                 width = 300, height = 180)
+info <- lapply(setNames(m4, m4), function(p) {
+  f <- file.path(img, paste0(tolower(gsub("[^A-Za-z0-9]+", "_", p)), ".png"))
+  grDevices::png(f, width = 300, height = 180)
   par(mar = c(0, 0, 0, 0)); plot.new(); rect(0, 0, 1, 1, col = "#dbe9f6", border = NA)
   text(0.5, 0.5, p, cex = 1.6)
   grDevices::dev.off()
-}
-info <- lapply(setNames(m4, m4), function(p)
   list(desc = sprintf("%s: %d stomachs with prey in this extract.", p,
                       length(unique(by_pred[[p]]$data$stomach_id))),
-       author = "DietView placeholder", license = "CC0"))
-a <- dv_species_card_assets("Atlantic cod", latin = "Gadus morhua",
-                            info = info[["Atlantic cod"]], image_dir = img)
-a[c("source", "credit", "desc")]
-#> $source
-#> [1] "local"
-#> 
-#> $credit
-#> [1] "Photo: DietView placeholder, CC0"
-#> 
-#> $desc
-#> [1] "Atlantic cod: 991 stomachs with prey in this extract."
-```
-
-With network access, an openly licensed iNaturalist photo comes with its
-author and license; only the licenses you list are accepted:
-
-``` r
-
-dv_species_card_assets("Atlantic cod", latin = "Gadus morhua",
-                       photo_source = "inaturalist",
-                       licenses = c("cc0", "cc-by", "cc-by-sa"),
-                       image_dir = img)
+       photo = f, credit = "DietView placeholder, CC0")
+})
 ```
 
 ### The dashboard
@@ -1027,7 +961,7 @@ dv_build_html(prep4, output = out,
               strata = c("region", "quarter"),
               cross = list(c("length_class", "period")),
               length_col = "length_cm",
-              species_info = info, image_dir = img,
+              species_info = info,
               title = "ICES stomach data: four North-East Atlantic predators")
 c(MB = round(file.size(out) / 1e6, 1),
   seconds = round(as.numeric(Sys.time() - t0, units = "secs")))
@@ -1046,7 +980,7 @@ the record band and the regions only is much lighter:
 
 path <- dv_build_html(prep4, output = file.path(tempdir(), "ices_records.html"),
                       bands = "occurrence", strata = "region",
-                      species_info = info, image_dir = img)
+                      species_info = info)
 round(file.size(path) / 1e6, 1)
 #> [1] 3.7
 ```
@@ -1093,7 +1027,7 @@ The limits are those of the data, and they bound every sentence above:
   year, season and region are confounded (mackerel: one quarter of one
   year).
 - **Uneven sampling.** A predator-by-region stratum holds from 38 to 948
-  stomachs, and 3458 sampled stomachs have no known status.
+  stomachs.
 - **Inferred digestion labels.** The stage names attached to ICES codes
   0, 1 and 2 are an inference; the diagnostic depends on the codes, the
   words do not.
@@ -1105,4 +1039,4 @@ The limits are those of the data, and they bound every sentence above:
   and take percentile intervals of `pct_occ` and `pct_w`), or over hauls
   when fish from one haul share a meal.
 
-*This article ran in about 14 seconds.*
+*This article ran in about 13 seconds.*

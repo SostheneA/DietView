@@ -104,15 +104,15 @@ head(fam[order(-fam$pct_w), c("label", "pct_occ", "pct_w")], 6)
 #> 59 Embiotocidae  5.248690  5.437847
 #> 64     Cottidae  6.494287  5.068601
 #> 51      Gadidae  7.482175  4.935487
-fo <- dv_fo_table(seal, rank = "species")
+fo <- dv_foodweb(seal, rank = "species")
 head(fo[order(-fo$pct_fo), c("taxon", "n_stomachs", "pct_fo")], 6)
-#>                      taxon n_stomachs pct_fo
-#> 1          Clupea pallasii       1948  42.12
-#> 2     Merluccius productus       1755  37.95
-#> 3       Porichthys notatus        608  13.15
-#> 4 Oncorhynchus tshawytscha        591  12.78
-#> 5      Gadus chalcogrammus        578  12.50
-#> 6   Cymatogaster aggregata        575  12.43
+#>                      taxon n_stomachs   pct_fo
+#> 2          Clupea pallasii       1948 42.11892
+#> 1     Merluccius productus       1755 37.94595
+#> 5       Porichthys notatus        608 13.14595
+#> 7 Oncorhynchus tshawytscha        591 12.77838
+#> 6      Gadus chalcogrammus        578 12.49730
+#> 4   Cymatogaster aggregata        575 12.43243
 ```
 
 Pacific herring and Pacific hake may rank differently according to the
@@ -233,8 +233,8 @@ therefore never labels reads as weight. Two summaries are offered:
 
 The shares of prey records stay available and, with one record per taxon
 and sample, are the occurrence-based view;
-[`dv_fo_table()`](https://sosthenea.github.io/DietView/reference/dv_fo_table.md)
-gives the classical frequency of occurrence over samples.
+[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
+gives the classical frequency of occurrence over samples (`pct_fo`).
 
 ``` r
 
@@ -251,13 +251,13 @@ dv_rank_table(tree, "Order")
 #> 11 Pleuronectiformes          1         2      20 0.547318612 13.6829653
 #> 12          Myopsida          1         2      20 0.628571429 15.7142857
 #> 13                NA          1         2      20 0.009631407  0.2407852
-dv_fo_table(prep, rank = "order")
-#>    rank             taxon n_stomachs n_total pct_fo
-#> 1 order      Clupeiformes          2       4     50
-#> 2 order        Gadiformes          2       4     50
-#> 3 order          Myopsida          2       4     50
-#> 4 order                NA          2       4     50
-#> 5 order Pleuronectiformes          2       4     50
+dv_foodweb(prep, rank = "order")[, c("taxon", "n_stomachs", "n_total", "pct_fo", "pct_weight")]
+#>               taxon n_stomachs n_total pct_fo pct_weight
+#> 1        Gadiformes          2       4     50 36.1177778
+#> 2      Clupeiformes          2       4     50 34.2441860
+#> 3          Myopsida          2       4     50 15.7142857
+#> 4 Pleuronectiformes          2       4     50 13.6829653
+#> 5                NA          2       4     50  0.2407852
 ```
 
 `pct_w` is the mean RRA. Each figure and dashboard labels it as such:

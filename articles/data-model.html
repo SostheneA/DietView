@@ -42,33 +42,25 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul>
 </li>
@@ -268,46 +260,24 @@ removes 9 stomachs whose only records were nematodes or non-food
 items.</p>
 </div>
 <div class="section level2">
-<h2 id="empty-stomachs-live-in-ices_stomachs">Empty stomachs live in <code>ices_stomachs</code><a class="anchor" aria-label="anchor" href="#empty-stomachs-live-in-ices_stomachs"></a>
+<h2 id="empty-stomachs-are-not-diet-records">Empty stomachs are not diet records<a class="anchor" aria-label="anchor" href="#empty-stomachs-are-not-diet-records"></a>
 </h2>
-<p>A stomach with no prey has no prey record, so it has no row in
-<code>ices_diet</code>. The companion table <code>ices_stomachs</code>
-has one row per sampled stomach, empty or not:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">st</span> <span class="op">&lt;-</span> <span class="va">ices_stomachs</span></span>
-<span><span class="va">st</span><span class="op">$</span><span class="va">status</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">st</span><span class="op">$</span><span class="va">stomach_id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">ices_diet</span><span class="op">$</span><span class="va">stomach_id</span>, <span class="st">"with prey records"</span>,</span>
-<span>             <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">st</span><span class="op">$</span><span class="va">stomach_empty</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">1</span>, <span class="st">"flagged empty"</span>, <span class="st">"no record, no flag"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">st</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;      flagged empty no record, no flag  with prey records </span></span>
-<span><span class="co">#&gt;               1197               3458               4231</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">st</span><span class="op">$</span><span class="va">country</span>, <span class="va">st</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     </span></span>
-<span><span class="co">#&gt;      flagged empty no record, no flag with prey records</span></span>
-<span><span class="co">#&gt;   BE            45                  2               195</span></span>
-<span><span class="co">#&gt;   DE           117                 25               420</span></span>
-<span><span class="co">#&gt;   DK           595                  7              1861</span></span>
-<span><span class="co">#&gt;   NL           379                  0               586</span></span>
-<span><span class="co">#&gt;   NO            61                 30                69</span></span>
-<span><span class="co">#&gt;   SE             0               3394              1100</span></span></code></pre></div>
-<p>Of the 8,886 stomachs, 4,231 have at least one record and 1,197 are
-flagged empty. The other 3,458 have no record and no flag: almost all
-(3,394) are Swedish, and the Swedish data do not report the empty flag,
-so these stomachs are most likely empty, but the data do not say so.</p>
-<p>This matters for every per-stomach measure. DietView counts the
-stomachs it sees, so the denominator of <code><a href="../reference/dv_fo_table.html">dv_fo_table()</a></code> is
-the number of stomachs with at least one record: frequency of occurrence
-among feeding fish, not among all fish sampled. For cod,
-<code>ices_stomachs</code> holds 2,055 stomachs, while the prepared data
-below hold 991. Use <code>ices_stomachs</code> for the proportion of
-empty stomachs or the number of fish sampled per stratum.</p>
+<p>A stomach with no prey has no prey record, so it has no row in a diet
+table, and DietView does not use it. Every per-stomach measure is
+therefore taken over the stomachs with at least one record: the
+frequency of occurrence reported by <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> is among
+feeding fish, not among all fish sampled. This is the denominator of the
+classical indices (%IRI, %PSIRI), and it is the one to state in a
+methods section. The proportion of empty stomachs describes feeding
+activity, not diet; compute it from your sampling table, outside
+DietView.</p>
 </div>
 <div class="section level2">
 <h2 id="records-and-counts">Records and counts<a class="anchor" aria-label="anchor" href="#records-and-counts"></a>
 </h2>
 <p>A record is not an individual. <code>prey_count</code> gives the
 number of prey individuals behind each record, when it was reported:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>records <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span>, individuals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">prey_count</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  no_count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">prey_count</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     records individuals    no_count </span></span>
@@ -318,7 +288,7 @@ number of prey individuals behind each record, when it was reported:</p>
 <p>Declaring <code>count</code> lets you switch from shares of records
 to shares of individuals (%N). For cod, the two currencies at class
 rank:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cod</span>  <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span> <span class="op">==</span> <span class="st">"Atlantic cod"</span>, <span class="op">]</span></span>
 <span><span class="va">prep_cod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">cod</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">ices_lineage</span>,</span>
 <span>                       verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -352,7 +322,7 @@ records with no prey key, weights that are not numbers and stomach IDs
 shared between predators, and it ends with a one-line description of the
 sample. It reports problems and never changes your data. It returns the
 data invisibly, so you can use it in a pipeline.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="../reference/dv_validate.html">dv_validate</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 8530 records from 4222 stomachs of 22 predator(s); 2305 stomachs hold a single record; 531 record(s) lack a weight.</span></span></code></pre></div>
 </div>
@@ -363,7 +333,7 @@ data invisibly, so you can use it in a pipeline.</p>
 <code><a href="../reference/dv_spec.html">dv_spec()</a></code>. If your columns were <code>sp</code>,
 <code>stom</code>, <code>aphia</code>, <code>wt_g</code> and
 <code>yr</code>, you would write:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_spec.html">dv_spec</a></span><span class="op">(</span></span>
 <span>  predator <span class="op">=</span> <span class="st">"sp"</span>, stomach <span class="op">=</span> <span class="st">"stom"</span>, prey_id <span class="op">=</span> <span class="st">"aphia"</span>,</span>
 <span>  weight <span class="op">=</span> <span class="st">"wt_g"</span>, covariates <span class="op">=</span> <span class="st">"yr"</span></span>

@@ -113,7 +113,8 @@ can be frozen into a lineage table for a fully offline run.
             +-------------------+--------------------+
             v                   v                    v
       dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
-      dv_build_html() / run_dietview() / dv_script()
+      dv_build_html() / run_dietview()
+      dv_foodweb() / dv_overlap() / dv_size_diet() / dv_iri()
 
 A typical analysis begins by reshaping data, where necessary, with
 [`dv_from_wide()`](https://sosthenea.github.io/DietView/reference/dv_from_wide.md)
@@ -125,11 +126,9 @@ and checked with
 [`dv_validate()`](https://sosthenea.github.io/DietView/reference/dv_validate.md).
 [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md)
 attaches taxonomy; WoRMS, GBIF, matching reports and lineage checks
-support that step.
-[`dv_add_period()`](https://sosthenea.github.io/DietView/reference/dv_add_period.md)
-and
-[`dv_size_bins()`](https://sosthenea.github.io/DietView/reference/dv_size_bins.md)
-provide grouping variables, while
+support that step. Grouping variables (periods, length classes) are
+ordinary columns made with [`cut()`](https://rdrr.io/r/base/cut.html),
+while
 [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md)
 and
 [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.md)
@@ -138,8 +137,14 @@ calculate summaries. Figures and interactive outputs use
 [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
 or
 [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md).
-The remaining functions handle taxonomic resolution, digestion, species
-cards, sampling summaries, aggregation and export.
+Predator-prey relationships are described by
+[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md),
+[`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md),
+[`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
+and
+[`dv_iri()`](https://sosthenea.github.io/DietView/reference/dv_iri.md).
+The remaining functions handle taxonomic resolution, digestion, sampling
+summaries, aggregation and export.
 
 ## Data structures
 
@@ -158,9 +163,9 @@ with `weight_type = "rra"`, `weight` names the new proportion column and
 `data` (long table with rank columns attached), `spec`, `ranks`,
 `taxonomy_source`, `taxonomy_log` (NULL unless taxonomy = `"worms"` or
 `"gbif"`; its ID column is `aphia_used` or `gbif_key`, its attribute
-`source` names the authority) and, optionally, `stomachs` (the examined
-units). Its [`print()`](https://rdrr.io/r/base/print.html) summarises
-counts (in the spec’s unit), ranks, covariates, and the match breakdown.
+`source` names the authority). Its
+[`print()`](https://rdrr.io/r/base/print.html) summarises counts (in the
+spec’s unit), ranks, covariates, and the match breakdown.
 
 **`dietview_tree`** (from
 [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md)):
@@ -207,10 +212,6 @@ brief:
   return the matches to review (fuzzy, higher rank, low confidence,
   homonyms, unresolved, synonyms), sorted by records affected; optional
   CSV.
-- **[`dv_add_period()`](https://sosthenea.github.io/DietView/reference/dv_add_period.md)
-  /
-  [`dv_size_bins()`](https://sosthenea.github.io/DietView/reference/dv_size_bins.md)**:
-  derive period and length-bin covariates with auto labels.
 - **[`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md)**:
   the metrics core: roll leaves up rank by rank, guarantee the total
   invariant, compute within-rank shares in both currencies.
@@ -223,8 +224,6 @@ brief:
   the default colours: one flat d3 colour per taxon label, assigned in
   sorted order so it is stable; NA forced white, lineage gaps light
   grey.
-  **[`dv_palette_tree()`](https://sosthenea.github.io/DietView/reference/dv_palette_tree.md)**:
-  the alternative, one hue per phylum with tints.
 - **[`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)**:
   predator (x covariate) x prey at one rank, with %FO over the group’s
   stomachs and the shares of records, individuals and weight; long table
@@ -243,14 +242,27 @@ brief:
   trick), overall or by any grouping columns; needs no digestion column.
 - **[`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md)**:
   the same by digestion level, optionally crossed with a covariate.
-- **[`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)**:
-  resolve an ID photo + description as a base64 data URI; graceful
-  offline fallback.
 - **[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)**:
   assemble and render the self-contained dashboard (searchable cards +
-  per-predator tabs, up to three bands).
+  per-predator tabs, up to three bands); a card shows a description and
+  a local photo when `species_info` gives them.
 - **[`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md)**:
-  the interactive Shiny explorer.
+  the interactive Shiny explorer; its Reproduce tab writes an R script
+  that rebuilds the current view.
+- **[`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md)**,
+  **[`dv_prey_accumulation()`](https://sosthenea.github.io/DietView/reference/dv_prey_accumulation.md)**:
+  sample structure per predator, and prey accumulation curves for sample
+  sufficiency.
+- **[`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md)**:
+  merge rare prey up their lineage until every category reaches a stated
+  number of stomachs.
+  **[`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.md)**:
+  stomach x prey matrix for multivariate analysis.
+  **[`dv_lineage_check()`](https://sosthenea.github.io/DietView/reference/dv_lineage_check.md)**:
+  flag inconsistent lineages (multiple parents, near-duplicate names,
+  genus mismatches).
+  **[`dv_cache_clear()`](https://sosthenea.github.io/DietView/reference/dv_cache_clear.md)**:
+  empty the taxonomy cache.
 - **`print.dietview_prep()`**: compact console summary.
 
 ### The metrics core, in detail
@@ -381,15 +393,13 @@ prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
 
 **The ICES datasets** (`data/`, lazy-loaded; documented in
 [`?ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)),
-the data of the ICES case study and of the articles that need empty
-stomachs. They are a public extract of the ICES Stomach Content Database
-(ICES, Copenhagen), distributed with the R package stomachr (Lindmark
-2026), and built by `data-raw/ices_data.R`.
+the data of the ICES case study. They are a public extract of the ICES
+Stomach Content Database (ICES, Copenhagen), distributed with the R
+package stomachr (Lindmark 2026), and built by `data-raw/ices_data.R`.
 
 | Dataset | Rows | Content |
 |----|----|----|
 | `ices_diet` | 9,639 prey records | 4,231 stomachs of 22 predators, North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024; prey AphiaID and name, `item_type` (prey / unidentified / non_food), digestion code and label, count, weight, length, haul, date, position, region, predator length and weight |
-| `ices_stomachs` | 8,886 stomachs | every sampled stomach of 23 predators, 1,197 flagged empty: the sampling frame for the share of empty stomachs |
 | `ices_lineage` | 461 AphiaIDs | the frozen WoRMS lineage (kingdom to species, plus `scientific_name` and `worms_rank`), keyed by `prey_aphia_id` for `taxonomy = "table"` |
 
 The data are kept close to the ICES export: prey identified to very
@@ -466,10 +476,9 @@ Any survey works once it is shaped to one-row-per-prey-record and mapped
 with
 [`dv_spec()`](https://sosthenea.github.io/DietView/reference/dv_spec.md).
 Freeze taxonomy into a lineage table for a fully offline run; pass
-custom `ranks` or `colors`; add covariates and derive periods/size bins
-with the helpers; use GBIF for non-marine prey. See the [Adapting
-DietView](https://sosthenea.github.io/DietView/articles/extending.md)
-article, and [Beyond
+custom `ranks` or `colors`; add covariates (periods, length classes made
+with [`cut()`](https://rdrr.io/r/base/cut.html)); use GBIF for
+non-marine prey. See [Beyond
 stomachs](https://sosthenea.github.io/DietView/articles/other-data.md)
 for DNA metabarcoding, scats and other compositional data. Stable
 isotopes and fatty acids, which estimate source contributions rather

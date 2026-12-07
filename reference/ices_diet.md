@@ -121,9 +121,7 @@ stomach-content data look like:
 
 - the digestion stage is missing for about a third of the records;
 
-- 17 sampled stomachs pool two fish (`n_fish_pooled == 2` in
-  [ices_stomachs](https://sosthenea.github.io/DietView/reference/ices_stomachs.md)),
-  7 of them with prey records here.
+- 7 stomachs pool two fish (`n_fish_pooled == 2`).
 
 Deciding what to keep is part of any analysis; the article "Case study:
 a complete analysis of public ICES stomach data" walks through it.
@@ -137,8 +135,6 @@ kg). Prey weights are in grams and prey lengths in cm throughout.
 
 ## See also
 
-[ices_stomachs](https://sosthenea.github.io/DietView/reference/ices_stomachs.md)
-for every sampled stomach, empty ones included;
 [ices_lineage](https://sosthenea.github.io/DietView/reference/ices_lineage.md)
 for the taxonomy.
 

@@ -173,14 +173,20 @@ counts each species twice. It matters for any species-level statement:
 cod <- dat[dat$predator_common == "Atlantic cod", ]
 prep_raw <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage_raw,
                        verbose = FALSE)
-fo_split <- dv_fo_table(prep_raw, rank = "species")
+fo_of <- function(p) {             # frequency of occurrence, most frequent first
+  fw <- dv_foodweb(p, rank = "species")
+  fw <- fw[order(-fw$pct_fo), c("taxon", "n_stomachs", "n_total", "pct_fo")]
+  fw$pct_fo <- round(fw$pct_fo, 2)
+  fw
+}
+fo_split <- fo_of(prep_raw)
 fo_split[fo_split$taxon %in% pairs, ]
-#>       rank                    taxon n_stomachs n_total pct_fo
-#> 5  species       Aphrodita aculeata         42     991   4.24
-#> 6  species       Aphrodite aculeata         25     991   2.52
-#> 9  species      Trisopterus esmarki         21     991   2.12
-#> 14 species     Trisopterus esmarkii         15     991   1.51
-#> 57 species Lumpenus lampetraeformis          1     991   0.10
+#>                       taxon n_stomachs n_total pct_fo
+#> 15       Aphrodita aculeata         42     991   4.24
+#> 13       Aphrodite aculeata         25     991   2.52
+#> 6       Trisopterus esmarki         21     991   2.12
+#> 9      Trisopterus esmarkii         15     991   1.51
+#> 33 Lumpenus lampetraeformis          1     991   0.10
 ```
 
 `ices_lineage` was corrected once, in `data-raw/ices_data.R`, by giving
@@ -200,12 +206,12 @@ ices_lineage[ices_lineage$prey_aphia_id %in% c(231869, 400596, 298205),
 #> 317        298205 Lumpenus lampretaeformis Lumpenus lampretaeformis
 prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
                        verbose = FALSE)
-fo <- dv_fo_table(prep_cod, rank = "species")
+fo <- fo_of(prep_cod)
 fo[fo$taxon %in% pairs, ]
-#>       rank                    taxon n_stomachs n_total pct_fo
-#> 3  species       Aphrodita aculeata         67     991   6.76
-#> 6  species     Trisopterus esmarkii         36     991   3.63
-#> 55 species Lumpenus lampretaeformis          1     991   0.10
+#>                       taxon n_stomachs n_total pct_fo
+#> 8        Aphrodita aculeata         67     991   6.76
+#> 4      Trisopterus esmarkii         36     991   3.63
+#> 31 Lumpenus lampretaeformis          1     991   0.10
 ```
 
 With your own frozen table, make the same correction in the script that

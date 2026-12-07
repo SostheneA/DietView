@@ -42,33 +42,25 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul>
 </li>
@@ -133,8 +125,8 @@ reporting limitations.</p>
 <tr class="odd">
 <td>Prey in dissected stomachs</td>
 <td><a href="case-study-ices.html">Real ICES stomach survey</a></td>
-<td>Records, prey numbers, mass, %FO, emptiness, digestion and
-hierarchical identification</td>
+<td>Records, prey numbers, mass, %FO, digestion and hierarchical
+identification</td>
 </tr>
 <tr class="even">
 <td>Real DNA detections in scats</td>
@@ -159,8 +151,9 @@ detection; fully simulated</td>
 </tbody>
 </table>
 <p>For the foundations see <a href="getting-started.html">Getting
-started</a>, the <a href="data-model.html">data model</a>, and the <a href="tour.html">full function tour</a>. For alternative lineage formats
-see <a href="other-data.html">Beyond stomachs</a>.</p>
+started</a> and the <a href="data-model.html">data model</a>. For
+alternative lineage formats see <a href="other-data.html">Beyond
+stomachs</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="variables-and-measures-a-crosswalk">Variables and measures: a crosswalk<a class="anchor" aria-label="anchor" href="#variables-and-measures-a-crosswalk"></a>
@@ -187,8 +180,8 @@ see <a href="other-data.html">Beyond stomachs</a>.</p>
 </tr>
 <tr class="even">
 <td>What proportion of units detect this taxon?</td>
-<td><code>dv_fo_table(prep, rank, denominator = "nonempty" or "examined")$pct_fo</code></td>
-<td>Unique units; include empty units only with an inventory</td>
+<td><code>dv_foodweb(prep, rank)$pct_fo</code></td>
+<td>Unique units with at least one record</td>
 <td>In DNA, detection ≠ feeding probability</td>
 </tr>
 <tr class="odd">
@@ -233,12 +226,6 @@ estimate; separate failed assays</td>
 <td>Record/quantity shares by finest rank</td>
 <td>Resolution reflects methods, references and preservation</td>
 </tr>
-<tr class="even">
-<td>Did a sample yield no prey data?</td>
-<td><code>dv_prepare(..., stomachs = inventory, empty_col = ...)</code></td>
-<td>All examined units, with statuses</td>
-<td>Differentiate true empty, known zero and failed/unknown samples</td>
-</tr>
 </tbody>
 </table>
 <p><strong>Terminology.</strong> Some function argument and
@@ -261,9 +248,9 @@ quantity.</p>
 partitions all included observations at each rank, including unknown
 nodes; its shares add to 100% by rank. %FO is the fraction of
 <em>sampling units containing</em> a taxon; it generally does
-<strong>not</strong> add to 100% across taxa. Distinguish the
-denominator of examined units from nonempty units; both are valid for
-different questions if explicitly reported.</p>
+<strong>not</strong> add to 100% across taxa. DietView takes it over the
+units with at least one record; report the number of units examined next
+to it.</p>
 <p><strong>3. Unidentified does not mean absent.</strong> A material
 identified only as a fish remains in the denominator. A DNA read
 unassigned to species must not be quietly given the most likely species

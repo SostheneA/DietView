@@ -59,7 +59,8 @@ A data frame with 42,126 rows and 25 columns:
 
 - prey_count:
 
-  Number of prey individuals in the record.
+  Number of prey individuals in the record; `NA` when the prey was not
+  counted (fragments, digested remains; 0 in the source).
 
 - prey_weight_g:
 
@@ -126,9 +127,8 @@ The data are those of the CADI diet explorer, the website DietView grew
 out of; the article "Rebuilding the CADI diet explorer with DietView"
 rebuilds it with the package. Things to know before an analysis:
 
-- only stomachs holding at least one prey were kept: there are no empty
-  stomachs, so vacuity and frequency of occurrence over all stomachs
-  examined cannot be computed from these data;
+- only stomachs holding at least one prey were kept, so frequency of
+  occurrence is over non-empty stomachs;
 
 - 700 records are plants, algae and foraminifera
   (`item_type == "plants_algae"`), mostly taken in by accident with

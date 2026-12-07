@@ -47,33 +47,25 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul>
 </li>
@@ -139,11 +131,11 @@
 <strong>diets from other evidence</strong>: wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains) and pipeline lineage strings (QIIME 2, SILVA, MIDORI, BOLD) come in with <a href="https://sosthenea.github.io/DietView/reference/dv_from_wide.html"><code>dv_from_wide()</code></a> and <a href="https://sosthenea.github.io/DietView/reference/dv_parse_lineage.html"><code>dv_parse_lineage()</code></a>; sequence reads are declared as such and summarized as relative read abundance (RRA);</li>
 <li>
 <strong>interactive sunbursts</strong> (plotly), with one flat color per taxon kept the same in every panel, so strata can be compared at a glance;</li>
-<li>three <strong>outputs</strong>: a <a href="https://shiny.posit.co/" class="external-link">Shiny</a> explorer, a self-contained HTML dashboard (searchable, sortable predator cards, with optional ID photos from iNaturalist or Wikimedia Commons, each credited with its author and license), or plain plotly figures;</li>
+<li>three <strong>outputs</strong>: a <a href="https://shiny.posit.co/" class="external-link">Shiny</a> explorer, a self-contained HTML dashboard (searchable, sortable predator cards, with your own description and photo when you supply them), or plain plotly figures;</li>
 <li>
-<strong>exploration &amp; reproducible aggregation</strong>: sample summaries, prey-accumulation curves for sampling sufficiency, classical per-rank frequency of occurrence, threshold-based aggregation that collapses rare prey upward to a reproducible resolution (pooled, cross-predator, and per-predator), and a stomach by prey matrix export for multivariate diet analysis.</li>
+<strong>sample description &amp; reproducible aggregation</strong>: sample summaries, prey-accumulation curves for sampling sufficiency, threshold-based aggregation that collapses rare prey upward to a reproducible resolution (pooled, cross-predator, and per-predator), and a stomach by prey matrix export for multivariate diet analysis.</li>
 </ul>
-<p>The package ships real data to learn on. <code>sgsl_diet</code> holds 42,126 prey records from 15,854 stomachs of 40 fish species caught during the September bottom-trawl survey of the southern Gulf of St. Lawrence by Fisheries and Oceans Canada (2004-2006 and 2018-2019), with its frozen WoRMS classification <code>sgsl_lineage</code>; most vignettes use it. See <a href="https://sosthenea.github.io/DietView/reference/sgsl_diet.html"><code>?sgsl_diet</code></a>. The package also ships <code>ices_diet</code> (9,639 prey records from 4,231 stomachs of 22 fish species, North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024), <code>ices_stomachs</code> (every sampled stomach, empty ones included) and <code>ices_lineage</code> (their frozen WoRMS classification). Source: ICES Stomach Content Database, ICES, Copenhagen; extract distributed with the R package stomachr (Lindmark 2026). See <a href="https://sosthenea.github.io/DietView/reference/ices_diet.html"><code>?ices_diet</code></a>. For DNA-based diet, it also ships <code>salish_seal_dna</code>, the metabarcoding diet of 4,625 harbour seal scats from the Salish Sea (Thomas et al. 2022, <em>Scientific Data</em>, CC0), with its frozen WoRMS lineage <code>salish_seal_lineage</code>.</p>
+<p>The package ships real data to learn on. <code>sgsl_diet</code> holds 42,126 prey records from 15,854 stomachs of 40 fish species caught during the September bottom-trawl survey of the southern Gulf of St. Lawrence by Fisheries and Oceans Canada (2004-2006 and 2018-2019), with its frozen WoRMS classification <code>sgsl_lineage</code>; most vignettes use it. See <a href="https://sosthenea.github.io/DietView/reference/sgsl_diet.html"><code>?sgsl_diet</code></a>. The package also ships <code>ices_diet</code> (9,639 prey records from 4,231 stomachs of 22 fish species, North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024) and <code>ices_lineage</code> (their frozen WoRMS classification). Source: ICES Stomach Content Database, ICES, Copenhagen; extract distributed with the R package stomachr (Lindmark 2026). See <a href="https://sosthenea.github.io/DietView/reference/ices_diet.html"><code>?ices_diet</code></a>. For DNA-based diet, it also ships <code>salish_seal_dna</code>, the metabarcoding diet of 4,625 harbour seal scats from the Salish Sea (Thomas et al. 2022, <em>Scientific Data</em>, CC0), with its frozen WoRMS lineage <code>salish_seal_lineage</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
@@ -170,7 +162,7 @@
 <td>Real data (DFO)</td>
 </tr>
 <tr>
-<td>Fish stomach contents, with empty stomachs</td>
+<td>Fish stomach contents</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/case-study-ices.html">ICES case study</a></td>
 <td>Real, public data</td>
 </tr>
@@ -266,16 +258,6 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>5</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/within-rank-na.html">Within-rank importance &amp; explicit NA</a></td>
-<td>why each rank sums to 100 %, NA included</td>
-</tr>
-<tr>
-<td>6</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/covariates.html">Covariate stratification</a></td>
-<td>periods, size bins, and crossing two covariates</td>
-</tr>
-<tr>
 <td>7</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/digestion.html">Digestion identification bias</a></td>
 <td>how identification degrades with digestion</td>
@@ -296,11 +278,6 @@
 <td>food web, diet overlap, diet by size class, %IRI and %PSIRI</td>
 </tr>
 <tr>
-<td>9b</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/exploration.html">Exploring &amp; aggregating diet data</a></td>
-<td>sample summary, prey-accumulation, true %FO, threshold aggregation, stomach x prey matrix</td>
-</tr>
-<tr>
 <td>10</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/known-diet.html">A known diet</a></td>
 <td>a simulated survey: what keeping or dropping unidentified prey does</td>
@@ -309,7 +286,7 @@
 </table>
 </div>
 <div class="section level3">
-<h3 id="outputs-and-extension">Outputs and extension<a class="anchor" aria-label="anchor" href="#outputs-and-extension"></a>
+<h3 id="outputs">Outputs<a class="anchor" aria-label="anchor" href="#outputs"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -322,28 +299,11 @@
 <th>Article</th>
 <th>What it covers</th>
 </tr></thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>11</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/dashboard.html">Self-contained dashboard</a></td>
-<td>bands, strata, crossed rows, one file to ship</td>
-</tr>
-<tr>
-<td>12</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/species-cards.html">Species identification cards</a></td>
-<td>photos from iNaturalist, licenses and credits, offline mode</td>
-</tr>
-<tr>
-<td>13</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/shiny-app.html">Interactive Shiny explorer</a></td>
-<td>pooled or per-predator, faceted and crossed</td>
-</tr>
-<tr>
-<td>14</td>
-<td><a href="https://sosthenea.github.io/DietView/articles/extending.html">Adapting DietView to your survey</a></td>
-<td>custom ranks, colors, offline taxonomy</td>
-</tr>
-</tbody>
+<td><a href="https://sosthenea.github.io/DietView/articles/dashboard.html">Self-contained dashboard and Shiny app</a></td>
+<td>bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer</td>
+</tr></tbody>
 </table>
 <blockquote>
 <h3 id="blue_book-technical-reference-the-package-companion">📘 Technical reference: the package companion</h3>
@@ -408,16 +368,16 @@
 <span><span class="fu"><a href="reference/dv_sunburst.html">dv_sunburst</a></span><span class="op">(</span><span class="fu"><a href="reference/dv_tree.html">dv_tree</a></span><span class="op">(</span><span class="va">cod</span><span class="op">)</span>, mode <span class="op">=</span> <span class="st">"occurrence"</span>, title <span class="op">=</span> <span class="st">"Atlantic cod"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/dv_digestion_diagnostic.html">dv_digestion_diagnostic</a></span><span class="op">(</span><span class="va">cod</span>, by <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># 6. explore, check sampling sufficiency, aggregate, and export</span></span>
+<span><span class="co"># 6. describe the sample, check sampling sufficiency, aggregate, and export</span></span>
 <span><span class="fu"><a href="reference/dv_summary.html">dv_summary</a></span><span class="op">(</span><span class="va">prep</span><span class="op">)</span>                                  <span class="co"># stomachs, records, taxa per predator</span></span>
 <span><span class="fu"><a href="reference/dv_prey_accumulation.html">dv_prey_accumulation</a></span><span class="op">(</span><span class="va">cod</span>, permutations <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>  <span class="co"># cumulative prey curve</span></span>
-<span><span class="fu"><a href="reference/dv_fo_table.html">dv_fo_table</a></span><span class="op">(</span><span class="va">cod</span>, rank <span class="op">=</span> <span class="st">"class"</span><span class="op">)</span>                  <span class="co"># classical per-rank %FO</span></span>
 <span></span>
 <span><span class="va">agg</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/dv_aggregate_threshold.html">dv_aggregate_threshold</a></span><span class="op">(</span><span class="va">cod</span>, threshold <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>    <span class="co"># prey in &lt; 10 stomachs move up a rank</span></span>
 <span><span class="va">m</span>    <span class="op">&lt;-</span> <span class="fu"><a href="reference/dv_matrix.html">dv_matrix</a></span><span class="op">(</span><span class="va">agg</span>, currency <span class="op">=</span> <span class="st">"occurrence"</span><span class="op">)</span>        <span class="co"># stomach x prey matrix</span></span>
 <span></span>
 <span><span class="co"># 7. predator-prey relationships</span></span>
-<span><span class="fu"><a href="reference/dv_foodweb.html">dv_foodweb</a></span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"class"</span>, format <span class="op">=</span> <span class="st">"matrix"</span><span class="op">)</span>  <span class="co"># who eats whom, % of prey weight</span></span>
+<span><span class="fu"><a href="reference/dv_foodweb.html">dv_foodweb</a></span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"class"</span><span class="op">)</span>                     <span class="co"># who eats whom: %FO, %records, %N, %W</span></span>
+<span><span class="fu"><a href="reference/dv_foodweb.html">dv_foodweb</a></span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"class"</span>, format <span class="op">=</span> <span class="st">"matrix"</span><span class="op">)</span>  <span class="co"># as a predator x prey matrix</span></span>
 <span><span class="fu"><a href="reference/dv_overlap.html">dv_overlap</a></span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"family"</span><span class="op">)</span>                    <span class="co"># Schoener's diet overlap</span></span>
 <span><span class="fu"><a href="reference/dv_iri.html">dv_iri</a></span><span class="op">(</span><span class="va">cod</span>, rank <span class="op">=</span> <span class="st">"family"</span><span class="op">)</span>                         <span class="co"># %IRI and %PSIRI</span></span>
 <span></span>
@@ -472,12 +432,6 @@
 </td>
 </tr>
 <tr>
-<td>covariates</td>
-<td>
-<a href="https://sosthenea.github.io/DietView/reference/dv_add_period.html"><code>dv_add_period()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_size_bins.html"><code>dv_size_bins()</code></a>
-</td>
-</tr>
-<tr>
 <td>metrics</td>
 <td>
 <a href="https://sosthenea.github.io/DietView/reference/dv_tree.html"><code>dv_tree()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_build_tree.html"><code>dv_build_tree()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_rank_table.html"><code>dv_rank_table()</code></a>
@@ -486,7 +440,7 @@
 <tr>
 <td>figures</td>
 <td>
-<a href="https://sosthenea.github.io/DietView/reference/dv_sunburst.html"><code>dv_sunburst()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_palette.html"><code>dv_palette()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_palette_tree.html"><code>dv_palette_tree()</code></a>
+<a href="https://sosthenea.github.io/DietView/reference/dv_sunburst.html"><code>dv_sunburst()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_palette.html"><code>dv_palette()</code></a>
 </td>
 </tr>
 <tr>
@@ -502,19 +456,15 @@
 </td>
 </tr>
 <tr>
-<td>species cards</td>
-<td><a href="https://sosthenea.github.io/DietView/reference/dv_species_card_assets.html"><code>dv_species_card_assets()</code></a></td>
-</tr>
-<tr>
 <td>dashboards &amp; app</td>
 <td>
-<a href="https://sosthenea.github.io/DietView/reference/dv_build_html.html"><code>dv_build_html()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/run_dietview.html"><code>run_dietview()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_script.html"><code>dv_script()</code></a>
+<a href="https://sosthenea.github.io/DietView/reference/dv_build_html.html"><code>dv_build_html()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/run_dietview.html"><code>run_dietview()</code></a>
 </td>
 </tr>
 <tr>
-<td>explore &amp; aggregate</td>
+<td>describe, aggregate &amp; export</td>
 <td>
-<a href="https://sosthenea.github.io/DietView/reference/dv_summary.html"><code>dv_summary()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_prey_accumulation.html"><code>dv_prey_accumulation()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_fo_table.html"><code>dv_fo_table()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.html"><code>dv_aggregate_threshold()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_threshold_sweep.html"><code>dv_threshold_sweep()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_matrix.html"><code>dv_matrix()</code></a>
+<a href="https://sosthenea.github.io/DietView/reference/dv_summary.html"><code>dv_summary()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_prey_accumulation.html"><code>dv_prey_accumulation()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.html"><code>dv_aggregate_threshold()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_matrix.html"><code>dv_matrix()</code></a>
 </td>
 </tr>
 </tbody>

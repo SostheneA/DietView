@@ -42,33 +42,25 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul>
 </li>
@@ -134,8 +126,8 @@ stomachs per panel:</p>
 <p>Diets change with predator size, so length is the first stratum most
 people want. One set of length classes does not fit four predators of
 different sizes: a 25 cm yellowtail flounder is a mid-sized adult, a 25
-cm cod a young fish. <code><a href="../reference/dv_size_bins.html">dv_size_bins()</a></code> cuts lengths with
-breaks you choose, so give each predator its own:</p>
+cm cod a young fish. <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code> makes length classes from breaks
+you choose, so give each predator its own:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">length_cm</span>, <span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span>, <span class="va">range</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $`American plaice`</span></span>
@@ -159,7 +151,8 @@ breaks you choose, so give each predator its own:</p>
 <span><span class="va">dat</span><span class="op">$</span><span class="va">length_class</span> <span class="op">&lt;-</span> <span class="cn">NA_character_</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">p</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">breaks</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">i</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">$</span><span class="va">predator_common</span> <span class="op">==</span> <span class="va">p</span></span>
-<span>  <span class="va">dat</span><span class="op">$</span><span class="va">length_class</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="../reference/dv_size_bins.html">dv_size_bins</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">length_cm</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">breaks</span><span class="op">[[</span><span class="va">p</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">dat</span><span class="op">$</span><span class="va">length_class</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">length_cm</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">breaks</span><span class="op">[[</span><span class="va">p</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>                                          right <span class="op">=</span> <span class="cn">FALSE</span>, include.lowest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>Check the number of stomachs per class before you build anything; a
 sunburst from a handful of stomachs is not worth drawing:</p>
@@ -169,23 +162,23 @@ sunburst from a handful of stomachs is not worth drawing:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">stom</span><span class="op">$</span><span class="va">length_class</span>, <span class="va">stom</span><span class="op">$</span><span class="va">predator_common</span><span class="op">)</span>, <span class="va">table</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $`American plaice`</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  [0, 20) [20, 25) [25, 30) [30, 55]     &lt;NA&gt; </span></span>
-<span><span class="co">#&gt;      317      375      390      304        3 </span></span>
+<span><span class="co">#&gt;  [0,20) [20,25) [25,30) [30,55]    &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;     317     375     390     304       3 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $`Atlantic cod`</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   [0, 20)  [20, 30)  [30, 40)  [40, 50) [50, 100]      &lt;NA&gt; </span></span>
-<span><span class="co">#&gt;       195       477       617       842       392        16 </span></span>
+<span><span class="co">#&gt;   [0,20)  [20,30)  [30,40)  [40,50) [50,100]     &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;      195      477      617      842      392       16 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $`Thorny skate`</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  [0, 20) [20, 30) [30, 40) [40, 60]     &lt;NA&gt; </span></span>
-<span><span class="co">#&gt;      253      226      109      122        5 </span></span>
+<span><span class="co">#&gt;  [0,20) [20,30) [30,40) [40,60]    &lt;NA&gt; </span></span>
+<span><span class="co">#&gt;     253     226     109     122       5 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $`Yellowtail flounder`</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  [0, 20) [20, 25) [25, 35] </span></span>
-<span><span class="co">#&gt;      177      326      220</span></span></code></pre></div>
+<span><span class="co">#&gt;  [0,20) [20,25) [25,35] </span></span>
+<span><span class="co">#&gt;     177     326     220</span></span></code></pre></div>
 <p>The breaks above were chosen so that every class holds about a
 hundred stomachs or more. Move them, or merge classes, where your data
 are thinner. A few fish have no length; they appear as an
@@ -292,46 +285,32 @@ the plotly.js library, and builds in seconds. With
 <code>lib</code> folder next to the file instead, and the HTML itself is
 a few hundred kB.</p>
 <p>To show individuals (%N) rather than records in the second band, add
-<code>currency = "numbers"</code>. Every record of the survey data has a
-count, so the band then shows the share of prey individuals.</p>
+<code>currency = "numbers"</code>. Records whose prey were not counted
+(fragments, digested remains: <code>prey_count</code> is
+<code>NA</code>) then count for nothing, with a warning.</p>
 </div>
 <div class="section level2">
 <h2 id="identification-cards">Identification cards<a class="anchor" aria-label="anchor" href="#identification-cards"></a>
 </h2>
-<p>Each predator card can show a photo and a short description. DietView
-looks for a photo in this order: a local file you name in
-<code>species_info</code>, a local file in <code>image_dir</code> named
-after the predator or its Latin name, then, if you ask for it, an openly
-licensed photo from iNaturalist
-(<code>photo_source = "inaturalist"</code>) or from Wikipedia and
-Wikimedia Commons (<code>photo_source = "wikipedia"</code>). The photo
-is embedded in the HTML file, so the file stays complete on its own. To
-control what is shown, supply your own description and photo:</p>
+<p>Each predator card shows the common name, the Latin name (the
+<code>predator_latin</code> column of the spec), the number of stomachs
+and, with <code>length_col</code>, the length range. A card can also
+show a short description and a photo that you supply in
+<code>species_info</code>. DietView never looks anything up online: the
+photo is a file on your disk, embedded in the HTML so the page stays one
+file. Give its credit (author and license) whenever the photo is not
+yours.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Atlantic cod"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    desc  <span class="op">=</span> <span class="st">"Demersal gadid; in the southern Gulf it eats shrimps, crabs and fish."</span>,</span>
-<span>    photo <span class="op">=</span> <span class="st">"images/atlantic_cod.jpg"</span></span>
+<span>    desc   <span class="op">=</span> <span class="st">"Demersal gadid; in the southern Gulf it eats shrimps, crabs and fish."</span>,</span>
+<span>    photo  <span class="op">=</span> <span class="st">"images/atlantic_cod.jpg"</span>,</span>
+<span>    credit <span class="op">=</span> <span class="st">"Photo: Jane Doe, CC BY 4.0"</span>,</span>
+<span>    url    <span class="op">=</span> <span class="st">"https://example.org/photo-page"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
-<span>              species_info <span class="op">=</span> <span class="va">info</span>, image_dir <span class="op">=</span> <span class="st">"images"</span><span class="op">)</span></span></code></pre></div>
-<p>To fill the cards from iNaturalist, the predators’ Latin names must
-be in the spec; <code>sgsl_diet</code> has them in
-<code>predator_latin</code> (for example <em>Gadus morhua</em>,
-<em>Hippoglossoides platessoides</em>). Then ask for that source:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
-<span>              strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
-<span>              length_col <span class="op">=</span> <span class="st">"length_cm"</span>,</span>
-<span>              photo_source <span class="op">=</span> <span class="st">"inaturalist"</span>,</span>
-<span>              image_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"dietview-images"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>This needs an internet connection. Only photos under CC0, CC BY or CC
-BY-SA are used unless you widen <code>licenses</code>, and each card
-shows the photographer and the license, linked to the photo’s page on
-iNaturalist. Keep those credits: they are the condition under which the
-photos may be reused. Check the credit line on each card before you
-share the file. The article on species cards gives the details.</p>
+<span>              species_info <span class="op">=</span> <span class="va">info</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="writing-to-a-folder">Writing to a folder<a class="anchor" aria-label="anchor" href="#writing-to-a-folder"></a>
@@ -339,7 +318,7 @@ share the file. The article on species cards gives the details.</p>
 <p>To publish the dashboard, give <code>output</code> a path in the
 folder your web platform serves. <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> returns
 that path.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span><span class="op">)</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span>, <span class="st">"dietview_dashboard.html"</span><span class="op">)</span>,</span>
 <span>              strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
@@ -350,6 +329,27 @@ built it, opens in any browser and needs neither R nor an internet
 connection. Say on the page, or next to it, where the data come from:
 here the September bottom-trawl survey of the southern Gulf of
 St. Lawrence, Fisheries and Oceans Canada.</p>
+</div>
+<div class="section level2">
+<h2 id="exploring-interactively-the-shiny-app">Exploring interactively: the Shiny app<a class="anchor" aria-label="anchor" href="#exploring-interactively-the-shiny-app"></a>
+</h2>
+<p><code><a href="../reference/run_dietview.html">run_dietview()</a></code> opens the same views in a Shiny app on
+your own machine: pick a predator, size the wedges by records, weight or
+distinct prey items, merge rare prey up their lineage with
+<code><a href="../reference/dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code>, facet by one covariate or cross
+two, and read the rank table, the frequency of occurrence (from
+<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>) and the digestion diagnostic at a chosen
+rank.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/run_dietview.html">run_dietview</a></span><span class="op">(</span><span class="va">prep</span><span class="op">)</span>                          <span class="co"># needs the 'shiny' package</span></span>
+<span><span class="fu"><a href="../reference/run_dietview.html">run_dietview</a></span><span class="op">(</span><span class="va">prep</span>, currency <span class="op">=</span> <span class="st">"numbers"</span><span class="op">)</span>    <span class="co"># wedges sized by prey individuals</span></span>
+<span><span class="fu"><a href="../reference/run_dietview.html">run_dietview</a></span><span class="op">(</span><span class="va">prep</span>, na_strata <span class="op">=</span> <span class="st">"show"</span><span class="op">)</span>      <span class="co"># an "NA" panel for missing strata</span></span></code></pre></div>
+<p>Its <strong>Reproduce</strong> tab writes an R script that rebuilds
+the current view with exported functions only, and offers the script,
+the prepared data it reads (<code>dietview_prep.rds</code>) and the
+current tables as downloads. Use the app to explore; use
+<code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> for a file to archive, email or put on a
+web server, which the reader opens without R.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

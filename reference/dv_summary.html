@@ -26,33 +26,25 @@ broken down by a covariate."><meta property="og:image" content="https://sosthene
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/tour.html">A guided tour: every flagship function, what it does, and why</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
     <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Complete case studies by data type</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
+    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
+    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
+    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
     <li><a class="dropdown-item" href="../articles/cadi-explorer.html">Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-ices.html">Stomach contents: public ICES survey</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">Scat DNA metabarcoding: Salish Sea study</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU data: simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Morphological remains: simulated pellets and scats</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Core concepts</h6></li>
-    <li><a class="dropdown-item" href="../articles/within-rank-na.html">Within-rank importance and the explicit-NA philosophy</a></li>
-    <li><a class="dropdown-item" href="../articles/covariates.html">Covariate stratification</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs: diets from scat DNA and prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size, %IRI</a></li>
-    <li><a class="dropdown-item" href="../articles/exploration.html">Exploring and aggregating diet data</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs &amp; extension</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/species-cards.html">Species identification cards and photos</a></li>
-    <li><a class="dropdown-item" href="../articles/shiny-app.html">The interactive Shiny explorer</a></li>
-    <li><a class="dropdown-item" href="../articles/extending.html">Adapting DietView to your own survey</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
+    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -106,8 +98,8 @@ group such as <code>"Polychaeta (no order)"</code> counts as one category.</p></
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data.frame with one row per predator (and per <code>by</code> level), with
 <code>n_stomachs</code>, <code>n_records</code>, <code>n_taxa</code>, <code>records_per_stomach</code>, and, when a
-weight column is declared, <code>total_weight</code>; with a stomach table, also
-<code>n_examined</code>, <code>n_empty</code> and <code>pct_vacuity</code>.</p>
+weight column is declared, <code>total_weight</code>. The table holds the stomachs
+with prey records only: empty stomachs are not part of a diet table.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -116,13 +108,6 @@ record, which mixes ranks: a stomach with <em>Themisto libellula</em> and
 "Amphipoda" counts two taxa although <em>Themisto</em> is an amphipod, so <code>n_taxa</code>
 overstates richness, more so as digestion advances. Give <code>rank</code> to count
 taxa at one stated rank instead, unidentified records excluded.</p>
-<p>A long prey-record table represents only non-empty stomachs. When <code>prep</code>
-was built with <code>stomachs</code> (the table of every examined stomach, see
-<code><a href="dv_prepare.html">dv_prepare()</a></code>), the summary also reports <code>n_examined</code> (stomachs examined:
-with records or empty), <code>n_empty</code> and <code>pct_vacuity</code> (percentage of examined
-stomachs that were empty). Stomachs of unknown status (no record and not
-flagged empty) are left out of all three. Without <code>stomachs</code>, vacuity cannot
-be computed and these columns are absent.</p>
     </div>
 
     <div class="section level2">
@@ -289,19 +274,6 @@ be computed and these columns are absent.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 46                3.00      23.5770</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 47                1.00      16.4910</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 48                5.00       0.8220</span>
-<span class="r-in"><span><span class="co"># with every examined stomach, empty ones included: vacuity per predator</span></span></span>
-<span class="r-in"><span><span class="va">prep_st</span> <span class="op">&lt;-</span> <span class="fu"><a href="dv_prepare.html">dv_prepare</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">spec</span>, taxonomy <span class="op">=</span> <span class="st">"table"</span>, lineage <span class="op">=</span> <span class="va">ices_lineage</span>,</span></span>
-<span class="r-in"><span>                      stomachs <span class="op">=</span> <span class="va">ices_stomachs</span>, empty_col <span class="op">=</span> <span class="st">"stomach_empty"</span>,</span></span>
-<span class="r-in"><span>                      verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">dv_summary</span><span class="op">(</span><span class="va">prep_st</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"predator_common"</span>, <span class="st">"n_stomachs"</span>, <span class="st">"n_examined"</span>,</span></span>
-<span class="r-in"><span>                            <span class="st">"n_empty"</span>, <span class="st">"pct_vacuity"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           predator_common n_stomachs n_examined n_empty pct_vacuity</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       Atlantic mackerel       1048       1051       3         0.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            Atlantic cod        991       1059      68         6.4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                 Whiting        892       1186     294        24.8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4         European plaice        729       1367     638        46.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Atlantic horse mackerel        135        196      61        31.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           European hake        106        138      32        23.2</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">dv_summary</span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"class"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           predator_common n_stomachs n_records n_taxa records_per_stomach</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       Atlantic mackerel       1048      1593      2                1.52</span>
