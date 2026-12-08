@@ -61,7 +61,9 @@ A symmetric matrix of overlaps with 1 on the diagonal, the group labels
 as row and column names (combined with `" | "`), the number of stomachs
 of each group in the attribute `"n_stomachs"`, and in the attribute
 `"coverage"` the percentage of each group's diet, in `currency`,
-identified at `rank` (100 when `include_na = TRUE`).
+identified at `rank`. With `include_na = TRUE` it is 100: the index then
+uses all the material, the unidentified part as one more category, which
+does not mean that everything was identified.
 
 ## Details
 

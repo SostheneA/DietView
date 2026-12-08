@@ -62,13 +62,13 @@ Each record first settles at the deepest ancestor whose whole subtree is
 found in at least `threshold` stomachs. The category reported for a node
 is its residual, the records that settled there and not deeper, so a
 residual that itself falls below the threshold is moved up one more
-rank, and so on until every reported category reaches `threshold`
-stomachs (and `min_predators` predators). A residual whose node also has
-retained descendants is labeled `"<taxon> (other)"` in `prey_category`,
-for example `"Malacostraca (other)"` for malacostracans other than the
-retained orders. The `other_label` group is the one exception to the
-threshold: it gathers the records that reach the threshold at no rank,
-and it can hold fewer than `threshold` stomachs.
+rank, and so on until every reported taxonomic category reaches
+`threshold` stomachs (and `min_predators` predators). A residual whose
+node also has retained descendants is labeled `"<taxon> (other)"` in
+`prey_category`, for example `"Malacostraca (other)"` for malacostracans
+other than the retained orders. The `other_label` group is the one
+exception to the threshold: it gathers the records that reach the
+threshold at no rank, and it can hold fewer than `threshold` stomachs.
 
 The threshold is a number of stomachs, not a share, so the same value is
 stricter for a small sample than for a large one: 10 stomachs are half

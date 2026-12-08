@@ -35,12 +35,13 @@ A data.frame with one row per predator (and per `by` level), with
 `n_stomachs`, `n_records`, `n_taxa`, `records_per_stomach`, and, when a
 weight column is declared, `total_weight` (the sum of the measured
 weights) and `weight_coverage` (the percentage of records with a
-measured weight); when a count column is declared, `count_coverage` (the
-percentage of records with a count). Shares of weight or number in
-DietView are shares of what was measured: a record without a weight adds
-nothing to the weight views, so read them together with the coverage.
-The table holds the stomachs with prey records only: empty stomachs are
-not part of a diet table.
+measured weight, a count of records, not a share of the biomass); when a
+count column is declared, `count_coverage` (the percentage of records
+with a count). Shares of weight or number in DietView are shares of what
+was measured: a record without a weight adds nothing to the weight
+views, so read them together with the coverage. The table holds the
+stomachs with prey records only: empty stomachs are not part of a diet
+table.
 
 ## Details
 
