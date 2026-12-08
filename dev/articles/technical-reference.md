@@ -272,7 +272,8 @@ brief:
   the interactive Shiny explorer; its Reproduce tab writes an R script
   that rebuilds the current view.
 - **[`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)**:
-  sample structure per predator (stomachs, records, taxa, weight).
+  sample structure per predator (stomachs, records, taxa, weight, and
+  the share of records with a measured weight or count).
 - **[`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_threshold.md)**:
   merge rare prey up their lineage until every category reaches a stated
   number of stomachs.
@@ -509,6 +510,9 @@ than identify prey, are out of scope.
 Deagle, B. E. et al. (2019). Counting with DNA in metabarcoding studies:
 How should we convert sequence reads to dietary data? *Molecular
 Ecology*, 28(2), 391-406.
+
+Schoener, T. W. (1970). Nonsynchronous spatial overlap of lizards in
+patchy habitats. *Ecology*, 51, 408-418.
 
 Thomas, A. C. et al. (2022). Data on the diets of Salish Sea harbour
 seals from DNA metabarcoding. *Scientific Data*, 9, 68.

@@ -118,8 +118,11 @@ The steps, in this order (each one only if asked):
 
 2.  **blanks** - for each taxon (`taxon` column), the largest read count
     it reached in any negative control is subtracted from its reads in
-    every sample; records left with no reads are removed. This is the
-    usual correction for contamination during extraction and PCR;
+    every sample, once per sample: when the taxon has several rows in a
+    sample (several ASVs), the count is subtracted from their total and
+    what is left is shared among the rows in proportion to their reads;
+    records left with no reads are removed. This is the usual correction
+    for contamination during extraction and PCR;
 
 3.  **exclude** - records whose value in any of `match_cols` is one of
     `exclude` are removed (e.g. the predator's genus, `"Homo sapiens"`,

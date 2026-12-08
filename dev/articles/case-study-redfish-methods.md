@@ -287,8 +287,8 @@ round_df(head(cmp[, c("taxon", "share_a", "share_b", "share_diff_lo",
 attr(cmp, "summary")
 #>   n_units n_units_a n_units_b n_empty_a n_empty_b  schoener jaccard_mean
 #> 1     173       173       173        27         0 0.5670456    0.6206166
-#>   schoener_lo schoener_hi jaccard_lo jaccard_hi n_boot conf
-#> 1   0.5039832   0.6532043  0.5668401  0.6811464    999 0.95
+#>   schoener_lo schoener_hi jaccard_lo jaccard_hi n_boot n_boot_valid conf
+#> 1   0.5039832   0.6532043  0.5668401  0.6811464    999          999 0.95
 ```
 
 A difference whose interval excludes 0 is one these 173 stomachs

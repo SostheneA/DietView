@@ -58,7 +58,11 @@ dv_matrix(
 
 ## Value
 
-A numeric matrix with `unit` row names and category column names.
+A numeric matrix with `unit` row names and category column names. With
+`currency = "weight"`, cells are sums of the measured weights (a record
+without a weight adds nothing), and the attribute `"weight_coverage"`
+gives, for each row, the percentage of its records that have a measured
+weight.
 
 ## Examples
 

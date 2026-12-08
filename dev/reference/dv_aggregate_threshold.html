@@ -137,7 +137,16 @@ that itself falls below the threshold is moved up one more rank, and so on
 until every reported category reaches <code>threshold</code> stomachs (and
 <code>min_predators</code> predators). A residual whose node also has retained
 descendants is labeled <code>"&lt;taxon&gt; (other)"</code> in <code>prey_category</code>, for example
-<code>"Malacostraca (other)"</code> for malacostracans other than the retained orders.</p>
+<code>"Malacostraca (other)"</code> for malacostracans other than the retained orders.
+The <code>other_label</code> group is the one exception to the threshold: it gathers
+the records that reach the threshold at no rank, and it can hold fewer than
+<code>threshold</code> stomachs.</p>
+<p>The threshold is a number of stomachs, not a share, so the same value is
+stricter for a small sample than for a large one: 10 stomachs are half of a
+sample of 20 and 1% of a sample of 1,000. With <code>scope = "per_predator"</code>, two
+predators can be reported at different ranks for the same lineage; for
+comparisons between predators (overlap, a common matrix), use the pooled
+scope so that all predators share one set of categories.</p>
 <p>Three architectures are expressed through two arguments:</p><ul><li><p><strong>Pooled</strong> (default): <code>scope = "pooled"</code>, <code>min_predators = 1</code>.
 Counts are taken across the whole dataset.</p></li>
 <li><p><strong>Pooled cross-predator</strong>: <code>scope = "pooled"</code>,

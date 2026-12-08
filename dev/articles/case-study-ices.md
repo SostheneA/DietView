@@ -755,11 +755,11 @@ dv_summary(prep4)
 #> 2      Atlantic cod        991      2304    142                2.32
 #> 3           Whiting        892      1605     99                1.80
 #> 4   European plaice        729      1890     69                2.59
-#>   total_weight
-#> 1     2064.350
-#> 2    10226.583
-#> 3     2028.399
-#> 4     1020.806
+#>   total_weight weight_coverage count_coverage
+#> 1     2064.350            99.9           24.8
+#> 2    10226.583            95.9           80.0
+#> 3     2028.399            89.3           76.2
+#> 4     1020.806            89.6           37.9
 sm_fam <- dv_summary(prep4, rank = "family")
 sm_fam[, c("predator_common", "n_stomachs", "n_taxa")]
 #>     predator_common n_stomachs n_taxa
@@ -947,7 +947,7 @@ dv_build_html(prep4, output = out,
 c(MB = round(file.size(out) / 1e6, 1),
   seconds = round(as.numeric(Sys.time() - t0, units = "secs")))
 #>      MB seconds 
-#>     3.9     4.0
+#>     3.9     2.0
 ```
 
 The file is written to
@@ -1020,4 +1020,4 @@ The limits are those of the data, and they bound every sentence above:
   and take percentile intervals of `pct_occ` and `pct_w`), or over hauls
   when fish from one haul share a meal.
 
-*This article ran in about 11 seconds.*
+*This article ran in about 7 seconds.*

@@ -27,6 +27,20 @@ dv_rank_table(tree, rank)
 
 A data.frame: `label, value_item, value_occ, pct_occ, value_w, pct_w`.
 
+## Details
+
+The shares are pooled: records, individuals and weights are summed over
+all stomachs before dividing, so a full stomach weighs more than a
+nearly empty one. This is the ratio estimator of the diet of the sample,
+not the mean of the compositions of individual stomachs, and the two
+answer different questions. Weight shares are shares of the measured
+weight: a record without a weight adds nothing (see the coverage columns
+of
+[`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)).
+The share of records depends on how the data were recorded (one row per
+prey item, or one row per taxon with a count), so compare it only
+between data recorded the same way.
+
 ## Examples
 
 ``` r

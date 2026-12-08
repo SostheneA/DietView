@@ -1,10 +1,11 @@
 # Identification resolution versus digestion level
 
-Quantifies the identification bias linked to digestion: for each
+Describes how identification depth changes with digestion: for each
 digestion level, the share of records (and of weight) whose finest
 resolved rank is Kingdom, Phylum, ... Species, or unresolved. As
-digestion advances, mass shifts toward the coarse ranks – this makes the
-bias explicit instead of hiding it inside a functional grouping.
+digestion advances, records usually shift toward the coarse ranks, and
+the table makes this visible instead of hiding it inside a functional
+grouping.
 
 ## Usage
 
@@ -28,6 +29,13 @@ dv_digestion_diagnostic(prep, by = NULL)
 A data.frame with columns `digestion`, the `by` column (named after the
 covariate, e.g. `period`) when `by` is given, `finest_rank`,
 `n_records`, `weight`, `p_records` and `p_weight`.
+
+## Details
+
+The diagnostic is descriptive. Digestion stage is associated with prey
+type, prey size, predator, year and laboratory, so a difference between
+stages is not an estimate of the effect of digestion alone; split it
+with `by` to see whether it holds within groups.
 
 ## See also
 

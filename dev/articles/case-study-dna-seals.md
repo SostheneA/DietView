@@ -158,11 +158,11 @@ dv_summary(prep, by = "season")
 #> 2 Harbour seal spring       1603      3787     90                2.36
 #> 3 Harbour seal autumn       1112      2643     74                2.38
 #> 4 Harbour seal winter        288       832     66                2.89
-#>   total_weight
-#> 1         1622
-#> 2         1603
-#> 3         1112
-#> 4          288
+#>   total_weight weight_coverage
+#> 1         1622             100
+#> 2         1603             100
+#> 3         1112             100
+#> 4          288             100
 ```
 
 The numbers describe this **collection of scats**, not a random sample

@@ -1,6 +1,7 @@
 # DietView
 
-> Interactive, hierarchical visualization of predator diet data
+> Reproducible, resolution-aware analysis of predator stomach-content
+> data
 
 **From raw diet records, visual or DNA, to results that are clean,
 comparable and traceable, at every taxonomic rank.**

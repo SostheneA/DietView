@@ -4,6 +4,26 @@
 
 ### Diet data beyond stomach contents
 
+- Brings in the fixes of the stable version: stomach IDs shared by two
+  predators stop the validation; a prey_id that is not a whole number is
+  not truncated; a predator or size class without any weight is `NA`,
+  not a diet of zeros;
+  [`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)
+  reports `weight_coverage` and `count_coverage`;
+  [`dv_overlap()`](https://sosthenea.github.io/DietView/dev/reference/dv_overlap.md)
+  reports the identified `"coverage"` behind each index.
+
+- [`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md):
+  a blank is subtracted once per sample and taxon (several ASVs of one
+  taxon in a sample no longer receive it several times), and negative or
+  infinite read counts are an error.
+
+- [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md):
+  a bootstrap resample in which a method has no quantity is left out of
+  the intervals instead of being read as a diet of zeros; the summary
+  reports `n_boot_valid`. A method with no quantity at all has `NA`
+  shares.
+
 - New
   [`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md):
   cleans a long table of reads in a fixed order and logs the records and
@@ -14,6 +34,7 @@
   rare over the whole dataset (`min_taxon_share`) and low-abundance
   records (`min_reads`, `min_rra`). Exclusion comes before the
   thresholds, so they apply to the prey reads.
+
 - New
   [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md):
   compares two methods applied to the same sampling units (visual
@@ -26,6 +47,7 @@
   difference; `plot = TRUE` draws one method against the other, with the
   intervals as error bars. Labels are built from both datasets together,
   so a homonym is qualified the same way in both.
+
 - New `weight_type = "proportion"` in
   [`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.md):
   diet proportions made by the user (for example their own combination
@@ -33,17 +55,20 @@
   rescaled. The new `merge_note` argument says how they were made; it is
   printed with the prepared data and shown in the dashboard and the
   Shiny app.
+
 - New data `gsl_redfish_sca`, `gsl_redfish_dna` and
   `gsl_redfish_lineage`: 185 beaked redfish stomachs from the estuary
   and northern Gulf of St. Lawrence, examined by eye and by COI
   metabarcoding (Brown-Vuillemin et al. 2025, CC0), with nothing
   filtered from the reads.
+
 - New articles “Two methods, the same stomachs” (the redfish case study,
   with a sensitivity to the read threshold, bootstrap intervals, the
   comparison by size class and a comparison with the published analysis)
   and “Which diet question, which DietView tool” (the needs documented
   in published diet studies, how to bring in a combination of several
   DNA markers, and what DietView does not do).
+
 - [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_worms.md):
   when a name has several accepted WoRMS records and one is an animal,
   the animal is kept (`"Rossia"` is a bobtail squid and a diatom); the

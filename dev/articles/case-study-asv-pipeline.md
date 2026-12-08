@@ -314,6 +314,9 @@ round(m, 3)
 #> S4     0.462        0.308   0.000       0.000 0.231
 #> S5     0.000        0.000   0.000       0.385 0.615
 #> S6     0.265        0.000   0.729       0.000 0.005
+#> attr(,"weight_coverage")
+#>  S1  S2  S3  S4  S5  S6 
+#> 100 100 100 100 100 100
 stopifnot(nrow(m) == nrow(meta))
 utils::write.csv(m, file.path(tempdir(), "asv_example_family_rra.csv"))
 ```

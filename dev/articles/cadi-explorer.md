@@ -245,12 +245,12 @@ s[order(-s$n_stomachs), ]
 #> 3 Yellowtail flounder        723      2476    105                3.42
 #> 4     Winter flounder        501      1412    104                2.82
 #> 5          White hake        478      1186     82                2.48
-#>   total_weight
-#> 1   20273.5869
-#> 2    1705.9870
-#> 3     461.1292
-#> 4     623.2986
-#> 5    5495.0196
+#>   total_weight weight_coverage count_coverage
+#> 1   20273.5869             100            100
+#> 2    1705.9870             100            100
+#> 3     461.1292             100            100
+#> 4     623.2986             100            100
+#> 5    5495.0196             100            100
 ```
 
 ### One predator, as on its page
