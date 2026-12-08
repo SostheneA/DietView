@@ -275,11 +275,15 @@ tests and quick checks of the mechanics.
 
 ## Scope
 
-DietView 0.1.0 describes predator diets from stomach contents. Support for
-diets read from prey DNA in scats and from prey remains, the GBIF backbone and
-wide sample-by-taxon tables is under development in the `DietView_dev` branch.
-It can be tried with `pak::pak("SostheneA/DietView@DietView_dev")`; it is
-experimental and its interface may change before it joins a release.
+DietView 0.1.0 describes predator diets from stomach contents. A development
+version, in the `DietView_dev` branch, extends the same framework to other
+diet data: DNA metabarcoding of stomachs and scats (read cleaning with a
+logged filter, relative read abundance, several markers), prey remains in
+scats and pellets, the GBIF backbone, wide sample-by-taxon tables, and the
+paired comparison of two methods applied to the same stomachs. It is
+installed with `pak::pak("SostheneA/DietView@DietView_dev")` and documented
+at <https://sosthenea.github.io/DietView/dev/>; its interface may change
+before it joins a release.
 Biomarker methods such as stable isotopes or fatty acids estimate source
 contributions rather than identify prey, and are out of scope.
 

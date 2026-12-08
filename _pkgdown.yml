@@ -1,5 +1,10 @@
 url: https://sosthenea.github.io/DietView/
 
+# main (x.y.z) builds the released site at the root; DietView_dev
+# (x.y.z.9000) builds the development site under dev/
+development:
+  mode: auto
+
 template:
   bootstrap: 5
   bootswatch: litera
@@ -22,8 +27,11 @@ home:
 navbar:
   structure:
     left:  [reference, articles, news]
-    right: [search, github]
+    right: [search, other_version, github]
   components:
+    other_version:
+      text: "Development version"
+      href: https://sosthenea.github.io/DietView/dev/
     articles:
       text: Articles
       menu:

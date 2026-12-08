@@ -1,7 +1,14 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
+#
+# Two sites from two branches, one gh-pages:
+#   main          (version x.y.z, released)  -> https://sosthenea.github.io/DietView/
+#   DietView_dev  (version x.y.z.9000)       -> https://sosthenea.github.io/DietView/dev/
+# pkgdown's development mode (_pkgdown.yml) sends a .9000 version to docs/dev/.
+# Each branch only replaces its own part of gh-pages: main keeps dev/, dev
+# writes only dev/.
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, DietView_dev]
   pull_request:
     branches: [main, master]
   release:
@@ -15,7 +22,7 @@ permissions: read-all
 jobs:
   pkgdown:
     runs-on: ubuntu-latest
-    # Only restrict concurrency for non-PR jobs
+    # one deployment at a time, so the two branches never overwrite each other
     concurrency:
       group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
     env:
@@ -40,18 +47,33 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
+      - name: Where the site was built
+        id: site
+        run: |
+          if [ -d docs/dev ]; then
+            echo "dir=docs/dev" >> "$GITHUB_OUTPUT"
+            echo "target=dev" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=docs" >> "$GITHUB_OUTPUT"
+            echo "target=." >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Render technical reference to PDF
         continue-on-error: true
         run: |
           # regenerated from the built article, so the PDF never drifts from the web version
-          pagedown::chrome_print("docs/articles/technical-reference.html",
-                                 output = "docs/DietView-technical-reference.pdf")
+          d <- "${{ steps.site.outputs.dir }}"
+          pagedown::chrome_print(file.path(d, "articles/technical-reference.html"),
+                                 output = file.path(d, "DietView-technical-reference.pdf"))
         shell: Rscript {0}
 
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4.5.0
         with:
-          clean: true
           branch: gh-pages
-          folder: docs
+          folder: ${{ steps.site.outputs.dir }}
+          target-folder: ${{ steps.site.outputs.target }}
+          clean: true
+          clean-exclude: |
+            dev
