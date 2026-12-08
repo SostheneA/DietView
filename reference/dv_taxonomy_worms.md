@@ -23,15 +23,19 @@ order:
 4.  **unresolved** - nothing matched; all ranks stay `NA`.
 
 Unaccepted names are followed to their accepted (valid) AphiaID before
-the lineage is fetched. Every prey carries a provenance record
+the lineage is fetched. A species that WoRMS writes with its subgenus
+(`"Boreomysis (Boreomysis) arctica"`) is labelled without it
+(`"Boreomysis arctica"`). Every prey carries a provenance record
 (`match_type`, `name_check`, `matched_name`, `aphia_used`,
 `n_candidates`, `homonym`, `lineage_ok`, `retrieved`) so doubtful
 matches can be reviewed and corrected - see
 [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.md).
 Nothing is guessed silently: a fuzzy match is flagged, a name with
-several accepted WoRMS records is flagged as a possible homonym, and an
-unresolved prey keeps `NA` ranks and shows up as the explicit
-unidentified category downstream.
+several accepted WoRMS records is flagged as a possible homonym (when
+one of them is an animal it is the one kept, as a prey is far more often
+an animal than a diatom or a plant of the same name: `"Rossia"` is both
+a bobtail squid and a diatom), and an unresolved prey keeps `NA` ranks
+and shows up as the explicit unidentified category downstream.
 
 ## Usage
 

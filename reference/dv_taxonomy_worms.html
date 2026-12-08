@@ -16,12 +16,16 @@ fuzzy - (if fuzzy = TRUE) WoRMS TAXAMATCH
 rescue a misspelling;
 unresolved - nothing matched; all ranks stay NA.
 Unaccepted names are followed to their accepted (valid) AphiaID before the
-lineage is fetched. Every prey carries a provenance record (match_type,
+lineage is fetched. A species that WoRMS writes with its subgenus
+(&quot;Boreomysis (Boreomysis) arctica&quot;) is labelled without it
+(&quot;Boreomysis arctica&quot;). Every prey carries a provenance record (match_type,
 name_check, matched_name, aphia_used, n_candidates, homonym,
 lineage_ok, retrieved) so doubtful matches can be reviewed and corrected -
 see dv_taxonomy_report(). Nothing is guessed silently: a fuzzy match is
 flagged, a name with several accepted WoRMS records is flagged as a possible
-homonym, and an unresolved prey keeps NA ranks and shows up as the explicit
+homonym (when one of them is an animal it is the one kept, as a prey is far
+more often an animal than a diatom or a plant of the same name: &quot;Rossia&quot;
+is both a bobtail squid and a diatom), and an unresolved prey keeps NA ranks and shows up as the explicit
 unidentified category downstream."><meta property="og:description" content="Matches each unique prey to the World Register of Marine Species and returns
 its lineage for the declared ranks. Matching proceeds in this order:
 id - the AphiaID is already known (prey_id). Its WoRMS record
@@ -39,12 +43,16 @@ fuzzy - (if fuzzy = TRUE) WoRMS TAXAMATCH
 rescue a misspelling;
 unresolved - nothing matched; all ranks stay NA.
 Unaccepted names are followed to their accepted (valid) AphiaID before the
-lineage is fetched. Every prey carries a provenance record (match_type,
+lineage is fetched. A species that WoRMS writes with its subgenus
+(&quot;Boreomysis (Boreomysis) arctica&quot;) is labelled without it
+(&quot;Boreomysis arctica&quot;). Every prey carries a provenance record (match_type,
 name_check, matched_name, aphia_used, n_candidates, homonym,
 lineage_ok, retrieved) so doubtful matches can be reviewed and corrected -
 see dv_taxonomy_report(). Nothing is guessed silently: a fuzzy match is
 flagged, a name with several accepted WoRMS records is flagged as a possible
-homonym, and an unresolved prey keeps NA ranks and shows up as the explicit
+homonym (when one of them is an animal it is the one kept, as a prey is far
+more often an animal than a diatom or a plant of the same name: &quot;Rossia&quot;
+is both a bobtail squid and a diatom), and an unresolved prey keeps NA ranks and shows up as the explicit
 unidentified category downstream."><meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -53,7 +61,7 @@ unidentified category downstream."><meta property="og:image" content="https://so
 
     <a class="navbar-brand me-2" href="../index.html">DietView</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +93,7 @@ unidentified category downstream."><meta property="og:image" content="https://so
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="nav-link" href="https://sosthenea.github.io/DietView/dev/">Development version</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/SostheneA/DietView/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
@@ -115,12 +124,16 @@ is matched instead, as below, and the match is logged as
 rescue a misspelling;</p></li>
 <li><p><strong>unresolved</strong> - nothing matched; all ranks stay <code>NA</code>.</p></li>
 </ol><p>Unaccepted names are followed to their accepted (valid) AphiaID before the
-lineage is fetched. Every prey carries a provenance record (<code>match_type</code>,
+lineage is fetched. A species that WoRMS writes with its subgenus
+(<code>"Boreomysis (Boreomysis) arctica"</code>) is labelled without it
+(<code>"Boreomysis arctica"</code>). Every prey carries a provenance record (<code>match_type</code>,
 <code>name_check</code>, <code>matched_name</code>, <code>aphia_used</code>, <code>n_candidates</code>, <code>homonym</code>,
 <code>lineage_ok</code>, <code>retrieved</code>) so doubtful matches can be reviewed and corrected -
 see <code><a href="dv_taxonomy_report.html">dv_taxonomy_report()</a></code>. Nothing is guessed silently: a fuzzy match is
 flagged, a name with several accepted WoRMS records is flagged as a possible
-homonym, and an unresolved prey keeps <code>NA</code> ranks and shows up as the explicit
+homonym (when one of them is an animal it is the one kept, as a prey is far
+more often an animal than a diatom or a plant of the same name: <code>"Rossia"</code>
+is both a bobtail squid and a diatom), and an unresolved prey keeps <code>NA</code> ranks and shows up as the explicit
 unidentified category downstream.</p>
     </div>
 
