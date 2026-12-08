@@ -51,6 +51,16 @@ until every reported category reaches \code{threshold} stomachs (and
 \code{min_predators} predators). A residual whose node also has retained
 descendants is labeled \code{"<taxon> (other)"} in \code{prey_category}, for example
 \code{"Malacostraca (other)"} for malacostracans other than the retained orders.
+The \code{other_label} group is the one exception to the threshold: it gathers
+the records that reach the threshold at no rank, and it can hold fewer than
+\code{threshold} stomachs.
+
+The threshold is a number of stomachs, not a share, so the same value is
+stricter for a small sample than for a large one: 10 stomachs are half of a
+sample of 20 and 1\% of a sample of 1,000. With \code{scope = "per_predator"}, two
+predators can be reported at different ranks for the same lineage; for
+comparisons between predators (overlap, a common matrix), use the pooled
+scope so that all predators share one set of categories.
 
 Three architectures are expressed through two arguments:
 \itemize{

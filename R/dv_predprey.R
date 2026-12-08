@@ -79,6 +79,8 @@
 #' matrix: the trophic links of the data, with the share of each prey in each
 #' currency. This is the table behind a food-web heatmap, a sankey or a network
 #' of who eats whom.
+#' It describes the feeding links observed in the stomachs, at the resolution
+#' of the identifications; it is not a model of energy flow through a food web.
 #'
 #' Four currencies are given side by side, each with its own denominator:
 #' `pct_fo` is the share of the predator's stomachs holding the prey (frequency
@@ -102,7 +104,8 @@
 #' @param include_na Keep the unidentified material as an `"NA"` prey.
 #' @param format `"long"` (default: one row per predator x prey) or `"matrix"`
 #'   (predators in rows, prey in columns, cells in `currency`, 0 where the
-#'   predator did not eat the prey).
+#'   predator did not eat the prey, and `NA` across a whole row when the
+#'   currency was not recorded for that predator, for example no weights).
 #' @param currency For `format = "matrix"`: `"weight"` (default), `"records"`,
 #'   `"number"` or `"fo"`.
 #' @return With `format = "long"`, a data.frame with the predator column, the
@@ -139,7 +142,15 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
     col <- .dv_pp_currency(currency, tb)
     rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
     m <- tapply(tb[[col]], list(rows, tb$taxon), sum)
+    # 0 = prey not eaten; a whole row of NA = the currency was not recorded for
+    # that predator (no weight, no count), which is not a diet of zeros
+    undefined <- tapply(tb[[col]], rows, function(v) all(is.na(v)))[rownames(m)]
     m[is.na(m)] <- 0
+    m[undefined %in% TRUE, ] <- NA
+    if (any(undefined %in% TRUE))
+      warning(sum(undefined), " row(s) have no ", currency, " recorded at this rank ",
+              "and are NA: ", paste(utils::head(rownames(m)[undefined %in% TRUE], 5),
+              collapse = ", "), call. = FALSE)
     storage.mode(m) <- "double"
     n_st <- tapply(tb$n_total, rows, `[`, 1)
     attr(m, "n_stomachs") <- n_st[rownames(m)]
@@ -173,8 +184,13 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #' Unidentified material is left out by default (`include_na = FALSE`): two
 #' predators that both hold much digested, unidentified material are not
 #' eating the same prey, and counting `"NA"` as a shared prey would inflate the
-#' overlap. Overlap depends on the rank: at class level most fish predators
-#' overlap; at species level few do. Report the rank with the index.
+#' overlap. The index is then conditional on the identified material: it
+#' compares the diets as far as they were identified at that rank, and says
+#' nothing about the unidentified part. The attribute `"coverage"` gives, for
+#' each group, the share of its diet (in `currency`) identified at the rank, so
+#' that an overlap computed on 30% of a diet can be read as such. Overlap also
+#' depends on the rank: at class level most fish predators overlap; at species
+#' level few do. Report the rank, and the coverage, with the index.
 #'
 #' @inheritParams dv_foodweb
 #' @param group Column(s) defining the diets to compare. Default: the predator
@@ -186,10 +202,12 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #' @param index `"schoener"` (default) or `"pianka"`.
 #' @param min_stomachs Groups with fewer stomachs are left out (default 1).
 #' @return A symmetric matrix of overlaps with 1 on the diagonal, the group
-#'   labels as row and column names (combined with `" | "`), and the number of
-#'   stomachs of each group in the attribute `"n_stomachs"`.
-#' @references Schoener, T. W. (1970). Nonlinear parameters of
-#'   niche-overlap. *Ecology*, 51, 408-418.
+#'   labels as row and column names (combined with `" | "`), the number of
+#'   stomachs of each group in the attribute `"n_stomachs"`, and in the
+#'   attribute `"coverage"` the percentage of each group's diet, in `currency`,
+#'   identified at `rank` (100 when `include_na = TRUE`).
+#' @references Schoener, T. W. (1970). Nonsynchronous spatial overlap of
+#'   lizards in patchy habitats. *Ecology*, 51, 408-418.
 #'   Pianka, E. R. (1973). The structure of lizard communities. *Annual Review
 #'   of Ecology and Systematics*, 4, 53-74.
 #'   Wallace, R. K. (1981). An assessment of diet-overlap indexes. *Transactions
@@ -242,8 +260,23 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   }
   n_st <- tapply(tb$n_total, rows, `[`, 1)
   attr(o, "n_stomachs") <- n_st[g]
+  attr(o, "coverage") <- .dv_coverage(prep, rank, group, currency, include_na)[g]
   attr(o, "index") <- index; attr(o, "rank") <- attr(tb, "rank")
   o
+}
+
+# Internal: percentage of each group's diet (in `currency`) identified at `rank`
+.dv_coverage <- function(prep, rank, group, currency, include_na) {
+  full <- .dv_pp_shares(.dv_pp_table(prep, rank, group, include_na = TRUE))
+  col <- .dv_pp_currency(currency, full)
+  rows <- gsub("\r", " | ", full$.key, fixed = TRUE)
+  if (isTRUE(include_na)) {
+    cv <- tapply(full[[col]], rows, function(v) if (all(is.na(v))) NA_real_ else 100)
+  } else {
+    v <- ifelse(full$taxon == "NA", 0, full[[col]])
+    cv <- tapply(v, rows, function(z) if (all(is.na(z))) NA_real_ else sum(z, na.rm = TRUE))
+  }
+  stats::setNames(as.numeric(cv), names(cv))
 }
 
 # Internal: order the levels of a size column (factor levels, else by the
@@ -323,6 +356,17 @@ dv_size_diet <- function(prep, size, rank = "class",
   tb$prey <- ifelse(tb$taxon == "NA", "NA", ifelse(tb$taxon %in% keep, tb$taxon, "Other prey"))
   a0 <- data.frame(prey = tb$prey, .pred = as.character(tb[[pcol]]),
                    .size = as.character(tb[[size]]), v = tb[[col]], stringsAsFactors = FALSE)
+  # a size class with nothing in this currency (no weight recorded) has no
+  # composition to draw: it is left out with a warning, not drawn as an empty bar
+  cls <- paste(a0$.pred, a0$.size, sep = "\r")
+  undefined <- tapply(a0$v, cls, function(v) all(is.na(v)))
+  if (any(undefined)) {
+    warning(sum(undefined), " size class(es) have no ", currency, " recorded and ",
+            "are left out of the figure: ",
+            paste(utils::head(gsub("\r", " ", names(undefined)[undefined], fixed = TRUE), 5),
+                  collapse = ", "), call. = FALSE)
+    a0 <- a0[!cls %in% names(undefined)[undefined], , drop = FALSE]
+  }
   a0$v[is.na(a0$v)] <- 0
   agg <- stats::aggregate(v ~ prey + .pred + .size, data = a0, FUN = sum)
   nst <- unique(data.frame(.pred = as.character(tb[[pcol]]), .size = as.character(tb[[size]]),
@@ -341,7 +385,8 @@ dv_size_diet <- function(prep, size, rank = "class",
     p <- preds[ip]
     a <- agg[agg$.pred == p, , drop = FALSE]
     n <- nst[nst$.pred == p, , drop = FALSE]
-    xl <- levels(tb[[size]])[levels(tb[[size]]) %in% as.character(n$.size)]
+    xl <- levels(tb[[size]])[levels(tb[[size]]) %in% as.character(n$.size) &
+                             levels(tb[[size]]) %in% a$.size]
     xt <- paste0(xl, "<br>n=", n$n[match(xl, n$.size)])
     fig <- plotly::plot_ly()
     for (s in stack) {

@@ -71,7 +71,13 @@
 #'   group such as `"Polychaeta (no order)"` counts as one category.
 #' @return A data.frame with one row per predator (and per `by` level), with
 #'   `n_stomachs`, `n_records`, `n_taxa`, `records_per_stomach`, and, when a
-#'   weight column is declared, `total_weight`. The table holds the stomachs
+#'   weight column is declared, `total_weight` (the sum of the measured
+#'   weights) and `weight_coverage` (the percentage of records with a measured
+#'   weight); when a count column is declared, `count_coverage` (the
+#'   percentage of records with a count). Shares of weight or number in
+#'   DietView are shares of what was measured: a record without a weight
+#'   adds nothing to the weight views, so read them together with the
+#'   coverage. The table holds the stomachs
 #'   with prey records only: empty stomachs are not part of a diet table.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
@@ -100,6 +106,7 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
   pred <- prep$spec$predator
   stom <- prep$spec$stomach
   wcol <- prep$spec$weight
+  ccol <- prep$spec$count
   if (!is.null(by) && !by %in% names(d))
     stop("`by` column not found: ", by, call. = FALSE)
 
@@ -115,15 +122,23 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     out$n_records  <- length(ix)
     out$n_taxa     <- length(unique(stats::na.omit(leaf[ix])))
     out$records_per_stomach <- round(out$n_records / out$n_stomachs, 2)
-    if (!is.null(wcol) && wcol %in% names(d))
-      out$total_weight <- sum(.dv_as_num(d[[wcol]][ix]), na.rm = TRUE)
+    if (!is.null(wcol) && wcol %in% names(d)) {
+      wv <- .dv_as_num(d[[wcol]][ix])
+      out$total_weight <- sum(wv, na.rm = TRUE)
+      out$weight_coverage <- round(100 * mean(!is.na(wv)), 1)
+    }
+    if (!is.null(ccol) && ccol %in% names(d))
+      out$count_coverage <- round(100 * mean(!is.na(.dv_as_num(d[[ccol]][ix]))), 1)
     out
   })
   if (!length(rows)) {
     res <- data.frame(d[0, gcols, drop = FALSE], n_stomachs = integer(0),
                       n_records = integer(0), n_taxa = integer(0),
                       records_per_stomach = numeric(0), check.names = FALSE)
-    if (!is.null(wcol) && wcol %in% names(d)) res$total_weight <- numeric(0)
+    if (!is.null(wcol) && wcol %in% names(d)) {
+      res$total_weight <- numeric(0); res$weight_coverage <- numeric(0)
+    }
+    if (!is.null(ccol) && ccol %in% names(d)) res$count_coverage <- numeric(0)
     return(res)
   }
   res <- do.call(rbind, rows)
@@ -157,6 +172,10 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
 #'   `"fo"` (presence/absence, one per unit).
 #' @param include_na Keep an explicit unidentified column.
 #' @return A numeric matrix with `unit` row names and category column names.
+#'   With `currency = "weight"`, cells are sums of the measured weights (a
+#'   record without a weight adds nothing), and the attribute
+#'   `"weight_coverage"` gives, for each row, the percentage of its records
+#'   that have a measured weight.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -221,6 +240,7 @@ dv_matrix <- function(prep, category = NULL, unit = NULL, rank = NULL,
     occurrence = rep(1, length(u)),
     fo = rep(1, length(u))
   )
+  measured <- !is.na(val)
   val[is.na(val)] <- 0
 
   if (!length(u)) {
@@ -231,6 +251,10 @@ dv_matrix <- function(prep, category = NULL, unit = NULL, rank = NULL,
     m[is.na(m)] <- 0
     if (currency == "fo") m[m > 0] <- 1
     storage.mode(m) <- "double"
+    if (currency == "weight")
+      attr(m, "weight_coverage") <-
+        stats::setNames(round(100 * as.numeric(tapply(measured, u, mean)[rownames(m)]), 1),
+                        rownames(m))
   }
   m
 }

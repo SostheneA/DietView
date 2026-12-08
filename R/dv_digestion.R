@@ -61,11 +61,16 @@ dv_resolution <- function(prep, by = NULL) {
 
 #' Identification resolution versus digestion level
 #'
-#' Quantifies the identification bias linked to digestion: for each digestion
-#' level, the share of records (and of weight) whose finest resolved rank is
-#' Kingdom, Phylum, ... Species, or unresolved. As digestion advances, mass
-#' shifts toward the coarse ranks -- this makes the bias explicit instead of
-#' hiding it inside a functional grouping.
+#' Describes how identification depth changes with digestion: for each
+#' digestion level, the share of records (and of weight) whose finest resolved
+#' rank is Kingdom, Phylum, ... Species, or unresolved. As digestion advances,
+#' records usually shift toward the coarse ranks, and the table makes this
+#' visible instead of hiding it inside a functional grouping.
+#'
+#' The diagnostic is descriptive. Digestion stage is associated with prey type,
+#' prey size, predator, year and laboratory, so a difference between stages is
+#' not an estimate of the effect of digestion alone; split it with `by` to see
+#' whether it holds within groups.
 #'
 #' @param prep A `dietview_prep` from [dv_prepare()].
 #' @param by Optional covariate to split the diagnostic by (e.g. "period").

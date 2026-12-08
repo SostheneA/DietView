@@ -65,7 +65,9 @@ dv_spec <- function(predator, stomach,
 #' Stops on problems DietView cannot work around (a declared column is missing,
 #' there is no prey key, a weight is negative) and warns about the ones that
 #' change what the figures mean (prey keys that are not AphiaIDs, records with no
-#' prey key, weights that are not numbers, stomach IDs shared between predators).
+#' prey key, weights that are not numbers) and stops on stomach IDs shared between
+#' predators, which would merge two stomachs. A covariate that changes within a
+#' stomach is reported with a warning.
 #' It then prints a one-line description of the sample. It reports; it does not
 #' repair.
 #'
@@ -142,7 +144,8 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
     bad <- !is.na(raw) & as.character(raw) != "" &
            (is.na(id) | id <= 0 | id != round(id))
     if (any(bad)) warning(sum(bad), " prey_id value(s) are not positive whole ",
-                          "numbers (AphiaIDs).", call. = FALSE)
+                          "numbers (AphiaIDs); they are ignored and those records ",
+                          "are matched by prey_name.", call. = FALSE)
     has_key <- has_key | (!is.na(id) & !bad)
   }
   if (!is.null(spec$prey_name) && spec$prey_name %in% cols) {
@@ -206,11 +209,27 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
                           p = as.character(data[[spec$predator]]),
                           stringsAsFactors = FALSE))
   shared <- unique(sp$s[duplicated(sp$s)])
+  # an error, not a warning: matrices and frequencies of occurrence group by this
+  # id, so two stomachs of different predators would become one
   if (length(shared))
-    warning(length(shared), " ", .dv_unit(spec, 1L), " id(s) occur under more ",
-            "than one predator (e.g. ", paste(utils::head(shared, 3), collapse = ", "),
-            "). ", .dv_unit(spec, 1L, cap = TRUE), " counts would merge them; ",
-            "build a unique id first.", call. = FALSE)
+    stop(length(shared), " ", .dv_unit(spec, 1L), " id(s) occur under more ",
+         "than one predator (e.g. ", paste(utils::head(shared, 3), collapse = ", "),
+         "). Build a unique id first, for example ",
+         "`data$uid <- paste(data$", spec$predator, ", data$", spec$stomach,
+         ", sep = \"_\")`, and declare it as `stomach`.", call. = FALSE)
+
+  # covariates recorded once per stomach (year, area, predator length) should not
+  # change within a stomach; a prey-level covariate legitimately does, so this is
+  # a warning
+  for (cv in intersect(spec$covariates, cols)) {
+    v <- as.character(data[[cv]])
+    k <- tapply(v, as.character(data[[spec$stomach]]),
+                function(z) length(unique(z[!is.na(z)])))
+    if (any(k > 1L, na.rm = TRUE))
+      warning("Covariate `", cv, "` takes more than one value within ", sum(k > 1L, na.rm = TRUE),
+              " ", .dv_unit(spec, 2L), ". If it describes the ", .dv_unit(spec, 1L),
+              " or the predator, check the data.", call. = FALSE)
+  }
 
   st <- table(as.character(data[[spec$stomach]]))
   report <- list(n_records = n, n_stomachs = length(st),

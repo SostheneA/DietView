@@ -25,7 +25,9 @@ dropped covariates) and \code{dv_report} (a list of counts).
 Stops on problems DietView cannot work around (a declared column is missing,
 there is no prey key, a weight is negative) and warns about the ones that
 change what the figures mean (prey keys that are not AphiaIDs, records with no
-prey key, weights that are not numbers, stomach IDs shared between predators).
+prey key, weights that are not numbers) and stops on stomach IDs shared between
+predators, which would merge two stomachs. A covariate that changes within a
+stomach is reported with a warning.
 It then prints a one-line description of the sample. It reports; it does not
 repair.
 }

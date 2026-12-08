@@ -39,6 +39,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # files listed with merge=ours in DietView_dev's .gitattributes (NEWS,
+          # README, site configuration) keep their development version
+          git config merge.ours.driver true
           git fetch origin main
           if git merge-base --is-ancestor origin/main HEAD; then
             echo "DietView_dev already contains main."

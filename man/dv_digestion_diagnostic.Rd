@@ -17,11 +17,17 @@ the covariate, e.g. \code{period}) when \code{by} is given, \code{finest_rank},
 \code{n_records}, \code{weight}, \code{p_records} and \code{p_weight}.
 }
 \description{
-Quantifies the identification bias linked to digestion: for each digestion
-level, the share of records (and of weight) whose finest resolved rank is
-Kingdom, Phylum, ... Species, or unresolved. As digestion advances, mass
-shifts toward the coarse ranks -- this makes the bias explicit instead of
-hiding it inside a functional grouping.
+Describes how identification depth changes with digestion: for each
+digestion level, the share of records (and of weight) whose finest resolved
+rank is Kingdom, Phylum, ... Species, or unresolved. As digestion advances,
+records usually shift toward the coarse ranks, and the table makes this
+visible instead of hiding it inside a functional grouping.
+}
+\details{
+The diagnostic is descriptive. Digestion stage is associated with prey type,
+prey size, predator, year and laboratory, so a difference between stages is
+not an estimate of the effect of digestion alone; split it with \code{by} to see
+whether it holds within groups.
 }
 \examples{
 # the standard set-up: public ICES data, non-food items and nematodes dropped

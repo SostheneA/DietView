@@ -36,8 +36,10 @@ accepted.}
 }
 \value{
 A symmetric matrix of overlaps with 1 on the diagonal, the group
-labels as row and column names (combined with \code{" | "}), and the number of
-stomachs of each group in the attribute \code{"n_stomachs"}.
+labels as row and column names (combined with \code{" | "}), the number of
+stomachs of each group in the attribute \code{"n_stomachs"}, and in the
+attribute \code{"coverage"} the percentage of each group's diet, in \code{currency},
+identified at \code{rank} (100 when \code{include_na = TRUE}).
 }
 \description{
 Pairwise diet overlap at one rank, from the diet shares of \code{\link[=dv_foodweb]{dv_foodweb()}}:
@@ -58,8 +60,13 @@ cosine between the two diets, also from 0 to 1.
 Unidentified material is left out by default (\code{include_na = FALSE}): two
 predators that both hold much digested, unidentified material are not
 eating the same prey, and counting \code{"NA"} as a shared prey would inflate the
-overlap. Overlap depends on the rank: at class level most fish predators
-overlap; at species level few do. Report the rank with the index.
+overlap. The index is then conditional on the identified material: it
+compares the diets as far as they were identified at that rank, and says
+nothing about the unidentified part. The attribute \code{"coverage"} gives, for
+each group, the share of its diet (in \code{currency}) identified at the rank, so
+that an overlap computed on 30\% of a diet can be read as such. Overlap also
+depends on the rank: at class level most fish predators overlap; at species
+level few do. Report the rank, and the coverage, with the index.
 }
 \examples{
 phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
@@ -77,8 +84,8 @@ cod <- prep; cod$data <- cod$data[cod$data$predator_common == "Atlantic cod", ]
 round(dv_overlap(cod, rank = "family", group = "period"), 2)
 }
 \references{
-Schoener, T. W. (1970). Nonlinear parameters of
-niche-overlap. \emph{Ecology}, 51, 408-418.
+Schoener, T. W. (1970). Nonsynchronous spatial overlap of
+lizards in patchy habitats. \emph{Ecology}, 51, 408-418.
 Pianka, E. R. (1973). The structure of lizard communities. \emph{Annual Review
 of Ecology and Systematics}, 4, 53-74.
 Wallace, R. K. (1981). An assessment of diet-overlap indexes. \emph{Transactions

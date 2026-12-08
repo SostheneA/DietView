@@ -10,7 +10,7 @@ test_that("validation catches negative weights and shared stomach ids", {
   bad <- e$dat; bad$prey_weight[1] <- -1
   expect_error(dv_validate(bad, example_spec(), quiet = TRUE), "negative")
   sh <- e$dat; sh$stomach_id[sh$predator_species_common_name == "Alewife"] <- "GM001"
-  expect_warning(dv_validate(sh, example_spec(), quiet = TRUE), "more than one predator")
+  expect_error(dv_validate(sh, example_spec(), quiet = TRUE), "more than one predator")
 })
 
 test_that("strict_covariates = FALSE really drops the missing covariate", {
@@ -20,12 +20,15 @@ test_that("strict_covariates = FALSE really drops the missing covariate", {
   expect_equal(prep$spec$covariates, "period")
 })
 
-test_that("a stomach id shared by two predators is reported", {
+test_that("a stomach id shared by two predators stops the validation", {
   d <- data.frame(pred = c("cod", "hake"), samp = c("x1", "x1"),
                   name = c("Clupea harengus", "Crangon septemspinosa"))
   spec <- dv_spec(predator = "pred", stomach = "samp", prey_name = "name")
-  expect_warning(dv_validate(d, spec, quiet = TRUE), "1 stomach id\\(s\\) occur")
-  expect_warning(dv_validate(d, spec, quiet = TRUE), "Stomach counts would merge")
+  expect_error(dv_validate(d, spec, quiet = TRUE), "1 stomach id\\(s\\) occur")
+  expect_error(dv_validate(d, spec, quiet = TRUE), "Build a unique id first")
+  d$uid <- paste(d$pred, d$samp, sep = "_")
+  spec2 <- dv_spec(predator = "pred", stomach = "uid", prey_name = "name")
+  expect_no_error(dv_validate(d, spec2, quiet = TRUE))
 })
 
 test_that("taxonomy = 'table' matches numeric keys whatever their type", {

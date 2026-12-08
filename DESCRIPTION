@@ -1,5 +1,5 @@
 Package: DietView
-Title: Interactive, Hierarchical Visualization of Predator Diet Data
+Title: Reproducible, Resolution-Aware Analysis of Predator Stomach-Content Data
 Version: 0.1.0
 Authors@R: c(
     person(given = c("Sosthène", "A. V."), family = "Akia",
@@ -9,8 +9,9 @@ Authors@R: c(
            role = "cph",
            comment = "Represented by the Minister of the Department of Fisheries and Oceans"),
     person("CADI Gulf Center", role = "ctb"))
-Description: Builds interactive, hierarchical views of predator diet from a
-    long table of stomach-content records, one row per prey record. Prey are
+Description: Analyses and draws predator diets from a long table of
+    stomach-content records, one row per prey record, keeping track of how
+    deep each prey was identified and of every analytical choice. Prey are
     placed in a taxonomic hierarchy either by querying the World Register of
     Marine Species ('WoRMS'; WoRMS Editorial Board <doi:10.14284/170>)
     through 'worrms', with a per-prey log of how each name was matched, or by

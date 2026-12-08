@@ -7,7 +7,10 @@ one row per prey record.
 
 * `dv_spec()` declares the column roles once; `dv_validate()` checks a table
   against it (missing columns, negative or zero counts, non-numeric weights,
-  stomach IDs shared by two predators).
+  covariates that change within a stomach) and stops on stomach IDs shared by
+  two predators, which would merge two stomachs. A prey_id that is not a
+  positive whole number is ignored and the record is matched by name, never
+  truncated to another AphiaID.
 * `dv_prepare()` attaches the taxonomic lineage from rank columns already in
   the data, from a frozen lineage table, or from WoRMS through 'worrms'
   (`dv_taxonomy_worms()`: AphiaID first, then exact and fuzzy names, with
@@ -37,16 +40,22 @@ one row per prey record.
 
 * `dv_foodweb()`: predator x prey at any rank, with the frequency of
   occurrence and the shares of records, individuals and weight side by side,
-  as a long table or a matrix.
+  as a long table or a matrix. In the matrix, 0 means a prey that was not
+  eaten and a row of `NA` a predator for which the currency was not recorded.
 * `dv_overlap()`: Schoener's or Pianka's diet overlap between predators, or
   between strata of one predator. A group with nothing in the chosen
-  currency is left out, with a warning.
+  currency is left out, with a warning. The attribute `"coverage"` gives the
+  share of each diet identified at the rank, the material the index rests on.
 * `dv_size_diet()`: diet by predator size class, as a table or as stacked
-  bars.
+  bars; a size class with nothing recorded in the currency is left out of the
+  figure, with a warning.
 
 ## Description, aggregation and outputs
 
-* `dv_summary()` describes the sample of each predator;
+* `dv_summary()` describes the sample of each predator, with the share of
+  records that have a measured weight or count (`weight_coverage`,
+  `count_coverage`): weight and number shares are shares of what was
+  measured;
   `dv_aggregate_threshold()` merges rare prey up their lineage until every
   category reaches a stated number of stomachs; `dv_matrix()` exports a
   stomach x prey matrix for multivariate analysis.
