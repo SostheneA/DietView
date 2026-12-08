@@ -79,7 +79,7 @@ Requires the \pkg{worrms} package and internet access. Requests are
 batched: records are read for chunks of AphiaIDs (\code{\link[worrms:wm_record]{worrms::wm_record()}}),
 names are matched in chunks (\code{\link[worrms:wm_records_names]{worrms::wm_records_names()}},
 \code{\link[worrms:wm_records_taxamatch]{worrms::wm_records_taxamatch()}}) and classifications are requested per
-chunk (\code{\link[worrms:wm_classification]{worrms::wm_classification_()}}); the chunk size is
+chunk (\code{\link[worrms:wm_classification_]{worrms::wm_classification_()}}); the chunk size is
 \code{getOption("DietView.worms_chunk", 50)}. A failed request is retried up to
 \code{getOption("DietView.worms_retries", 3)} times, waiting 1, 2, 4 ... seconds
 between attempts; a "no match" answer from WoRMS (HTTP 204) is final and
