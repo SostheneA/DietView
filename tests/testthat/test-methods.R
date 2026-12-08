@@ -359,3 +359,30 @@ test_that("bootstrap resamples without a quantity are NA, not a diet of zeros", 
   expect_gt(s$n_boot_valid, 0)
   expect_true(s$schoener_lo >= 0 && s$schoener_hi <= 1)
 })
+
+test_that("a taxon's count in a blank is its total over the blank's rows", {
+  x <- data.frame(sample = c("s1", "blank1", "blank1", "blank2"),
+                  prey_name = "Taxon A", asv = c("ASV1", "ASV1", "ASV2", "ASV1"),
+                  reads = c(100, 20, 15, 10))
+  out <- dv_read_filter(x, "sample", "reads", blanks = c("blank1", "blank2"),
+                        verbose = FALSE)
+  expect_equal(unname(attr(attr(out, "read_filter"), "blank_max")[["Taxon A"]]), 35)
+  expect_equal(out$reads, 65)
+})
+
+test_that("a record without a sample id stops the read cleaning", {
+  x <- data.frame(sample = c("s1", NA, ""), prey_name = "A", reads = c(10, 5, 3))
+  expect_error(dv_read_filter(x, "sample", "reads", verbose = FALSE),
+               "missing or blank")
+})
+
+test_that("each bootstrap estimator reports its own number of valid resamples", {
+  p <- paired_preps()
+  cmp <- suppressWarnings(suppressMessages(
+    dv_compare_methods(p$vis, p$dna, rank = "genus", ci = TRUE, n_boot = 100, seed = 3)))
+  s <- attr(cmp, "summary")
+  cols <- paste0("n_boot_valid_", c("share_a", "share_b", "schoener", "jaccard"))
+  expect_true(all(cols %in% names(s)))
+  expect_equal(s$n_boot_valid, min(unlist(s[cols])))
+  expect_true(all(unlist(s[cols]) <= 100))
+})

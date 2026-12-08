@@ -10,10 +10,16 @@
 * `dv_read_filter()`: a blank is subtracted once per sample and taxon (several
   ASVs of one taxon in a sample no longer receive it several times), and
   negative or infinite read counts are an error.
-* `dv_compare_methods()`: a bootstrap resample in which a method has no
-  quantity is left out of the intervals instead of being read as a diet of
-  zeros; the summary reports `n_boot_valid`. A method with no quantity at all
-  has `NA` shares.
+* `dv_compare_methods()`: a bootstrap resample in which an estimator is
+  undefined is left out of its interval instead of being read as a diet of
+  zeros; the summary reports the valid resamples of each estimator
+  (`n_boot_valid_share_a`, `_share_b`, `_schoener`, `_jaccard`, and their
+  minimum `n_boot_valid`). A method with no quantity at all has `NA` shares.
+  The help says when a pooled read share equals the mean of the units'
+  compositions.
+* `dv_read_filter()`: a taxon's count in a blank is its total over the rows of
+  that blank (several ASVs add up) before the largest blank is taken; records
+  without a sample id are an error.
 
 * New `dv_read_filter()`: cleans a long table of reads in a fixed order and
   logs the records and reads each step removed: negative controls (`blanks`;

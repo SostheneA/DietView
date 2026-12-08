@@ -28,7 +28,9 @@
 #'     in `blanks` (extraction or PCR blanks) are set aside: they are not
 #'     diet samples;
 #'   \item **blanks** - for each taxon (`taxon` column), the largest read
-#'     count it reached in any negative control is subtracted from its reads
+#'     count it reached in any negative control (its total over the rows of
+#'     that control, so several ASVs of one taxon in a blank add up) is
+#'     subtracted from its reads
 #'     in every sample, once per sample: when the taxon has several rows in a
 #'     sample (several ASVs), the count is subtracted from their total and
 #'     what is left is shared among the rows in proportion to their reads;
@@ -60,8 +62,10 @@
 #'
 #' The reads are not rescaled: the relative read abundance is computed
 #' afterwards by [dv_prepare()] with `dv_spec(weight_type = "rra")`, over the
-#' reads that were kept. With `blanks`, the `reads` column holds the reads
-#' left after the subtraction.
+#' reads that were kept. Raw reads are expected to be whole numbers (other
+#' values give a warning). With `blanks`, the `reads` column holds the reads
+#' left after the subtraction, which are no longer whole numbers where a
+#' blank count was shared among several rows of a taxon.
 #'
 #' @param data A long data.frame, one row per taxon in a sample (e.g. from
 #'   [dv_from_wide()], optionally after [dv_parse_lineage()] or a join with a
@@ -159,6 +163,9 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
   r[is.na(r)] <- 0
   r0 <- r
   sid <- as.character(data[[sample]])
+  if (anyNA(sid) || any(!nzchar(trimws(sid))))
+    stop(sum(is.na(sid) | !nzchar(trimws(sid))), " record(s) have a missing or ",
+         "blank `", sample, "`; give every record its sample id.", call. = FALSE)
   step <- rep(NA_character_, nrow(data))      # the step that removed each record
   blank_max <- NULL
 
@@ -171,7 +178,10 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
     is_ctrl <- sid %in% blanks
     step[is_ctrl] <- "controls"
     if (any(r0[is_ctrl] > 0)) {
-      blank_max <- tapply(r0[is_ctrl], tx[is_ctrl], max)
+      # a taxon's count in a control is its total over the control's rows
+      # (several ASVs of one taxon in one blank), then the largest control
+      per_ctrl <- tapply(r0[is_ctrl], list(tx[is_ctrl], sid[is_ctrl]), sum)
+      blank_max <- apply(per_ctrl, 1, max, na.rm = TRUE)
       blank_max <- stats::setNames(as.numeric(blank_max), names(blank_max))
       blank_max <- blank_max[blank_max > 0]
       sub <- !is_ctrl & tx %in% names(blank_max)
@@ -302,7 +312,12 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
 #'     methods, only the first or only the second detect it;
 #'   \item `share_a`, `share_b` - its share of each method's diet at this rank
 #'     in `currency` (weight: %W for prey mass, mean RRA for reads; records:
-#'     share of prey records);
+#'     share of prey records). The shares are pooled: quantities are summed
+#'     over units before dividing. For relative read abundance this is the
+#'     mean of the units' compositions only when every unit sums to 1, which
+#'     holds after [dv_prepare()] with `weight_type = "rra"` but no longer once
+#'     prey unidentified at `rank` are left out, nor for user proportions that
+#'     do not sum to 1;
 #'   \item `detected_by` - `"both"`, or the label of the only method that
 #'     detects it in these units.
 #' }
@@ -321,9 +336,13 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
 #' diets (`schoener`, 1 = identical shares) and the mean Jaccard similarity of
 #' the prey sets detected in each unit (`jaccard_mean`, over units with prey
 #' in at least one method; paired only), with their intervals when
-#' `ci = TRUE`, and `n_boot_valid`, the number of resamples in which both
-#' methods had a quantity to compare (a resample without one is left out of
-#' the intervals, with a warning, rather than counted as a diet of zeros).
+#' `ci = TRUE`. Each estimator is computed on the resamples where it is
+#' defined: `n_boot_valid_share_a` and `n_boot_valid_share_b` count the
+#' resamples in which each method has a quantity, `n_boot_valid_schoener` those
+#' in which both have one, `n_boot_valid_jaccard` those with at least one prey
+#' (paired only), and `n_boot_valid` is the smallest of these. A resample where
+#' an estimator is undefined is left out of its interval, with a warning,
+#' rather than counted as a diet of zeros.
 #' Without `by`, these values are also attributes of the table.
 #'
 #' The comparison measures agreement between the two methods, not the
@@ -626,19 +645,25 @@ dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
                       else stats::quantile(v, q, names = FALSE, na.rm = TRUE)
     sq <- qv(sch_b)
     summ$schoener_lo <- sq[1]; summ$schoener_hi <- sq[2]
-    n_valid <- sum(!is.na(sch_b))
+    # each estimator is defined on its own set of resamples: report each count
+    valid <- c(share_a = sum(!is.na(SA[, 1])), share_b = sum(!is.na(SB[, 1])),
+               schoener = sum(!is.na(sch_b)))
     if (paired) {
       den <- as.numeric(Ca %*% has_u)
       jb <- ifelse(den > 0, as.numeric(Ca %*% (jac_u * has_u)) / den, NA_real_)
       jq <- qv(jb)
       summ$jaccard_lo <- jq[1]; summ$jaccard_hi <- jq[2]
-      n_valid <- min(n_valid, sum(!is.na(jb)))
+      valid["jaccard"] <- sum(!is.na(jb))
     }
-    summ$n_boot <- as.integer(n_boot); summ$n_boot_valid <- as.integer(n_valid)
+    summ$n_boot <- as.integer(n_boot)
+    for (v in names(valid)) summ[[paste0("n_boot_valid_", v)]] <- as.integer(valid[[v]])
+    summ$n_boot_valid <- as.integer(min(valid))
     summ$conf <- conf
-    if (n_valid < n_boot)
-      warning(n_boot - n_valid, " of ", n_boot, " bootstrap resamples had no ",
-              "quantity for one method and were left out of the intervals.", call. = FALSE)
+    if (any(valid < n_boot))
+      warning("Some bootstrap resamples had nothing to compare and were left out of ",
+              "the intervals (valid resamples: ",
+              paste(sprintf("%s %d", names(valid), valid), collapse = ", "),
+              " of ", n_boot, ").", call. = FALSE)
     keep <- c("taxon", "fo_a", "fo_a_lo", "fo_a_hi", "fo_b", "fo_b_lo", "fo_b_hi",
               "fo_diff", "fo_diff_lo", "fo_diff_hi",
               if (paired) c("n_both", "n_only_a", "n_only_b"),

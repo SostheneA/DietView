@@ -89,7 +89,12 @@ each method detects it);
 methods, only the first or only the second detect it;
 \item \code{share_a}, \code{share_b} - its share of each method's diet at this rank
 in \code{currency} (weight: \%W for prey mass, mean RRA for reads; records:
-share of prey records);
+share of prey records). The shares are pooled: quantities are summed
+over units before dividing. For relative read abundance this is the
+mean of the units' compositions only when every unit sums to 1, which
+holds after \code{\link[=dv_prepare]{dv_prepare()}} with \code{weight_type = "rra"} but no longer once
+prey unidentified at \code{rank} are left out, nor for user proportions that
+do not sum to 1;
 \item \code{detected_by} - \code{"both"}, or the label of the only method that
 detects it in these units.
 }
@@ -108,9 +113,13 @@ each method (\code{n_empty_a}, \code{n_empty_b}), the Schoener overlap of the tw
 diets (\code{schoener}, 1 = identical shares) and the mean Jaccard similarity of
 the prey sets detected in each unit (\code{jaccard_mean}, over units with prey
 in at least one method; paired only), with their intervals when
-\code{ci = TRUE}, and \code{n_boot_valid}, the number of resamples in which both
-methods had a quantity to compare (a resample without one is left out of
-the intervals, with a warning, rather than counted as a diet of zeros).
+\code{ci = TRUE}. Each estimator is computed on the resamples where it is
+defined: \code{n_boot_valid_share_a} and \code{n_boot_valid_share_b} count the
+resamples in which each method has a quantity, \code{n_boot_valid_schoener} those
+in which both have one, \code{n_boot_valid_jaccard} those with at least one prey
+(paired only), and \code{n_boot_valid} is the smallest of these. A resample where
+an estimator is undefined is left out of its interval, with a warning,
+rather than counted as a diet of zeros.
 Without \code{by}, these values are also attributes of the table.
 
 The comparison measures agreement between the two methods, not the

@@ -88,7 +88,9 @@ The steps, in this order (each one only if asked):
 in \code{blanks} (extraction or PCR blanks) are set aside: they are not
 diet samples;
 \item \strong{blanks} - for each taxon (\code{taxon} column), the largest read
-count it reached in any negative control is subtracted from its reads
+count it reached in any negative control (its total over the rows of
+that control, so several ASVs of one taxon in a blank add up) is
+subtracted from its reads
 in every sample, once per sample: when the taxon has several rows in a
 sample (several ASVs), the count is subtracted from their total and
 what is left is shared among the rows in proportion to their reads;
@@ -120,8 +122,10 @@ disappear from the table; they are listed in the log.
 
 The reads are not rescaled: the relative read abundance is computed
 afterwards by \code{\link[=dv_prepare]{dv_prepare()}} with \code{dv_spec(weight_type = "rra")}, over the
-reads that were kept. With \code{blanks}, the \code{reads} column holds the reads
-left after the subtraction.
+reads that were kept. Raw reads are expected to be whole numbers (other
+values give a warning). With \code{blanks}, the \code{reads} column holds the reads
+left after the subtraction, which are no longer whole numbers where a
+blank count was shared among several rows of a taxon.
 }
 \examples{
 # COI reads from 185 redfish stomachs (see ?gsl_redfish_dna)
