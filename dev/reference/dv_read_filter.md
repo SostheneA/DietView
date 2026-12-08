@@ -117,12 +117,14 @@ The steps, in this order (each one only if asked):
     samples;
 
 2.  **blanks** - for each taxon (`taxon` column), the largest read count
-    it reached in any negative control is subtracted from its reads in
-    every sample, once per sample: when the taxon has several rows in a
-    sample (several ASVs), the count is subtracted from their total and
-    what is left is shared among the rows in proportion to their reads;
-    records left with no reads are removed. This is the usual correction
-    for contamination during extraction and PCR;
+    it reached in any negative control (its total over the rows of that
+    control, so several ASVs of one taxon in a blank add up) is
+    subtracted from its reads in every sample, once per sample: when the
+    taxon has several rows in a sample (several ASVs), the count is
+    subtracted from their total and what is left is shared among the
+    rows in proportion to their reads; records left with no reads are
+    removed. This is the usual correction for contamination during
+    extraction and PCR;
 
 3.  **exclude** - records whose value in any of `match_cols` is one of
     `exclude` are removed (e.g. the predator's genus, `"Homo sapiens"`,
@@ -156,8 +158,11 @@ record disappear from the table; they are listed in the log.
 The reads are not rescaled: the relative read abundance is computed
 afterwards by
 [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.md)
-with `dv_spec(weight_type = "rra")`, over the reads that were kept. With
-`blanks`, the `reads` column holds the reads left after the subtraction.
+with `dv_spec(weight_type = "rra")`, over the reads that were kept. Raw
+reads are expected to be whole numbers (other values give a warning).
+With `blanks`, the `reads` column holds the reads left after the
+subtraction, which are no longer whole numbers where a blank count was
+shared among several rows of a taxon.
 
 ## References
 
