@@ -1,0 +1,25 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/cadi-explorer: cadi-explorer.html
+  articles/case-study-asv-pipeline: case-study-asv-pipeline.html
+  articles/case-study-dna-seals: case-study-dna-seals.html
+  articles/case-study-ices: case-study-ices.html
+  articles/case-study-morphological-remains: case-study-morphological-remains.html
+  articles/case-study-redfish-methods: case-study-redfish-methods.html
+  dashboard: dashboard.html
+  data-model: data-model.html
+  articles/diet-methods-needs: diet-methods-needs.html
+  digestion: digestion.html
+  getting-started: getting-started.html
+  known-diet: known-diet.html
+  articles/other-data: other-data.html
+  articles/predator-prey: predator-prey.html
+  articles/reporting-by-data-type: reporting-by-data-type.html
+  taxonomy-worms: taxonomy-worms.html
+  articles/technical-reference: technical-reference.html
+last_built: 2026-12-08T14:05Z
+urls:
+  reference: https://sosthenea.github.io/DietView/reference
+  article: https://sosthenea.github.io/DietView/articles
