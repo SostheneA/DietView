@@ -45,7 +45,8 @@ dv_foodweb(
 
   `"long"` (default: one row per predator x prey) or `"matrix"`
   (predators in rows, prey in columns, cells in `currency`, 0 where the
-  predator did not eat the prey, and `NA` across a whole row when the
+  prey was not observed in the predator's stomachs (which is not proof
+  that it was never eaten), and `NA` across a whole row when the
   currency was not recorded for that predator, for example no weights).
 
 - currency:
