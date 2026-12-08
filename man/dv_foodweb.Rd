@@ -26,7 +26,8 @@ example \code{"period"}).}
 
 \item{format}{\code{"long"} (default: one row per predator x prey) or \code{"matrix"}
 (predators in rows, prey in columns, cells in \code{currency}, 0 where the
-predator did not eat the prey, and \code{NA} across a whole row when the
+prey was not observed in the predator's stomachs (which is not proof
+that it was never eaten), and \code{NA} across a whole row when the
 currency was not recorded for that predator, for example no weights).}
 
 \item{currency}{For \code{format = "matrix"}: \code{"weight"} (default), \code{"records"},

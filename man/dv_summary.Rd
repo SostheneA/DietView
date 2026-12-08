@@ -21,8 +21,9 @@ A data.frame with one row per predator (and per \code{by} level), with
 \code{n_stomachs}, \code{n_records}, \code{n_taxa}, \code{records_per_stomach}, and, when a
 weight column is declared, \code{total_weight} (the sum of the measured
 weights) and \code{weight_coverage} (the percentage of records with a measured
-weight); when a count column is declared, \code{count_coverage} (the
-percentage of records with a count). Shares of weight or number in
+weight, a count of records, not a share of the biomass); when a count
+column is declared, \code{count_coverage} (the percentage of records with a
+count). Shares of weight or number in
 DietView are shares of what was measured: a record without a weight
 adds nothing to the weight views, so read them together with the
 coverage. The table holds the stomachs
