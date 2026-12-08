@@ -104,7 +104,8 @@
 #' @param include_na Keep the unidentified material as an `"NA"` prey.
 #' @param format `"long"` (default: one row per predator x prey) or `"matrix"`
 #'   (predators in rows, prey in columns, cells in `currency`, 0 where the
-#'   predator did not eat the prey, and `NA` across a whole row when the
+#'   prey was not observed in the predator's stomachs (which is not proof
+#'   that it was never eaten), and `NA` across a whole row when the
 #'   currency was not recorded for that predator, for example no weights).
 #' @param currency For `format = "matrix"`: `"weight"` (default), `"records"`,
 #'   `"number"` or `"fo"`.
@@ -142,7 +143,7 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
     col <- .dv_pp_currency(currency, tb)
     rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
     m <- tapply(tb[[col]], list(rows, tb$taxon), sum)
-    # 0 = prey not eaten; a whole row of NA = the currency was not recorded for
+    # 0 = prey not observed; a whole row of NA = the currency was not recorded for
     # that predator (no weight, no count), which is not a diet of zeros
     undefined <- tapply(tb[[col]], rows, function(v) all(is.na(v)))[rownames(m)]
     m[is.na(m)] <- 0
@@ -205,7 +206,9 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #'   labels as row and column names (combined with `" | "`), the number of
 #'   stomachs of each group in the attribute `"n_stomachs"`, and in the
 #'   attribute `"coverage"` the percentage of each group's diet, in `currency`,
-#'   identified at `rank` (100 when `include_na = TRUE`).
+#'   identified at `rank`. With `include_na = TRUE` it is 100: the index then
+#'   uses all the material, the unidentified part as one more category, which
+#'   does not mean that everything was identified.
 #' @references Schoener, T. W. (1970). Nonsynchronous spatial overlap of
 #'   lizards in patchy habitats. *Ecology*, 51, 408-418.
 #'   Pianka, E. R. (1973). The structure of lizard communities. *Annual Review

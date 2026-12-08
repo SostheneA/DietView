@@ -39,7 +39,9 @@ A symmetric matrix of overlaps with 1 on the diagonal, the group
 labels as row and column names (combined with \code{" | "}), the number of
 stomachs of each group in the attribute \code{"n_stomachs"}, and in the
 attribute \code{"coverage"} the percentage of each group's diet, in \code{currency},
-identified at \code{rank} (100 when \code{include_na = TRUE}).
+identified at \code{rank}. With \code{include_na = TRUE} it is 100: the index then
+uses all the material, the unidentified part as one more category, which
+does not mean that everything was identified.
 }
 \description{
 Pairwise diet overlap at one rank, from the diet shares of \code{\link[=dv_foodweb]{dv_foodweb()}}:

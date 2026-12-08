@@ -116,7 +116,8 @@ dv_spec <- function(predator, stomach,
 #' change what the figures mean (prey keys that are not AphiaIDs, records with no
 #' prey key, weights that are not numbers) and stops on stomach IDs shared between
 #' predators, which would merge two stomachs. A covariate that changes within a
-#' stomach is reported with a warning.
+#' stomach is reported with a warning, not an error, because some covariates
+#' describe the prey rather than the stomach.
 #' It then prints a one-line description of the sample. It reports; it does not
 #' repair.
 #'
