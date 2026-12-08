@@ -1,0 +1,73 @@
+# Bring every change made on main into DietView_dev.
+#
+# main is the stable (CRAN) version; DietView_dev is the development version.
+# Fixes are made on main only. After each push to main, this workflow merges
+# main into DietView_dev:
+#   - if the merge is clean, it is pushed to DietView_dev, and the checks and
+#     the development site of DietView_dev are rebuilt;
+#   - if the same lines were changed differently on both branches, nothing is
+#     pushed: a pull request "main -> DietView_dev" is opened, to be resolved
+#     by hand on GitHub.
+# Changes never go the other way: DietView_dev reaches main only when a
+# release merges it deliberately.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+name: sync-dev.yaml
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: sync-dev
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: DietView_dev
+          fetch-depth: 0
+
+      - name: Merge main into DietView_dev
+        id: merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "DietView_dev already contains main."
+            echo "result=uptodate" >> "$GITHUB_OUTPUT"
+          elif git merge --no-edit -m "Update" origin/main; then
+            git push origin HEAD:DietView_dev
+            echo "result=merged" >> "$GITHUB_OUTPUT"
+          else
+            git merge --abort
+            echo "result=conflict" >> "$GITHUB_OUTPUT"
+          fi
+
+      # a push made by this workflow does not start other workflows by itself
+      - name: Rebuild the checks and the site of DietView_dev
+        if: steps.merge.outputs.result == 'merged'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run R-CMD-check.yaml --ref DietView_dev
+          gh workflow run pkgdown.yaml --ref DietView_dev
+
+      - name: Open a pull request to resolve by hand
+        if: steps.merge.outputs.result == 'conflict'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          open=$(gh pr list --base DietView_dev --head main --state open --json number --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh pr create --base DietView_dev --head main \
+              --title "Bring main's changes into DietView_dev" \
+              --body "The automatic merge of main into DietView_dev stopped on conflicting lines. Resolve the conflicts here (keep the development content of DietView_dev where the branches differ on purpose, e.g. the version number), then merge."
+          fi
