@@ -1,4 +1,4 @@
-#' DietView: interactive, hierarchical visualization of predator diet data
+#' DietView: reproducible, resolution-aware analysis of predator stomach-content data
 #'
 #' DietView takes a long table of diet records (one row per prey record in a
 #' stomach, scat or sample; visual identifications, DNA barcodes or

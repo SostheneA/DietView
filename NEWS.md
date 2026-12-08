@@ -2,6 +2,19 @@
 
 ## Diet data beyond stomach contents
 
+* Brings in the fixes of the stable version: stomach IDs shared by two
+  predators stop the validation; a prey_id that is not a whole number is not
+  truncated; a predator or size class without any weight is `NA`, not a diet
+  of zeros; `dv_summary()` reports `weight_coverage` and `count_coverage`;
+  `dv_overlap()` reports the identified `"coverage"` behind each index.
+* `dv_read_filter()`: a blank is subtracted once per sample and taxon (several
+  ASVs of one taxon in a sample no longer receive it several times), and
+  negative or infinite read counts are an error.
+* `dv_compare_methods()`: a bootstrap resample in which a method has no
+  quantity is left out of the intervals instead of being read as a diet of
+  zeros; the summary reports `n_boot_valid`. A method with no quantity at all
+  has `NA` shares.
+
 * New `dv_read_filter()`: cleans a long table of reads in a fixed order and
   logs the records and reads each step removed: negative controls (`blanks`;
   the largest count of each taxon in a blank is subtracted everywhere), the

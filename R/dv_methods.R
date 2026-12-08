@@ -29,7 +29,10 @@
 #'     diet samples;
 #'   \item **blanks** - for each taxon (`taxon` column), the largest read
 #'     count it reached in any negative control is subtracted from its reads
-#'     in every sample; records left with no reads are removed. This is the
+#'     in every sample, once per sample: when the taxon has several rows in a
+#'     sample (several ASVs), the count is subtracted from their total and
+#'     what is left is shared among the rows in proportion to their reads;
+#'     records left with no reads are removed. This is the
 #'     usual correction for contamination during extraction and PCR;
 #'   \item **exclude** - records whose value in any of `match_cols` is one of
 #'     `exclude` are removed (e.g. the predator's genus, `"Homo sapiens"`, a
@@ -145,7 +148,15 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
   if ((length(exclude) || drop_unresolved) && !length(match_cols))
     stop("No column to match taxa against: give `match_cols`.", call. = FALSE)
 
-  r <- .dv_as_num(data[[reads]]); r[is.na(r)] <- 0
+  r <- .dv_as_num(data[[reads]])
+  if (any(r < 0 | is.infinite(r), na.rm = TRUE))
+    stop(sum(r < 0 | is.infinite(r), na.rm = TRUE), " read count(s) are negative or ",
+         "infinite in `", reads, "`.", call. = FALSE)
+  frac <- !is.na(r) & r != round(r)
+  if (any(frac))
+    warning(sum(frac), " read count(s) are not whole numbers; check that `", reads,
+            "` holds raw read counts, not shares.", call. = FALSE)
+  r[is.na(r)] <- 0
   r0 <- r
   sid <- as.character(data[[sample]])
   step <- rep(NA_character_, nrow(data))      # the step that removed each record
@@ -164,7 +175,13 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
       blank_max <- stats::setNames(as.numeric(blank_max), names(blank_max))
       blank_max <- blank_max[blank_max > 0]
       sub <- !is_ctrl & tx %in% names(blank_max)
-      r[sub] <- pmax(r0[sub] - blank_max[tx[sub]], 0)
+      # once per sample and taxon: when a taxon has several rows in a sample
+      # (several ASVs), the blank count is subtracted from their total and the
+      # remainder shared among the rows in proportion to their reads
+      g <- paste(sid, tx, sep = "\t")
+      tot <- stats::ave(r0, g, FUN = sum)
+      left <- pmax(tot - blank_max[tx], 0)
+      r[sub] <- ifelse(tot[sub] > 0, r0[sub] * left[sub] / tot[sub], 0)
       step[sub & r <= 0] <- "blanks"
     }
     names(blank_max) <- sub("^\r", "", names(blank_max))
@@ -304,7 +321,16 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
 #' diets (`schoener`, 1 = identical shares) and the mean Jaccard similarity of
 #' the prey sets detected in each unit (`jaccard_mean`, over units with prey
 #' in at least one method; paired only), with their intervals when
-#' `ci = TRUE`. Without `by`, these values are also attributes of the table.
+#' `ci = TRUE`, and `n_boot_valid`, the number of resamples in which both
+#' methods had a quantity to compare (a resample without one is left out of
+#' the intervals, with a warning, rather than counted as a diet of zeros).
+#' Without `by`, these values are also attributes of the table.
+#'
+#' The comparison measures agreement between the two methods, not the
+#' accuracy of either: without an independent reference, a prey found by one
+#' method only is not a false detection of the other. Shares in two currencies
+#' (prey mass for one method, read abundance for the other) can be compared
+#' descriptively, but they do not measure the same biological quantity.
 #'
 #' @param a,b Two `dietview_prep` objects from [dv_prepare()].
 #' @param rank The rank compared (one of the ranks of both datasets,
@@ -553,8 +579,9 @@ dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
     has_u <- as.numeric(uni > 0)
     jac_u <- ifelse(uni > 0, inter / pmax(uni, 1), 0)
   }
+  # a method with no quantity at all (no weight, no reads) has no composition:
+  # its shares stay NA instead of becoming a diet of zeros
   out$share_a <- sh(A$W, ones_a); out$share_b <- sh(B$W, ones_b)
-  out$share_a[is.na(out$share_a)] <- 0; out$share_b[is.na(out$share_b)] <- 0
   out$detected_by <- ifelse(out$fo_a > 0 & out$fo_b > 0, "both",
                             ifelse(out$fo_a > 0, labels[1], labels[2]))
   schoener <- function(pa, pb) {
@@ -577,9 +604,14 @@ dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
     Ca <- counts(na)
     Cb <- if (paired) Ca else counts(nb)
     FA <- 100 * (Ca %*% A$D) / na; FB <- 100 * (Cb %*% B$D) / nb
-    SA <- Ca %*% A$W; SA <- 100 * SA / pmax(rowSums(SA), .Machine$double.xmin)
-    SB <- Cb %*% B$W; SB <- 100 * SB / pmax(rowSums(SB), .Machine$double.xmin)
-    qs <- function(M) apply(M, 2, stats::quantile, probs = q, names = FALSE, type = 7)
+    # a resample in which a method has no quantity has no composition: NA, not
+    # a share of 0 (which would give Schoener 0.5 against any diet, 1 against
+    # another empty one)
+    norm <- function(S) { tot <- rowSums(S); S <- 100 * S / tot; S[tot <= 0, ] <- NA; S }
+    SA <- norm(Ca %*% A$W); SB <- norm(Cb %*% B$W)
+    qs <- function(M) apply(M, 2, function(v)
+      if (all(is.na(v))) c(NA_real_, NA_real_)
+      else stats::quantile(v, probs = q, names = FALSE, type = 7, na.rm = TRUE))
     add <- function(nm, M, point = NULL) {
       Q <- qs(M)
       if (!is.null(point)) out[[nm]] <<- point
@@ -589,15 +621,24 @@ dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
     add("fo_diff", FB - FA, out$fo_b - out$fo_a)
     add("share_a", SA); add("share_b", SB)
     add("share_diff", SB - SA, out$share_b - out$share_a)
-    sch_b <- 1 - 0.5 * rowSums(abs(SA - SB)) / 100
-    sq <- stats::quantile(sch_b, q, names = FALSE, na.rm = TRUE)
+    sch_b <- 1 - 0.5 * rowSums(abs(SA - SB)) / 100      # NA when either is undefined
+    qv <- function(v) if (all(is.na(v))) c(NA_real_, NA_real_)
+                      else stats::quantile(v, q, names = FALSE, na.rm = TRUE)
+    sq <- qv(sch_b)
     summ$schoener_lo <- sq[1]; summ$schoener_hi <- sq[2]
+    n_valid <- sum(!is.na(sch_b))
     if (paired) {
-      jb <- as.numeric(Ca %*% (jac_u * has_u)) / pmax(as.numeric(Ca %*% has_u), 1)
-      jq <- stats::quantile(jb, q, names = FALSE)
+      den <- as.numeric(Ca %*% has_u)
+      jb <- ifelse(den > 0, as.numeric(Ca %*% (jac_u * has_u)) / den, NA_real_)
+      jq <- qv(jb)
       summ$jaccard_lo <- jq[1]; summ$jaccard_hi <- jq[2]
+      n_valid <- min(n_valid, sum(!is.na(jb)))
     }
-    summ$n_boot <- as.integer(n_boot); summ$conf <- conf
+    summ$n_boot <- as.integer(n_boot); summ$n_boot_valid <- as.integer(n_valid)
+    summ$conf <- conf
+    if (n_valid < n_boot)
+      warning(n_boot - n_valid, " of ", n_boot, " bootstrap resamples had no ",
+              "quantity for one method and were left out of the intervals.", call. = FALSE)
     keep <- c("taxon", "fo_a", "fo_a_lo", "fo_a_hi", "fo_b", "fo_b_lo", "fo_b_hi",
               "fo_diff", "fo_diff_lo", "fo_diff_hi",
               if (paired) c("n_both", "n_only_a", "n_only_b"),

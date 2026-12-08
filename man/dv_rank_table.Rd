@@ -21,6 +21,17 @@ Convenience wrapper returning the within-rank importance for a single rank
 (e.g. "Class"), sorted by share of prey records, the unidentified (\code{"NA"})
 row included.
 }
+\details{
+The shares are pooled: records, individuals and weights are summed over all
+stomachs before dividing, so a full stomach weighs more than a nearly empty
+one. This is the ratio estimator of the diet of the sample, not the mean of
+the compositions of individual stomachs, and the two answer different
+questions. Weight shares are shares of the measured weight: a record without
+a weight adds nothing (see the coverage columns of \code{\link[=dv_summary]{dv_summary()}}). The share
+of records depends on how the data were recorded (one row per prey item, or
+one row per taxon with a count), so compare it only between data recorded
+the same way.
+}
 \examples{
 # the standard set-up: public ICES data, non-food items and nematodes dropped
 phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]

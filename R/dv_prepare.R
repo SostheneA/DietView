@@ -161,7 +161,7 @@ dv_prepare <- function(data, spec,
   } else if (taxonomy %in% c("worms", "gbif")) {
     n <- nrow(data)
     rec_id <- if (!is.null(spec$prey_id) && spec$prey_id %in% names(data))
-      suppressWarnings(as.integer(as.character(data[[spec$prey_id]]))) else rep(NA_integer_, n)
+      .dv_valid_aphia(data[[spec$prey_id]]) else rep(NA_integer_, n)
     rec_nm <- if (!is.null(spec$prey_name) && spec$prey_name %in% names(data))
       trimws(as.character(data[[spec$prey_name]])) else rep(NA_character_, n)
 
@@ -353,4 +353,15 @@ print.dietview_prep <- function(x, ...) {
   spec$weight_raw <- raw
   spec$weight <- new
   list(data = data, spec = spec)
+}
+
+# Internal: AphiaIDs as integers. A value that is not a positive whole number
+# (123.7, -5, "abc") becomes NA, so that the record is looked up by its name
+# instead of being truncated to another AphiaID (as.integer(123.7) is 123).
+.dv_valid_aphia <- function(x) {
+  num <- suppressWarnings(as.numeric(as.character(x)))
+  ok <- is.finite(num) & num > 0 & num == round(num) & num <= .Machine$integer.max
+  out <- rep(NA_integer_, length(x))
+  out[ok] <- as.integer(num[ok])
+  out
 }

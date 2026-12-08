@@ -89,7 +89,10 @@ in \code{blanks} (extraction or PCR blanks) are set aside: they are not
 diet samples;
 \item \strong{blanks} - for each taxon (\code{taxon} column), the largest read
 count it reached in any negative control is subtracted from its reads
-in every sample; records left with no reads are removed. This is the
+in every sample, once per sample: when the taxon has several rows in a
+sample (several ASVs), the count is subtracted from their total and
+what is left is shared among the rows in proportion to their reads;
+records left with no reads are removed. This is the
 usual correction for contamination during extraction and PCR;
 \item \strong{exclude} - records whose value in any of \code{match_cols} is one of
 \code{exclude} are removed (e.g. the predator's genus, \code{"Homo sapiens"}, a

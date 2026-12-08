@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-> Interactive, hierarchical visualization of predator diet data
+> Reproducible, resolution-aware analysis of predator stomach-content data
 
 **From raw diet records, visual or DNA, to results that are clean, comparable
 and traceable, at every taxonomic rank.**

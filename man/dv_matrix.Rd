@@ -37,6 +37,10 @@ then the taxa at that rank, plus the unidentified column (\code{"NA"}) when
 }
 \value{
 A numeric matrix with \code{unit} row names and category column names.
+With \code{currency = "weight"}, cells are sums of the measured weights (a
+record without a weight adds nothing), and the attribute
+\code{"weight_coverage"} gives, for each row, the percentage of its records
+that have a measured weight.
 }
 \description{
 Reshapes the records into a unit x category matrix - the standard input to

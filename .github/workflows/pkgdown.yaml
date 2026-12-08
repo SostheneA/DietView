@@ -10,7 +10,7 @@ on:
   push:
     branches: [main, master, DietView_dev]
   pull_request:
-    branches: [main, master]
+    branches: [main, DietView_dev]
   release:
     types: [published]
   workflow_dispatch:

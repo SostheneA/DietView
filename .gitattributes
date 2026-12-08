@@ -1,0 +1,6 @@
+# Files that differ on purpose between main and DietView_dev.
+# When main is merged into DietView_dev (.github/workflows/sync-dev.yaml),
+# DietView_dev keeps its own version of these files.
+NEWS.md merge=ours
+README.md merge=ours
+_pkgdown.yml merge=ours

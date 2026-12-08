@@ -1,7 +1,7 @@
 ## Submission summary
 
 This is a new submission of DietView (version 0.1.0), a package for
-interactive, hierarchical visualization of predator diet data, from stomach
+reproducible, resolution-aware analysis of predator diet data, from stomach
 contents to DNA metabarcoding.
 
 ## R CMD check results

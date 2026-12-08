@@ -202,10 +202,13 @@ test_that("dv_read_filter subtracts negative controls and drops shallow samples"
 
 test_that("dv_compare_methods bootstrap intervals bracket the estimates and are reproducible", {
   p <- paired_preps()
-  c1 <- suppressMessages(dv_compare_methods(p$vis, p$dna, rank = "genus", ci = TRUE,
-                                            n_boot = 200, seed = 42))
-  c2 <- suppressMessages(dv_compare_methods(p$vis, p$dna, rank = "genus", ci = TRUE,
-                                            n_boot = 200, seed = 42))
+  # with 6 units, a few resamples hold no weight for one method: they are left
+  # out of the intervals (warning), and n_boot_valid says how many remain
+  quiet <- function(x) suppressWarnings(suppressMessages(x))
+  c1 <- quiet(dv_compare_methods(p$vis, p$dna, rank = "genus", ci = TRUE,
+                                 n_boot = 200, seed = 42))
+  c2 <- quiet(dv_compare_methods(p$vis, p$dna, rank = "genus", ci = TRUE,
+                                 n_boot = 200, seed = 42))
   expect_identical(c1, c2)
   for (v in c("fo_a", "fo_b", "share_a", "share_b", "fo_diff", "share_diff")) {
     expect_true(all(c1[[paste0(v, "_lo")]] <= c1[[v]] + 1e-9))
@@ -213,18 +216,20 @@ test_that("dv_compare_methods bootstrap intervals bracket the estimates and are 
   }
   expect_equal(c1$fo_diff, c1$fo_b - c1$fo_a)
   sm <- attr(c1, "summary")
-  expect_true(all(c("schoener_lo", "schoener_hi", "jaccard_lo", "jaccard_hi") %in% names(sm)))
+  expect_true(all(c("schoener_lo", "schoener_hi", "jaccard_lo", "jaccard_hi",
+                    "n_boot_valid") %in% names(sm)))
+  expect_lte(sm$n_boot_valid, 200)
   expect_lte(sm$schoener_lo, sm$schoener); expect_gte(sm$schoener_hi, sm$schoener)
   # the session's random state is left as it was
   set.seed(1); r1 <- runif(1)
-  set.seed(1); invisible(suppressMessages(dv_compare_methods(p$vis, p$dna, rank = "genus",
-                                                             ci = TRUE, n_boot = 60, seed = 9)))
+  set.seed(1); invisible(quiet(dv_compare_methods(p$vis, p$dna, rank = "genus",
+                                                  ci = TRUE, n_boot = 60, seed = 9)))
   r2 <- runif(1)
   expect_equal(r1, r2)
   expect_error(dv_compare_methods(p$vis, p$dna, ci = TRUE, n_boot = 10), "n_boot")
   expect_error(dv_compare_methods(p$vis, p$dna, ci = TRUE, conf = 1), "conf")
-  fig <- suppressMessages(dv_compare_methods(p$vis, p$dna, rank = "genus", ci = TRUE,
-                                             n_boot = 60, plot = TRUE))
+  fig <- quiet(dv_compare_methods(p$vis, p$dna, rank = "genus", ci = TRUE,
+                                  n_boot = 60, plot = TRUE))
   expect_s3_class(fig, "plotly")
 })
 
@@ -316,4 +321,41 @@ test_that("a failed WoRMS name batch falls back to one-name requests", {
                            cache_dir = NULL, verbose = FALSE)
   expect_equal(out$match_type, c("exact", "exact"))
   expect_equal(out$class, c("Copepoda", "Copepoda"))
+})
+
+test_that("a blank is subtracted once per sample and taxon, not once per ASV", {
+  x <- data.frame(sample = c("s1", "s1", "blank1"), prey_name = "Taxon A",
+                  asv = c("ASV1", "ASV2", "ASV1"), reads = c(80, 60, 20))
+  out <- dv_read_filter(x, "sample", "reads", blanks = "blank1", verbose = FALSE)
+  expect_equal(sum(out$reads), 120)
+  expect_equal(out$reads, c(80, 60) * 120 / 140)
+})
+
+test_that("negative or infinite reads stop the cleaning", {
+  x <- data.frame(sample = c("s1", "s2"), prey_name = "A", reads = c(10, -1))
+  expect_error(dv_read_filter(x, "sample", "reads", verbose = FALSE), "negative or infinite")
+  x$reads <- c(10, 2.5)
+  expect_warning(dv_read_filter(x, "sample", "reads", verbose = FALSE), "not whole numbers")
+})
+
+test_that("bootstrap resamples without a quantity are NA, not a diet of zeros", {
+  lin <- data.frame(prey = c("Calanus", "Pandalus"), kingdom = "Animalia",
+                    phylum = "Arthropoda", class = c("Copepoda", "Malacostraca"),
+                    order = c("Calanoida", "Decapoda"), family = c("Calanidae", "Pandalidae"),
+                    genus = c("Calanus", "Pandalus"), species = NA)
+  # method A has a weight in one unit only, so many resamples hold no weight
+  a <- data.frame(pred = "redfish", unit = paste0("u", 1:6), prey = "Calanus",
+                  w = c(1, NA, NA, NA, NA, NA))
+  b <- data.frame(pred = "redfish", unit = paste0("u", 1:6),
+                  prey = rep(c("Calanus", "Pandalus"), 3), w = 1)
+  sp <- dv_spec(predator = "pred", stomach = "unit", prey_name = "prey", weight = "w")
+  pa <- suppressMessages(dv_prepare(a, sp, taxonomy = "table", lineage = lin, verbose = FALSE))
+  pb <- suppressMessages(dv_prepare(b, sp, taxonomy = "table", lineage = lin, verbose = FALSE))
+  expect_warning(cmp <- dv_compare_methods(pa, pb, rank = "order", ci = TRUE,
+                                           n_boot = 200, seed = 1),
+                 "left out of the intervals")
+  s <- attr(cmp, "summary")
+  expect_lt(s$n_boot_valid, 200)
+  expect_gt(s$n_boot_valid, 0)
+  expect_true(s$schoener_lo >= 0 && s$schoener_hi <= 1)
 })

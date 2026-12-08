@@ -4,7 +4,7 @@
 \name{DietView-package}
 \alias{DietView}
 \alias{DietView-package}
-\title{DietView: interactive, hierarchical visualization of predator diet data}
+\title{DietView: reproducible, resolution-aware analysis of predator stomach-content data}
 \description{
 DietView takes a long table of diet records (one row per prey record in a
 stomach, scat or sample; visual identifications, DNA barcodes or

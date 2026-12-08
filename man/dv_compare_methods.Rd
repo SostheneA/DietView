@@ -108,7 +108,16 @@ each method (\code{n_empty_a}, \code{n_empty_b}), the Schoener overlap of the tw
 diets (\code{schoener}, 1 = identical shares) and the mean Jaccard similarity of
 the prey sets detected in each unit (\code{jaccard_mean}, over units with prey
 in at least one method; paired only), with their intervals when
-\code{ci = TRUE}. Without \code{by}, these values are also attributes of the table.
+\code{ci = TRUE}, and \code{n_boot_valid}, the number of resamples in which both
+methods had a quantity to compare (a resample without one is left out of
+the intervals, with a warning, rather than counted as a diet of zeros).
+Without \code{by}, these values are also attributes of the table.
+
+The comparison measures agreement between the two methods, not the
+accuracy of either: without an independent reference, a prey found by one
+method only is not a false detection of the other. Shares in two currencies
+(prey mass for one method, read abundance for the other) can be compared
+descriptively, but they do not measure the same biological quantity.
 }
 \examples{
 ranks <- c("kingdom", "phylum", "class", "order", "family", "genus", "species")
