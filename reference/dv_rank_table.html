@@ -86,6 +86,18 @@ unknown rank is an error.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data.frame: <code>label, value_item, value_occ, pct_occ, value_w, pct_w</code>.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The shares are pooled: records, individuals and weights are summed over all
+stomachs before dividing, so a full stomach weighs more than a nearly empty
+one. This is the ratio estimator of the diet of the sample, not the mean of
+the compositions of individual stomachs, and the two answer different
+questions. Weight shares are shares of the measured weight: a record without
+a weight adds nothing (see the coverage columns of <code><a href="dv_summary.html">dv_summary()</a></code>). The share
+of records depends on how the data were recorded (one row per prey item, or
+one row per taxon with a count), so compare it only between data recorded
+the same way.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

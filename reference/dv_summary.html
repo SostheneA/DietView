@@ -94,7 +94,13 @@ group such as <code>"Polychaeta (no order)"</code> counts as one category.</p></
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data.frame with one row per predator (and per <code>by</code> level), with
 <code>n_stomachs</code>, <code>n_records</code>, <code>n_taxa</code>, <code>records_per_stomach</code>, and, when a
-weight column is declared, <code>total_weight</code>. The table holds the stomachs
+weight column is declared, <code>total_weight</code> (the sum of the measured
+weights) and <code>weight_coverage</code> (the percentage of records with a measured
+weight); when a count column is declared, <code>count_coverage</code> (the
+percentage of records with a count). Shares of weight or number in
+DietView are shares of what was measured: a record without a weight
+adds nothing to the weight views, so read them together with the
+coverage. The table holds the stomachs
 with prey records only: empty stomachs are not part of a diet table.</p>
     </div>
     <div class="section level2">
@@ -148,29 +154,29 @@ taxa at one stated rank instead, unidentified records excluded.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20              Blonde ray          2         3      2                1.50</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 21           Smooth-hounds          1         1      1                1.00</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 22     Starry smooth-hound          1         3      2                3.00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    total_weight</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      2064.350</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     10226.583</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      2028.399</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      1020.806</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       104.532</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      1863.367</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7       710.629</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8       117.484</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9       766.108</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10      201.074</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11     1699.026</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12       19.890</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13       40.759</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14       32.408</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15      146.465</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16      101.800</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17      366.663</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18      225.600</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19      125.943</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20        1.017</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21       11.793</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22       23.577</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    total_weight weight_coverage count_coverage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      2064.350            99.9           24.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     10226.583            95.9           80.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      2028.399            89.3           76.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      1020.806            89.6           37.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       104.532            96.3           64.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      1863.367           100.0           84.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7       710.629            99.5           88.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8       117.484            95.7           86.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9       766.108            94.3           69.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10      201.074            96.1           86.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11     1699.026            86.5           51.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12       19.890            43.3           36.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13       40.759            82.4           82.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14       32.408            86.5           86.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15      146.465            85.7           82.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16      101.800            93.3           93.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17      366.663            94.1           76.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18      225.600           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19      125.943           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20        1.017           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21       11.793           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22       23.577           100.0           66.7</span>
 <span class="r-in"><span><span class="fu">dv_summary</span><span class="op">(</span><span class="va">prep</span>, by <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            predator_common             region n_stomachs n_records n_taxa</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1        Atlantic mackerel          North Sea        948      1491     10</span>
@@ -221,55 +227,55 @@ taxa at one stated rank instead, unidentified records excluded.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 46     Starry smooth-hound         Baltic Sea          1         3      2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 47           Thornback ray         Baltic Sea          1         1      1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 48            Thorny skate         Baltic Sea          1         5      5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    records_per_stomach total_weight</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                 1.57    1905.3900</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 2.38    6498.5020</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                 1.66    1371.9421</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                 2.23     361.6340</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                 3.34     651.6580</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                 2.17    2817.3808</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                 2.46     251.8765</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                 1.02     158.9600</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                 2.05      81.1310</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10                1.56     404.5800</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11                1.61    1139.4900</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12                2.18     910.7000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13                3.81     111.9400</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14                1.92     388.3990</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15                1.34      19.7910</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16                1.61       7.5140</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17                2.03     178.8400</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18                1.83     670.7960</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19                1.12     723.8770</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20                1.50      19.8900</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21                1.67      98.7000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22                3.40      40.7590</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23                1.69    1096.3830</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24                2.85      32.4080</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25                2.69     143.3900</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26                2.45     129.9740</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27                2.86      77.5800</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28                1.43       1.8200</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29                2.33     503.4000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30                1.17       3.6100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31                1.33      56.4820</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32                2.20     310.1100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33                3.80       4.7220</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34                2.60      38.8300</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35                1.50      24.7940</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36                1.33      12.6700</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37                1.33      16.5710</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38                2.00     125.9430</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39                1.50       1.0170</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40                1.00     119.0700</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41                1.00     106.5300</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42                1.00      99.2430</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43                2.00      43.8830</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44                1.00      11.7930</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45                1.00      83.4090</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46                3.00      23.5770</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47                1.00      16.4910</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48                5.00       0.8220</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    records_per_stomach total_weight weight_coverage count_coverage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                 1.57    1905.3900            99.9           26.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 2.38    6498.5020            94.7           84.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                 1.66    1371.9421            84.8           68.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                 2.23     361.6340            89.0           45.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                 3.34     651.6580            89.6           26.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                 2.17    2817.3808           100.0           66.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                 2.46     251.8765           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                 1.02     158.9600            99.0            2.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                 2.05      81.1310            99.5           72.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                1.56     404.5800            94.0           66.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                1.61    1139.4900           100.0           97.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12                2.18     910.7000            97.8           70.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13                3.81     111.9400           100.0           89.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14                1.92     388.3990           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15                1.34      19.7910            84.3           33.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16                1.61       7.5140           100.0           88.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17                2.03     178.8400            98.7           71.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18                1.83     670.7960            92.4           62.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19                1.12     723.8770           100.0           44.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20                1.50      19.8900            43.3           36.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21                1.67      98.7000            92.0           80.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22                3.40      40.7590            82.4           82.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23                1.69    1096.3830            81.8           40.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24                2.85      32.4080            86.5           86.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25                2.69     143.3900           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26                2.45     129.9740            85.2           81.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27                2.86      77.5800           100.0           90.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28                1.43       1.8200           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29                2.33     503.4000            92.9           64.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30                1.17       3.6100           100.0           71.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31                1.33      56.4820           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32                2.20     310.1100           100.0           72.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33                3.80       4.7220            57.9           57.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34                2.60      38.8300           100.0           84.6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35                1.50      24.7940           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36                1.33      12.6700            75.0           75.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37                1.33      16.5710            75.0           75.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38                2.00     125.9430           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39                1.50       1.0170           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40                1.00     119.0700           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41                1.00     106.5300           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42                1.00      99.2430           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43                2.00      43.8830           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44                1.00      11.7930           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45                1.00      83.4090           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46                3.00      23.5770           100.0           66.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47                1.00      16.4910           100.0          100.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48                5.00       0.8220           100.0          100.0</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">dv_summary</span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"class"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           predator_common n_stomachs n_records n_taxa records_per_stomach</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       Atlantic mackerel       1048      1593      2                1.52</span>
@@ -278,13 +284,13 @@ taxa at one stated rank instead, unidentified records excluded.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4         European plaice        729      1890     14                2.59</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 Atlantic horse mackerel        135       245      6                1.81</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6           European hake        106       154      3                1.45</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   total_weight</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     2064.350</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    10226.583</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     2028.399</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1020.806</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      104.532</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     1863.367</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   total_weight weight_coverage count_coverage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     2064.350            99.9           24.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    10226.583            95.9           80.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     2028.399            89.3           76.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1020.806            89.6           37.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      104.532            96.3           64.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     1863.367           100.0           84.4</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

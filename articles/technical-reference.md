@@ -199,7 +199,8 @@ brief:
   the interactive Shiny explorer; its Reproduce tab writes an R script
   that rebuilds the current view.
 - **[`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md)**:
-  sample structure per predator (stomachs, records, taxa, weight).
+  sample structure per predator (stomachs, records, taxa, weight, and
+  the share of records with a measured weight or count).
 - **[`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md)**:
   merge rare prey up their lineage until every category reaches a stated
   number of stomachs.
@@ -404,5 +405,5 @@ prey, are out of scope.
 Pianka, E. R. (1973). The structure of lizard communities. *Annual
 Review of Ecology and Systematics*, 4, 53-74.
 
-Schoener, T. W. (1970). Nonlinear parameters of niche-overlap.
-*Ecology*, 51, 408-418.
+Schoener, T. W. (1970). Nonsynchronous spatial overlap of lizards in
+patchy habitats. *Ecology*, 51, 408-418.

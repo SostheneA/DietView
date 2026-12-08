@@ -6,8 +6,8 @@ What DietView is and how the pieces fit together.
 
 - [`DietView`](https://sosthenea.github.io/DietView/reference/DietView-package.md)
   [`DietView-package`](https://sosthenea.github.io/DietView/reference/DietView-package.md)
-  : DietView: interactive, hierarchical visualization of predator diet
-  data
+  : DietView: reproducible, resolution-aware analysis of predator
+  stomach-content data
 
 ## Example data
 

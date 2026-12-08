@@ -1,6 +1,7 @@
 # DietView
 
-> Interactive, hierarchical visualization of predator diet data
+> Reproducible, resolution-aware analysis of predator stomach-content
+> data
 
 **What did the predator eat, at every taxonomic rank, without discarding
 what could not be identified?**

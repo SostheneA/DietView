@@ -116,8 +116,10 @@ accepted.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A symmetric matrix of overlaps with 1 on the diagonal, the group
-labels as row and column names (combined with <code>" | "</code>), and the number of
-stomachs of each group in the attribute <code>"n_stomachs"</code>.</p>
+labels as row and column names (combined with <code>" | "</code>), the number of
+stomachs of each group in the attribute <code>"n_stomachs"</code>, and in the
+attribute <code>"coverage"</code> the percentage of each group's diet, in <code>currency</code>,
+identified at <code>rank</code> (100 when <code>include_na = TRUE</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -132,13 +134,18 @@ cosine between the two diets, also from 0 to 1.</p></li>
 </ul><p>Unidentified material is left out by default (<code>include_na = FALSE</code>): two
 predators that both hold much digested, unidentified material are not
 eating the same prey, and counting <code>"NA"</code> as a shared prey would inflate the
-overlap. Overlap depends on the rank: at class level most fish predators
-overlap; at species level few do. Report the rank with the index.</p>
+overlap. The index is then conditional on the identified material: it
+compares the diets as far as they were identified at that rank, and says
+nothing about the unidentified part. The attribute <code>"coverage"</code> gives, for
+each group, the share of its diet (in <code>currency</code>) identified at the rank, so
+that an overlap computed on 30% of a diet can be read as such. Overlap also
+depends on the rank: at class level most fish predators overlap; at species
+level few do. Report the rank, and the coverage, with the index.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Schoener, T. W. (1970). Nonlinear parameters of
-niche-overlap. <em>Ecology</em>, 51, 408-418.
+    <p>Schoener, T. W. (1970). Nonsynchronous spatial overlap of
+lizards in patchy habitats. <em>Ecology</em>, 51, 408-418.
 Pianka, E. R. (1973). The structure of lizard communities. <em>Annual Review
 of Ecology and Systematics</em>, 4, 53-74.
 Wallace, R. K. (1981). An assessment of diet-overlap indexes. <em>Transactions
@@ -164,6 +171,9 @@ of the American Fisheries Society</em>, 110, 72-76.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"n_stomachs")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> American plaice    Atlantic cod      White hake </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            1389            2539             478 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"coverage")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> American plaice    Atlantic cod      White hake </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        37.93753        68.63196        76.33875 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"index")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "schoener"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"rank")</span>
@@ -177,6 +187,9 @@ of the American Fisheries Society</em>, 110, 72-76.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"n_stomachs")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2004-2006 2018-2019 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      2096       443 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"coverage")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2004-2006 2018-2019 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  69.66017  59.57858 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"index")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "schoener"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"rank")</span>

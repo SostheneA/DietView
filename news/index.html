@@ -58,7 +58,7 @@
 <div class="section level3">
 <h3 id="taxonomy-0-1-0">Taxonomy<a class="anchor" aria-label="anchor" href="#taxonomy-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/dv_spec.html">dv_spec()</a></code> declares the column roles once; <code><a href="../reference/dv_validate.html">dv_validate()</a></code> checks a table against it (missing columns, negative or zero counts, non-numeric weights, stomach IDs shared by two predators).</li>
+<code><a href="../reference/dv_spec.html">dv_spec()</a></code> declares the column roles once; <code><a href="../reference/dv_validate.html">dv_validate()</a></code> checks a table against it (missing columns, negative or zero counts, non-numeric weights, covariates that change within a stomach) and stops on stomach IDs shared by two predators, which would merge two stomachs. A prey_id that is not a positive whole number is ignored and the record is matched by name, never truncated to another AphiaID.</li>
 <li>
 <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> attaches the taxonomic lineage from rank columns already in the data, from a frozen lineage table, or from WoRMS through ‘worrms’ (<code><a href="../reference/dv_taxonomy_worms.html">dv_taxonomy_worms()</a></code>: AphiaID first, then exact and fuzzy names, with unaccepted names followed to the valid taxon, cached and logged). <code><a href="../reference/dv_taxonomy_report.html">dv_taxonomy_report()</a></code> lists the matches to review, <code><a href="../reference/dv_lineage_check.html">dv_lineage_check()</a></code> flags inconsistent lineages and <code><a href="../reference/dv_cache_clear.html">dv_cache_clear()</a></code> empties the cache. When a name has several accepted WoRMS records and one is an animal, the animal is kept (<code>"Rossia"</code> is a bobtail squid and a diatom) and the record stays flagged as a homonym; a species written with its subgenus is labelled without it; when the batch name service fails, the names are looked up one by one before being reported as failed.</li>
 <li>A rank absent from the reference taxonomy between two identified ranks is labeled <code>"&lt;parent&gt; (no &lt;rank&gt;)"</code> instead of being shown as unidentified.</li>
@@ -75,16 +75,16 @@
 <div class="section level3">
 <h3 id="predator-prey-relationships-0-1-0">Predator-prey relationships<a class="anchor" aria-label="anchor" href="#predator-prey-relationships-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>: predator x prey at any rank, with the frequency of occurrence and the shares of records, individuals and weight side by side, as a long table or a matrix.</li>
+<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>: predator x prey at any rank, with the frequency of occurrence and the shares of records, individuals and weight side by side, as a long table or a matrix. In the matrix, 0 means a prey that was not eaten and a row of <code>NA</code> a predator for which the currency was not recorded.</li>
 <li>
-<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code>: Schoener’s or Pianka’s diet overlap between predators, or between strata of one predator. A group with nothing in the chosen currency is left out, with a warning.</li>
+<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code>: Schoener’s or Pianka’s diet overlap between predators, or between strata of one predator. A group with nothing in the chosen currency is left out, with a warning. The attribute <code>"coverage"</code> gives the share of each diet identified at the rank, the material the index rests on.</li>
 <li>
-<code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>: diet by predator size class, as a table or as stacked bars.</li>
+<code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>: diet by predator size class, as a table or as stacked bars; a size class with nothing recorded in the currency is left out of the figure, with a warning.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="description-aggregation-and-outputs-0-1-0">Description, aggregation and outputs<a class="anchor" aria-label="anchor" href="#description-aggregation-and-outputs-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/dv_summary.html">dv_summary()</a></code> describes the sample of each predator; <code><a href="../reference/dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code> merges rare prey up their lineage until every category reaches a stated number of stomachs; <code><a href="../reference/dv_matrix.html">dv_matrix()</a></code> exports a stomach x prey matrix for multivariate analysis.</li>
+<code><a href="../reference/dv_summary.html">dv_summary()</a></code> describes the sample of each predator, with the share of records that have a measured weight or count (<code>weight_coverage</code>, <code>count_coverage</code>): weight and number shares are shares of what was measured; <code><a href="../reference/dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code> merges rare prey up their lineage until every category reaches a stated number of stomachs; <code><a href="../reference/dv_matrix.html">dv_matrix()</a></code> exports a stomach x prey matrix for multivariate analysis.</li>
 <li>
 <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> writes a self-contained HTML dashboard with searchable predator cards; <code><a href="../reference/dv_species_card_assets.html">dv_species_card_assets()</a></code> gives each card a photo from a local file, iNaturalist or Wikimedia Commons, credited with its author and license. <code><a href="../reference/run_dietview.html">run_dietview()</a></code> opens a Shiny explorer whose Reproduce tab writes an R script that rebuilds the view on screen.</li>
 </ul></div>

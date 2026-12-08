@@ -3,7 +3,9 @@
 The diet of every predator at one rank, as a long table or a predator x
 prey matrix: the trophic links of the data, with the share of each prey
 in each currency. This is the table behind a food-web heatmap, a sankey
-or a network of who eats whom.
+or a network of who eats whom. It describes the feeding links observed
+in the stomachs, at the resolution of the identifications; it is not a
+model of energy flow through a food web.
 
 ## Usage
 
@@ -43,7 +45,8 @@ dv_foodweb(
 
   `"long"` (default: one row per predator x prey) or `"matrix"`
   (predators in rows, prey in columns, cells in `currency`, 0 where the
-  predator did not eat the prey).
+  predator did not eat the prey, and `NA` across a whole row when the
+  currency was not recorded for that predator, for example no weights).
 
 - currency:
 

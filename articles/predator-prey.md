@@ -198,8 +198,8 @@ be any column, for example the juvenile and adult classes of
 Pianka, E. R. (1973). The structure of lizard communities. *Annual
 Review of Ecology and Systematics*, 4, 53-74.
 
-Schoener, T. W. (1970). Nonlinear parameters of niche-overlap.
-*Ecology*, 51, 408-418.
+Schoener, T. W. (1970). Nonsynchronous spatial overlap of lizards in
+patchy habitats. *Ecology*, 51, 408-418.
 
 Wallace, R. K. (1981). An assessment of diet-overlap indexes.
 *Transactions of the American Fisheries Society*, 110, 72-76.

@@ -123,7 +123,11 @@ then the taxa at that rank, plus the unidentified column (<code>"NA"</code>) whe
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A numeric matrix with <code>unit</code> row names and category column names.</p>
+    <p>A numeric matrix with <code>unit</code> row names and category column names.
+With <code>currency = "weight"</code>, cells are sums of the measured weights (a
+record without a weight adds nothing), and the attribute
+<code>"weight_coverage"</code> gives, for each row, the percentage of its records
+that have a measured weight.</p>
     </div>
 
     <div class="section level2">

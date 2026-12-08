@@ -58,8 +58,10 @@ dv_overlap(
 ## Value
 
 A symmetric matrix of overlaps with 1 on the diagonal, the group labels
-as row and column names (combined with `" | "`), and the number of
-stomachs of each group in the attribute `"n_stomachs"`.
+as row and column names (combined with `" | "`), the number of stomachs
+of each group in the attribute `"n_stomachs"`, and in the attribute
+`"coverage"` the percentage of each group's diet, in `currency`,
+identified at `rank` (100 when `include_na = TRUE`).
 
 ## Details
 
@@ -75,17 +77,23 @@ stomachs of each group in the attribute `"n_stomachs"`.
 Unidentified material is left out by default (`include_na = FALSE`): two
 predators that both hold much digested, unidentified material are not
 eating the same prey, and counting `"NA"` as a shared prey would inflate
-the overlap. Overlap depends on the rank: at class level most fish
-predators overlap; at species level few do. Report the rank with the
-index.
+the overlap. The index is then conditional on the identified material:
+it compares the diets as far as they were identified at that rank, and
+says nothing about the unidentified part. The attribute `"coverage"`
+gives, for each group, the share of its diet (in `currency`) identified
+at the rank, so that an overlap computed on 30% of a diet can be read as
+such. Overlap also depends on the rank: at class level most fish
+predators overlap; at species level few do. Report the rank, and the
+coverage, with the index.
 
 ## References
 
-Schoener, T. W. (1970). Nonlinear parameters of niche-overlap.
-*Ecology*, 51, 408-418. Pianka, E. R. (1973). The structure of lizard
-communities. *Annual Review of Ecology and Systematics*, 4, 53-74.
-Wallace, R. K. (1981). An assessment of diet-overlap indexes.
-*Transactions of the American Fisheries Society*, 110, 72-76.
+Schoener, T. W. (1970). Nonsynchronous spatial overlap of lizards in
+patchy habitats. *Ecology*, 51, 408-418. Pianka, E. R. (1973). The
+structure of lizard communities. *Annual Review of Ecology and
+Systematics*, 4, 53-74. Wallace, R. K. (1981). An assessment of
+diet-overlap indexes. *Transactions of the American Fisheries Society*,
+110, 72-76.
 
 ## Examples
 
@@ -107,6 +115,9 @@ round(dv_overlap(prep, rank = "family"), 2)
 #> attr(,"n_stomachs")
 #> American plaice    Atlantic cod      White hake 
 #>            1389            2539             478 
+#> attr(,"coverage")
+#> American plaice    Atlantic cod      White hake 
+#>        37.93753        68.63196        76.33875 
 #> attr(,"index")
 #> [1] "schoener"
 #> attr(,"rank")
@@ -120,6 +131,9 @@ round(dv_overlap(cod, rank = "family", group = "period"), 2)
 #> attr(,"n_stomachs")
 #> 2004-2006 2018-2019 
 #>      2096       443 
+#> attr(,"coverage")
+#> 2004-2006 2018-2019 
+#>  69.66017  59.57858 
 #> attr(,"index")
 #> [1] "schoener"
 #> attr(,"rank")
