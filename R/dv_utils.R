@@ -115,6 +115,28 @@ dv_palette <- function(labels, palette = .DV_D3) {
   cols
 }
 
+# Internal: make the colors of the labels drawn in one figure distinct.
+# `colors` is a label-keyed palette (from dv_palette(), which cycles through
+# 20 colors over every label of the data, so two prey drawn side by side can
+# share one). Labels are taken in order of priority: each keeps its color
+# from `colors` unless an earlier label already uses it; then it takes the
+# first color of `palette` not used by any label drawn. A prey therefore keeps
+# its common color whenever it can. With more labels than colors, the
+# remaining labels keep their color.
+.dv_distinct_colors <- function(colors, labels, palette = .DV_D3) {
+  labels <- unique(as.character(labels))
+  labels <- labels[labels %in% names(colors)]
+  used <- character(0)
+  for (l in labels) {
+    if (colors[[l]] %in% used) {
+      free <- setdiff(palette, c(used, colors[labels]))
+      if (length(free)) colors[[l]] <- free[[1]]
+    }
+    used <- c(used, colors[[l]])
+  }
+  colors
+}
+
 # Internal: the name of the sampling unit (spec$unit_label), singular (n = 1)
 # or plural (n = 2), optionally capitalized. Old specs without the field read
 # "stomach".

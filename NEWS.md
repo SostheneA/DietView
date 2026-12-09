@@ -123,7 +123,8 @@
 * `sgsl_diet$prey_count` is 1, no longer 0, for the 2,469 records whose prey
   were not counted in the source: a prey present is at least one individual.
 * `dv_size_diet()` colors each prey as the sunburst and the dashboard do (the
-  palette of every taxon of `prep`), no longer from the prey shown only.
+  palette of every taxon of `prep`), no longer from the prey shown only; two
+  prey drawn together never share a color.
 * The sunburst of "Getting started" is drawn on the website only, so the
   installed package stays under 5 MB.
 

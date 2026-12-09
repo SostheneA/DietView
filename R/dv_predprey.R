@@ -312,7 +312,9 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 #' @param plot `TRUE` (default) for a plotly figure, `FALSE` for the table.
 #' @param colors Optional label-keyed palette (as from [dv_palette()]).
 #'   Default: [dv_palette()] of every taxon label of `prep`, the colors of the
-#'   sunburst and the dashboard.
+#'   sunburst and the dashboard; when two of the prey drawn would share a
+#'   color, the smaller one takes a free color. A palette given here is used
+#'   as is.
 #' @return With `plot = FALSE`, the long table of [dv_foodweb()] with `by =
 #'   size`, the size column as a factor in size order. With `plot = TRUE`, a
 #'   plotly figure.
@@ -375,9 +377,13 @@ dv_size_diet <- function(prep, size, rank = "class",
   nst <- unique(data.frame(.pred = as.character(tb[[pcol]]), .size = as.character(tb[[size]]),
                            n = tb$n_total, stringsAsFactors = FALSE))
   # default: the palette of every label of the prepared data, as in the
-  # sunburst and the dashboard, so a prey keeps its color across figures
-  if (is.null(colors))
+  # sunburst and the dashboard, so a prey keeps its color across figures;
+  # two prey drawn here never share a color (the palette has 20 colors for
+  # every label of the data), the larger prey keeping the common one
+  if (is.null(colors)) {
     colors <- dv_palette(.dv_fill_na(unlist(prep$data[prep$ranks], use.names = FALSE)))
+    colors <- .dv_distinct_colors(colors, keep)
+  }
   colors["Other prey"] <- "#BDBDBD"; colors["NA"] <- "#FFFFFF"
   stack <- c(rev(keep), "Other prey", "NA")
   stack <- stack[stack %in% agg$prey]
