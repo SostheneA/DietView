@@ -71,7 +71,8 @@ records, one row per prey record.
 - [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md):
   diet by predator size class, as a table or as stacked bars; a size
   class with nothing recorded in the currency is left out of the figure,
-  with a warning.
+  with a warning. The prey keep the colors of the sunburst, except that
+  two prey drawn together never share one.
 
 ### Description, aggregation and outputs
 
