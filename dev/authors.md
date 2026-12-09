@@ -14,7 +14,7 @@
 Source:
 [`inst/CITATION`](https://github.com/SostheneA/DietView/blob/DietView_dev/inst/CITATION)
 
-Akia SA (2026). *DietView: An R package for reproducible,
+Akia SAV (2026). *DietView: An R package for reproducible,
 resolution-aware analysis of predator stomach-content data*. R package
 version 0.1.0.9000, <https://sosthenea.github.io/DietView/>.
 

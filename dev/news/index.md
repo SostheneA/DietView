@@ -173,7 +173,8 @@
   individual.
 - [`dv_size_diet()`](https://sosthenea.github.io/DietView/dev/reference/dv_size_diet.md)
   colors each prey as the sunburst and the dashboard do (the palette of
-  every taxon of `prep`), no longer from the prey shown only.
+  every taxon of `prep`), no longer from the prey shown only; two prey
+  drawn together never share a color.
 - The sunburst of “Getting started” is drawn on the website only, so the
   installed package stays under 5 MB.
 
