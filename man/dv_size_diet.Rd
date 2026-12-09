@@ -33,7 +33,9 @@ case-insensitive).}
 
 \item{colors}{Optional label-keyed palette (as from \code{\link[=dv_palette]{dv_palette()}}).
 Default: \code{\link[=dv_palette]{dv_palette()}} of every taxon label of \code{prep}, the colors of the
-sunburst and the dashboard.}
+sunburst and the dashboard; when two of the prey drawn would share a
+color, the smaller one takes a free color. A palette given here is used
+as is.}
 }
 \value{
 With \code{plot = FALSE}, the long table of \code{\link[=dv_foodweb]{dv_foodweb()}} with \code{by = size}, the size column as a factor in size order. With \code{plot = TRUE}, a

@@ -89,3 +89,19 @@ test_that("dv_size_diet() orders size classes and draws one bar per class", {
   expect_error(dv_size_diet(cod, rank = "class"), "Name the size column")
 })
 
+
+test_that("two prey drawn by dv_size_diet() never share a color", {
+  # the common palette cycles through 20 colors: force a collision
+  cols <- c(A = "#1f77b4", B = "#ff7f0e", C = "#1f77b4", D = "#ff7f0e", E = "#2ca02c")
+  out <- DietView:::.dv_distinct_colors(cols, c("A", "C", "B", "D"))
+  expect_equal(anyDuplicated(out[c("A", "C", "B", "D")]), 0L)
+  expect_equal(unname(out[c("A", "B")]), c("#1f77b4", "#ff7f0e"))  # first keeps its color
+  expect_equal(out[["E"]], "#2ca02c")          # labels not drawn are unchanged
+
+  prep <- sgsl_prep()
+  cod <- prep; cod$data <- cod$data[cod$data$predator_common == "Atlantic cod", ]
+  b <- plotly::plotly_build(dv_size_diet(cod, size = "size_bin", rank = "class", top = 8))$x$data
+  shown <- vapply(b, function(t) t$marker$color[[1]], "")
+  real <- !vapply(b, `[[`, "", "name") %in% c("Other prey", "NA")
+  expect_equal(anyDuplicated(shown[real]), 0L)
+})

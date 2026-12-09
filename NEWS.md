@@ -48,7 +48,8 @@ one row per prey record.
   share of each diet identified at the rank, the material the index rests on.
 * `dv_size_diet()`: diet by predator size class, as a table or as stacked
   bars; a size class with nothing recorded in the currency is left out of the
-  figure, with a warning.
+  figure, with a warning. The prey keep the colors of the sunburst, except
+  that two prey drawn together never share one.
 
 ## Description, aggregation and outputs
 
