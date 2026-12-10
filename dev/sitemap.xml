@@ -39,13 +39,17 @@
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_foodweb.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_merge_markers.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_network_metrics.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_overlap.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_palette.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_prepare.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_prey_size.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_rank_sensitivity.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_rank_table.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_resolution.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_result.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_selectivity.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_size_diet.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_spec.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_species_card_assets.html</loc></url>
@@ -55,6 +59,7 @@
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_report.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_worms.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_tree.html</loc></url>
+<url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_turnover.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_validate.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.html</loc></url>
 <url><loc>https://sosthenea.github.io/DietView/dev/reference/gsl_redfish_dna.html</loc></url>

@@ -157,7 +157,8 @@ the percentage of stomachs with at least one prey identified at
 <span>  n_boot <span class="op">=</span> <span class="fl">999</span>,</span>
 <span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  boot_unit <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  boot_unit <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by_stage <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -202,6 +203,13 @@ random stream of the session.</p></dd>
 <dd><p>Optional column of a coarser unit to resample instead of
 stomachs (a set or haul), for a cluster bootstrap when stomachs of one set
 are not independent.</p></dd>
+
+
+<dt id="arg-by-stage">by_stage<a class="anchor" aria-label="anchor" href="#arg-by-stage"></a></dt>
+<dd><p>If <code>TRUE</code>, each prey taxon is split by its life stage
+(<code>dv_spec(prey_stage = )</code>): "Clupeidae (larva)", "Clupeidae (adult)".
+Records with no stage are labelled "stage unknown". The denominators are
+unchanged.</p></dd>
 
 </dl></div>
     <div class="section level2">

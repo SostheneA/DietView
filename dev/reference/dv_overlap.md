@@ -13,9 +13,15 @@ dv_overlap(
   rank = "family",
   group = NULL,
   currency = c("weight", "records", "number"),
-  index = c("schoener", "pianka"),
+  index = c("schoener", "pianka", "morisita_horn", "jaccard"),
   include_na = FALSE,
-  min_stomachs = 1
+  min_stomachs = 1,
+  format = c("matrix", "long"),
+  ci = FALSE,
+  n_boot = 999,
+  conf = 0.95,
+  seed = NULL,
+  boot_unit = NULL
 )
 ```
 
@@ -45,7 +51,13 @@ dv_overlap(
 
 - index:
 
-  `"schoener"` (default) or `"pianka"`.
+  `"schoener"` (default), `"pianka"`, `"morisita_horn"` or `"jaccard"`.
+  Schoener's index is the shared proportion, `1 - 0.5 * sum|p_a - p_b|`
+  (it is 1 minus the Bray-Curtis dissimilarity of the shares). Pianka's
+  is the cosine of the two share vectors. Morisita-Horn,
+  `2 * sum(p_a p_b) / (sum p_a^2 + sum p_b^2)`, weighs the dominant prey
+  and is little affected by the number of prey. Jaccard uses presence
+  only: prey shared over prey eaten by either.
 
 - include_na:
 
@@ -55,15 +67,35 @@ dv_overlap(
 
   Groups with fewer stomachs are left out (default 1).
 
+- format:
+
+  `"matrix"` (default) or `"long"`: one row per pair of groups, a
+  [dv_result](https://sosthenea.github.io/DietView/dev/reference/dv_result.md)
+  with the stomachs and coverage of both groups.
+
+- ci:
+
+  Bootstrap percentile intervals (`format = "long"` only). The stomachs
+  of each group are resampled, so both diets vary.
+
+- n_boot, conf, seed, boot_unit:
+
+  Bootstrap settings, as in
+  [`dv_composition()`](https://sosthenea.github.io/DietView/dev/reference/dv_composition.md).
+
 ## Value
 
-A symmetric matrix of overlaps with 1 on the diagonal, the group labels
-as row and column names (combined with `" | "`), the number of stomachs
-of each group in the attribute `"n_stomachs"`, and in the attribute
-`"coverage"` the percentage of each group's diet, in `currency`,
-identified at `rank`. With `include_na = TRUE` it is 100: the index then
-uses all the material, the unidentified part as one more category, which
-does not mean that everything was identified.
+With `format = "matrix"`, a symmetric matrix of overlaps with 1 on the
+diagonal, the group labels as row and column names (combined with
+`" | "`), the number of stomachs of each group in the attribute
+`"n_stomachs"`, and in the attribute `"coverage"` the percentage of each
+group's diet, in `currency`, identified at `rank`. With
+`include_na = TRUE` it is 100: the index then uses all the material, the
+unidentified part as one more category, which does not mean that
+everything was identified. With `format = "long"`, a
+[dv_result](https://sosthenea.github.io/DietView/dev/reference/dv_result.md):
+`group_a`, `group_b`, `metric`, `estimate` (`lo`, `hi`), `n_stomachs_a`,
+`n_stomachs_b`, `coverage_a`, `coverage_b`.
 
 ## Details
 
@@ -95,7 +127,8 @@ patchy habitats. *Ecology*, 51, 408-418. Pianka, E. R. (1973). The
 structure of lizard communities. *Annual Review of Ecology and
 Systematics*, 4, 53-74. Wallace, R. K. (1981). An assessment of
 diet-overlap indexes. *Transactions of the American Fisheries Society*,
-110, 72-76.
+110, 72-76. Horn, H. S. (1966). Measurement of "overlap" in comparative
+ecological studies. *The American Naturalist*, 100, 419-424.
 
 ## Examples
 
@@ -140,4 +173,21 @@ round(dv_overlap(cod, rank = "family", group = "period"), 2)
 #> [1] "schoener"
 #> attr(,"rank")
 #> [1] "family"
+# pairs with intervals
+# \donttest{
+dv_overlap(prep, rank = "family", index = "morisita_horn", format = "long",
+           ci = TRUE, n_boot = 199, seed = 1)
+#> <dv_result> Diet overlap: morisita_horn
+#>   rank: family | currency: weight | 95% bootstrap percentile interval, 199 replicates, unit: stomach | denominator: prey shares by weight identified at rank in each group
+#>   filters: records not identified at rank left out
+#>   ref: Horn 1966
+#>           group_a      group_b        metric estimate     lo     hi n_boot_ok
+#> 1 American plaice Atlantic cod morisita_horn   0.4378 0.2922 0.5585       199
+#> 2 American plaice   White hake morisita_horn   0.3177 0.1663 0.4262       199
+#> 3    Atlantic cod   White hake morisita_horn   0.5378 0.3008 0.7076       199
+#>   n_stomachs_a n_stomachs_b coverage_a coverage_b
+#> 1         1389         2539       37.9       68.6
+#> 2         1389          478       37.9       76.3
+#> 3         2539          478       68.6       76.3
+# }
 ```

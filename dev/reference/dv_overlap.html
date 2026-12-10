@@ -77,9 +77,15 @@ classes or the periods of one predator.</p>
 <span>  rank <span class="op">=</span> <span class="st">"family"</span>,</span>
 <span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  currency <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"weight"</span>, <span class="st">"records"</span>, <span class="st">"number"</span><span class="op">)</span>,</span>
-<span>  index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"schoener"</span>, <span class="st">"pianka"</span><span class="op">)</span>,</span>
+<span>  index <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"schoener"</span>, <span class="st">"pianka"</span>, <span class="st">"morisita_horn"</span>, <span class="st">"jaccard"</span><span class="op">)</span>,</span>
 <span>  include_na <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  min_stomachs <span class="op">=</span> <span class="fl">1</span></span>
+<span>  min_stomachs <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"matrix"</span>, <span class="st">"long"</span><span class="op">)</span>,</span>
+<span>  ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  n_boot <span class="op">=</span> <span class="fl">999</span>,</span>
+<span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  boot_unit <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -109,7 +115,13 @@ accepted.</p></dd>
 
 
 <dt id="arg-index">index<a class="anchor" aria-label="anchor" href="#arg-index"></a></dt>
-<dd><p><code>"schoener"</code> (default) or <code>"pianka"</code>.</p></dd>
+<dd><p><code>"schoener"</code> (default), <code>"pianka"</code>, <code>"morisita_horn"</code> or
+<code>"jaccard"</code>. Schoener's index is the shared proportion,
+<code>1 - 0.5 * sum|p_a - p_b|</code> (it is 1 minus the Bray-Curtis dissimilarity of
+the shares). Pianka's is the cosine of the two share vectors.
+Morisita-Horn, <code>2 * sum(p_a p_b) / (sum p_a^2 + sum p_b^2)</code>, weighs the
+dominant prey and is little affected by the number of prey. Jaccard uses
+presence only: prey shared over prey eaten by either.</p></dd>
 
 
 <dt id="arg-include-na">include_na<a class="anchor" aria-label="anchor" href="#arg-include-na"></a></dt>
@@ -119,16 +131,33 @@ accepted.</p></dd>
 <dt id="arg-min-stomachs">min_stomachs<a class="anchor" aria-label="anchor" href="#arg-min-stomachs"></a></dt>
 <dd><p>Groups with fewer stomachs are left out (default 1).</p></dd>
 
+
+<dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
+<dd><p><code>"matrix"</code> (default) or <code>"long"</code>: one row per pair of groups,
+a <a href="dv_result.html">dv_result</a> with the stomachs and coverage of both groups.</p></dd>
+
+
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>Bootstrap percentile intervals (<code>format = "long"</code> only). The
+stomachs of each group are resampled, so both diets vary.</p></dd>
+
+
+<dt id="arg-n-boot-conf-seed-boot-unit">n_boot, conf, seed, boot_unit<a class="anchor" aria-label="anchor" href="#arg-n-boot-conf-seed-boot-unit"></a></dt>
+<dd><p>Bootstrap settings, as in
+<code><a href="dv_composition.html">dv_composition()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A symmetric matrix of overlaps with 1 on the diagonal, the group
+    <p>With <code>format = "matrix"</code>, a symmetric matrix of overlaps with 1 on the diagonal, the group
 labels as row and column names (combined with <code>" | "</code>), the number of
 stomachs of each group in the attribute <code>"n_stomachs"</code>, and in the
 attribute <code>"coverage"</code> the percentage of each group's diet, in <code>currency</code>,
 identified at <code>rank</code>. With <code>include_na = TRUE</code> it is 100: the index then
 uses all the material, the unidentified part as one more category, which
-does not mean that everything was identified.</p>
+does not mean that everything was identified. With <code>format = "long"</code>, a
+<a href="dv_result.html">dv_result</a>: <code>group_a</code>, <code>group_b</code>, <code>metric</code>, <code>estimate</code> (<code>lo</code>, <code>hi</code>),
+<code>n_stomachs_a</code>, <code>n_stomachs_b</code>, <code>coverage_a</code>, <code>coverage_b</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -158,7 +187,9 @@ lizards in patchy habitats. <em>Ecology</em>, 51, 408-418.
 Pianka, E. R. (1973). The structure of lizard communities. <em>Annual Review
 of Ecology and Systematics</em>, 4, 53-74.
 Wallace, R. K. (1981). An assessment of diet-overlap indexes. <em>Transactions
-of the American Fisheries Society</em>, 110, 72-76.</p>
+of the American Fisheries Society</em>, 110, 72-76.
+Horn, H. S. (1966). Measurement of "overlap" in comparative ecological
+studies. <em>The American Naturalist</em>, 100, 419-424.</p>
     </div>
 
     <div class="section level2">
@@ -203,6 +234,23 @@ of the American Fisheries Society</em>, 110, 72-76.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "schoener"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"rank")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "family"</span>
+<span class="r-in"><span><span class="co"># pairs with intervals</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="fu">dv_overlap</span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"family"</span>, index <span class="op">=</span> <span class="st">"morisita_horn"</span>, format <span class="op">=</span> <span class="st">"long"</span>,</span></span>
+<span class="r-in"><span>           ci <span class="op">=</span> <span class="cn">TRUE</span>, n_boot <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;dv_result&gt; Diet overlap: morisita_horn</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   rank: family | currency: weight | 95% bootstrap percentile interval, 199 replicates, unit: stomach | denominator: prey shares by weight identified at rank in each group</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   filters: records not identified at rank left out</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ref: Horn 1966</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           group_a      group_b        metric estimate     lo     hi n_boot_ok</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 American plaice Atlantic cod morisita_horn   0.4378 0.2922 0.5585       199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 American plaice   White hake morisita_horn   0.3177 0.1663 0.4262       199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    Atlantic cod   White hake morisita_horn   0.5378 0.3008 0.7076       199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n_stomachs_a n_stomachs_b coverage_a coverage_b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1389         2539       37.9       68.6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         1389          478       37.9       76.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         2539          478       68.6       76.3</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

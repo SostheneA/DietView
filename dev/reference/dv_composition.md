@@ -43,7 +43,8 @@ dv_composition(
   n_boot = 999,
   conf = 0.95,
   seed = NULL,
-  boot_unit = NULL
+  boot_unit = NULL,
+  by_stage = FALSE
 )
 ```
 
@@ -88,6 +89,13 @@ dv_composition(
   Optional column of a coarser unit to resample instead of stomachs (a
   set or haul), for a cluster bootstrap when stomachs of one set are not
   independent.
+
+- by_stage:
+
+  If `TRUE`, each prey taxon is split by its life stage
+  (`dv_spec(prey_stage = )`): "Clupeidae (larva)", "Clupeidae (adult)".
+  Records with no stage are labelled "stage unknown". The denominators
+  are unchanged.
 
 ## Value
 

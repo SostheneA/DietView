@@ -86,7 +86,9 @@ table must be one prey record in a stomach.</p>
 <span>  weight_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mass"</span>, <span class="st">"reads"</span>, <span class="st">"rra"</span>, <span class="st">"proportion"</span><span class="op">)</span>,</span>
 <span>  unit_label <span class="op">=</span> <span class="st">"stomach"</span>,</span>
 <span>  merge_note <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  n_pooled <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  n_pooled <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  prey_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  prey_stage <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -194,6 +196,19 @@ of samples, not of individual stomachs, because a prey found in a pool
 says nothing of how many of its stomachs held it. <code><a href="dv_summary.html">dv_summary()</a></code> reports
 <code>n_individuals</code> (the stomachs the samples hold), and the weight and count
 shares are not affected.</p></dd>
+
+
+<dt id="arg-prey-size">prey_size<a class="anchor" aria-label="anchor" href="#arg-prey-size"></a></dt>
+<dd><p>Optional column with the size of each prey item (length
+or mass, one value per record; for a record of several prey, their mean
+size). Used by <code><a href="dv_prey_size.html">dv_prey_size()</a></code>. Values must be &gt; 0; NA means not
+measured.</p></dd>
+
+
+<dt id="arg-prey-stage">prey_stage<a class="anchor" aria-label="anchor" href="#arg-prey-stage"></a></dt>
+<dd><p>Optional column with the life stage of the prey (egg,
+larva, juvenile, adult...). <code>dv_composition(by_stage = TRUE)</code> then splits
+each prey taxon by stage.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -87,9 +87,12 @@ The shares are pooled over the group's stomachs, so the indices describe
 the diet of the group, not of an average individual. Richness grows with
 the number of stomachs: compare groups of similar size, or use
 [`dv_accumulation()`](https://sosthenea.github.io/DietView/dev/reference/dv_accumulation.md)
-to see whether richness has levelled off. Records not identified at
-`rank` are left out (or kept as one prey called `"NA"` with
-`include_na = TRUE`).
+to see whether richness has levelled off. With `ci = TRUE`, richness
+gets no interval: a bootstrap sample misses the rare prey, so its
+interval would sit below the observed richness; Chao2 in
+[`dv_accumulation()`](https://sosthenea.github.io/DietView/dev/reference/dv_accumulation.md)
+is the estimate to use. Records not identified at `rank` are left out
+(or kept as one prey called `"NA"` with `include_na = TRUE`).
 
 ## References
 

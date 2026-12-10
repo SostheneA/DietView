@@ -157,7 +157,10 @@ are not independent.</p></dd>
     <p>The shares are pooled over the group's stomachs, so the indices describe
 the diet of the group, not of an average individual. Richness grows with
 the number of stomachs: compare groups of similar size, or use
-<code><a href="dv_accumulation.html">dv_accumulation()</a></code> to see whether richness has levelled off. Records not
+<code><a href="dv_accumulation.html">dv_accumulation()</a></code> to see whether richness has levelled off. With
+<code>ci = TRUE</code>, richness gets no interval: a bootstrap sample misses the rare
+prey, so its interval would sit below the observed richness; Chao2 in
+<code><a href="dv_accumulation.html">dv_accumulation()</a></code> is the estimate to use. Records not
 identified at <code>rank</code> are left out (or kept as one prey called <code>"NA"</code> with
 <code>include_na = TRUE</code>).</p>
     </div>

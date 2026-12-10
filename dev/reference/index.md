@@ -94,6 +94,29 @@ intervals on request.
 - [`dv_accumulation()`](https://sosthenea.github.io/DietView/dev/reference/dv_accumulation.md)
   : Prey accumulation and sample adequacy
 
+## 5b · Reorganisation and robustness
+
+How predator-prey links change between periods or areas, and whether a
+result holds at another taxonomic rank.
+
+- [`dv_turnover()`](https://sosthenea.github.io/DietView/dev/reference/dv_turnover.md)
+  : Reorganisation of predator-prey links between periods, areas or
+  groups
+- [`dv_rank_sensitivity()`](https://sosthenea.github.io/DietView/dev/reference/dv_rank_sensitivity.md)
+  : Does a result hold at another taxonomic rank?
+
+## 5c · Network structure, prey size and selectivity
+
+The shape of the predator-prey network, how large the prey are against
+the predator, and which prey are eaten more than their availability.
+
+- [`dv_network_metrics()`](https://sosthenea.github.io/DietView/dev/reference/dv_network_metrics.md)
+  : Structure of predator-prey networks
+- [`dv_prey_size()`](https://sosthenea.github.io/DietView/dev/reference/dv_prey_size.md)
+  : Prey size against predator size
+- [`dv_selectivity()`](https://sosthenea.github.io/DietView/dev/reference/dv_selectivity.md)
+  : Prey selectivity: diet against what is available
+
 ## 1d · Results
 
 The metrics return a dv_result: a data.frame with the estimate, its

@@ -21,7 +21,9 @@ dv_spec(
   weight_type = c("mass", "reads", "rra", "proportion"),
   unit_label = "stomach",
   merge_note = NULL,
-  n_pooled = NULL
+  n_pooled = NULL,
+  prey_size = NULL,
+  prey_stage = NULL
 )
 ```
 
@@ -145,6 +147,20 @@ dv_spec(
   [`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)
   reports `n_individuals` (the stomachs the samples hold), and the
   weight and count shares are not affected.
+
+- prey_size:
+
+  Optional column with the size of each prey item (length or mass, one
+  value per record; for a record of several prey, their mean size). Used
+  by
+  [`dv_prey_size()`](https://sosthenea.github.io/DietView/dev/reference/dv_prey_size.md).
+  Values must be \> 0; NA means not measured.
+
+- prey_stage:
+
+  Optional column with the life stage of the prey (egg, larva, juvenile,
+  adult...). `dv_composition(by_stage = TRUE)` then splits each prey
+  taxon by stage.
 
 ## Value
 
