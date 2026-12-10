@@ -18,7 +18,9 @@ dv_spec(
   weight_type = c("mass", "reads", "rra", "proportion"),
   unit_label = "stomach",
   merge_note = NULL,
-  n_pooled = NULL
+  n_pooled = NULL,
+  prey_size = NULL,
+  prey_stage = NULL
 )
 }
 \arguments{
@@ -98,6 +100,15 @@ of samples, not of individual stomachs, because a prey found in a pool
 says nothing of how many of its stomachs held it. \code{\link[=dv_summary]{dv_summary()}} reports
 \code{n_individuals} (the stomachs the samples hold), and the weight and count
 shares are not affected.}
+
+\item{prey_size}{Optional column with the size of each prey item (length
+or mass, one value per record; for a record of several prey, their mean
+size). Used by \code{\link[=dv_prey_size]{dv_prey_size()}}. Values must be > 0; NA means not
+measured.}
+
+\item{prey_stage}{Optional column with the life stage of the prey (egg,
+larva, juvenile, adult...). \code{dv_composition(by_stage = TRUE)} then splits
+each prey taxon by stage.}
 }
 \value{
 An object of class \code{dietview_spec}.

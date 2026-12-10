@@ -9,9 +9,15 @@ dv_overlap(
   rank = "family",
   group = NULL,
   currency = c("weight", "records", "number"),
-  index = c("schoener", "pianka"),
+  index = c("schoener", "pianka", "morisita_horn", "jaccard"),
   include_na = FALSE,
-  min_stomachs = 1
+  min_stomachs = 1,
+  format = c("matrix", "long"),
+  ci = FALSE,
+  n_boot = 999,
+  conf = 0.95,
+  seed = NULL,
+  boot_unit = NULL
 )
 }
 \arguments{
@@ -28,20 +34,37 @@ column. With several columns, each combination is one diet (for example
 compared. Frequency of occurrence is not a share of the diet and is not
 accepted.}
 
-\item{index}{\code{"schoener"} (default) or \code{"pianka"}.}
+\item{index}{\code{"schoener"} (default), \code{"pianka"}, \code{"morisita_horn"} or
+\code{"jaccard"}. Schoener's index is the shared proportion,
+\verb{1 - 0.5 * sum|p_a - p_b|} (it is 1 minus the Bray-Curtis dissimilarity of
+the shares). Pianka's is the cosine of the two share vectors.
+Morisita-Horn, \verb{2 * sum(p_a p_b) / (sum p_a^2 + sum p_b^2)}, weighs the
+dominant prey and is little affected by the number of prey. Jaccard uses
+presence only: prey shared over prey eaten by either.}
 
 \item{include_na}{Keep the unidentified material as an \code{"NA"} prey.}
 
 \item{min_stomachs}{Groups with fewer stomachs are left out (default 1).}
+
+\item{format}{\code{"matrix"} (default) or \code{"long"}: one row per pair of groups,
+a \link{dv_result} with the stomachs and coverage of both groups.}
+
+\item{ci}{Bootstrap percentile intervals (\code{format = "long"} only). The
+stomachs of each group are resampled, so both diets vary.}
+
+\item{n_boot, conf, seed, boot_unit}{Bootstrap settings, as in
+\code{\link[=dv_composition]{dv_composition()}}.}
 }
 \value{
-A symmetric matrix of overlaps with 1 on the diagonal, the group
+With \code{format = "matrix"}, a symmetric matrix of overlaps with 1 on the diagonal, the group
 labels as row and column names (combined with \code{" | "}), the number of
 stomachs of each group in the attribute \code{"n_stomachs"}, and in the
 attribute \code{"coverage"} the percentage of each group's diet, in \code{currency},
 identified at \code{rank}. With \code{include_na = TRUE} it is 100: the index then
 uses all the material, the unidentified part as one more category, which
-does not mean that everything was identified.
+does not mean that everything was identified. With \code{format = "long"}, a
+\link{dv_result}: \code{group_a}, \code{group_b}, \code{metric}, \code{estimate} (\code{lo}, \code{hi}),
+\code{n_stomachs_a}, \code{n_stomachs_b}, \code{coverage_a}, \code{coverage_b}.
 }
 \description{
 Pairwise diet overlap at one rank, from the diet shares of \code{\link[=dv_foodweb]{dv_foodweb()}}:
@@ -84,6 +107,11 @@ round(dv_overlap(prep, rank = "family"), 2)
 # one predator, between its two periods
 cod <- prep; cod$data <- cod$data[cod$data$predator_common == "Atlantic cod", ]
 round(dv_overlap(cod, rank = "family", group = "period"), 2)
+# pairs with intervals
+\donttest{
+dv_overlap(prep, rank = "family", index = "morisita_horn", format = "long",
+           ci = TRUE, n_boot = 199, seed = 1)
+}
 }
 \references{
 Schoener, T. W. (1970). Nonsynchronous spatial overlap of
@@ -92,4 +120,6 @@ Pianka, E. R. (1973). The structure of lizard communities. \emph{Annual Review
 of Ecology and Systematics}, 4, 53-74.
 Wallace, R. K. (1981). An assessment of diet-overlap indexes. \emph{Transactions
 of the American Fisheries Society}, 110, 72-76.
+Horn, H. S. (1966). Measurement of "overlap" in comparative ecological
+studies. \emph{The American Naturalist}, 100, 419-424.
 }

@@ -1,5 +1,51 @@
 # DietView (development version)
 
+## Lot D: network structure, prey size and selectivity
+
+* New `dv_network_metrics()`: size, connectance, link density, generality
+  and vulnerability of the predator-prey network, plain and weighted by the
+  diet shares (Bersier et al. 2002), per level of `by`, with node degrees in
+  `attr(, "nodes")`. `min_fo` keeps only the links above a %FO. On the sGSL
+  data at family level: 637 links and connectance 0.19 in 2004-2006, 602 and
+  0.16 in 2018-2019 (with fewer stomachs).
+* `dv_spec()` gains `prey_size` (size of each prey item) and `prey_stage`
+  (life stage), both checked by `dv_validate()` and written by `dv_script()`.
+* New `dv_prey_size()`: quantiles of prey size, median prey-to-predator size
+  ratio, log-log slope, Spearman correlation and the slope of the 90th
+  percentile (Scharf et al. 2000), per predator and `by` group, with the
+  points in `attr(, "points")`. Groups with fewer than `min_measured` (10)
+  measured prey are left out.
+* `dv_composition(by_stage = TRUE)` splits each prey taxon by life stage;
+  the denominators do not change.
+* New `dv_selectivity()`: Ivlev, Jacobs, Chesson (Manly's alpha) and Strauss
+  indices from a table of prey availability, on the prey of that table, with
+  `diet_matched`, the share of the diet it covers (a warning below 80%).
+* Bootstrap intervals are no longer given for counts of taxa or links
+  (richness in `dv_diversity()`, the unweighted metrics of
+  `dv_network_metrics()`): a bootstrap sample misses the rare prey, so those
+  intervals sat below the estimate. On the sGSL data, Thorny skate had 51
+  families and an interval of 38 to 48. Use Chao2 in `dv_accumulation()`.
+
+## Lot C: reorganisation, overlap and robustness
+
+* New `dv_turnover()`: one predator-prey network per level of `by` (period,
+  area...), compared two by two with the decomposition of Poisot et al.
+  (2012): species turnover (`beta_s`), whole-network dissimilarity
+  (`beta_wn`), rewiring among shared species (`beta_os`) and the part due to
+  species turnover (`beta_st`), with the links shared, lost, gained and
+  rewired. Every link and its fate are in `attr(, "links")`. `min_fo` keeps
+  only the links above a %FO, and `ci = TRUE` shows how much turnover the
+  sampling alone can produce. On the sGSL data at family level, 2004-2006 vs
+  2018-2019: `beta_wn` 0.69, of which 0.52 is rewiring.
+* New `dv_rank_sensitivity()`: runs any metric that returns a `dv_result` at
+  several ranks and stacks the results with their coverage, to check that a
+  result seen at family level holds at order or class level.
+* `dv_overlap()` gains the Morisita-Horn and Jaccard indices, and
+  `format = "long"`: one row per pair of diets, a `dv_result` with the
+  stomachs and coverage of both, and bootstrap intervals (`ci = TRUE`).
+  The default matrix output is unchanged. Schoener, Morisita-Horn and
+  Jaccard are checked against `vegan::vegdist()`.
+
 ## Lot B: composition, diversity and sample adequacy
 
 * New `dv_composition()`: %FO, %N, %W, %records, IRI and %IRI (Pinkas et al.

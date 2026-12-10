@@ -59,6 +59,13 @@
 #'   dashboard of [dv_export_dashboard()] and kept by the script of the Shiny app,
 #'   so a reader knows where the shares come from.
 #'
+#' @param prey_size Optional column with the size of each prey item (length
+#'   or mass, one value per record; for a record of several prey, their mean
+#'   size). Used by [dv_prey_size()]. Values must be > 0; NA means not
+#'   measured.
+#' @param prey_stage Optional column with the life stage of the prey (egg,
+#'   larva, juvenile, adult...). `dv_composition(by_stage = TRUE)` then splits
+#'   each prey taxon by stage.
 #' @param n_pooled Optional column giving how many individual stomachs one
 #'   `stomach` holds, for surveys that pool the stomachs of several fish of a
 #'   set or length class into one sample (1 for a single stomach). The value
@@ -94,7 +101,12 @@ dv_spec <- function(predator, stomach,
                     predator_latin = NULL,
                     weight_type = c("mass", "reads", "rra", "proportion"),
                     unit_label = "stomach", merge_note = NULL,
-                    n_pooled = NULL) {
+                    n_pooled = NULL, prey_size = NULL, prey_stage = NULL) {
+  for (a in c("prey_size", "prey_stage")) {
+    v <- get(a)
+    if (!is.null(v) && (!is.character(v) || length(v) != 1L || is.na(v) || !nzchar(v)))
+      stop("`", a, "` must name one column.", call. = FALSE)
+  }
   if (is.null(prey_name) && is.null(prey_id)) {
     stop("Provide at least one of `prey_name` or `prey_id`.", call. = FALSE)
   }
@@ -116,7 +128,7 @@ dv_spec <- function(predator, stomach,
          covariates = covariates, ranks = ranks,
          predator_latin = predator_latin, weight_type = weight_type,
          unit_label = unit_label, merge_note = merge_note,
-         n_pooled = n_pooled),
+         n_pooled = n_pooled, prey_size = prey_size, prey_stage = prey_stage),
     class = "dietview_spec"
   )
 }
@@ -311,6 +323,21 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
       warning(sum(is.na(np)), " record(s) have no `", spec$n_pooled, "`; their samples ",
               "are counted as one stomach.", call. = FALSE)
   }
+
+  if (!is.null(spec$prey_size)) {
+    if (!spec$prey_size %in% cols)
+      stop("The `prey_size` column `", spec$prey_size, "` is not in `data`.", call. = FALSE)
+    ps <- .dv_as_num(data[[spec$prey_size]])
+    nonnum <- is.na(ps) & !is.na(data[[spec$prey_size]]) & as.character(data[[spec$prey_size]]) != ""
+    if (any(nonnum))
+      warning(sum(nonnum), " value(s) of `", spec$prey_size, "` are not numbers; they are ",
+              "treated as not measured.", call. = FALSE)
+    if (any(ps <= 0, na.rm = TRUE))
+      stop(sum(ps <= 0, na.rm = TRUE), " value(s) of `", spec$prey_size, "` are <= 0.",
+           call. = FALSE)
+  }
+  if (!is.null(spec$prey_stage) && !spec$prey_stage %in% cols)
+    stop("The `prey_stage` column `", spec$prey_stage, "` is not in `data`.", call. = FALSE)
 
   st <- table(as.character(data[[spec$stomach]]))
   report <- list(n_records = n, n_stomachs = length(st),

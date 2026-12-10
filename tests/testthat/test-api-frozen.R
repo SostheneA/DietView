@@ -61,7 +61,10 @@ test_that("the exported names are the final ones", {
   ex <- getNamespaceExports("DietView")
   expect_true(all(c("dv_export_dashboard", "dv_diet_matrix", "dv_aggregate_rare_prey",
                     "dv_check_lineage", "dv_clear_cache", "dv_wide_to_long",
-                    "dv_filter_reads", "dv_merge_markers") %in% ex))
+                    "dv_filter_reads", "dv_merge_markers", "dv_composition",
+                    "dv_diversity", "dv_accumulation", "dv_turnover",
+                    "dv_rank_sensitivity", "dv_provenance", "dv_network_metrics",
+                    "dv_prey_size", "dv_selectivity") %in% ex))
   expect_false(any(c("dv_build_html", "dv_matrix", "dv_aggregate_threshold",
                      "dv_lineage_check", "dv_cache_clear", "dv_from_wide",
                      "dv_read_filter") %in% ex))

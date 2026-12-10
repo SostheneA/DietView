@@ -200,21 +200,37 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #' @param currency `"weight"` (default), `"records"` or `"number"`: the shares
 #'   compared. Frequency of occurrence is not a share of the diet and is not
 #'   accepted.
-#' @param index `"schoener"` (default) or `"pianka"`.
+#' @param index `"schoener"` (default), `"pianka"`, `"morisita_horn"` or
+#'   `"jaccard"`. Schoener's index is the shared proportion,
+#'   `1 - 0.5 * sum|p_a - p_b|` (it is 1 minus the Bray-Curtis dissimilarity of
+#'   the shares). Pianka's is the cosine of the two share vectors.
+#'   Morisita-Horn, `2 * sum(p_a p_b) / (sum p_a^2 + sum p_b^2)`, weighs the
+#'   dominant prey and is little affected by the number of prey. Jaccard uses
+#'   presence only: prey shared over prey eaten by either.
 #' @param min_stomachs Groups with fewer stomachs are left out (default 1).
-#' @return A symmetric matrix of overlaps with 1 on the diagonal, the group
+#' @param format `"matrix"` (default) or `"long"`: one row per pair of groups,
+#'   a [dv_result] with the stomachs and coverage of both groups.
+#' @param ci Bootstrap percentile intervals (`format = "long"` only). The
+#'   stomachs of each group are resampled, so both diets vary.
+#' @param n_boot,conf,seed,boot_unit Bootstrap settings, as in
+#'   [dv_composition()].
+#' @return With `format = "matrix"`, a symmetric matrix of overlaps with 1 on the diagonal, the group
 #'   labels as row and column names (combined with `" | "`), the number of
 #'   stomachs of each group in the attribute `"n_stomachs"`, and in the
 #'   attribute `"coverage"` the percentage of each group's diet, in `currency`,
 #'   identified at `rank`. With `include_na = TRUE` it is 100: the index then
 #'   uses all the material, the unidentified part as one more category, which
-#'   does not mean that everything was identified.
+#'   does not mean that everything was identified. With `format = "long"`, a
+#'   [dv_result]: `group_a`, `group_b`, `metric`, `estimate` (`lo`, `hi`),
+#'   `n_stomachs_a`, `n_stomachs_b`, `coverage_a`, `coverage_b`.
 #' @references Schoener, T. W. (1970). Nonsynchronous spatial overlap of
 #'   lizards in patchy habitats. *Ecology*, 51, 408-418.
 #'   Pianka, E. R. (1973). The structure of lizard communities. *Annual Review
 #'   of Ecology and Systematics*, 4, 53-74.
 #'   Wallace, R. K. (1981). An assessment of diet-overlap indexes. *Transactions
 #'   of the American Fisheries Society*, 110, 72-76.
+#'   Horn, H. S. (1966). Measurement of "overlap" in comparative ecological
+#'   studies. *The American Naturalist*, 100, 419-424.
 #' @examples
 #' phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
 #' dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
@@ -229,13 +245,27 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #' # one predator, between its two periods
 #' cod <- prep; cod$data <- cod$data[cod$data$predator_common == "Atlantic cod", ]
 #' round(dv_overlap(cod, rank = "family", group = "period"), 2)
+#' # pairs with intervals
+#' \donttest{
+#' dv_overlap(prep, rank = "family", index = "morisita_horn", format = "long",
+#'            ci = TRUE, n_boot = 199, seed = 1)
+#' }
 #' @export
 dv_overlap <- function(prep, rank = "family", group = NULL,
                        currency = c("weight", "records", "number"),
-                       index = c("schoener", "pianka"),
-                       include_na = FALSE, min_stomachs = 1) {
+                       index = c("schoener", "pianka", "morisita_horn", "jaccard"),
+                       include_na = FALSE, min_stomachs = 1,
+                       format = c("matrix", "long"), ci = FALSE, n_boot = 999,
+                       conf = 0.95, seed = NULL, boot_unit = NULL) {
   currency <- match.arg(currency); index <- match.arg(index)
+  format <- match.arg(format)
   if (is.null(group)) group <- prep$spec$predator
+  if (isTRUE(ci) && format == "matrix")
+    stop("Intervals come in the long format: use format = \"long\" with ci = TRUE.",
+         call. = FALSE)
+  if (format == "long")
+    return(.dv_overlap_long(prep, rank, group, currency, index, include_na,
+                            min_stomachs, ci, n_boot, conf, seed, boot_unit))
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, group, include_na))
   col <- .dv_pp_currency(currency, tb)
   tb <- tb[tb$n_total >= min_stomachs, , drop = FALSE]
@@ -254,18 +284,97 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   m[is.na(m)] <- 0
   g <- rownames(m); k <- length(g)
   if (k < 2L) stop("Fewer than two groups to compare.", call. = FALSE)
-  o <- matrix(1, k, k, dimnames = list(g, g))
-  for (a in seq_len(k - 1L)) for (b in (a + 1L):k) {
-    pa <- m[a, ]; pb <- m[b, ]
-    v <- if (index == "schoener") 1 - 0.5 * sum(abs(pa - pb))
-         else sum(pa * pb) / sqrt(sum(pa^2) * sum(pb^2))
-    o[a, b] <- o[b, a] <- v
-  }
+  o <- .dv_overlap_matrix(m, index)
   n_st <- tapply(tb$n_total, rows, `[`, 1)
   attr(o, "n_stomachs") <- n_st[g]
   attr(o, "coverage") <- .dv_coverage(prep, rank, group, currency, include_na)[g]
   attr(o, "index") <- index; attr(o, "rank") <- attr(tb, "rank")
   o
+}
+
+# Internal: pairwise overlap of the rows of a share matrix (rows sum to 1).
+.dv_overlap_index <- function(pa, pb, index) {
+  switch(index,
+    schoener = 1 - 0.5 * sum(abs(pa - pb)),
+    pianka = sum(pa * pb) / sqrt(sum(pa^2) * sum(pb^2)),
+    morisita_horn = 2 * sum(pa * pb) / (sum(pa^2) + sum(pb^2)),
+    jaccard = { a <- pa > 0; b <- pb > 0; u <- sum(a | b); if (u) sum(a & b) / u else NA_real_ })
+}
+
+.dv_overlap_matrix <- function(m, index) {
+  g <- rownames(m); k <- length(g)
+  o <- matrix(1, k, k, dimnames = list(g, g))
+  for (a in seq_len(k - 1L)) for (b in (a + 1L):k)
+    o[a, b] <- o[b, a] <- .dv_overlap_index(m[a, ], m[b, ], index)
+  o
+}
+
+# Internal: dv_overlap(format = "long"): one row per pair of groups, as a
+# dv_result, with bootstrap intervals on request (stomachs resampled within
+# each group, so both diets vary).
+.dv_overlap_long <- function(prep, rank, group, currency, index, include_na,
+                             min_stomachs, ci, n_boot, conf, seed, boot_unit) {
+  rank <- .dv_match_rank(rank, prep$ranks)
+  d0 <- .dv_with_keys(prep, rank, group, include_na, extra = boot_unit)
+  has_n <- !is.null(d0$.n); has_w <- !is.null(d0$.w)
+  if (currency == "weight" && !has_w)
+    stop("currency = 'weight' needs `weight` in the spec.", call. = FALSE)
+  if (currency == "number" && !has_n)
+    stop("currency = 'number' needs `count` in the spec.", call. = FALSE)
+  col <- switch(currency, weight = "weight", number = "number", records = "n_records")
+  nt0 <- tapply(as.character(d0[[prep$spec$stomach]]), d0$.key, function(z) length(unique(z)))
+  keep_g <- names(nt0)[nt0 >= min_stomachs]
+  d0 <- d0[d0$.key %in% keep_g, , drop = FALSE]
+  core <- function(d) {
+    a <- .dv_agg(d, prep$spec$stomach, has_n, has_w)
+    if (is.null(a)) return(NULL)
+    v <- a[[col]]; v[is.na(v)] <- 0
+    m <- tapply(v, list(a$.key, a$taxon), sum); m[is.na(m)] <- 0
+    m <- m[rowSums(m) > 0, , drop = FALSE]
+    m <- m / rowSums(m)
+    g <- rownames(m); k <- length(g)
+    if (k < 2L) return(NULL)
+    pr <- utils::combn(k, 2)
+    data.frame(.a = g[pr[1, ]], .b = g[pr[2, ]],
+               pair = paste(g[pr[1, ]], g[pr[2, ]], sep = "\t"), metric = index,
+               estimate = vapply(seq_len(ncol(pr)), function(j)
+                 .dv_overlap_index(m[pr[1, j], ], m[pr[2, j], ], index), numeric(1)),
+               stringsAsFactors = FALSE)
+  }
+  est <- core(d0)
+  if (is.null(est)) stop("Fewer than two groups to compare.", call. = FALSE)
+  lost <- setdiff(keep_g, c(est$.a, est$.b))
+  if (length(lost))
+    warning(length(lost), " group(s) have no ", currency, " at this rank and are left out: ",
+            paste(utils::head(gsub("\r", " | ", lost, fixed = TRUE), 5), collapse = ", "),
+            call. = FALSE)
+  if (isTRUE(ci)) {
+    b <- .dv_boot(d0, function(d) { r <- core(d); if (is.null(r)) r else r[c("pair", "metric", "estimate")] },
+                  prep$spec$stomach, group, n_boot, conf, seed, boot_unit,
+                  keys = c("pair", "metric"))
+    est$lo <- b$lo[match(est$pair, b$pair)]; est$hi <- b$hi[match(est$pair, b$pair)]
+    est$n_boot_ok <- b$n_boot_ok[match(est$pair, b$pair)]
+  }
+  nt <- tapply(as.character(d0[[prep$spec$stomach]]), d0$.key, function(z) length(unique(z)))
+  cov <- .dv_coverage(prep, rank, group, currency, include_na)
+  lab <- function(k) gsub("\r", " | ", k, fixed = TRUE)
+  out <- data.frame(group_a = lab(est$.a), group_b = lab(est$.b), metric = est$metric,
+                    estimate = est$estimate, stringsAsFactors = FALSE)
+  if (isTRUE(ci)) { out$lo <- est$lo; out$hi <- est$hi; out$n_boot_ok <- est$n_boot_ok }
+  out$n_stomachs_a <- as.integer(nt[est$.a]); out$n_stomachs_b <- as.integer(nt[est$.b])
+  out$coverage_a <- round(as.numeric(cov[lab(est$.a)]), 1)
+  out$coverage_b <- round(as.numeric(cov[lab(est$.b)]), 1)
+  ref <- switch(index, schoener = "Schoener 1970", pianka = "Pianka 1973",
+                morisita_horn = "Horn 1966", jaccard = "Jaccard 1912")
+  .dv_result(out, method = paste("Diet overlap:", index),
+             reference = ref, denominator = paste("prey shares by", currency,
+                                                  "identified at rank in each group"),
+             rank = rank, currency = currency,
+             filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
+                         if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
+             ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
+                                          100 * conf, n_boot, boot_unit %||% "stomach"),
+             seed = seed)
 }
 
 # Internal: percentage of each group's diet (in `currency`) identified at `rank`

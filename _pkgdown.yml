@@ -144,6 +144,23 @@ reference:
   - dv_diversity
   - dv_accumulation
 
+- title: 5b · Reorganisation and robustness
+  desc: >
+    How predator-prey links change between periods or areas, and whether a
+    result holds at another taxonomic rank.
+  contents:
+  - dv_turnover
+  - dv_rank_sensitivity
+
+- title: 5c · Network structure, prey size and selectivity
+  desc: >
+    The shape of the predator-prey network, how large the prey are against
+    the predator, and which prey are eaten more than their availability.
+  contents:
+  - dv_network_metrics
+  - dv_prey_size
+  - dv_selectivity
+
 - title: 1d · Results
   desc: >
     The metrics return a dv_result: a data.frame with the estimate, its

@@ -11,8 +11,10 @@
 #' group and metric, and a record of how it was computed. The columns are the
 #' group columns (the predator and any `by` column), `metric`, `estimate`,
 #' `lo` and `hi` (with `ci = TRUE`), `n_stomachs` (the stomachs behind the
-#' estimate) and `coverage` (the percentage of records identified at the rank
-#' used, when it applies). The attributes `method`, `reference`, `denominator`,
+#' estimate) and `coverage` (the percentage of the group's material identified
+#' at the rank used: its records for most metrics, its shares in the chosen
+#' currency for [dv_overlap()]; when it applies). The attributes `method`,
+#' `reference`, `denominator`,
 #' `rank`, `currency`, `filters`, `ci`, `seed` and `version` say how it was
 #' obtained; they are printed in a header and can be read with
 #' [dv_provenance()].

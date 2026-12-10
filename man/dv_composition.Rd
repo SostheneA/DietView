@@ -14,7 +14,8 @@ dv_composition(
   n_boot = 999,
   conf = 0.95,
   seed = NULL,
-  boot_unit = NULL
+  boot_unit = NULL,
+  by_stage = FALSE
 )
 }
 \arguments{
@@ -40,6 +41,11 @@ random stream of the session.}
 \item{boot_unit}{Optional column of a coarser unit to resample instead of
 stomachs (a set or haul), for a cluster bootstrap when stomachs of one set
 are not independent.}
+
+\item{by_stage}{If \code{TRUE}, each prey taxon is split by its life stage
+(\code{dv_spec(prey_stage = )}): "Clupeidae (larva)", "Clupeidae (adult)".
+Records with no stage are labelled "stage unknown". The denominators are
+unchanged.}
 }
 \value{
 A \link{dv_result}: the group columns, \code{prey}, \code{metric}, \code{estimate}

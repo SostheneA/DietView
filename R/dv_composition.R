@@ -175,6 +175,10 @@
 #' @param boot_unit Optional column of a coarser unit to resample instead of
 #'   stomachs (a set or haul), for a cluster bootstrap when stomachs of one set
 #'   are not independent.
+#' @param by_stage If `TRUE`, each prey taxon is split by its life stage
+#'   (`dv_spec(prey_stage = )`): "Clupeidae (larva)", "Clupeidae (adult)".
+#'   Records with no stage are labelled "stage unknown". The denominators are
+#'   unchanged.
 #' @return A [dv_result]: the group columns, `prey`, `metric`, `estimate`
 #'   (in %, or the raw IRI), `lo`, `hi` with `ci = TRUE`, `n_stomachs` (the
 #'   group's stomachs), `n_with_prey` and `coverage` (the percentage of the
@@ -209,10 +213,18 @@
 #' @export
 dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
                            min_stomachs = 1, ci = FALSE, n_boot = 999, conf = 0.95,
-                           seed = NULL, boot_unit = NULL) {
+                           seed = NULL, boot_unit = NULL, by_stage = FALSE) {
   groups <- .dv_metric_groups(prep, by)
   rank <- .dv_match_rank(rank, prep$ranks)
   d0 <- .dv_with_keys(prep, rank, groups, include_na, extra = boot_unit)
+  if (isTRUE(by_stage)) {
+    sc <- prep$spec$prey_stage
+    if (is.null(sc) || !sc %in% names(prep$data))
+      stop("by_stage = TRUE needs `prey_stage` in the spec.", call. = FALSE)
+    stg <- as.character(.dv_rows_like(prep, groups)[[sc]])
+    stg[is.na(stg) | trimws(stg) == ""] <- "stage unknown"
+    d0$.lab <- ifelse(is.na(d0$.lab), NA_character_, paste0(d0$.lab, " (", stg, ")"))
+  }
   has_n <- !is.null(d0$.n); has_w <- !is.null(d0$.w)
   core <- function(d) .dv_composition_from_agg(.dv_agg(d, prep$spec$stomach, has_n, has_w),
                                                groups, has_n, has_w)
@@ -233,6 +245,15 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
                                           100 * conf, n_boot, boot_unit %||% "stomach"),
              seed = seed)
+}
+
+# Internal: the rows of prep$data kept by .dv_with_keys() (records with a
+# value in every group column), in the same order.
+.dv_rows_like <- function(prep, groups) {
+  d <- prep$data
+  ok <- rep(TRUE, nrow(d))
+  for (g in groups) ok <- ok & !is.na(d[[g]]) & as.character(d[[g]]) != ""
+  d[ok, , drop = FALSE]
 }
 
 # Internal: the prey share vector of each group for one currency.
@@ -284,7 +305,10 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
 #' The shares are pooled over the group's stomachs, so the indices describe
 #' the diet of the group, not of an average individual. Richness grows with
 #' the number of stomachs: compare groups of similar size, or use
-#' [dv_accumulation()] to see whether richness has levelled off. Records not
+#' [dv_accumulation()] to see whether richness has levelled off. With
+#' `ci = TRUE`, richness gets no interval: a bootstrap sample misses the rare
+#' prey, so its interval would sit below the observed richness; Chao2 in
+#' [dv_accumulation()] is the estimate to use. Records not
 #' identified at `rank` are left out (or kept as one prey called `"NA"` with
 #' `include_na = TRUE`).
 #'
@@ -347,6 +371,7 @@ dv_diversity <- function(prep, rank = "family", currency = NULL, by = NULL,
     .dv_boot(d0, core, prep$spec$stomach, groups, n_boot, conf, seed, boot_unit,
              keys = c(".key", "metric"))
   else core(d0)
+  if (isTRUE(ci)) est[est$metric == "richness", c("lo", "hi")] <- NA_real_
   est <- .dv_expand_key(est, groups)
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
   .dv_result(est, method = "Diet diversity and niche breadth",
