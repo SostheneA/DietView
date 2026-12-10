@@ -15,12 +15,12 @@ few_prep <- function() {
 n_panels <- function(d, view, band = "occurrence")
   sum(vapply(d$views[[view]], function(p) p$b == band, TRUE))
 
-test_that("dv_build_html() leaves out covariate panels below min_stomachs", {
+test_that("dv_export_dashboard() leaves out covariate panels below min_stomachs", {
   prep <- few_prep()
   msg <- "Too few stomachs to show (minimum: 10)"
   out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
 
-  dv_build_html(prep, output = out, strata = "year", min_stomachs = 10)
+  dv_export_dashboard(prep, output = out, strata = "year", min_stomachs = 10)
   x <- dash_data(out)
   expect_match(x$html, "<h5>year: 2020</h5>", fixed = TRUE)
   expect_match(x$html, "Stomachs (n) = 4", fixed = TRUE)
@@ -36,7 +36,7 @@ test_that("dv_build_html() leaves out covariate panels below min_stomachs", {
   }, 0)
   expect_false(8 %in% n_occ)
 
-  dv_build_html(prep, output = out, strata = "year")   # default 0: all drawn
+  dv_export_dashboard(prep, output = out, strata = "year")   # default 0: all drawn
   x0 <- dash_data(out)
   expect_equal(n_panels(x0$data, "view_global"), 3L)
   expect_false(grepl("Too few stomachs", x0$html, fixed = TRUE))
@@ -50,16 +50,16 @@ test_that("min_stomachs also applies to crossed rows; the aggregate is always dr
   prep <- few_prep()
   prep$data$zone <- "Z"; prep$spec$covariates <- c("year", "zone")
   out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
-  dv_build_html(prep, output = out, strata = character(0),
+  dv_export_dashboard(prep, output = out, strata = character(0),
                 cross = list(c("year", "zone")), min_stomachs = 10)
   x <- dash_data(out)
   expect_match(x$html, "Too few stomachs to show (minimum: 10)", fixed = TRUE)
   expect_equal(n_panels(x$data, "view_global"), 2L)
   # a threshold above every cell still keeps the aggregated panel
-  dv_build_html(prep, output = out, strata = "year", min_stomachs = 100)
+  dv_export_dashboard(prep, output = out, strata = "year", min_stomachs = 100)
   expect_equal(n_panels(dash_data(out)$data, "view_global"), 1L)
-  expect_error(dv_build_html(prep, output = out, min_stomachs = -1), "min_stomachs")
-  expect_error(dv_build_html(prep, output = out, min_stomachs = c(1, 2)), "min_stomachs")
+  expect_error(dv_export_dashboard(prep, output = out, min_stomachs = -1), "min_stomachs")
+  expect_error(dv_export_dashboard(prep, output = out, min_stomachs = c(1, 2)), "min_stomachs")
 })
 
 test_that("the app facets and dv_script() follow min_stomachs", {

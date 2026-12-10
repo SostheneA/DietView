@@ -61,8 +61,8 @@ test_that("gaps = 'keep' reproduces the tree without gap labels", {
 
 test_that("threshold aggregation gives the same categories either way", {
   for (sc in c("pooled", "per_predator")) {
-    a <- dv_aggregate_threshold(P$label, threshold = 10, scope = sc)
-    b <- dv_aggregate_threshold(P$keep,  threshold = 10, scope = sc)
+    a <- dv_aggregate_rare_prey(P$label, threshold = 10, scope = sc)
+    b <- dv_aggregate_rare_prey(P$keep,  threshold = 10, scope = sc)
     expect_identical(a$data$prey_category, b$data$prey_category)
     expect_identical(a$data$prey_rank, b$data$prey_rank)
     expect_false(any(.dv_is_gap(a$data$prey_category)))
@@ -90,14 +90,14 @@ test_that("richness and the digestion diagnostic are unchanged", {
                    .dv_leaf_label(P$keep$data, P$keep$ranks))
 })
 
-test_that("gap labels are recognised and not flagged by dv_lineage_check()", {
+test_that("gap labels are recognised and not flagged by dv_check_lineage()", {
   expect_true(all(.dv_is_gap(c("Polychaeta (no order)", "(no class)"))))
   expect_false(any(.dv_is_gap(c("Polychaeta", "NA", NA, "Gadus (other)"))))
   expect_equal(.dv_gap_label(c("Polychaeta", NA), "Order"),
                c("Polychaeta (no order)", "(no order)"))
-  chk <- dv_lineage_check(P$label)
+  chk <- dv_check_lineage(P$label)
   expect_false(any(.dv_is_gap(chk$label) | .dv_is_gap(chk$parent)))
-  expect_equal(nrow(chk), nrow(dv_lineage_check(P$keep)))
+  expect_equal(nrow(chk), nrow(dv_check_lineage(P$keep)))
 })
 
 test_that("the hover text describes a gap as identified material", {

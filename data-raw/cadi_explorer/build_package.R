@@ -1,5 +1,5 @@
 # ==============================================================================
-# build_package.R : sgsl_diet -> dv_build_html() -> the "package only" explorer
+# build_package.R : sgsl_diet -> dv_export_dashboard() -> the "package only" explorer
 # ------------------------------------------------------------------------------
 # The first of the two explorers of the article "Rebuilding the CADI diet
 # explorer": the dashboard DietView writes by itself, with no front-end code of
@@ -60,7 +60,7 @@ out_dir <- Sys.getenv("DV_PKG_SITE_DIR", "pkgdown/assets/cadi-explorer-package")
 img_dir <- Sys.getenv("DV_PKG_IMAGE_DIR", "data-raw/cadi_images_package")
 unlink(out_dir, recursive = TRUE)
 dir.create(out_dir, recursive = TRUE)
-dv_build_html(
+dv_export_dashboard(
   prep,
   output         = file.path(out_dir, "index.html"),
   title          = "Diet of five commercial fish: southern Gulf of St. Lawrence",

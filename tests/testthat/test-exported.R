@@ -41,7 +41,7 @@ test_that("dv_palette() gives each label one color and the NA category white", {
 test_that("per-predator aggregation: every category reaches the threshold within its predator", {
   prep <- example_prep()
   th <- 3
-  agg <- dv_aggregate_threshold(prep, th, scope = "per_predator")
+  agg <- dv_aggregate_rare_prey(prep, th, scope = "per_predator")
   d <- agg$data
   pcol <- prep$spec$predator; scol <- prep$spec$stomach
   oth <- attr(agg, "aggregation")$other_label
@@ -53,22 +53,22 @@ test_that("per-predator aggregation: every category reaches the threshold within
   expect_equal(attr(agg, "aggregation")$scope, "per_predator")
 })
 
-test_that("dv_matrix(currency = 'weight') keeps the total weight", {
+test_that("dv_diet_matrix(currency = 'weight') keeps the total weight", {
   prep <- example_prep()
-  m <- dv_matrix(prep, currency = "weight")
+  m <- dv_diet_matrix(prep, currency = "weight")
   w <- suppressWarnings(as.numeric(prep$data[[prep$spec$weight]]))
   expect_equal(sum(m), sum(w, na.rm = TRUE))
   expect_equal(nrow(m), length(unique(prep$data[[prep$spec$stomach]])))
-  fo <- dv_matrix(prep, currency = "fo")
+  fo <- dv_diet_matrix(prep, currency = "fo")
   expect_true(all(fo %in% c(0, 1)))
 })
 
-test_that("dv_build_html(self_contained = TRUE) writes one file with no lib folder", {
+test_that("dv_export_dashboard(self_contained = TRUE) writes one file with no lib folder", {
   prep <- example_prep()
   dir <- tempfile("dv_sc_")
   dir.create(dir)
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
-  out <- dv_build_html(prep, output = file.path(dir, "dash.html"),
+  out <- dv_export_dashboard(prep, output = file.path(dir, "dash.html"),
                        strata = character(0), bands = "count",
                        self_contained = TRUE)
   expect_true(file.exists(out))

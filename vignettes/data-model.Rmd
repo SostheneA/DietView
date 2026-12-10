@@ -191,7 +191,7 @@ spec <- dv_spec(
 ```
 
 The later steps (`dv_prepare()`, `dv_build_tree()`, `dv_sunburst()`,
-`dv_build_html()`) read the column names from the specification, never from
+`dv_export_dashboard()`) read the column names from the specification, never from
 your code. The
 [technical reference](https://sosthenea.github.io/DietView/articles/technical-reference.html)
 describes every role of the specification.

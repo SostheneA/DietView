@@ -15,8 +15,8 @@ one row per prey record.
   the data, from a frozen lineage table, or from WoRMS through 'worrms'
   (`dv_taxonomy_worms()`: AphiaID first, then exact and fuzzy names, with
   unaccepted names followed to the valid taxon, cached and logged).
-  `dv_taxonomy_report()` lists the matches to review, `dv_lineage_check()`
-  flags inconsistent lineages and `dv_cache_clear()` empties the cache.
+  `dv_taxonomy_report()` lists the matches to review, `dv_check_lineage()`
+  flags inconsistent lineages and `dv_clear_cache()` empties the cache.
   When a name has several accepted WoRMS records and one is an animal, the
   animal is kept (`"Rossia"` is a bobtail squid and a diatom) and the record
   stays flagged as a homonym; a species written with its subgenus is
@@ -57,10 +57,10 @@ one row per prey record.
   records that have a measured weight or count (`weight_coverage`,
   `count_coverage`): weight and number shares are shares of what was
   measured;
-  `dv_aggregate_threshold()` merges rare prey up their lineage until every
-  category reaches a stated number of stomachs; `dv_matrix()` exports a
+  `dv_aggregate_rare_prey()` merges rare prey up their lineage until every
+  category reaches a stated number of stomachs; `dv_diet_matrix()` exports a
   stomach x prey matrix for multivariate analysis.
-* `dv_build_html()` writes a self-contained HTML dashboard with searchable
+* `dv_export_dashboard()` writes a self-contained HTML dashboard with searchable
   predator cards; `dv_species_card_assets()` gives each card a photo from a
   local file, iNaturalist or Wikimedia Commons, credited with its author and
   license. `run_dietview()` opens a Shiny explorer whose Reproduce tab writes

@@ -80,14 +80,14 @@
 #'                        verbose = FALSE)
 #'
 #' # keep only taxa seen in >= 10 stomachs; rarer prey merge upward
-#' agg <- dv_aggregate_threshold(prep_cod, threshold = 10)
+#' agg <- dv_aggregate_rare_prey(prep_cod, threshold = 10)
 #' table(agg$data$prey_rank, useNA = "ifany")
 #'
 #' # the pruned prep drops straight into the usual pipeline
 #' tree <- dv_build_tree(agg$data, agg$ranks, weight_col = spec$weight)
 #' head(dv_rank_table(tree, "Class"))
 #' @export
-dv_aggregate_threshold <- function(prep, threshold,
+dv_aggregate_rare_prey <- function(prep, threshold,
                                    scope = c("pooled", "per_predator"),
                                    min_predators = 1L,
                                    other_label = NULL) {

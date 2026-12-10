@@ -10,7 +10,7 @@ test_that("predators whose names reduce to the same id get distinct dashboard ta
   out <- tempfile(fileext = ".html")
   on.exit(unlink(out), add = TRUE)
   expect_warning(
-    dv_build_html(prep, output = out, strata = character(0), bands = "count",
+    dv_export_dashboard(prep, output = out, strata = character(0), bands = "count",
                   self_contained = FALSE),
     "1 record\\(s\\) have no predator")
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
@@ -112,7 +112,7 @@ test_that("small edge cases of the exploration and lineage helpers", {
   expect_error(dv_foodweb(prep, rank = "prey_name"), "rank")
   lin <- data.frame(kingdom = c("Animalia", "Animaliaa", NA, "Animalia"),
                     phylum  = c("Chordata", "Mollusca", "Chordata", "Chordata"))
-  chk <- dv_lineage_check(lin, ranks = c("kingdom", "phylum"))
+  chk <- dv_check_lineage(lin, ranks = c("kingdom", "phylum"))
   expect_true(any(chk$check == "near_duplicate" & chk$rank == "kingdom"))
   mp <- chk[chk$check == "multi_parent", ]
   expect_true(all(nzchar(mp$variant)))
@@ -120,7 +120,7 @@ test_that("small edge cases of the exploration and lineage helpers", {
 
 test_that("bad band names give a clear error", {
   prep <- example_prep()
-  expect_error(dv_build_html(prep, output = tempfile(fileext = ".html"),
+  expect_error(dv_export_dashboard(prep, output = tempfile(fileext = ".html"),
                              bands = "weigth"), "should be one of")
 })
 
@@ -152,18 +152,18 @@ test_that("the cache file is not rewritten when nothing changed", {
   expect_equal(as.numeric(file.mtime(cache_path(dir))), as.numeric(old_time))
 })
 
-test_that("dv_cache_clear() deletes the cache and an emptied cache folder only", {
+test_that("dv_clear_cache() deletes the cache and an emptied cache folder only", {
   dir <- file.path(tempfile("dv_cache_"), "cache")
   dir.create(dir, recursive = TRUE)
   on.exit(unlink(dirname(dir), recursive = TRUE), add = TRUE)
   saveRDS(list(), cache_path(dir))
-  expect_true(dv_cache_clear(dir))
+  expect_true(dv_clear_cache(dir))
   expect_false(dir.exists(dir))
-  expect_false(dv_cache_clear(dir))                  # nothing left to delete
+  expect_false(dv_clear_cache(dir))                  # nothing left to delete
 
   dir.create(dir)
   saveRDS(list(), cache_path(dir))
   writeLines("keep me", file.path(dir, "other.txt"))
-  expect_true(dv_cache_clear(dir))
+  expect_true(dv_clear_cache(dir))
   expect_true(file.exists(file.path(dir, "other.txt")))   # other files untouched
 })

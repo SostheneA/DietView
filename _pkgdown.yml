@@ -102,8 +102,8 @@ reference:
   - dv_prepare
   - dv_taxonomy_worms
   - dv_taxonomy_report
-  - dv_lineage_check
-  - dv_cache_clear
+  - dv_check_lineage
+  - dv_clear_cache
 
 - title: 3 · Compute within-rank importance
   desc: >
@@ -142,7 +142,7 @@ reference:
     A self-contained HTML dashboard to share, and a Shiny explorer that also
     writes an R script reproducing the view on screen.
   contents:
-  - dv_build_html
+  - dv_export_dashboard
   - dv_species_card_assets
   - run_dietview
 
@@ -153,8 +153,8 @@ reference:
     multivariate analysis.
   contents:
   - dv_summary
-  - dv_aggregate_threshold
-  - dv_matrix
+  - dv_aggregate_rare_prey
+  - dv_diet_matrix
 
 footer:
   structure:

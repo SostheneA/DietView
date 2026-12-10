@@ -23,7 +23,7 @@ overlap) and \code{\link[=dv_size_diet]{dv_size_diet()}} (diet by predator size)
 \details{
 Main entry points: \code{\link[=dv_spec]{dv_spec()}}, \code{\link[=dv_prepare]{dv_prepare()}}, \code{\link[=dv_tree]{dv_tree()}},
 \code{\link[=dv_build_tree]{dv_build_tree()}}, \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}},
-\code{\link[=dv_foodweb]{dv_foodweb()}}, \code{\link[=dv_build_html]{dv_build_html()}}, \code{\link[=run_dietview]{run_dietview()}}.
+\code{\link[=dv_foodweb]{dv_foodweb()}}, \code{\link[=dv_export_dashboard]{dv_export_dashboard()}}, \code{\link[=run_dietview]{run_dietview()}}.
 }
 \seealso{
 Useful links:

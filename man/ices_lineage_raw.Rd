@@ -20,10 +20,10 @@ unaccepted AphiaIDs were given the lineage of their accepted record. It
 keeps three species under two spellings each (\emph{Aphrodita}/\emph{Aphrodite
 aculeata}, \emph{Trisopterus esmarkii}/\emph{esmarki}, \emph{Lumpenus
 lampretaeformis}/\emph{lampetraeformis}), which split one taxon into two nodes.
-It is shipped to demonstrate \code{\link[=dv_lineage_check]{dv_lineage_check()}}; use \link{ices_lineage} for
+It is shipped to demonstrate \code{\link[=dv_check_lineage]{dv_check_lineage()}}; use \link{ices_lineage} for
 analyses.
 }
 \examples{
-dv_lineage_check(ices_lineage_raw)[, c("check", "rank", "label", "variant")]
+dv_check_lineage(ices_lineage_raw)[, c("check", "rank", "label", "variant")]
 }
 \keyword{datasets}

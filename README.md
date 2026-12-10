@@ -108,7 +108,7 @@ labeled as such.
 
 |  | Article | What it covers |
 |----|----|----|
-| 3 | [Rebuilding the CADI diet explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.html) | five commercial fish of the southern Gulf of St. Lawrence, as two explorers: what `dv_build_html()` gives in one call ([open it](https://sosthenea.github.io/DietView/cadi-explorer-package/)) and a full website built on DietView ([open it](https://sosthenea.github.io/DietView/cadi-explorer/)) |
+| 3 | [Rebuilding the CADI diet explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.html) | five commercial fish of the southern Gulf of St. Lawrence, as two explorers: what `dv_export_dashboard()` gives in one call ([open it](https://sosthenea.github.io/DietView/cadi-explorer-package/)) and a full website built on DietView ([open it](https://sosthenea.github.io/DietView/cadi-explorer/)) |
 | 4 | [Case study: a complete analysis of public ICES stomach data](https://sosthenea.github.io/DietView/articles/case-study-ices.html) | a full worked analysis of the bundled ICES data, from the raw records to figures and a dashboard |
 
 ### Core concepts
@@ -207,8 +207,8 @@ dv_digestion_diagnostic(cod, by = "region")
 # 6. describe the sample, aggregate, and export
 dv_summary(prep)                                  # stomachs, records, taxa per predator
 
-agg  <- dv_aggregate_threshold(cod, threshold = 10)    # prey in < 10 stomachs move up a rank
-m    <- dv_matrix(agg, currency = "occurrence")        # stomach x prey matrix
+agg  <- dv_aggregate_rare_prey(cod, threshold = 10)    # prey in < 10 stomachs move up a rank
+m    <- dv_diet_matrix(agg, currency = "occurrence")        # stomach x prey matrix
 
 # 7. predator-prey relationships
 dv_foodweb(prep, rank = "class")                     # who eats whom: %FO, %records, %N, %W
@@ -216,7 +216,7 @@ dv_foodweb(prep, rank = "class", format = "matrix")  # as a predator x prey matr
 dv_overlap(prep, rank = "family")                    # Schoener's diet overlap
 
 # 8. write a standalone HTML dashboard (one file, opens in any browser)
-dv_build_html(cod, output = file.path(tempdir(), "cod_dashboard.html"),
+dv_export_dashboard(cod, output = file.path(tempdir(), "cod_dashboard.html"),
               strata = c("region", "quarter"),
               length_col = "length_cm")
 
@@ -249,13 +249,13 @@ how much, instead of hiding it.
 | Step | Functions |
 |----|----|
 | declare & validate | [`dv_spec()`](https://sosthenea.github.io/DietView/reference/dv_spec.html), [`dv_validate()`](https://sosthenea.github.io/DietView/reference/dv_validate.html) |
-| attach taxonomy | [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.html), [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.html), [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.html), [`dv_lineage_check()`](https://sosthenea.github.io/DietView/reference/dv_lineage_check.html), [`dv_cache_clear()`](https://sosthenea.github.io/DietView/reference/dv_cache_clear.html) |
+| attach taxonomy | [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.html), [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.html), [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.html), [`dv_check_lineage()`](https://sosthenea.github.io/DietView/reference/dv_check_lineage.html), [`dv_clear_cache()`](https://sosthenea.github.io/DietView/reference/dv_clear_cache.html) |
 | metrics | [`dv_tree()`](https://sosthenea.github.io/DietView/reference/dv_tree.html), [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.html), [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.html) |
 | figures | [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.html), [`dv_palette()`](https://sosthenea.github.io/DietView/reference/dv_palette.html) |
 | predator-prey relationships | [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.html), [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.html), [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.html) |
 | identification resolution | [`dv_resolution()`](https://sosthenea.github.io/DietView/reference/dv_resolution.html), [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.html) |
-| dashboards & app | [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.html), [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.html), [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.html) |
-| describe, aggregate & export | [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.html), [`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.html), [`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.html) |
+| dashboards & app | [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.html), [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.html), [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.html) |
+| describe, aggregate & export | [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.html), [`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_rare_prey.html), [`dv_diet_matrix()`](https://sosthenea.github.io/DietView/reference/dv_diet_matrix.html) |
 
 ## Input format
 
@@ -304,7 +304,7 @@ citation("DietView")
 DietView describes diets and predator-prey links; it does not model diet
 composition, fit selectivity or estimate consumption. It complements
 multivariate diet analyses (for example with `vegan`), to which
-[`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.html)
+[`dv_diet_matrix()`](https://sosthenea.github.io/DietView/reference/dv_diet_matrix.html)
 hands a stomach x prey matrix, the WoRMS toolchain (`worrms`), and
 interactive graphics via `plotly` and `htmlwidgets`. The
 sunburst and dashboard design follow the southern Gulf of St. Lawrence

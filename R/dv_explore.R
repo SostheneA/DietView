@@ -159,7 +159,7 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
 #'
 #' @param prep A `dietview_prep` from [dv_prepare()].
 #' @param category Column giving the prey category. Defaults to `prey_category`
-#'   (from [dv_aggregate_threshold()]) if present, otherwise the finest resolved
+#'   (from [dv_aggregate_rare_prey()]) if present, otherwise the finest resolved
 #'   rank label. Homonymous taxon labels are automatically qualified with their
 #'   lineage. Set `category = "prey_category_id"` after threshold aggregation
 #'   for a stable fully qualified category identifier across datasets.
@@ -196,13 +196,13 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
 #' cod <- dat[dat$predator_common == "Atlantic cod", ]
 #' prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
 #'                        verbose = FALSE)
-#' m <- dv_matrix(prep_cod, currency = "occurrence")
+#' m <- dv_diet_matrix(prep_cod, currency = "occurrence")
 #' dim(m)
-#' m_class <- dv_matrix(prep_cod, rank = "class", currency = "weight")
+#' m_class <- dv_diet_matrix(prep_cod, rank = "class", currency = "weight")
 #' m_class[1:5, 1:4]
 #' # vegan::decostand(m, "total"); vegan::vegdist(m, "bray")
 #' @export
-dv_matrix <- function(prep, category = NULL, unit = NULL, rank = NULL,
+dv_diet_matrix <- function(prep, category = NULL, unit = NULL, rank = NULL,
                       currency = c("weight", "occurrence", "fo"),
                       include_na = TRUE) {
   stopifnot(inherits(prep, "dietview_prep"))

@@ -11,7 +11,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-The `dv_build_html()` function creates a dashboard that can be opened in a
+The `dv_export_dashboard()` function creates a dashboard that can be opened in a
 browser without an R session. Its landing page lists the predators and their
 sample sizes, with length ranges when available. Each predator has figures
 for the selected measures, including prey-record shares and recorded mass.
@@ -129,7 +129,7 @@ Name the output file yourself. By default the build stays offline, so the
 cards have no photo:
 
 ```{r simple, eval = FALSE}
-dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"))
+dv_export_dashboard(prep, output = file.path(tempdir(), "diet_dashboard.html"))
 ```
 
 ## Stratifying each band by covariates
@@ -139,7 +139,7 @@ band. `cross` adds crossed rows: `cross = list(c(inner, outer))` gives one row
 per level of `outer`, with one sunburst per level of `inner` in that row.
 
 ```{r strata, eval = FALSE}
-dv_build_html(
+dv_export_dashboard(
   prep,
   output = file.path(tempdir(), "diet_dashboard.html"),
   strata = c("period", "area", "length_class"),
@@ -183,7 +183,7 @@ info <- list(
     photo = "images/atlantic_cod.jpg"
   )
 )
-dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
+dv_export_dashboard(prep, output = file.path(tempdir(), "diet_dashboard.html"),
               species_info = info, image_dir = "images")
 ```
 
@@ -192,7 +192,7 @@ spec; `sgsl_diet` has them in `predator_latin` (for example *Gadus morhua*,
 *Hippoglossoides platessoides*). Then ask for that source:
 
 ```{r cards-inat, eval = FALSE}
-dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
+dv_export_dashboard(prep, output = file.path(tempdir(), "diet_dashboard.html"),
               strata = c("period", "area", "length_class"),
               length_col = "length_cm",
               photo_source = "inaturalist",
@@ -208,11 +208,11 @@ on each card before you share the file.
 ## Writing to a folder
 
 To publish the dashboard, give `output` a path in the folder your web platform
-serves. `dv_build_html()` returns that path.
+serves. `dv_export_dashboard()` returns that path.
 
 ```{r deploy, eval = FALSE}
 dir.create(file.path(tempdir(), "outputs"), showWarnings = FALSE)
-dv_build_html(prep, output = file.path(tempdir(), "outputs", "dietview_dashboard.html"),
+dv_export_dashboard(prep, output = file.path(tempdir(), "outputs", "dietview_dashboard.html"),
               strata = c("period", "area", "length_class"),
               cross  = list(c("length_class", "period")),
               length_col = "length_cm")
@@ -228,7 +228,7 @@ Canada.
 
 `run_dietview()` opens the same views in a Shiny app on your own machine:
 pick a predator, size the wedges by records, weight or distinct prey items,
-merge rare prey up their lineage with `dv_aggregate_threshold()`, facet by one
+merge rare prey up their lineage with `dv_aggregate_rare_prey()`, facet by one
 covariate or cross two, and read the rank table, the frequency of occurrence
 (from `dv_foodweb()`) and the digestion diagnostic at a chosen rank.
 
@@ -241,5 +241,5 @@ run_dietview(prep, na_strata = "show")      # an "NA" panel for missing strata
 Its **Reproduce** tab writes an R script that rebuilds the current view with
 exported functions only, and offers the script, the prepared data it reads
 (`dietview_prep.rds`) and the current tables as downloads. Use the app to
-explore; use `dv_build_html()` for a file to archive, email or put on a web
+explore; use `dv_export_dashboard()` for a file to archive, email or put on a web
 server, which the reader opens without R.

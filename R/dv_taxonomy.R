@@ -49,7 +49,7 @@
 #' from the file each time it is read (and fetched again when needed), as are
 #' malformed (undated) entries. An unreadable cache file is
 #' ignored with a warning and rebuilt. The file is rewritten only when something
-#' changed, even if the run is interrupted, and [dv_cache_clear()] deletes it.
+#' changed, even if the run is interrupted, and [dv_clear_cache()] deletes it.
 #'
 #' @param keys Data.frame with columns `prey_id` (AphiaID, may be NA) and
 #'   `prey_name` (may be NA); one row per unique prey. Other columns are kept.
@@ -445,10 +445,10 @@ dv_taxonomy_worms <- function(keys,
 #' dir <- file.path(tempdir(), "dietview-cache")
 #' dir.create(dir)
 #' saveRDS(list(), file.path(dir, "worms_lineage.rds"))
-#' dv_cache_clear(dir)
+#' dv_clear_cache(dir)
 #' dir.exists(dir)
 #' @export
-dv_cache_clear <- function(cache_dir = tools::R_user_dir("DietView", "cache")) {
+dv_clear_cache <- function(cache_dir = tools::R_user_dir("DietView", "cache")) {
   f <- file.path(cache_dir, .DV_CACHE_FILE)
   had <- any(file.exists(f))
   unlink(f[file.exists(f)])

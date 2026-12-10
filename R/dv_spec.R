@@ -12,7 +12,7 @@
 #' @param weight     Column with prey weight (for the weight currency, %W). Optional.
 #' @param count      Column with the number of prey individuals. Optional. It is
 #'   used only when an output is asked for the numbers currency
-#'   (`currency = "numbers"` in [dv_tree()], [dv_build_html()] and
+#'   (`currency = "numbers"` in [dv_tree()], [dv_export_dashboard()] and
 #'   [run_dietview()]); otherwise each record counts once.
 #' @param digestion  Column with the digestion level (enables digestion
 #'   diagnostics). Optional.
@@ -22,7 +22,7 @@
 #'   seven flagship ranks kingdom..species. If your table already carries these
 #'   columns, keep the default; otherwise they are filled by [dv_prepare()].
 #' @param predator_latin Optional column with the predator Latin name, shown
-#'   in italics under the common name on the cards of [dv_build_html()].
+#'   in italics under the common name on the cards of [dv_export_dashboard()].
 #'
 #' @return An object of class `dietview_spec`.
 #' @examples

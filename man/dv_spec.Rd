@@ -31,7 +31,7 @@ It must be unique across the whole table, not only within a predator.}
 
 \item{count}{Column with the number of prey individuals. Optional. It is
 used only when an output is asked for the numbers currency
-(\code{currency = "numbers"} in \code{\link[=dv_tree]{dv_tree()}}, \code{\link[=dv_build_html]{dv_build_html()}} and
+(\code{currency = "numbers"} in \code{\link[=dv_tree]{dv_tree()}}, \code{\link[=dv_export_dashboard]{dv_export_dashboard()}} and
 \code{\link[=run_dietview]{run_dietview()}}); otherwise each record counts once.}
 
 \item{digestion}{Column with the digestion level (enables digestion
@@ -45,7 +45,7 @@ seven flagship ranks kingdom..species. If your table already carries these
 columns, keep the default; otherwise they are filled by \code{\link[=dv_prepare]{dv_prepare()}}.}
 
 \item{predator_latin}{Optional column with the predator Latin name, shown
-in italics under the common name on the cards of \code{\link[=dv_build_html]{dv_build_html()}}.}
+in italics under the common name on the cards of \code{\link[=dv_export_dashboard]{dv_export_dashboard()}}.}
 }
 \value{
 An object of class \code{dietview_spec}.

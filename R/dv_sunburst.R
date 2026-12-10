@@ -162,7 +162,7 @@ dv_sunburst <- function(x,
 # ---- internal: small multiples, one sunburst per covariate level ----------
 # facet_col: one covariate (levels laid out in a grid), or two as
 # c(inner, outer) -> one row per `outer` level, one column per `inner` level,
-# matching the `cross = list(c(inner, outer))` convention of dv_build_html().
+# matching the `cross = list(c(inner, outer))` convention of dv_export_dashboard().
 # na_strata = "drop" leaves records with a missing facet value out; "show"
 # gives them an "NA" panel. A cell with fewer than `min_stomachs` stomachs
 # (distinct `stomach_col`) gets its title, its stomach count and a note, no

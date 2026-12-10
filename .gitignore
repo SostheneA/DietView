@@ -42,3 +42,4 @@ data-raw/cadi_images/
 data-raw/cadi_images_package/
 data-raw/cadi_explorer/r_reference.json
 !pkgdown/assets/cadi-explorer/data/images/
+^cran-comments\.md$

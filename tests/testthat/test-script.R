@@ -16,7 +16,7 @@ test_that("dv_script returns a parseable script that records its choices", {
                  facet = "quarter", rank = "Order")
   expect_s3_class(s, "dietview_script")
   expect_silent(parse(text = s))
-  expect_true(any(grepl("dv_aggregate_threshold(prep, threshold = 5, scope = \"pooled\", min_predators = 2)",
+  expect_true(any(grepl("dv_aggregate_rare_prey(prep, threshold = 5, scope = \"pooled\", min_predators = 2)",
                         s, fixed = TRUE)))
   expect_true(any(grepl("dv_rank_table(tree, \"Order\")", s, fixed = TRUE)))
   expect_true(any(grepl("dv_digestion_diagnostic", s)))
@@ -35,7 +35,7 @@ test_that("a generated script runs and rebuilds the same tree", {
             facet = "quarter", file = f)
   env <- new.env()
   withr::with_dir(dir, utils::capture.output(sys.source(f, envir = env)))
-  agg <- dv_aggregate_threshold(prep, threshold = 4, scope = "per_predator")
+  agg <- dv_aggregate_rare_prey(prep, threshold = 4, scope = "per_predator")
   agg$data <- agg$data[agg$data$predator_common == "Whiting", ]
   ref <- dv_build_tree(agg$data, agg$ranks, weight_col = "prey_weight_g")
   expect_equal(as.data.frame(env$tree), as.data.frame(ref))
@@ -43,7 +43,7 @@ test_that("a generated script runs and rebuilds the same tree", {
   q <- as.character(agg$data$quarter)
   expect_length(env$panels, length(unique(q[!is.na(q) & q != ""])))
   # the script colors by taxon from the pooled tree of all predators, as the app does
-  pooled <- dv_aggregate_threshold(prep, threshold = 4, scope = "per_predator")
+  pooled <- dv_aggregate_rare_prey(prep, threshold = 4, scope = "per_predator")
   expect_identical(env$pal, dv_palette(dv_build_tree(pooled$data, pooled$ranks)$label))
 })
 
@@ -108,13 +108,13 @@ test_that("na_strata drops or shows missing covariate values, the same way every
   expect_setequal(run_script("show"), c("Z1", "NA"))
   # dashboard
   out_d <- file.path(dir, "drop.html"); out_s <- file.path(dir, "show.html")
-  dv_build_html(prep, output = out_d, strata = "zone")
-  dv_build_html(prep, output = out_s, strata = "zone", na_strata = "show")
+  dv_export_dashboard(prep, output = out_d, strata = "zone")
+  dv_export_dashboard(prep, output = out_s, strata = "zone", na_strata = "show")
   html_d <- paste(readLines(out_d, warn = FALSE), collapse = "\n")
   html_s <- paste(readLines(out_s, warn = FALSE), collapse = "\n")
   expect_false(grepl("<h5>zone: NA</h5>", html_d, fixed = TRUE))
   expect_true(grepl("<h5>zone: NA</h5>", html_s, fixed = TRUE))
-  expect_error(dv_build_html(prep, output = out_d, na_strata = "hide"), "should be one of")
+  expect_error(dv_export_dashboard(prep, output = out_d, na_strata = "hide"), "should be one of")
   # app facets
   facet_labels <- function(na) {
     p <- DietView:::.dv_sunburst_facets(prep$data, prep$ranks, facet_col = "zone",

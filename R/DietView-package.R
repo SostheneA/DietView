@@ -16,7 +16,7 @@
 #'
 #' Main entry points: [dv_spec()], [dv_prepare()], [dv_tree()],
 #' [dv_build_tree()], [dv_sunburst()], [dv_digestion_diagnostic()],
-#' [dv_foodweb()], [dv_build_html()], [run_dietview()].
+#' [dv_foodweb()], [dv_export_dashboard()], [run_dietview()].
 #'
 #' @keywords internal
 "_PACKAGE"

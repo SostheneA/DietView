@@ -107,7 +107,7 @@
 #'
 #' @examples
 #' ices_lineage[ices_lineage$scientific_name %in% c("Crustacea", "Crangon crangon"), ]
-#' nrow(dv_lineage_check(ices_lineage))   # no spelling variants
+#' nrow(dv_check_lineage(ices_lineage))   # no spelling variants
 "ices_lineage"
 
 #' Uncorrected WoRMS lineage for the ICES example data
@@ -117,14 +117,14 @@
 #' keeps three species under two spellings each (*Aphrodita*/*Aphrodite
 #' aculeata*, *Trisopterus esmarkii*/*esmarki*, *Lumpenus
 #' lampretaeformis*/*lampetraeformis*), which split one taxon into two nodes.
-#' It is shipped to demonstrate [dv_lineage_check()]; use [ices_lineage] for
+#' It is shipped to demonstrate [dv_check_lineage()]; use [ices_lineage] for
 #' analyses.
 #'
 #' @format A data frame with the same 461 rows and 10 columns as
 #'   [ices_lineage].
 #' @source As [ices_lineage].
 #' @examples
-#' dv_lineage_check(ices_lineage_raw)[, c("check", "rank", "label", "variant")]
+#' dv_check_lineage(ices_lineage_raw)[, c("check", "rank", "label", "variant")]
 "ices_lineage_raw"
 
 #' Stomach contents of fishes of the southern Gulf of St. Lawrence (DFO, 2004-2019)
@@ -228,7 +228,7 @@
 #' [dv_prepare()] shows those as gray lineage gaps such as
 #' `"Annelida (no class)"`, not as unidentified material.
 #'
-#' [dv_lineage_check()] flags one pair of bivalve orders, Cardiida and
+#' [dv_check_lineage()] flags one pair of bivalve orders, Cardiida and
 #' Carditida, as possible spelling variants: both are valid orders.
 #'
 #' @format A data frame with 321 rows and 10 columns: `prey_aphia_id`,

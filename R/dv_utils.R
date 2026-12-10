@@ -89,7 +89,7 @@
 #'
 #' Every distinct taxon label gets one flat color from the d3 category-20 set,
 #' at every rank, with no shading by lineage: this is DietView's default (used
-#' by [dv_sunburst()], [dv_build_html()] and [run_dietview()]).
+#' by [dv_sunburst()], [dv_export_dashboard()] and [run_dietview()]).
 #' Labels are sorted before colors are assigned, so a label gets the same color
 #' whatever the order of `labels`; build the dictionary from the pooled tree to
 #' give a taxon the same color in every panel. The palette cycles after 20
