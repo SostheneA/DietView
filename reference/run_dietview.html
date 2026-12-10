@@ -100,7 +100,7 @@ the spec). See <code><a href="dv_tree.html">dv_tree()</a></code>.</p></dd>
 <dt id="arg-na-strata">na_strata<a class="anchor" aria-label="anchor" href="#arg-na-strata"></a></dt>
 <dd><p><code>"drop"</code> (default) or <code>"show"</code>: whether records with a
 missing covariate value get an "NA" panel when faceting. Same argument in
-<code><a href="dv_build_html.html">dv_build_html()</a></code>.</p></dd>
+<code><a href="dv_export_dashboard.html">dv_export_dashboard()</a></code>.</p></dd>
 
 
 <dt id="arg-min-stomachs">min_stomachs<a class="anchor" aria-label="anchor" href="#arg-min-stomachs"></a></dt>
@@ -109,7 +109,7 @@ drawn (default 0: every panel is drawn). A panel with fewer stomachs shows
 its header, "Stomachs (n) = k" and "Too few stomachs to show (minimum:
 ...)" instead of a sunburst; e.g. with <code>min_stomachs = 10</code> a year with 4
 stomachs is not drawn, while a year with 522 is. The unfaceted sunburst is
-always drawn. Same argument in <code><a href="dv_build_html.html">dv_build_html()</a></code>.</p></dd>
+always drawn. Same argument in <code><a href="dv_export_dashboard.html">dv_export_dashboard()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -125,7 +125,7 @@ of <code><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-lin
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The reporting resolution is either the full hierarchy (every record at
 every rank, unidentified material carried outward) or one of the three
-threshold aggregations of <code><a href="dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code>: pooled, pooled
+threshold aggregations of <code><a href="dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code>: pooled, pooled
 cross-predator (a category must also span <code>min_predators</code> predators) and
 per predator. Pooled aggregations are computed on all predators before one
 is selected, so the categories are the same in every predator's view.</p>

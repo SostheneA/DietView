@@ -307,7 +307,7 @@ predator by predator.
 - Report the unidentified share at the rank you discuss (step 5).
 - Give the taxonomic source and its date, or archive the lineage table.
 - If you aggregated rare prey
-  ([`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md)),
+  ([`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_rare_prey.md)),
   give the threshold.
 - Archive the specification and the code with the figures.
 - Acknowledge the data source: here the southern Gulf of St. Lawrence
@@ -320,7 +320,7 @@ predator by predator.
 
 ``` r
 
-dv_build_html(prep, output = file.path(tempdir(), "diet.html"),
+dv_export_dashboard(prep, output = file.path(tempdir(), "diet.html"),
               strata = c("period", "size_class"), length_col = "length_cm")
 run_dietview(prep)   # interactive exploration, needs 'shiny'
 ```

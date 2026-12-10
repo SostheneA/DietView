@@ -54,9 +54,9 @@ inconsistencies.
   fuzzy)
 - [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.md)
   : Review doubtful prey matches
-- [`dv_lineage_check()`](https://sosthenea.github.io/DietView/reference/dv_lineage_check.md)
+- [`dv_check_lineage()`](https://sosthenea.github.io/DietView/reference/dv_check_lineage.md)
   : Check a lineage for spelling variants and inconsistent placements
-- [`dv_cache_clear()`](https://sosthenea.github.io/DietView/reference/dv_cache_clear.md)
+- [`dv_clear_cache()`](https://sosthenea.github.io/DietView/reference/dv_clear_cache.md)
   : Delete the WoRMS lookup cache
 
 ## 3 · Compute within-rank importance
@@ -109,7 +109,7 @@ The finest rank each record reaches, overall or by any grouping
 A self-contained HTML dashboard to share, and a Shiny explorer that also
 writes an R script reproducing the view on screen.
 
-- [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
+- [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md)
   : Build a self-contained HTML diet dashboard
 - [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)
   : Resolve an identification photo and description for a predator
@@ -124,7 +124,7 @@ analysis.
 
 - [`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md)
   : Describe the sampled diet dataset
-- [`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md)
+- [`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_rare_prey.md)
   : Aggregate rare prey upward to a stomach-frequency threshold
-- [`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.md)
+- [`dv_diet_matrix()`](https://sosthenea.github.io/DietView/reference/dv_diet_matrix.md)
   : Build a sampling-unit by prey-category matrix

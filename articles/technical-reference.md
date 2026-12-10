@@ -38,7 +38,7 @@ route is recorded. Fuzzy and homonym matches are flagged, and
 [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.md)
 surfaces exactly what needs a human eye. Unaccepted names are followed
 to their valid taxon, and results are cached.
-[`dv_lineage_check()`](https://sosthenea.github.io/DietView/reference/dv_lineage_check.md)
+[`dv_check_lineage()`](https://sosthenea.github.io/DietView/reference/dv_check_lineage.md)
 flags inconsistent lineages (a taxon under two parents, near-duplicate
 spellings, a species outside its genus).
 
@@ -90,7 +90,7 @@ fully offline run.
             +-------------------+--------------------+
             v                   v                    v
       dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
-      dv_build_html() / run_dietview()
+      dv_export_dashboard() / run_dietview()
       dv_foodweb() / dv_overlap() / dv_size_diet()
 
 Column roles are declared with
@@ -106,7 +106,7 @@ and
 [`dv_rank_table()`](https://sosthenea.github.io/DietView/reference/dv_rank_table.md)
 calculate summaries. Figures and interactive outputs use
 [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md),
-[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
+[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md)
 or
 [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md).
 Predator-prey relationships are described by
@@ -188,7 +188,7 @@ brief:
   trick), overall or by any grouping columns; needs no digestion column.
 - **[`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md)**:
   the same by digestion level, optionally crossed with a covariate.
-- **[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)**:
+- **[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md)**:
   assemble and render the self-contained dashboard (searchable cards +
   per-predator tabs, up to three bands).
 - **[`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)**:
@@ -201,15 +201,15 @@ brief:
 - **[`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md)**:
   sample structure per predator (stomachs, records, taxa, weight, and
   the share of records with a measured weight or count).
-- **[`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md)**:
+- **[`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_rare_prey.md)**:
   merge rare prey up their lineage until every category reaches a stated
   number of stomachs.
-  **[`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.md)**:
+  **[`dv_diet_matrix()`](https://sosthenea.github.io/DietView/reference/dv_diet_matrix.md)**:
   stomach x prey matrix for multivariate analysis.
-  **[`dv_lineage_check()`](https://sosthenea.github.io/DietView/reference/dv_lineage_check.md)**:
+  **[`dv_check_lineage()`](https://sosthenea.github.io/DietView/reference/dv_check_lineage.md)**:
   flag inconsistent lineages (multiple parents, near-duplicate names,
   genus mismatches).
-  **[`dv_cache_clear()`](https://sosthenea.github.io/DietView/reference/dv_cache_clear.md)**:
+  **[`dv_clear_cache()`](https://sosthenea.github.io/DietView/reference/dv_clear_cache.md)**:
   empty the taxonomy cache.
 - **`print.dietview_prep()`**: compact console summary.
 

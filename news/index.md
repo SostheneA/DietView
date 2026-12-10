@@ -23,9 +23,9 @@ records, one row per prey record.
   followed to the valid taxon, cached and logged).
   [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.md)
   lists the matches to review,
-  [`dv_lineage_check()`](https://sosthenea.github.io/DietView/reference/dv_lineage_check.md)
+  [`dv_check_lineage()`](https://sosthenea.github.io/DietView/reference/dv_check_lineage.md)
   flags inconsistent lineages and
-  [`dv_cache_clear()`](https://sosthenea.github.io/DietView/reference/dv_cache_clear.md)
+  [`dv_clear_cache()`](https://sosthenea.github.io/DietView/reference/dv_clear_cache.md)
   empties the cache. When a name has several accepted WoRMS records and
   one is an animal, the animal is kept (`"Rossia"` is a bobtail squid
   and a diatom) and the record stays flagged as a homonym; a species
@@ -80,12 +80,12 @@ records, one row per prey record.
   describes the sample of each predator, with the share of records that
   have a measured weight or count (`weight_coverage`, `count_coverage`):
   weight and number shares are shares of what was measured;
-  [`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md)
+  [`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_rare_prey.md)
   merges rare prey up their lineage until every category reaches a
   stated number of stomachs;
-  [`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.md)
+  [`dv_diet_matrix()`](https://sosthenea.github.io/DietView/reference/dv_diet_matrix.md)
   exports a stomach x prey matrix for multivariate analysis.
-- [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
+- [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md)
   writes a self-contained HTML dashboard with searchable predator cards;
   [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)
   gives each card a photo from a local file, iNaturalist or Wikimedia

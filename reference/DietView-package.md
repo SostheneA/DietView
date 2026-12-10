@@ -30,7 +30,7 @@ Main entry points:
 [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md),
 [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/reference/dv_digestion_diagnostic.md),
 [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md),
-[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md),
+[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md),
 [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md).
 
 ## See also

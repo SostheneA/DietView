@@ -788,9 +788,9 @@ n_stom <- tapply(prep4$data$stomach_id, prep4$data$predator_common,
                  function(x) length(unique(x)))
 th <- ceiling(0.01 * min(n_stom))
 sw <- do.call(rbind, lapply(sort(unique(c(1, 2, 5, th, 10, 20, 50))), function(x) {
-  pr <- dv_aggregate_threshold(prep4, x)$data$prey_rank
+  pr <- dv_aggregate_rare_prey(prep4, x)$data$prey_rank
   data.frame(threshold = x,
-             n_categories = length(unique(na.omit(dv_aggregate_threshold(prep4, x)$data$prey_category_id))),
+             n_categories = length(unique(na.omit(dv_aggregate_rare_prey(prep4, x)$data$prey_category_id))),
              pct_coarser = round(100 * mean(is.na(pr) | pr != "species"), 2))
 }))
 sw
@@ -813,8 +813,8 @@ could hardly be compared between predators.
 
 ``` r
 
-agg <- dv_aggregate_threshold(prep4, threshold = th)
-agg_pp <- dv_aggregate_threshold(prep4, threshold = th, scope = "per_predator")
+agg <- dv_aggregate_rare_prey(prep4, threshold = th)
+agg_pp <- dv_aggregate_rare_prey(prep4, threshold = th, scope = "per_predator")
 c(pooled = length(unique(agg$data$prey_category)),
   per_predator = length(unique(paste(agg_pp$data$predator_common,
                                      agg_pp$data$prey_category))))
@@ -832,19 +832,19 @@ the resolution to each predator’s own sample, which suits
 single-predator descriptions but makes the categories differ between
 predators. For comparing predators we use the pooled one.
 
-[`dv_matrix()`](https://sosthenea.github.io/DietView/reference/dv_matrix.md)
+[`dv_diet_matrix()`](https://sosthenea.github.io/DietView/reference/dv_diet_matrix.md)
 hands the result over as a matrix. With stomachs as rows it is the input
 of ordination or PERMANOVA; with predators as the unit, it gives one
 diet vector per predator:
 
 ``` r
 
-m_st <- dv_matrix(agg, currency = "occurrence")
+m_st <- dv_diet_matrix(agg, currency = "occurrence")
 dim(m_st)
 #> [1] 3660   78
-m_pred <- dv_matrix(agg, unit = "predator_common", currency = "occurrence",
+m_pred <- dv_diet_matrix(agg, unit = "predator_common", currency = "occurrence",
                     include_na = FALSE)
-m_w <- dv_matrix(agg, unit = "predator_common", currency = "weight",
+m_w <- dv_diet_matrix(agg, unit = "predator_common", currency = "weight",
                  include_na = FALSE)
 ```
 
@@ -918,7 +918,8 @@ With network access,
 [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/reference/dv_species_card_assets.md)
 fetches an openly licensed iNaturalist photo, with its author and
 license; only the licenses you list are accepted.
-`dv_build_html(photo_source = "inaturalist")` does it for every card.
+`dv_export_dashboard(photo_source = "inaturalist")` does it for every
+card.
 
 ``` r
 
@@ -938,7 +939,7 @@ stratified by region and quarter, plus length class crossed with period.
 
 out <- file.path(tempdir(), "ices_dashboard.html")
 t0 <- Sys.time()
-dv_build_html(prep4, output = out,
+dv_export_dashboard(prep4, output = out,
               strata = c("region", "quarter"),
               cross = list(c("length_class", "period")),
               length_col = "length_cm",
@@ -947,7 +948,7 @@ dv_build_html(prep4, output = out,
 c(MB = round(file.size(out) / 1e6, 1),
   seconds = round(as.numeric(Sys.time() - t0, units = "secs")))
 #>      MB seconds 
-#>     3.9     3.0
+#>     3.9     4.0
 ```
 
 The file is written to
@@ -959,7 +960,7 @@ the record band and the regions only is much lighter:
 
 ``` r
 
-path <- dv_build_html(prep4, output = file.path(tempdir(), "ices_records.html"),
+path <- dv_export_dashboard(prep4, output = file.path(tempdir(), "ices_records.html"),
                       bands = "occurrence", strata = "region",
                       species_info = info)
 round(file.size(path) / 1e6, 1)
@@ -1020,4 +1021,4 @@ The limits are those of the data, and they bound every sentence above:
   and take percentile intervals of `pct_occ` and `pct_w`), or over hauls
   when fish from one haul share a meal.
 
-*This article ran in about 11 seconds.*
+*This article ran in about 12 seconds.*

@@ -50,7 +50,7 @@ dv_spec(
   when an output is asked for the numbers currency
   (`currency = "numbers"` in
   [`dv_tree()`](https://sosthenea.github.io/DietView/reference/dv_tree.md),
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md)
+  [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md)
   and
   [`run_dietview()`](https://sosthenea.github.io/DietView/reference/run_dietview.md));
   otherwise each record counts once.
@@ -76,7 +76,7 @@ dv_spec(
 
   Optional column with the predator Latin name, shown in italics under
   the common name on the cards of
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md).
+  [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md).
 
 ## Value
 

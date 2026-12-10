@@ -36,7 +36,7 @@ run_dietview(
 
   `"drop"` (default) or `"show"`: whether records with a missing
   covariate value get an "NA" panel when faceting. Same argument in
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md).
+  [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md).
 
 - min_stomachs:
 
@@ -46,7 +46,7 @@ run_dietview(
   instead of a sunburst; e.g. with `min_stomachs = 10` a year with 4
   stomachs is not drawn, while a year with 522 is. The unfaceted
   sunburst is always drawn. Same argument in
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md).
+  [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md).
 
 - ...:
 
@@ -64,7 +64,7 @@ app is closed.
 The reporting resolution is either the full hierarchy (every record at
 every rank, unidentified material carried outward) or one of the three
 threshold aggregations of
-[`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.md):
+[`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/reference/dv_aggregate_rare_prey.md):
 pooled, pooled cross-predator (a category must also span `min_predators`
 predators) and per predator. Pooled aggregations are computed on all
 predators before one is selected, so the categories are the same in

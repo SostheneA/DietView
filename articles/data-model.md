@@ -215,7 +215,7 @@ The later steps
 ([`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md),
 [`dv_build_tree()`](https://sosthenea.github.io/DietView/reference/dv_build_tree.md),
 [`dv_sunburst()`](https://sosthenea.github.io/DietView/reference/dv_sunburst.md),
-[`dv_build_html()`](https://sosthenea.github.io/DietView/reference/dv_build_html.md))
+[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/reference/dv_export_dashboard.md))
 read the column names from the specification, never from your code. The
 [technical
 reference](https://sosthenea.github.io/DietView/articles/technical-reference.html)

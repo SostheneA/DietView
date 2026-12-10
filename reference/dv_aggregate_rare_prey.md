@@ -11,7 +11,7 @@ dropped.
 ## Usage
 
 ``` r
-dv_aggregate_threshold(
+dv_aggregate_rare_prey(
   prep,
   threshold,
   scope = c("pooled", "per_predator"),
@@ -123,7 +123,7 @@ prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
                        verbose = FALSE)
 
 # keep only taxa seen in >= 10 stomachs; rarer prey merge upward
-agg <- dv_aggregate_threshold(prep_cod, threshold = 10)
+agg <- dv_aggregate_rare_prey(prep_cod, threshold = 10)
 table(agg$data$prey_rank, useNA = "ifany")
 #> 
 #>   class  family   genus kingdom   order  phylum species    <NA> 

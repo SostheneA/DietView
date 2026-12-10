@@ -88,12 +88,12 @@
 
     
     
-<p>The <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> function creates a dashboard that
-can be opened in a browser without an R session. Its landing page lists
-the predators and their sample sizes, with length ranges when available.
-Each predator has figures for the selected measures, including
-prey-record shares and recorded mass. You can compare groups using
-declared covariates and, where appropriate, cross two grouping
+<p>The <code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> function creates a dashboard
+that can be opened in a browser without an R session. Its landing page
+lists the predators and their sample sizes, with length ranges when
+available. Each predator has figures for the selected measures,
+including prey-record shares and recorded mass. You can compare groups
+using declared covariates and, where appropriate, cross two grouping
 variables. A distinct-item view is available with
 <code>bands = "count"</code>.</p>
 <p>The data are the stomach contents of the September bottom-trawl
@@ -247,7 +247,7 @@ pages.</p>
 <p>Name the output file yourself. By default the build stays offline, so
 the cards have no photo:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_export_dashboard.html">dv_export_dashboard</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="stratifying-each-band-by-covariates">Stratifying each band by covariates<a class="anchor" aria-label="anchor" href="#stratifying-each-band-by-covariates"></a>
@@ -258,7 +258,7 @@ sunbursts in every band. <code>cross</code> adds crossed rows:
 <code>outer</code>, with one sunburst per level of <code>inner</code> in
 that row.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_export_dashboard.html">dv_export_dashboard</a></span><span class="op">(</span></span>
 <span>  <span class="va">prep</span>,</span>
 <span>  output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
 <span>  strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
@@ -306,14 +306,14 @@ control what is shown, supply your own description and photo:</p>
 <span>    photo <span class="op">=</span> <span class="st">"images/atlantic_cod.jpg"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="../reference/dv_export_dashboard.html">dv_export_dashboard</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
 <span>              species_info <span class="op">=</span> <span class="va">info</span>, image_dir <span class="op">=</span> <span class="st">"images"</span><span class="op">)</span></span></code></pre></div>
 <p>To fill the cards from iNaturalist, the predators’ Latin names must
 be in the spec; <code>sgsl_diet</code> has them in
 <code>predator_latin</code> (for example <em>Gadus morhua</em>,
 <em>Hippoglossoides platessoides</em>). Then ask for that source:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_export_dashboard.html">dv_export_dashboard</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"diet_dashboard.html"</span><span class="op">)</span>,</span>
 <span>              strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
 <span>              length_col <span class="op">=</span> <span class="st">"length_cm"</span>,</span>
 <span>              photo_source <span class="op">=</span> <span class="st">"inaturalist"</span>,</span>
@@ -329,11 +329,11 @@ share the file.</p>
 <h2 id="writing-to-a-folder">Writing to a folder<a class="anchor" aria-label="anchor" href="#writing-to-a-folder"></a>
 </h2>
 <p>To publish the dashboard, give <code>output</code> a path in the
-folder your web platform serves. <code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> returns
-that path.</p>
+folder your web platform serves. <code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code>
+returns that path.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span><span class="op">)</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span>, <span class="st">"dietview_dashboard.html"</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="../reference/dv_export_dashboard.html">dv_export_dashboard</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"outputs"</span>, <span class="st">"dietview_dashboard.html"</span><span class="op">)</span>,</span>
 <span>              strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"period"</span>, <span class="st">"area"</span>, <span class="st">"length_class"</span><span class="op">)</span>,</span>
 <span>              cross  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"length_class"</span>, <span class="st">"period"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>              length_col <span class="op">=</span> <span class="st">"length_cm"</span><span class="op">)</span></span></code></pre></div>
@@ -349,7 +349,7 @@ St. Lawrence, Fisheries and Oceans Canada.</p>
 <p><code><a href="../reference/run_dietview.html">run_dietview()</a></code> opens the same views in a Shiny app on
 your own machine: pick a predator, size the wedges by records, weight or
 distinct prey items, merge rare prey up their lineage with
-<code><a href="../reference/dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code>, facet by one covariate or cross
+<code><a href="../reference/dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code>, facet by one covariate or cross
 two, and read the rank table, the frequency of occurrence (from
 <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>) and the digestion diagnostic at a chosen
 rank.</p>
@@ -361,8 +361,8 @@ rank.</p>
 the current view with exported functions only, and offers the script,
 the prepared data it reads (<code>dietview_prep.rds</code>) and the
 current tables as downloads. Use the app to explore; use
-<code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> for a file to archive, email or put on a
-web server, which the reader opens without R.</p>
+<code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> for a file to archive, email or put
+on a web server, which the reader opens without R.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

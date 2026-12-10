@@ -11,7 +11,7 @@ directory too if nothing else is left in it.
 ## Usage
 
 ``` r
-dv_cache_clear(cache_dir = tools::R_user_dir("DietView", "cache"))
+dv_clear_cache(cache_dir = tools::R_user_dir("DietView", "cache"))
 ```
 
 ## Arguments
@@ -32,7 +32,7 @@ dv_cache_clear(cache_dir = tools::R_user_dir("DietView", "cache"))
 dir <- file.path(tempdir(), "dietview-cache")
 dir.create(dir)
 saveRDS(list(), file.path(dir, "worms_lineage.rds"))
-dv_cache_clear(dir)
+dv_clear_cache(dir)
 dir.exists(dir)
 #> [1] FALSE
 ```

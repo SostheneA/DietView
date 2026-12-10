@@ -181,7 +181,7 @@
 <tr>
 <td>3</td>
 <td><a href="https://sosthenea.github.io/DietView/articles/cadi-explorer.html">Rebuilding the CADI diet explorer</a></td>
-<td>five commercial fish of the southern Gulf of St. Lawrence, as two explorers: what <code><a href="reference/dv_build_html.html">dv_build_html()</a></code> gives in one call (<a href="https://sosthenea.github.io/DietView/cadi-explorer-package/">open it</a>) and a full website built on DietView (<a href="https://sosthenea.github.io/DietView/cadi-explorer/">open it</a>)</td>
+<td>five commercial fish of the southern Gulf of St. Lawrence, as two explorers: what <code><a href="reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> gives in one call (<a href="https://sosthenea.github.io/DietView/cadi-explorer-package/">open it</a>) and a full website built on DietView (<a href="https://sosthenea.github.io/DietView/cadi-explorer/">open it</a>)</td>
 </tr>
 <tr>
 <td>4</td>
@@ -315,8 +315,8 @@
 <span><span class="co"># 6. describe the sample, aggregate, and export</span></span>
 <span><span class="fu"><a href="reference/dv_summary.html">dv_summary</a></span><span class="op">(</span><span class="va">prep</span><span class="op">)</span>                                  <span class="co"># stomachs, records, taxa per predator</span></span>
 <span></span>
-<span><span class="va">agg</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/dv_aggregate_threshold.html">dv_aggregate_threshold</a></span><span class="op">(</span><span class="va">cod</span>, threshold <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>    <span class="co"># prey in &lt; 10 stomachs move up a rank</span></span>
-<span><span class="va">m</span>    <span class="op">&lt;-</span> <span class="fu"><a href="reference/dv_matrix.html">dv_matrix</a></span><span class="op">(</span><span class="va">agg</span>, currency <span class="op">=</span> <span class="st">"occurrence"</span><span class="op">)</span>        <span class="co"># stomach x prey matrix</span></span>
+<span><span class="va">agg</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/dv_aggregate_rare_prey.html">dv_aggregate_rare_prey</a></span><span class="op">(</span><span class="va">cod</span>, threshold <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>    <span class="co"># prey in &lt; 10 stomachs move up a rank</span></span>
+<span><span class="va">m</span>    <span class="op">&lt;-</span> <span class="fu"><a href="reference/dv_diet_matrix.html">dv_diet_matrix</a></span><span class="op">(</span><span class="va">agg</span>, currency <span class="op">=</span> <span class="st">"occurrence"</span><span class="op">)</span>        <span class="co"># stomach x prey matrix</span></span>
 <span></span>
 <span><span class="co"># 7. predator-prey relationships</span></span>
 <span><span class="fu"><a href="reference/dv_foodweb.html">dv_foodweb</a></span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"class"</span><span class="op">)</span>                     <span class="co"># who eats whom: %FO, %records, %N, %W</span></span>
@@ -324,7 +324,7 @@
 <span><span class="fu"><a href="reference/dv_overlap.html">dv_overlap</a></span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"family"</span><span class="op">)</span>                    <span class="co"># Schoener's diet overlap</span></span>
 <span></span>
 <span><span class="co"># 8. write a standalone HTML dashboard (one file, opens in any browser)</span></span>
-<span><span class="fu"><a href="reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">cod</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"cod_dashboard.html"</span><span class="op">)</span>,</span>
+<span><span class="fu"><a href="reference/dv_export_dashboard.html">dv_export_dashboard</a></span><span class="op">(</span><span class="va">cod</span>, output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"cod_dashboard.html"</span><span class="op">)</span>,</span>
 <span>              strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"region"</span>, <span class="st">"quarter"</span><span class="op">)</span>,</span>
 <span>              length_col <span class="op">=</span> <span class="st">"length_cm"</span><span class="op">)</span></span>
 <span></span>
@@ -364,7 +364,7 @@
 <tr>
 <td>attach taxonomy</td>
 <td>
-<a href="https://sosthenea.github.io/DietView/reference/dv_prepare.html"><code>dv_prepare()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.html"><code>dv_taxonomy_worms()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.html"><code>dv_taxonomy_report()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_lineage_check.html"><code>dv_lineage_check()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_cache_clear.html"><code>dv_cache_clear()</code></a>
+<a href="https://sosthenea.github.io/DietView/reference/dv_prepare.html"><code>dv_prepare()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_taxonomy_worms.html"><code>dv_taxonomy_worms()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_taxonomy_report.html"><code>dv_taxonomy_report()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_check_lineage.html"><code>dv_check_lineage()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_clear_cache.html"><code>dv_clear_cache()</code></a>
 </td>
 </tr>
 <tr>
@@ -394,13 +394,13 @@
 <tr>
 <td>dashboards &amp; app</td>
 <td>
-<a href="https://sosthenea.github.io/DietView/reference/dv_build_html.html"><code>dv_build_html()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_species_card_assets.html"><code>dv_species_card_assets()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/run_dietview.html"><code>run_dietview()</code></a>
+<a href="https://sosthenea.github.io/DietView/reference/dv_export_dashboard.html"><code>dv_export_dashboard()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_species_card_assets.html"><code>dv_species_card_assets()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/run_dietview.html"><code>run_dietview()</code></a>
 </td>
 </tr>
 <tr>
 <td>describe, aggregate &amp; export</td>
 <td>
-<a href="https://sosthenea.github.io/DietView/reference/dv_summary.html"><code>dv_summary()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_aggregate_threshold.html"><code>dv_aggregate_threshold()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_matrix.html"><code>dv_matrix()</code></a>
+<a href="https://sosthenea.github.io/DietView/reference/dv_summary.html"><code>dv_summary()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_aggregate_rare_prey.html"><code>dv_aggregate_rare_prey()</code></a>, <a href="https://sosthenea.github.io/DietView/reference/dv_diet_matrix.html"><code>dv_diet_matrix()</code></a>
 </td>
 </tr>
 </tbody>
@@ -431,7 +431,7 @@
 <div class="section level2">
 <h2 id="related-work">Related work<a class="anchor" aria-label="anchor" href="#related-work"></a>
 </h2>
-<p>DietView describes diets and predator-prey links; it does not model diet composition, fit selectivity or estimate consumption. It complements multivariate diet analyses (for example with <code>vegan</code>), to which <a href="https://sosthenea.github.io/DietView/reference/dv_matrix.html"><code>dv_matrix()</code></a> hands a stomach x prey matrix, the WoRMS toolchain (<code>worrms</code>), and interactive graphics via <code>plotly</code> and <code>htmlwidgets</code>. The sunburst and dashboard design follow the southern Gulf of St. Lawrence (sGSL) diet dashboard it generalizes.</p>
+<p>DietView describes diets and predator-prey links; it does not model diet composition, fit selectivity or estimate consumption. It complements multivariate diet analyses (for example with <code>vegan</code>), to which <a href="https://sosthenea.github.io/DietView/reference/dv_diet_matrix.html"><code>dv_diet_matrix()</code></a> hands a stomach x prey matrix, the WoRMS toolchain (<code>worrms</code>), and interactive graphics via <code>plotly</code> and <code>htmlwidgets</code>. The sunburst and dashboard design follow the southern Gulf of St. Lawrence (sGSL) diet dashboard it generalizes.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

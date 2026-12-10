@@ -37,7 +37,7 @@ World Register of Marine Species (WoRMS,
 
 ## Details
 
-[`dv_lineage_check()`](https://sosthenea.github.io/DietView/reference/dv_lineage_check.md)
+[`dv_check_lineage()`](https://sosthenea.github.io/DietView/reference/dv_check_lineage.md)
 flags one pair of bivalve orders, Cardiida and Carditida, as possible
 spelling variants: both are valid orders.
 

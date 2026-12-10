@@ -124,7 +124,7 @@ when requested, approximate names. Unresolved records remain visible,
 and the matching route is recorded. Fuzzy and homonym matches are
 flagged, and <code><a href="../reference/dv_taxonomy_report.html">dv_taxonomy_report()</a></code> surfaces exactly what
 needs a human eye. Unaccepted names are followed to their valid taxon,
-and results are cached. <code><a href="../reference/dv_lineage_check.html">dv_lineage_check()</a></code> flags
+and results are cached. <code><a href="../reference/dv_check_lineage.html">dv_check_lineage()</a></code> flags
 inconsistent lineages (a taxon under two parents, near-duplicate
 spellings, a species outside its genus).</p>
 <p><strong>The explicit-NA philosophy.</strong> Where identification
@@ -171,7 +171,7 @@ lineage table for a fully offline run.</p>
         +-------------------+--------------------+
         v                   v                    v
   dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
-  dv_build_html() / run_dietview()
+  dv_export_dashboard() / run_dietview()
   dv_foodweb() / dv_overlap() / dv_size_diet()</code></pre>
 <p>Column roles are declared with <code><a href="../reference/dv_spec.html">dv_spec()</a></code> and checked
 with <code><a href="../reference/dv_validate.html">dv_validate()</a></code>. <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> attaches
@@ -180,7 +180,7 @@ Grouping variables (periods, length classes) are ordinary columns made
 with <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>, while <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> and
 <code><a href="../reference/dv_rank_table.html">dv_rank_table()</a></code> calculate summaries. Figures and
 interactive outputs use <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code>,
-<code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> or <code><a href="../reference/run_dietview.html">run_dietview()</a></code>.
+<code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> or <code><a href="../reference/run_dietview.html">run_dietview()</a></code>.
 Predator-prey relationships are described by <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>,
 <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>. The remaining
 functions handle taxonomic resolution, digestion, sampling summaries,
@@ -267,9 +267,9 @@ or by any grouping columns; needs no digestion column.</li>
 <strong><code><a href="../reference/dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code></strong>: the same by
 digestion level, optionally crossed with a covariate.</li>
 <li>
-<strong><code><a href="../reference/dv_build_html.html">dv_build_html()</a></code></strong>: assemble and render
-the self-contained dashboard (searchable cards + per-predator tabs, up
-to three bands).</li>
+<strong><code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code></strong>: assemble and
+render the self-contained dashboard (searchable cards + per-predator
+tabs, up to three bands).</li>
 <li>
 <strong><code><a href="../reference/dv_species_card_assets.html">dv_species_card_assets()</a></code></strong>: the photo,
 description and credit of a predator card: a local file, or an openly
@@ -284,13 +284,13 @@ view.</li>
 predator (stomachs, records, taxa, weight, and the share of records with
 a measured weight or count).</li>
 <li>
-<strong><code><a href="../reference/dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code></strong>: merge rare
+<strong><code><a href="../reference/dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code></strong>: merge rare
 prey up their lineage until every category reaches a stated number of
-stomachs. <strong><code><a href="../reference/dv_matrix.html">dv_matrix()</a></code></strong>: stomach x prey
+stomachs. <strong><code><a href="../reference/dv_diet_matrix.html">dv_diet_matrix()</a></code></strong>: stomach x prey
 matrix for multivariate analysis.
-<strong><code><a href="../reference/dv_lineage_check.html">dv_lineage_check()</a></code></strong>: flag inconsistent
+<strong><code><a href="../reference/dv_check_lineage.html">dv_check_lineage()</a></code></strong>: flag inconsistent
 lineages (multiple parents, near-duplicate names, genus mismatches).
-<strong><code><a href="../reference/dv_cache_clear.html">dv_cache_clear()</a></code></strong>: empty the taxonomy
+<strong><code><a href="../reference/dv_clear_cache.html">dv_clear_cache()</a></code></strong>: empty the taxonomy
 cache.</li>
 <li>
 <strong><code>print.dietview_prep()</code></strong>: compact console

@@ -4,13 +4,13 @@ unaccepted AphiaIDs were given the lineage of their accepted record. It
 keeps three species under two spellings each (Aphrodita/Aphrodite
 aculeata, Trisopterus esmarkii/esmarki, Lumpenus
 lampretaeformis/lampetraeformis), which split one taxon into two nodes.
-It is shipped to demonstrate dv_lineage_check(); use ices_lineage for
+It is shipped to demonstrate dv_check_lineage(); use ices_lineage for
 analyses."><meta property="og:description" content="The lineage of ices_diet as built from the AphiaIDs as reported, before
 unaccepted AphiaIDs were given the lineage of their accepted record. It
 keeps three species under two spellings each (Aphrodita/Aphrodite
 aculeata, Trisopterus esmarkii/esmarki, Lumpenus
 lampretaeformis/lampetraeformis), which split one taxon into two nodes.
-It is shipped to demonstrate dv_lineage_check(); use ices_lineage for
+It is shipped to demonstrate dv_check_lineage(); use ices_lineage for
 analyses."><meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -71,7 +71,7 @@ unaccepted AphiaIDs were given the lineage of their accepted record. It
 keeps three species under two spellings each (<em>Aphrodita</em>/<em>Aphrodite
 aculeata</em>, <em>Trisopterus esmarkii</em>/<em>esmarki</em>, <em>Lumpenus
 lampretaeformis</em>/<em>lampetraeformis</em>), which split one taxon into two nodes.
-It is shipped to demonstrate <code><a href="dv_lineage_check.html">dv_lineage_check()</a></code>; use <a href="ices_lineage.html">ices_lineage</a> for
+It is shipped to demonstrate <code><a href="dv_check_lineage.html">dv_check_lineage()</a></code>; use <a href="ices_lineage.html">ices_lineage</a> for
 analyses.</p>
     </div>
 
@@ -92,7 +92,7 @@ analyses.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="dv_lineage_check.html">dv_lineage_check</a></span><span class="op">(</span><span class="va">ices_lineage_raw</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"check"</span>, <span class="st">"rank"</span>, <span class="st">"label"</span>, <span class="st">"variant"</span><span class="op">)</span><span class="op">]</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="dv_check_lineage.html">dv_check_lineage</a></span><span class="op">(</span><span class="va">ices_lineage_raw</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"check"</span>, <span class="st">"rank"</span>, <span class="st">"label"</span>, <span class="st">"variant"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            check    rank                    label                  variant</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 near_duplicate   genus                Aphrodita                Aphrodite</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 near_duplicate species      Trisopterus esmarki     Trisopterus esmarkii</span>

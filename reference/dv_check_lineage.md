@@ -21,7 +21,7 @@ first word differs from the genus.
 ## Usage
 
 ``` r
-dv_lineage_check(x, ranks = NULL, max_dist = 2L)
+dv_check_lineage(x, ranks = NULL, max_dist = 2L)
 ```
 
 ## Arguments
@@ -62,7 +62,7 @@ the corrected table with the results.
 ## Examples
 
 ``` r
-chk <- dv_lineage_check(ices_lineage)
+chk <- dv_check_lineage(ices_lineage)
 chk[, c("check", "rank", "label", "variant")]
 #> [1] check   rank    label   variant
 #> <0 rows> (or 0-length row.names)
