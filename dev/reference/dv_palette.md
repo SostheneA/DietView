@@ -4,7 +4,7 @@ Every distinct taxon label gets one flat color from the d3 category-20
 set, at every rank, with no shading by lineage: this is DietView's
 default (used by
 [`dv_sunburst()`](https://sosthenea.github.io/DietView/dev/reference/dv_sunburst.md),
-[`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)
+[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)
 and
 [`run_dietview()`](https://sosthenea.github.io/DietView/dev/reference/run_dietview.md)).
 Labels are sorted before colors are assigned, so a label gets the same

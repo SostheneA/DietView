@@ -14,7 +14,7 @@ predators:
 1.  **[The package
     alone](https://sosthenea.github.io/DietView/dev/cadi-explorer-package/index.md)**:
     the dashboard that
-    [`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)
+    [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)
     writes in one call, with no code of our own around it. This is what
     any user gets from DietView.
 2.  **[The CADI
@@ -126,7 +126,7 @@ prep
 as a gray “Polychaeta (no order)” wedge, not as unidentified material,
 which stays white.
 
-## 1. What the package gives: `dv_build_html()`
+## 1. What the package gives: `dv_export_dashboard()`
 
 **[Open the package
 explorer](https://sosthenea.github.io/DietView/dev/cadi-explorer-package/index.md)**
@@ -135,7 +135,7 @@ One call writes the whole dashboard:
 
 ``` r
 
-dv_build_html(
+dv_export_dashboard(
   prep,
   output       = "cadi-explorer-package/index.html",
   title        = "Diet of five commercial fish: southern Gulf of St. Lawrence",
@@ -314,7 +314,7 @@ installed package):
 
 | File | Role |
 |----|----|
-| `build_package.R` | explorer 1: the cleaning, [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.md) and [`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md) |
+| `build_package.R` | explorer 1: the cleaning, [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.md) and [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md) |
 | `export_sgsl.R` | explorer 2: the same cleaning and [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.md), then every DietView call above, written to JSON |
 | `write_page.R` | explorer 2: writes the page skeleton (`index.html`) from R with htmltools |
 | `app.js`, `app.css`, `dietview.js` | explorer 2: the CADI front end and its browser engine |

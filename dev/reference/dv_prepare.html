@@ -110,6 +110,8 @@ unidentified category below the deepest identified rank – never dropped.</p>
 <span>  cache_max_age <span class="op">=</span> <span class="fl">180</span>,</span>
 <span>  strict_covariates <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  gaps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"label"</span>, <span class="st">"keep"</span><span class="op">)</span>,</span>
+<span>  empty <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -177,6 +179,31 @@ identified ranks: <code>"label"</code> (default) fills it with
 it <code>NA</code>, so its records sit under the unidentified node of that rank.</p></dd>
 
 
+<dt id="arg-empty">empty<a class="anchor" aria-label="anchor" href="#arg-empty"></a></dt>
+<dd><p>Marks the empty stomachs, so they are not read as a prey. Either
+the label(s) that the prey name column uses for an empty stomach (e.g.
+<code>"Empty"</code>; matched without regard to case or surrounding spaces), or the
+name of a logical column of <code>data</code> that is <code>TRUE</code> on the row standing for
+an empty stomach. Those rows are taken out of <code>data</code> and kept in
+<code>prep$empty</code>, one row per empty stomach, so the diet shares and the %FO
+are computed over the stomachs that held food, and <code><a href="dv_summary.html">dv_summary()</a></code> reports
+<code>n_empty</code> and <code>pct_empty</code>. A stomach with both an empty row and prey
+records keeps its prey records, with a warning. With <code>empty = NULL</code>
+(default) nothing is set aside, and a warning is given if the prey names
+contain "empty".</p></dd>
+
+
+<dt id="arg-exclude">exclude<a class="anchor" aria-label="anchor" href="#arg-exclude"></a></dt>
+<dd><p>Items that are not food, to take out before any share is
+computed: stones, plastic, bait, "Gut everted", parasites ("Trematoda",
+"Nematoda", "Hirudinella")... Each value is matched, without regard to
+case, against the prey name and every rank column once the taxonomy is
+attached, so a whole class or phylum can be named. The removed records are
+counted in <code>prep$excluded</code>; a stomach left with nothing is counted as empty
+(<code>prep$empty</code>, with <code>reason = "only excluded items"</code>). Exclusion comes before
+the reads are turned into RRA.</p></dd>
+
+
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Print progress and the validation summary.</p></dd>
 
@@ -185,7 +212,9 @@ it <code>NA</code>, so its records sit under the unidentified node of that rank.
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>dietview_prep</code>: a list with <code>data</code>, <code>spec</code> (minus
 any dropped covariates), <code>ranks</code>, <code>taxonomy_source</code> (the taxonomy path
-actually used) and <code>taxonomy_log</code>. When <code>taxonomy = "worms"</code> or <code>"gbif"</code>,
+actually used), <code>taxonomy_log</code>, <code>empty</code> (the empty stomachs, or
+<code>NULL</code>) and <code>excluded</code> (the records removed by <code>exclude</code>, per matched value,
+or <code>NULL</code>). When <code>taxonomy = "worms"</code> or <code>"gbif"</code>,
 <code>taxonomy_log</code> is the per-prey provenance table, with the attributes
 <code>retrieved</code> (time of the run), <code>source</code> (<code>"WoRMS"</code> or <code>"GBIF Backbone"</code>)
 and, for WoRMS, <code>worrms_version</code>; otherwise it is <code>NULL</code>. Its ID column is

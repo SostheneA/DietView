@@ -10,7 +10,7 @@ this is the handoff to the tools that do.
 ## Usage
 
 ``` r
-dv_matrix(
+dv_diet_matrix(
   prep,
   category = NULL,
   unit = NULL,
@@ -30,7 +30,7 @@ dv_matrix(
 - category:
 
   Column giving the prey category. Defaults to `prey_category` (from
-  [`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_threshold.md))
+  [`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_rare_prey.md))
   if present, otherwise the finest resolved rank label. Homonymous taxon
   labels are automatically qualified with their lineage. Set
   `category = "prey_category_id"` after threshold aggregation for a
@@ -85,10 +85,10 @@ spec <- dv_spec(
 cod <- dat[dat$predator_common == "Atlantic cod", ]
 prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
                        verbose = FALSE)
-m <- dv_matrix(prep_cod, currency = "occurrence")
+m <- dv_diet_matrix(prep_cod, currency = "occurrence")
 dim(m)
 #> [1] 991 143
-m_class <- dv_matrix(prep_cod, rank = "class", currency = "weight")
+m_class <- dv_diet_matrix(prep_cod, rank = "class", currency = "weight")
 m_class[1:5, 1:4]
 #>         Bivalvia Cephalopoda Gastropoda Gephyrea
 #> S162741        0           0          0        0

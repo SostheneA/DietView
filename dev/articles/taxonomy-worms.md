@@ -114,12 +114,12 @@ are accepted (`id`). Some are not. The package ships the lineage twice:
 `ices_lineage_raw` as the stomachr lookup built it, from the AphiaIDs as
 reported, and `ices_lineage`, where unaccepted AphiaIDs carry the
 lineage of their accepted record.
-[`dv_lineage_check()`](https://sosthenea.github.io/DietView/dev/reference/dv_lineage_check.md)
+[`dv_check_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_check_lineage.md)
 finds the spelling variants in the raw table without going online:
 
 ``` r
 
-dv_lineage_check(ices_lineage_raw)[, c("check", "rank", "parent", "label", "variant")]
+dv_check_lineage(ices_lineage_raw)[, c("check", "rank", "parent", "label", "variant")]
 #>            check    rank       parent                    label
 #> 1 near_duplicate   genus Aphroditidae                Aphrodita
 #> 2 near_duplicate species  Trisopterus      Trisopterus esmarki
@@ -196,7 +196,7 @@ is clean:
 
 ``` r
 
-nrow(dv_lineage_check(ices_lineage))
+nrow(dv_check_lineage(ices_lineage))
 #> [1] 0
 ices_lineage[ices_lineage$prey_aphia_id %in% c(231869, 400596, 298205),
              c("prey_aphia_id", "scientific_name", "species")]

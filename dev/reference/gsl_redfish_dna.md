@@ -54,13 +54,13 @@ Nothing was filtered: the table holds the predator's own DNA
 (*Sebastes*), a parasite (*Anisakis simplex*), dinoflagellates, fungi,
 insects, mammals (human, cattle, dog, pig, cat) and 87 records of
 unassigned reads, as metabarcoding tables do. Clean them with
-[`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md)
+[`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md)
 before any summary; the article "Two methods, the same stomachs" shows
 how, and how much each step changes.
 
 ## See also
 
-[`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md),
+[`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md),
 [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md).
 
 ## Examples

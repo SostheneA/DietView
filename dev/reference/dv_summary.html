@@ -100,7 +100,9 @@ group such as <code>"Polychaeta (no order)"</code> counts as one category.</p></
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data.frame with one row per predator (and per <code>by</code> level), with
-<code>n_stomachs</code>, <code>n_records</code>, <code>n_taxa</code>, <code>records_per_stomach</code>, and, when a
+<code>n_stomachs</code>, <code>n_records</code>, <code>n_taxa</code>, <code>records_per_stomach</code>,
+<code>n_individuals</code> when samples pool several stomachs (<code>dv_spec(n_pooled = )</code>),
+and, when a
 weight column is declared, <code>total_weight</code> (the sum of the measured
 weights) and <code>weight_coverage</code> (the percentage of records with a measured
 weight, a count of records, not a share of the biomass); when a count
@@ -108,8 +110,10 @@ column is declared, <code>count_coverage</code> (the percentage of records with 
 count). Shares of weight or number in
 DietView are shares of what was measured: a record without a weight
 adds nothing to the weight views, so read them together with the
-coverage. The table holds the stomachs
-with prey records only: empty stomachs are not part of a diet table.</p>
+coverage. <code>n_stomachs</code> counts the stomachs with prey records. When the
+empty stomachs were set aside with <code>dv_prepare(empty = )</code>, two columns are
+added: <code>n_empty</code> and <code>pct_empty</code>, the percentage of all stomachs of the
+group that were empty.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

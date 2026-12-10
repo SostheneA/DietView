@@ -113,9 +113,9 @@ reproducibility.
 
 ``` r
 
-long <- dv_from_wide(asv, taxa_in = "rows",
+long <- dv_wide_to_long(asv, taxa_in = "rows",
                      id_cols = c("asv", "taxonomy"),
-                     sample_col = "sample", value_col = "reads",
+                     sample = "sample", value = "reads",
                      meta = meta, collapse_by = "taxonomy")
 head(long)
 #>   sample
@@ -305,7 +305,7 @@ res[, c("season", "finest_rank", "n_records", "p_weight")]
 
 ``` r
 
-m <- dv_matrix(prep, rank = "family", currency = "weight")
+m <- dv_diet_matrix(prep, rank = "family", currency = "weight")
 round(m, 3)
 #>    Clupeidae Euphausiidae Gadidae Loliginidae    NA
 #> S1     0.000        0.088   0.903       0.000 0.009
@@ -330,7 +330,7 @@ taxonomy database and version, and the detection pipeline.
 
 ``` r
 
-dv_build_html(prep,
+dv_export_dashboard(prep,
   output = file.path(getwd(), "asv_demo_dashboard.html"),
   strata = "season", bands = c("occurrence", "weight"),
   title = "ASV tutorial: read-based diet (simulated)")

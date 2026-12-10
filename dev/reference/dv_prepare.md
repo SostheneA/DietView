@@ -40,6 +40,8 @@ dv_prepare(
   cache_max_age = 180,
   strict_covariates = TRUE,
   gaps = c("label", "keep"),
+  empty = NULL,
+  exclude = NULL,
   verbose = TRUE
 )
 ```
@@ -110,6 +112,32 @@ dv_prepare(
   leaves it `NA`, so its records sit under the unidentified node of that
   rank.
 
+- empty:
+
+  Marks the empty stomachs, so they are not read as a prey. Either the
+  label(s) that the prey name column uses for an empty stomach (e.g.
+  `"Empty"`; matched without regard to case or surrounding spaces), or
+  the name of a logical column of `data` that is `TRUE` on the row
+  standing for an empty stomach. Those rows are taken out of `data` and
+  kept in `prep$empty`, one row per empty stomach, so the diet shares
+  and the %FO are computed over the stomachs that held food, and
+  [`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)
+  reports `n_empty` and `pct_empty`. A stomach with both an empty row
+  and prey records keeps its prey records, with a warning. With
+  `empty = NULL` (default) nothing is set aside, and a warning is given
+  if the prey names contain "empty".
+
+- exclude:
+
+  Items that are not food, to take out before any share is computed:
+  stones, plastic, bait, "Gut everted", parasites ("Trematoda",
+  "Nematoda", "Hirudinella")... Each value is matched, without regard to
+  case, against the prey name and every rank column once the taxonomy is
+  attached, so a whole class or phylum can be named. The removed records
+  are counted in `prep$excluded`; a stomach left with nothing is counted
+  as empty (`prep$empty`, with `reason = "only excluded items"`).
+  Exclusion comes before the reads are turned into RRA.
+
 - verbose:
 
   Print progress and the validation summary.
@@ -118,13 +146,15 @@ dv_prepare(
 
 An object of class `dietview_prep`: a list with `data`, `spec` (minus
 any dropped covariates), `ranks`, `taxonomy_source` (the taxonomy path
-actually used) and `taxonomy_log`. When `taxonomy = "worms"` or
-`"gbif"`, `taxonomy_log` is the per-prey provenance table, with the
-attributes `retrieved` (time of the run), `source` (`"WoRMS"` or
-`"GBIF Backbone"`) and, for WoRMS, `worrms_version`; otherwise it is
-`NULL`. Its ID column is `aphia_used` for WoRMS and `gbif_key` for GBIF.
-The attribute `lineage_gaps` is a named integer vector: the number of
-records whose rank was filled as a lineage gap, per rank.
+actually used), `taxonomy_log`, `empty` (the empty stomachs, or `NULL`)
+and `excluded` (the records removed by `exclude`, per matched value, or
+`NULL`). When `taxonomy = "worms"` or `"gbif"`, `taxonomy_log` is the
+per-prey provenance table, with the attributes `retrieved` (time of the
+run), `source` (`"WoRMS"` or `"GBIF Backbone"`) and, for WoRMS,
+`worrms_version`; otherwise it is `NULL`. Its ID column is `aphia_used`
+for WoRMS and `gbif_key` for GBIF. The attribute `lineage_gaps` is a
+named integer vector: the number of records whose rank was filled as a
+lineage gap, per rank.
 
 ## Details
 

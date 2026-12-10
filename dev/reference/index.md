@@ -62,7 +62,7 @@ Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey
 remains) into the long format, and split pipeline lineage strings into
 rank columns.
 
-- [`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.md)
+- [`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.md)
   : Reshape a wide sample-by-taxon table into DietView's long format
 - [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.md)
   : Split a lineage string into rank columns
@@ -71,12 +71,37 @@ rank columns.
 
 Remove host DNA, contaminants and low-abundance reads in a fixed, logged
 order; then compare two methods applied to the same stomachs or scats
-(visual examination and DNA, hard parts and DNA, two markers).
+(visual examination and DNA, hard parts and DNA, two markers), or merge
+two markers into one diet per sample.
 
-- [`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md)
+- [`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md)
   : Clean sequence reads before summarizing a DNA diet
+- [`dv_merge_markers()`](https://sosthenea.github.io/DietView/dev/reference/dv_merge_markers.md)
+  : Merge the reads of several DNA markers into one diet per sample
 - [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md)
   : Compare two diet methods applied to the same sampling units
+
+## 3b · Composition, diversity and sample adequacy
+
+The standard diet indices in one table, diet breadth, and whether enough
+stomachs were examined. Each returns a dv_result, with bootstrap
+intervals on request.
+
+- [`dv_composition()`](https://sosthenea.github.io/DietView/dev/reference/dv_composition.md)
+  : Diet composition: %FO, %N, %W, IRI and %PSIRI in one table
+- [`dv_diversity()`](https://sosthenea.github.io/DietView/dev/reference/dv_diversity.md)
+  : Diet diversity and niche breadth
+- [`dv_accumulation()`](https://sosthenea.github.io/DietView/dev/reference/dv_accumulation.md)
+  : Prey accumulation and sample adequacy
+
+## 1d · Results
+
+The metrics return a dv_result: a data.frame with the estimate, its
+interval, the stomachs behind it and a record of how it was computed.
+
+- [`print(`*`<dv_result>`*`)`](https://sosthenea.github.io/DietView/dev/reference/dv_result.md)
+  [`dv_provenance()`](https://sosthenea.github.io/DietView/dev/reference/dv_result.md)
+  : DietView results
 
 ## 2 · Attach and harmonize taxonomy
 
@@ -95,9 +120,9 @@ checking the lineages for inconsistencies.
   fuzzy)
 - [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_report.md)
   : Review doubtful prey matches
-- [`dv_lineage_check()`](https://sosthenea.github.io/DietView/dev/reference/dv_lineage_check.md)
+- [`dv_check_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_check_lineage.md)
   : Check a lineage for spelling variants and inconsistent placements
-- [`dv_cache_clear()`](https://sosthenea.github.io/DietView/dev/reference/dv_cache_clear.md)
+- [`dv_clear_cache()`](https://sosthenea.github.io/DietView/dev/reference/dv_clear_cache.md)
   : Delete the WoRMS and GBIF lookup caches
 
 ## 3 · Compute within-rank importance
@@ -150,7 +175,7 @@ The finest rank each record reaches, overall or by any grouping
 A self-contained HTML dashboard to share, and a Shiny explorer that also
 writes an R script reproducing the view on screen.
 
-- [`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)
+- [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)
   : Build a self-contained HTML diet dashboard
 - [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/dev/reference/dv_species_card_assets.md)
   : Resolve an identification photo and description for a predator
@@ -165,7 +190,7 @@ analysis.
 
 - [`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)
   : Describe the sampled diet dataset
-- [`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_threshold.md)
+- [`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_rare_prey.md)
   : Aggregate rare prey upward to a stomach-frequency threshold
-- [`dv_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_matrix.md)
+- [`dv_diet_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_diet_matrix.md)
   : Build a sampling-unit by prey-category matrix

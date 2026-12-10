@@ -16,11 +16,11 @@ represent each type of diet evidence:
 - [`dv_resolution()`](https://sosthenea.github.io/DietView/dev/reference/dv_resolution.md)
   reports the rank at which identification stops, with or without
   digestion stages;
-- [`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.md)
+- [`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.md)
   reshapes a wide sample-by-taxon table into the long format;
 - [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.md)
   splits the lineage strings that pipelines report into rank columns;
-- [`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md)
+- [`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md)
   removes host DNA, contaminants and low-abundance reads, and logs each
   step;
 - [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md)
@@ -132,7 +132,7 @@ conflated.
 ``` r
 
 dv_sunburst(tree_seal, mode = "weight", title = "Harbour seal, Salish Sea (mean RRA)")
-dv_build_html(seal, output = "salish_seal.html", cross = list("season"))
+dv_export_dashboard(seal, output = "salish_seal.html", cross = list("season"))
 ```
 
 ### Where identification stops
@@ -196,7 +196,7 @@ meta <- data.frame(sample = paste0("scat", 1:4), predator = "grey seal",
 
 ### Reshape and parse
 
-[`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.md)
+[`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.md)
 turns it into one row per ASV in a sample, drops the zeros and joins the
 sample metadata. ASV1 and ASV2 carry the same taxonomy;
 `collapse_by = "taxonomy"` sums them, so that a taxon counts once per
@@ -204,7 +204,7 @@ sample in the shares of records and in %FO:
 
 ``` r
 
-long <- dv_from_wide(asv, id_cols = c("asv", "taxonomy"), meta = meta,
+long <- dv_wide_to_long(asv, id_cols = c("asv", "taxonomy"), meta = meta,
                      collapse_by = "taxonomy")
 long <- dv_parse_lineage(long, "taxonomy")
 long[, c("sample", "reads", "order", "genus", "species", "prey_name")]
@@ -272,7 +272,7 @@ dv_foodweb(prep, rank = "order")[, c("taxon", "n_stomachs", "n_total", "pct_fo",
 ``` r
 
 dv_sunburst(tree, mode = "weight", title = "Grey seal scats (RRA)")
-dv_build_html(prep, output = "seal_scats.html", cross = list("season"))
+dv_export_dashboard(prep, output = "seal_scats.html", cross = list("season"))
 ```
 
 ## 3. Which taxonomy?
@@ -314,8 +314,8 @@ and one prey taxon per column. `taxa_in = "columns"` reads that layout:
 scats <- data.frame(scat = c("S1", "S2"), site = c("north", "south"),
                     `Gadus morhua` = c(3, 0), `Clupea harengus` = c(5, 12),
                     check.names = FALSE)
-remains <- dv_from_wide(scats, taxa_in = "columns", id_cols = c("scat", "site"),
-                        sample_col = "scat", value_col = "otoliths")
+remains <- dv_wide_to_long(scats, taxa_in = "columns", id_cols = c("scat", "site"),
+                        sample = "scat", value = "otoliths")
 remains
 #>   scat  site       prey_name otoliths
 #> 1   S1 north    Gadus morhua        3

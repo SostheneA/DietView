@@ -119,7 +119,7 @@ removed from the file each time it is read (and fetched again when
 needed), as are malformed (undated) entries. An unreadable cache file is
 ignored with a warning and rebuilt. The file is rewritten only when
 something changed, even if the run is interrupted, and
-[`dv_cache_clear()`](https://sosthenea.github.io/DietView/dev/reference/dv_cache_clear.md)
+[`dv_clear_cache()`](https://sosthenea.github.io/DietView/dev/reference/dv_clear_cache.md)
 deletes it.
 
 ## Examples

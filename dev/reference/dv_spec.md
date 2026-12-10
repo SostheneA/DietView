@@ -20,7 +20,8 @@ dv_spec(
   predator_latin = NULL,
   weight_type = c("mass", "reads", "rra", "proportion"),
   unit_label = "stomach",
-  merge_note = NULL
+  merge_note = NULL,
+  n_pooled = NULL
 )
 ```
 
@@ -53,7 +54,7 @@ dv_spec(
   when an output is asked for the numbers currency
   (`currency = "numbers"` in
   [`dv_tree()`](https://sosthenea.github.io/DietView/dev/reference/dv_tree.md),
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)
+  [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)
   and
   [`run_dietview()`](https://sosthenea.github.io/DietView/dev/reference/run_dietview.md));
   otherwise each record counts once.
@@ -79,7 +80,7 @@ dv_spec(
 
   Optional column with the predator Latin name, shown in italics under
   the common name on the cards of
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md).
+  [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md).
 
 - weight_type:
 
@@ -127,9 +128,23 @@ dv_spec(
   `"16S and COI combined; salmonids split by COI (Thomas et al. 2022)"`.
   It is printed with the prepared data, written at the top of the
   dashboard of
-  [`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)
+  [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)
   and kept by the script of the Shiny app, so a reader knows where the
   shares come from.
+
+- n_pooled:
+
+  Optional column giving how many individual stomachs one `stomach`
+  holds, for surveys that pool the stomachs of several fish of a set or
+  length class into one sample (1 for a single stomach). The value must
+  be a whole number \>= 1, the same on every record of a sample (when it
+  is not, a warning is given and the largest value is used). DietView
+  keeps the pool as its sampling unit: %FO is then the percentage of
+  samples, not of individual stomachs, because a prey found in a pool
+  says nothing of how many of its stomachs held it.
+  [`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)
+  reports `n_individuals` (the stomachs the samples hold), and the
+  weight and count shares are not affected.
 
 ## Value
 

@@ -32,16 +32,19 @@ dv_summary(prep, by = NULL, rank = NULL)
 ## Value
 
 A data.frame with one row per predator (and per `by` level), with
-`n_stomachs`, `n_records`, `n_taxa`, `records_per_stomach`, and, when a
-weight column is declared, `total_weight` (the sum of the measured
-weights) and `weight_coverage` (the percentage of records with a
-measured weight, a count of records, not a share of the biomass); when a
-count column is declared, `count_coverage` (the percentage of records
-with a count). Shares of weight or number in DietView are shares of what
-was measured: a record without a weight adds nothing to the weight
-views, so read them together with the coverage. The table holds the
-stomachs with prey records only: empty stomachs are not part of a diet
-table.
+`n_stomachs`, `n_records`, `n_taxa`, `records_per_stomach`,
+`n_individuals` when samples pool several stomachs
+(`dv_spec(n_pooled = )`), and, when a weight column is declared,
+`total_weight` (the sum of the measured weights) and `weight_coverage`
+(the percentage of records with a measured weight, a count of records,
+not a share of the biomass); when a count column is declared,
+`count_coverage` (the percentage of records with a count). Shares of
+weight or number in DietView are shares of what was measured: a record
+without a weight adds nothing to the weight views, so read them together
+with the coverage. `n_stomachs` counts the stomachs with prey records.
+When the empty stomachs were set aside with `dv_prepare(empty = )`, two
+columns are added: `n_empty` and `pct_empty`, the percentage of all
+stomachs of the group that were empty.
 
 ## Details
 

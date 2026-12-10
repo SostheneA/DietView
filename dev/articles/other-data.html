@@ -114,13 +114,13 @@ messages say the right thing;</li>
 <code><a href="../reference/dv_resolution.html">dv_resolution()</a></code> reports the rank at which
 identification stops, with or without digestion stages;</li>
 <li>
-<code><a href="../reference/dv_from_wide.html">dv_from_wide()</a></code> reshapes a wide sample-by-taxon table
+<code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> reshapes a wide sample-by-taxon table
 into the long format;</li>
 <li>
 <code><a href="../reference/dv_parse_lineage.html">dv_parse_lineage()</a></code> splits the lineage strings that
 pipelines report into rank columns;</li>
 <li>
-<code><a href="../reference/dv_read_filter.html">dv_read_filter()</a></code> removes host DNA, contaminants and
+<code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code> removes host DNA, contaminants and
 low-abundance reads, and logs each step;</li>
 <li>
 <code><a href="../reference/dv_compare_methods.html">dv_compare_methods()</a></code> compares two methods applied to
@@ -214,7 +214,7 @@ much of either prey was ingested. DietView retains the two currencies so
 they are not conflated.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_sunburst.html">dv_sunburst</a></span><span class="op">(</span><span class="va">tree_seal</span>, mode <span class="op">=</span> <span class="st">"weight"</span>, title <span class="op">=</span> <span class="st">"Harbour seal, Salish Sea (mean RRA)"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">seal</span>, output <span class="op">=</span> <span class="st">"salish_seal.html"</span>, cross <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"season"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/dv_export_dashboard.html">dv_export_dashboard</a></span><span class="op">(</span><span class="va">seal</span>, output <span class="op">=</span> <span class="st">"salish_seal.html"</span>, cross <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"season"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="where-identification-stops">Where identification stops<a class="anchor" aria-label="anchor" href="#where-identification-stops"></a>
@@ -271,13 +271,13 @@ ASVs from four seal scats (made-up numbers, to show the reshaping):</p>
 <div class="section level3">
 <h3 id="reshape-and-parse">Reshape and parse<a class="anchor" aria-label="anchor" href="#reshape-and-parse"></a>
 </h3>
-<p><code><a href="../reference/dv_from_wide.html">dv_from_wide()</a></code> turns it into one row per ASV in a
+<p><code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> turns it into one row per ASV in a
 sample, drops the zeros and joins the sample metadata. ASV1 and ASV2
 carry the same taxonomy; <code>collapse_by = "taxonomy"</code> sums
 them, so that a taxon counts once per sample in the shares of records
 and in %FO:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_from_wide.html">dv_from_wide</a></span><span class="op">(</span><span class="va">asv</span>, id_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"asv"</span>, <span class="st">"taxonomy"</span><span class="op">)</span>, meta <span class="op">=</span> <span class="va">meta</span>,</span>
+<code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_wide_to_long.html">dv_wide_to_long</a></span><span class="op">(</span><span class="va">asv</span>, id_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"asv"</span>, <span class="st">"taxonomy"</span><span class="op">)</span>, meta <span class="op">=</span> <span class="va">meta</span>,</span>
 <span>                     collapse_by <span class="op">=</span> <span class="st">"taxonomy"</span><span class="op">)</span></span>
 <span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_parse_lineage.html">dv_parse_lineage</a></span><span class="op">(</span><span class="va">long</span>, <span class="st">"taxonomy"</span><span class="op">)</span></span>
 <span><span class="va">long</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sample"</span>, <span class="st">"reads"</span>, <span class="st">"order"</span>, <span class="st">"genus"</span>, <span class="st">"species"</span>, <span class="st">"prey_name"</span><span class="op">)</span><span class="op">]</span></span>
@@ -343,7 +343,7 @@ over samples (<code>pct_fo</code>).</p>
 it as such:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dv_sunburst.html">dv_sunburst</a></span><span class="op">(</span><span class="va">tree</span>, mode <span class="op">=</span> <span class="st">"weight"</span>, title <span class="op">=</span> <span class="st">"Grey seal scats (RRA)"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/dv_build_html.html">dv_build_html</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="st">"seal_scats.html"</span>, cross <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"season"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/dv_export_dashboard.html">dv_export_dashboard</a></span><span class="op">(</span><span class="va">prep</span>, output <span class="op">=</span> <span class="st">"seal_scats.html"</span>, cross <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"season"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -408,8 +408,8 @@ that layout:</p>
 <code class="sourceCode R"><span><span class="va">scats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>scat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"S1"</span>, <span class="st">"S2"</span><span class="op">)</span>, site <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"north"</span>, <span class="st">"south"</span><span class="op">)</span>,</span>
 <span>                    `Gadus morhua` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span>, `Clupea harengus` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">12</span><span class="op">)</span>,</span>
 <span>                    check.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">remains</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_from_wide.html">dv_from_wide</a></span><span class="op">(</span><span class="va">scats</span>, taxa_in <span class="op">=</span> <span class="st">"columns"</span>, id_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scat"</span>, <span class="st">"site"</span><span class="op">)</span>,</span>
-<span>                        sample_col <span class="op">=</span> <span class="st">"scat"</span>, value_col <span class="op">=</span> <span class="st">"otoliths"</span><span class="op">)</span></span>
+<span><span class="va">remains</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dv_wide_to_long.html">dv_wide_to_long</a></span><span class="op">(</span><span class="va">scats</span>, taxa_in <span class="op">=</span> <span class="st">"columns"</span>, id_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"scat"</span>, <span class="st">"site"</span><span class="op">)</span>,</span>
+<span>                        sample <span class="op">=</span> <span class="st">"scat"</span>, value <span class="op">=</span> <span class="st">"otoliths"</span><span class="op">)</span></span>
 <span><span class="va">remains</span></span>
 <span><span class="co">#&gt;   scat  site       prey_name otoliths</span></span>
 <span><span class="co">#&gt; 1   S1 north    Gadus morhua        3</span></span>

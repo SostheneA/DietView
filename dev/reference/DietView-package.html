@@ -4,7 +4,7 @@ stomach, scat or sample; visual identifications, DNA barcodes or
 metabarcoding reads), harmonizes the prey names against WoRMS or GBIF (or a
 lineage table you supply), and shows the whole diet at every rank, for
 example as an interactive multi-rank sunburst. Sequence reads are cleaned
-in a logged order with dv_read_filter(), and two methods applied to the
+in a logged order with dv_filter_reads(), and two methods applied to the
 same units are compared with dv_compare_methods().
 Every record reaches every rank: a record identified only to a coarse rank is
 kept as an explicit unidentified category below that rank, so each ring
@@ -20,7 +20,7 @@ stomach, scat or sample; visual identifications, DNA barcodes or
 metabarcoding reads), harmonizes the prey names against WoRMS or GBIF (or a
 lineage table you supply), and shows the whole diet at every rank, for
 example as an interactive multi-rank sunburst. Sequence reads are cleaned
-in a logged order with dv_read_filter(), and two methods applied to the
+in a logged order with dv_filter_reads(), and two methods applied to the
 same units are compared with dv_compare_methods().
 Every record reaches every rank: a record identified only to a coarse rank is
 kept as an explicit unidentified category below that rank, so each ring
@@ -98,7 +98,7 @@ stomach, scat or sample; visual identifications, DNA barcodes or
 metabarcoding reads), harmonizes the prey names against WoRMS or GBIF (or a
 lineage table you supply), and shows the whole diet at every rank, for
 example as an interactive multi-rank sunburst. Sequence reads are cleaned
-in a logged order with <code><a href="dv_read_filter.html">dv_read_filter()</a></code>, and two methods applied to the
+in a logged order with <code><a href="dv_filter_reads.html">dv_filter_reads()</a></code>, and two methods applied to the
 same units are compared with <code><a href="dv_compare_methods.html">dv_compare_methods()</a></code>.
 Every record reaches every rank: a record identified only to a coarse rank is
 kept as an explicit unidentified category below that rank, so each ring
@@ -115,10 +115,10 @@ overlap) and <code><a href="dv_size_diet.html">dv_size_diet()</a></code> (diet b
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Main entry points: <code><a href="dv_spec.html">dv_spec()</a></code>, <code><a href="dv_prepare.html">dv_prepare()</a></code>, <code><a href="dv_read_filter.html">dv_read_filter()</a></code>,
+    <p>Main entry points: <code><a href="dv_spec.html">dv_spec()</a></code>, <code><a href="dv_prepare.html">dv_prepare()</a></code>, <code><a href="dv_filter_reads.html">dv_filter_reads()</a></code>,
 <code><a href="dv_tree.html">dv_tree()</a></code>, <code><a href="dv_build_tree.html">dv_build_tree()</a></code>, <code><a href="dv_sunburst.html">dv_sunburst()</a></code>, <code><a href="dv_resolution.html">dv_resolution()</a></code>,
 <code><a href="dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code>, <code><a href="dv_foodweb.html">dv_foodweb()</a></code>, <code><a href="dv_compare_methods.html">dv_compare_methods()</a></code>,
-<code><a href="dv_build_html.html">dv_build_html()</a></code>, <code><a href="run_dietview.html">run_dietview()</a></code>.</p>
+<code><a href="dv_export_dashboard.html">dv_export_dashboard()</a></code>, <code><a href="run_dietview.html">run_dietview()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

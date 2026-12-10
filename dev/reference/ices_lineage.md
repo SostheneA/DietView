@@ -52,6 +52,6 @@ ices_lineage[ices_lineage$scientific_name %in% c("Crustacea", "Crangon crangon")
 #>       order      family   genus         species
 #> 48 Decapoda Crangonidae Crangon Crangon crangon
 #> 77     <NA>        <NA>    <NA>            <NA>
-nrow(dv_lineage_check(ices_lineage))   # no spelling variants
+nrow(dv_check_lineage(ices_lineage))   # no spelling variants
 #> [1] 0
 ```

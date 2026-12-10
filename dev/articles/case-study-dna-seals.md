@@ -304,14 +304,14 @@ head(do.call(rbind, season_tables), 12)
 
 ## Export data and prepare a dashboard
 
-[`dv_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_matrix.md)
+[`dv_diet_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_diet_matrix.md)
 produces a **scat-by-taxon** numeric matrix for downstream analysis;
 rows are scats, not repeated prey records. The `weight` currency
 contains sample-normalized proportions here.
 
 ``` r
 
-m <- dv_matrix(prep, rank = "family", currency = "weight")
+m <- dv_diet_matrix(prep, rank = "family", currency = "weight")
 c(samples = nrow(m), families_and_unidentified = ncol(m))
 #>                   samples families_and_unidentified 
 #>                      4625                        57
@@ -335,7 +335,7 @@ result.
 
 ``` r
 
-dv_build_html(prep,
+dv_export_dashboard(prep,
   output = file.path(getwd(), "salish_seal_dna_dashboard.html"),
   bands = c("occurrence", "weight"), strata = c("season", "lab"),
   min_stomachs = 25,

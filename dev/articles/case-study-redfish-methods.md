@@ -119,7 +119,7 @@ summary(depth)
 #>      57   52875  116806  104013  154998  230240
 ```
 
-[`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md)
+[`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md)
 applies these removals, then a minimum depth per stomach and a
 per-stomach abundance threshold. It runs them in a fixed order and logs
 what each step removed:
@@ -129,7 +129,7 @@ what each step removed:
 not_prey <- c("Sebastes", "Nematoda", "Fungi", "Insecta", "Collembola",
               "Psocodea", "Mammalia", "Amoebozoa", "Rotifera", "Chromista",
               "Plantae")
-d <- dv_read_filter(d0, sample = "sample_id", reads = "reads",
+d <- dv_filter_reads(d0, sample = "sample_id", reads = "reads",
                     exclude = not_prey, drop_unresolved = TRUE,
                     min_sample_reads = 1000, min_rra = 0.01)
 attr(d, "read_filter")
@@ -185,7 +185,7 @@ sensitivity rather than hidden:
 ``` r
 
 sweep <- do.call(rbind, lapply(c(0, 0.001, 0.01, 0.05), function(th) {
-  di <- dv_read_filter(d0, "sample_id", "reads", exclude = not_prey,
+  di <- dv_filter_reads(d0, "sample_id", "reads", exclude = not_prey,
                        drop_unresolved = TRUE, min_sample_reads = 1000,
                        min_rra = th, verbose = FALSE)
   pi <- dv_prepare(di, spec_d, taxonomy = "columns", verbose = FALSE)
@@ -437,12 +437,12 @@ This article does not reproduce the authors’ figures, for three reasons.
     % of all reads, pooled over stomachs. It then removed unassigned and
     “Arthropoda” reads, the parasite *Anisakis simplex*, the chaetognath
     *Eukrohnia hamata* and *Sebastes*.
-    [`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md)
+    [`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md)
     does the same with `min_taxon_share`:
 
     ``` r
 
-    paper <- dv_read_filter(d0, "sample_id", "reads",
+    paper <- dv_filter_reads(d0, "sample_id", "reads",
       exclude = c("Sebastes", "Anisakis simplex", "Eukrohnia hamata", "Arthropoda"),
       match_cols = c("genus", "prey_name"), drop_unresolved = TRUE,
       min_taxon_share = 0.001, verbose = FALSE)
@@ -483,7 +483,7 @@ clean the reads, pair the stomachs and report the uncertainty.
 - The two methods, the paired units (`n_units`) and the units without
   prey at the compared rank in each method.
 - Every exclusion of
-  [`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md)
+  [`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md)
   and why (host, parasites, contaminants, secondary prey), with the log
   of reads and records removed.
 - The minimum depth per sample and the read threshold, with a

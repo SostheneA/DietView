@@ -2,9 +2,9 @@
 
 DNA metabarcoding (ASV/OTU tables) and counts of prey remains in scats
 or pellets often come wide: one row per taxon and one column per sample,
-or the reverse. `dv_from_wide()` turns them into the long table DietView
-expects, one row per taxon in a sample, and joins the sample metadata
-(predator, covariates) so the result goes straight into
+or the reverse. `dv_wide_to_long()` turns them into the long table
+DietView expects, one row per taxon in a sample, and joins the sample
+metadata (predator, covariates) so the result goes straight into
 [`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.md)
 and
 [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.md).
@@ -12,16 +12,17 @@ and
 ## Usage
 
 ``` r
-dv_from_wide(
+dv_wide_to_long(
   x,
   taxa_in = c("rows", "columns"),
   id_cols,
-  sample_col = "sample",
-  value_col = "reads",
-  taxon_col = "prey_name",
+  sample = "sample",
+  value = "reads",
+  taxon = "prey_name",
   meta = NULL,
   drop_zero = TRUE,
-  collapse_by = NULL
+  collapse_by = NULL,
+  ...
 )
 ```
 
@@ -44,17 +45,17 @@ dv_from_wide(
   `taxa_in = "columns"`, the columns describing the sample. Every other
   column is read as counts.
 
-- sample_col:
+- sample:
 
   Name of the sample column in the result (with `taxa_in = "columns"`,
   it must be one of `id_cols`). Use it as `dv_spec(stomach = )`.
 
-- value_col:
+- value:
 
   Name of the value column in the result (e.g. `"reads"`), for
   `dv_spec(weight = )` or `dv_spec(count = )`.
 
-- taxon_col:
+- taxon:
 
   With `taxa_in = "columns"`, the name of the column that receives the
   taxon names (the former column names).
@@ -62,8 +63,7 @@ dv_from_wide(
 - meta:
 
   Optional data.frame of sample metadata (predator, date, area, ...),
-  joined by `sample_col`. A sample without metadata is kept, with a
-  warning.
+  joined by `sample`. A sample without metadata is kept, with a warning.
 
 - drop_zero:
 
@@ -74,10 +74,20 @@ dv_from_wide(
   Optional columns defining one prey; rows sharing a sample and these
   columns are summed into one record.
 
+- ...:
+
+  Deprecated argument names (`sample_col`, `value_col`, `taxon_col`),
+  still accepted with a warning; use `sample`, `value` and `taxon`.
+
 ## Value
 
-A long data.frame: the taxon columns, `sample_col`, `value_col` and the
-metadata columns.
+A long data.frame: the taxon columns, `sample`, `value` and the metadata
+columns. With `collapse_by`, the other columns are kept when they hold
+one value within each summed group (e.g. the rank columns) and dropped
+otherwise (e.g. ASV ids). Samples with no record are reported in two
+attributes: `"empty_samples"` (every value 0) and `"missing_samples"`
+(every value missing), with a warning, since they are absent from the
+long table.
 
 ## Details
 
@@ -105,7 +115,7 @@ asv <- data.frame(
   S1 = c(120, 30, 0), S2 = c(0, 0, 400))
 meta <- data.frame(sample = c("S1", "S2"), predator = "grey seal",
                    season = c("winter", "summer"))
-long <- dv_from_wide(asv, id_cols = c("asv", "taxonomy"), meta = meta,
+long <- dv_wide_to_long(asv, id_cols = c("asv", "taxonomy"), meta = meta,
                      collapse_by = "taxonomy")
 long <- dv_parse_lineage(long, "taxonomy")
 spec <- dv_spec(predator = "predator", stomach = "sample",

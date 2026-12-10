@@ -191,8 +191,8 @@ run.</p>
 <pre><code>  raw long table  +  dv_spec()                 -&gt; dietview_spec
         |
         v
-  (wide table -&gt; dv_from_wide();  lineage string -&gt; dv_parse_lineage();
-   reads -&gt; dv_read_filter())
+  (wide table -&gt; dv_wide_to_long();  lineage string -&gt; dv_parse_lineage();
+   reads -&gt; dv_filter_reads())
         |
         v
   dv_prepare(data, spec, taxonomy=)            -&gt; dietview_prep
@@ -205,12 +205,12 @@ run.</p>
         +-------------------+--------------------+
         v                   v                    v
   dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
-  dv_build_html() / run_dietview()
+  dv_export_dashboard() / run_dietview()
   dv_foodweb() / dv_overlap() / dv_size_diet()
   dv_compare_methods(prep_a, prep_b)   (two methods, the same units)</code></pre>
 <p>A typical analysis begins by reshaping data, where necessary, with
-<code><a href="../reference/dv_from_wide.html">dv_from_wide()</a></code> or <code><a href="../reference/dv_parse_lineage.html">dv_parse_lineage()</a></code>, and
-cleaning reads with <code><a href="../reference/dv_read_filter.html">dv_read_filter()</a></code>. Column roles are
+<code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> or <code><a href="../reference/dv_parse_lineage.html">dv_parse_lineage()</a></code>, and
+cleaning reads with <code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code>. Column roles are
 declared with <code><a href="../reference/dv_spec.html">dv_spec()</a></code> and checked with
 <code><a href="../reference/dv_validate.html">dv_validate()</a></code>. <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> attaches taxonomy;
 WoRMS, GBIF, matching reports and lineage checks support that step.
@@ -218,7 +218,7 @@ Grouping variables (periods, length classes) are ordinary columns made
 with <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>, while <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> and
 <code><a href="../reference/dv_rank_table.html">dv_rank_table()</a></code> calculate summaries. Figures and
 interactive outputs use <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code>,
-<code><a href="../reference/dv_build_html.html">dv_build_html()</a></code> or <code><a href="../reference/run_dietview.html">run_dietview()</a></code>.
+<code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> or <code><a href="../reference/run_dietview.html">run_dietview()</a></code>.
 Predator-prey relationships are described by <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>,
 <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>;
 <code><a href="../reference/dv_compare_methods.html">dv_compare_methods()</a></code> compares two methods applied to the
@@ -262,7 +262,7 @@ rank’s percentages sum to 100), with the attributes
 <p>The complete per-argument reference lives on the <a href="../reference/index.html">reference index</a>. In brief:</p>
 <ul>
 <li>
-<strong><code><a href="../reference/dv_from_wide.html">dv_from_wide()</a></code></strong>: pivot a wide
+<strong><code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code></strong>: pivot a wide
 sample-by-taxon table (taxa in rows or in columns) to the long format,
 drop zeros, join sample metadata, and optionally sum the rows of one
 taxon within a unit (<code>collapse_by</code>).</li>
@@ -274,7 +274,7 @@ lineage strings into rank columns: prefixed (<code>k__</code>,
 cleaned, <code>s__epithet</code> completed with its genus; adds the
 deepest name as <code>prey_name</code>.</li>
 <li>
-<strong><code><a href="../reference/dv_read_filter.html">dv_read_filter()</a></code></strong>: subtract negative
+<strong><code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code></strong>: subtract negative
 controls (<code>blanks</code>), remove host DNA, parasites and
 contaminants (by name or rank) and unassigned reads, then shallow
 samples (<code>min_sample_reads</code>), taxa rare over the whole
@@ -355,9 +355,9 @@ or by any grouping columns; needs no digestion column.</li>
 <strong><code><a href="../reference/dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code></strong>: the same by
 digestion level, optionally crossed with a covariate.</li>
 <li>
-<strong><code><a href="../reference/dv_build_html.html">dv_build_html()</a></code></strong>: assemble and render
-the self-contained dashboard (searchable cards + per-predator tabs, up
-to three bands).</li>
+<strong><code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code></strong>: assemble and
+render the self-contained dashboard (searchable cards + per-predator
+tabs, up to three bands).</li>
 <li>
 <strong><code><a href="../reference/dv_species_card_assets.html">dv_species_card_assets()</a></code></strong>: the photo,
 description and credit of a predator card: a local file, or an openly
@@ -372,13 +372,13 @@ view.</li>
 predator (stomachs, records, taxa, weight, and the share of records with
 a measured weight or count).</li>
 <li>
-<strong><code><a href="../reference/dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code></strong>: merge rare
+<strong><code><a href="../reference/dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code></strong>: merge rare
 prey up their lineage until every category reaches a stated number of
-stomachs. <strong><code><a href="../reference/dv_matrix.html">dv_matrix()</a></code></strong>: stomach x prey
+stomachs. <strong><code><a href="../reference/dv_diet_matrix.html">dv_diet_matrix()</a></code></strong>: stomach x prey
 matrix for multivariate analysis.
-<strong><code><a href="../reference/dv_lineage_check.html">dv_lineage_check()</a></code></strong>: flag inconsistent
+<strong><code><a href="../reference/dv_check_lineage.html">dv_check_lineage()</a></code></strong>: flag inconsistent
 lineages (multiple parents, near-duplicate names, genus mismatches).
-<strong><code><a href="../reference/dv_cache_clear.html">dv_cache_clear()</a></code></strong>: empty the taxonomy
+<strong><code><a href="../reference/dv_clear_cache.html">dv_clear_cache()</a></code></strong>: empty the taxonomy
 cache.</li>
 <li>
 <strong><code>print.dietview_prep()</code></strong>: compact console

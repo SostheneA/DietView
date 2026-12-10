@@ -2,7 +2,7 @@
 
 Builds the photo, description and credit line of one predator card in
 the dashboard
-([`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)).
+([`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)).
 It handles one predator at a time, and the card carries no taxonomic
 lineage. Looks for a photo in this priority order:
 

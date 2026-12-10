@@ -9,14 +9,14 @@ removes them before computing frequency of occurrence or relative read
 abundance, and the choices change the result: occurrence is sensitive to
 the read threshold that defines a detection (Deagle et al. 2019), and
 commonly used thresholds change the ecological interpretation
-(Littleford-Colquhoun et al. 2022). `dv_read_filter()` applies these
+(Littleford-Colquhoun et al. 2022). `dv_filter_reads()` applies these
 steps to a long table of reads, in a fixed and reported order, so the
 choices are explicit and can be varied.
 
 ## Usage
 
 ``` r
-dv_read_filter(
+dv_filter_reads(
   data,
   sample,
   reads,
@@ -38,7 +38,7 @@ dv_read_filter(
 - data:
 
   A long data.frame, one row per taxon in a sample (e.g. from
-  [`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.md),
+  [`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.md),
   optionally after
   [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.md)
   or a join with a lineage table).
@@ -88,7 +88,10 @@ dv_read_filter(
 - min_reads:
 
   Minimum number of reads for a record to be kept (default 1: every
-  non-zero record).
+  non-zero record). When `reads` holds shares or percentages (values
+  that are not whole numbers), read thresholds do not apply: the default
+  then keeps every non-zero record, and setting `min_reads` or
+  `min_sample_reads` is an error; use `min_rra`.
 
 - min_rra:
 
@@ -178,7 +181,7 @@ ecological interpretation. *Molecular Ecology*, 31, 1615-1626.
 
 ## See also
 
-[`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.md),
+[`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.md),
 [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.md),
 [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md).
 
@@ -187,7 +190,7 @@ ecological interpretation. *Molecular Ecology*, 31, 1615-1626.
 ``` r
 # COI reads from 185 redfish stomachs (see ?gsl_redfish_dna)
 d <- merge(gsl_redfish_dna, gsl_redfish_lineage, by = "prey_name", all.x = TRUE)
-clean <- dv_read_filter(d, sample = "sample_id", reads = "reads",
+clean <- dv_filter_reads(d, sample = "sample_id", reads = "reads",
   exclude = c("Sebastes",                  # the predator's own DNA
               "Nematoda",                  # parasites (Anisakis)
               "Fungi", "Insecta", "Mammalia", "Chromista"),
@@ -211,7 +214,7 @@ attr(clean, "read_filter")
 x <- data.frame(sample = c("s1", "s1", "s2", "blank1"),
                 prey_name = c("Calanus", "Homo sapiens", "Calanus", "Homo sapiens"),
                 reads = c(500, 40, 300, 25))
-dv_read_filter(x, "sample", "reads", blanks = "blank1")
+dv_filter_reads(x, "sample", "reads", blanks = "blank1")
 #> Read filter: kept 3 of 3 records (97.0% of 840 reads) in 2 of 2 samples.
 #>   controls             1 records, 25 reads
 #>   blanks               0 records, 25 reads

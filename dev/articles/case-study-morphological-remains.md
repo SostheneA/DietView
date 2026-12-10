@@ -193,7 +193,7 @@ sampled units or prey remains.
 
 ``` r
 
-m <- dv_matrix(prep, rank = "family", currency = "fo")
+m <- dv_diet_matrix(prep, rank = "family", currency = "fo")
 c(pellets = nrow(m), columns = ncol(m))
 #> pellets columns 
 #>      22       3
@@ -209,7 +209,7 @@ not eaten. Pellets without remains are not rows of the matrix.
 
 ``` r
 
-dv_build_html(prep,
+dv_export_dashboard(prep,
   output = file.path(getwd(), "pellet_remains_demo.html"),
   bands = "occurrence", currency = "numbers", strata = "season",
   title = "Simulated pellets: minimum prey individuals")

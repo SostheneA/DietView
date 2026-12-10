@@ -15,7 +15,7 @@ left out of that covariate's rows by default (`na_strata = "drop"`);
 ## Usage
 
 ``` r
-dv_build_html(
+dv_export_dashboard(
   prep,
   output,
   strata = prep$spec$covariates,
@@ -176,7 +176,7 @@ prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
                        verbose = FALSE)
 
 # a dashboard for cod, stratified by quarter, written to tempdir()
-out <- dv_build_html(prep_cod, output = file.path(tempdir(), "cod_dashboard.html"),
+out <- dv_export_dashboard(prep_cod, output = file.path(tempdir(), "cod_dashboard.html"),
                      strata = "quarter")
 file.exists(out)
 #> [1] TRUE

@@ -1,7 +1,7 @@
 # Building a self-contained diet dashboard
 
 The
-[`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)
+[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)
 function creates a dashboard that can be opened in a browser without an
 R session. Its landing page lists the predators and their sample sizes,
 with length ranges when available. Each predator has figures for the
@@ -177,7 +177,7 @@ the cards have no photo:
 
 ``` r
 
-dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"))
+dv_export_dashboard(prep, output = file.path(tempdir(), "diet_dashboard.html"))
 ```
 
 ## Stratifying each band by covariates
@@ -189,7 +189,7 @@ gives one row per level of `outer`, with one sunburst per level of
 
 ``` r
 
-dv_build_html(
+dv_export_dashboard(
   prep,
   output = file.path(tempdir(), "diet_dashboard.html"),
   strata = c("period", "area", "length_class"),
@@ -237,7 +237,7 @@ info <- list(
     photo = "images/atlantic_cod.jpg"
   )
 )
-dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
+dv_export_dashboard(prep, output = file.path(tempdir(), "diet_dashboard.html"),
               species_info = info, image_dir = "images")
 ```
 
@@ -248,7 +248,7 @@ source:
 
 ``` r
 
-dv_build_html(prep, output = file.path(tempdir(), "diet_dashboard.html"),
+dv_export_dashboard(prep, output = file.path(tempdir(), "diet_dashboard.html"),
               strata = c("period", "area", "length_class"),
               length_col = "length_cm",
               photo_source = "inaturalist",
@@ -265,13 +265,13 @@ reused. Check the credit line on each card before you share the file.
 
 To publish the dashboard, give `output` a path in the folder your web
 platform serves.
-[`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)
+[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)
 returns that path.
 
 ``` r
 
 dir.create(file.path(tempdir(), "outputs"), showWarnings = FALSE)
-dv_build_html(prep, output = file.path(tempdir(), "outputs", "dietview_dashboard.html"),
+dv_export_dashboard(prep, output = file.path(tempdir(), "outputs", "dietview_dashboard.html"),
               strata = c("period", "area", "length_class"),
               cross  = list(c("length_class", "period")),
               length_col = "length_cm")
@@ -289,7 +289,7 @@ St. Lawrence, Fisheries and Oceans Canada.
 opens the same views in a Shiny app on your own machine: pick a
 predator, size the wedges by records, weight or distinct prey items,
 merge rare prey up their lineage with
-[`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_threshold.md),
+[`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_rare_prey.md),
 facet by one covariate or cross two, and read the rank table, the
 frequency of occurrence (from
 [`dv_foodweb()`](https://sosthenea.github.io/DietView/dev/reference/dv_foodweb.md))
@@ -306,6 +306,6 @@ Its **Reproduce** tab writes an R script that rebuilds the current view
 with exported functions only, and offers the script, the prepared data
 it reads (`dietview_prep.rds`) and the current tables as downloads. Use
 the app to explore; use
-[`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md)
+[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md)
 for a file to archive, email or put on a web server, which the reader
 opens without R.

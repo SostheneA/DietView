@@ -6,7 +6,7 @@ metabarcoding reads), harmonizes the prey names against WoRMS or GBIF
 (or a lineage table you supply), and shows the whole diet at every rank,
 for example as an interactive multi-rank sunburst. Sequence reads are
 cleaned in a logged order with
-[`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md),
+[`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md),
 and two methods applied to the same units are compared with
 [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md).
 Every record reaches every rank: a record identified only to a coarse
@@ -31,7 +31,7 @@ Predator-prey links are summarized by
 Main entry points:
 [`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.md),
 [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.md),
-[`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.md),
+[`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md),
 [`dv_tree()`](https://sosthenea.github.io/DietView/dev/reference/dv_tree.md),
 [`dv_build_tree()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_tree.md),
 [`dv_sunburst()`](https://sosthenea.github.io/DietView/dev/reference/dv_sunburst.md),
@@ -39,7 +39,7 @@ Main entry points:
 [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/dev/reference/dv_digestion_diagnostic.md),
 [`dv_foodweb()`](https://sosthenea.github.io/DietView/dev/reference/dv_foodweb.md),
 [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md),
-[`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.md),
+[`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.md),
 [`run_dietview()`](https://sosthenea.github.io/DietView/dev/reference/run_dietview.md).
 
 ## See also

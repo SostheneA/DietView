@@ -18,9 +18,10 @@ dv_parse_lineage(
   ranks = c("kingdom", "phylum", "class", "order", "family", "genus", "species"),
   sep = ";",
   format = c("auto", "prefixed", "positional"),
-  name_col = "prey_name",
+  taxon = "prey_name",
   placeholders = c("", "na", "nan", "none", "null", "unassigned", "unclassified",
-    "uncultured", "unidentified", "unknown", "metagenome", "environmental sample")
+    "uncultured", "unidentified", "unknown", "metagenome", "environmental sample"),
+  ...
 )
 ```
 
@@ -47,7 +48,7 @@ dv_parse_lineage(
 
   `"auto"` (default), `"prefixed"` or `"positional"`.
 
-- name_col:
+- taxon:
 
   If not `NULL` (default `"prey_name"`), a column with the deepest
   identified name is added (or overwritten), ready for
@@ -57,9 +58,14 @@ dv_parse_lineage(
 
   Lower-case values treated as "not identified".
 
+- ...:
+
+  Deprecated argument name `name_col`, still accepted with a warning;
+  use `taxon`.
+
 ## Value
 
-`data` with one column per rank (and `name_col`).
+`data` with one column per rank (and `taxon`).
 
 ## Details
 
@@ -90,7 +96,7 @@ completed with its genus.
 
 ## See also
 
-[`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.md)
+[`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.md)
 to reshape a sample-by-taxon table first.
 
 ## Examples

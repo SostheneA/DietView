@@ -188,7 +188,7 @@
 
       <dl><dt>
 
-          <code><a href="dv_from_wide.html">dv_from_wide()</a></code>
+          <code><a href="dv_wide_to_long.html">dv_wide_to_long()</a></code>
 
         </dt>
         <dd>Reshape a wide sample-by-taxon table into DietView's long format</dd>
@@ -202,7 +202,7 @@
       </dl></div><div class="section level2">
       <h2 id="-c-clean-reads-and-compare-methods">1c · Clean reads and compare methods<a class="anchor" aria-label="anchor" href="#-c-clean-reads-and-compare-methods"></a></h2>
 
-      <div class="section-desc"><p>Remove host DNA, contaminants and low-abundance reads in a fixed, logged order; then compare two methods applied to the same stomachs or scats (visual examination and DNA, hard parts and DNA, two markers).</p></div>
+      <div class="section-desc"><p>Remove host DNA, contaminants and low-abundance reads in a fixed, logged order; then compare two methods applied to the same stomachs or scats (visual examination and DNA, hard parts and DNA, two markers), or merge two markers into one diet per sample.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -211,10 +211,17 @@
 
       <dl><dt>
 
-          <code><a href="dv_read_filter.html">dv_read_filter()</a></code>
+          <code><a href="dv_filter_reads.html">dv_filter_reads()</a></code>
 
         </dt>
         <dd>Clean sequence reads before summarizing a DNA diet</dd>
+
+        <dt>
+
+          <code><a href="dv_merge_markers.html">dv_merge_markers()</a></code>
+
+        </dt>
+        <dd>Merge the reads of several DNA markers into one diet per sample</dd>
 
         <dt>
 
@@ -222,6 +229,52 @@
 
         </dt>
         <dd>Compare two diet methods applied to the same sampling units</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-b-composition-diversity-and-sample-adequacy">3b · Composition, diversity and sample adequacy<a class="anchor" aria-label="anchor" href="#-b-composition-diversity-and-sample-adequacy"></a></h2>
+
+      <div class="section-desc"><p>The standard diet indices in one table, diet breadth, and whether enough stomachs were examined. Each returns a dv_result, with bootstrap intervals on request.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_composition.html">dv_composition()</a></code>
+
+        </dt>
+        <dd>Diet composition: %FO, %N, %W, IRI and %PSIRI in one table</dd>
+
+        <dt>
+
+          <code><a href="dv_diversity.html">dv_diversity()</a></code>
+
+        </dt>
+        <dd>Diet diversity and niche breadth</dd>
+
+        <dt>
+
+          <code><a href="dv_accumulation.html">dv_accumulation()</a></code>
+
+        </dt>
+        <dd>Prey accumulation and sample adequacy</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-d-results">1d · Results<a class="anchor" aria-label="anchor" href="#-d-results"></a></h2>
+
+      <div class="section-desc"><p>The metrics return a dv_result: a data.frame with the estimate, its interval, the stomachs behind it and a record of how it was computed.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_result.html">print(<i>&lt;dv_result&gt;</i>)</a></code> <code><a href="dv_result.html">dv_provenance()</a></code>
+
+        </dt>
+        <dd>DietView results</dd>
       </dl></div><div class="section level2">
       <h2 id="-attach-and-harmonize-taxonomy">2 · Attach and harmonize taxonomy<a class="anchor" aria-label="anchor" href="#-attach-and-harmonize-taxonomy"></a></h2>
 
@@ -262,14 +315,14 @@
 
         <dt>
 
-          <code><a href="dv_lineage_check.html">dv_lineage_check()</a></code>
+          <code><a href="dv_check_lineage.html">dv_check_lineage()</a></code>
 
         </dt>
         <dd>Check a lineage for spelling variants and inconsistent placements</dd>
 
         <dt>
 
-          <code><a href="dv_cache_clear.html">dv_cache_clear()</a></code>
+          <code><a href="dv_clear_cache.html">dv_clear_cache()</a></code>
 
         </dt>
         <dd>Delete the WoRMS and GBIF lookup caches</dd>
@@ -391,7 +444,7 @@
 
       <dl><dt>
 
-          <code><a href="dv_build_html.html">dv_build_html()</a></code>
+          <code><a href="dv_export_dashboard.html">dv_export_dashboard()</a></code>
 
         </dt>
         <dd>Build a self-contained HTML diet dashboard</dd>
@@ -428,14 +481,14 @@
 
         <dt>
 
-          <code><a href="dv_aggregate_threshold.html">dv_aggregate_threshold()</a></code>
+          <code><a href="dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code>
 
         </dt>
         <dd>Aggregate rare prey upward to a stomach-frequency threshold</dd>
 
         <dt>
 
-          <code><a href="dv_matrix.html">dv_matrix()</a></code>
+          <code><a href="dv_diet_matrix.html">dv_diet_matrix()</a></code>
 
         </dt>
         <dd>Build a sampling-unit by prey-category matrix</dd>

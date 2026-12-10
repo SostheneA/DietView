@@ -87,9 +87,10 @@ WoRMS or GBIF.</p>
 <span>  ranks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kingdom"</span>, <span class="st">"phylum"</span>, <span class="st">"class"</span>, <span class="st">"order"</span>, <span class="st">"family"</span>, <span class="st">"genus"</span>, <span class="st">"species"</span><span class="op">)</span>,</span>
 <span>  sep <span class="op">=</span> <span class="st">";"</span>,</span>
 <span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"prefixed"</span>, <span class="st">"positional"</span><span class="op">)</span>,</span>
-<span>  name_col <span class="op">=</span> <span class="st">"prey_name"</span>,</span>
+<span>  taxon <span class="op">=</span> <span class="st">"prey_name"</span>,</span>
 <span>  placeholders <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">""</span>, <span class="st">"na"</span>, <span class="st">"nan"</span>, <span class="st">"none"</span>, <span class="st">"null"</span>, <span class="st">"unassigned"</span>, <span class="st">"unclassified"</span>,</span>
-<span>    <span class="st">"uncultured"</span>, <span class="st">"unidentified"</span>, <span class="st">"unknown"</span>, <span class="st">"metagenome"</span>, <span class="st">"environmental sample"</span><span class="op">)</span></span>
+<span>    <span class="st">"uncultured"</span>, <span class="st">"unidentified"</span>, <span class="st">"unknown"</span>, <span class="st">"metagenome"</span>, <span class="st">"environmental sample"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -118,7 +119,7 @@ ranks). For positional strings they must follow the order of the fields.</p></dd
 <dd><p><code>"auto"</code> (default), <code>"prefixed"</code> or <code>"positional"</code>.</p></dd>
 
 
-<dt id="arg-name-col">name_col<a class="anchor" aria-label="anchor" href="#arg-name-col"></a></dt>
+<dt id="arg-taxon">taxon<a class="anchor" aria-label="anchor" href="#arg-taxon"></a></dt>
 <dd><p>If not <code>NULL</code> (default <code>"prey_name"</code>), a column with the
 deepest identified name is added (or overwritten), ready for
 <code>dv_spec(prey_name = )</code>.</p></dd>
@@ -127,10 +128,15 @@ deepest identified name is added (or overwritten), ready for
 <dt id="arg-placeholders">placeholders<a class="anchor" aria-label="anchor" href="#arg-placeholders"></a></dt>
 <dd><p>Lower-case values treated as "not identified".</p></dd>
 
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Deprecated argument name <code>name_col</code>, still accepted with a
+warning; use <code>taxon</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>data</code> with one column per rank (and <code>name_col</code>).</p>
+    <p><code>data</code> with one column per rank (and <code>taxon</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -153,7 +159,7 @@ its genus.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="dv_from_wide.html">dv_from_wide()</a></code> to reshape a sample-by-taxon table first.</p></div>
+    <div class="dont-index"><p><code><a href="dv_wide_to_long.html">dv_wide_to_long()</a></code> to reshape a sample-by-taxon table first.</p></div>
     </div>
 
     <div class="section level2">
