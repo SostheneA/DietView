@@ -107,7 +107,7 @@
 #'
 #' @examples
 #' ices_lineage[ices_lineage$scientific_name %in% c("Crustacea", "Crangon crangon"), ]
-#' nrow(dv_lineage_check(ices_lineage))   # no spelling variants
+#' nrow(dv_check_lineage(ices_lineage))   # no spelling variants
 "ices_lineage"
 
 #' Uncorrected WoRMS lineage for the ICES example data
@@ -117,14 +117,14 @@
 #' keeps three species under two spellings each (*Aphrodita*/*Aphrodite
 #' aculeata*, *Trisopterus esmarkii*/*esmarki*, *Lumpenus
 #' lampretaeformis*/*lampetraeformis*), which split one taxon into two nodes.
-#' It is shipped to demonstrate [dv_lineage_check()]; use [ices_lineage] for
+#' It is shipped to demonstrate [dv_check_lineage()]; use [ices_lineage] for
 #' analyses.
 #'
 #' @format A data frame with the same 461 rows and 10 columns as
 #'   [ices_lineage].
 #' @source As [ices_lineage].
 #' @examples
-#' dv_lineage_check(ices_lineage_raw)[, c("check", "rank", "label", "variant")]
+#' dv_check_lineage(ices_lineage_raw)[, c("check", "rank", "label", "variant")]
 "ices_lineage_raw"
 
 #' DNA metabarcoding diet of Salish Sea harbour seals
@@ -296,7 +296,7 @@
 #' [dv_prepare()] shows those as gray lineage gaps such as
 #' `"Annelida (no class)"`, not as unidentified material.
 #'
-#' [dv_lineage_check()] flags one pair of bivalve orders, Cardiida and
+#' [dv_check_lineage()] flags one pair of bivalve orders, Cardiida and
 #' Carditida, as possible spelling variants: both are valid orders.
 #'
 #' @format A data frame with 321 rows and 10 columns: `prey_aphia_id`,
@@ -367,7 +367,7 @@
 #' Nothing was filtered: the table holds the predator's own DNA (*Sebastes*),
 #' a parasite (*Anisakis simplex*), dinoflagellates, fungi, insects, mammals
 #' (human, cattle, dog, pig, cat) and 87 records of unassigned reads, as
-#' metabarcoding tables do. Clean them with [dv_read_filter()] before any
+#' metabarcoding tables do. Clean them with [dv_filter_reads()] before any
 #' summary; the article "Two methods, the same stomachs" shows how, and how
 #' much each step changes.
 #'
@@ -382,7 +382,7 @@
 #'   \item{reads}{Sequence reads.}
 #' }
 #' @source As [gsl_redfish_sca].
-#' @seealso [dv_read_filter()], [dv_compare_methods()].
+#' @seealso [dv_filter_reads()], [dv_compare_methods()].
 #' @examples
 #' # share of the reads that are not prey of a redfish
 #' d <- merge(gsl_redfish_dna, gsl_redfish_lineage, by = "prey_name", all.x = TRUE)

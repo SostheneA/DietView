@@ -21,14 +21,14 @@ the spec). See \code{\link[=dv_tree]{dv_tree()}}.}
 
 \item{na_strata}{\code{"drop"} (default) or \code{"show"}: whether records with a
 missing covariate value get an "NA" panel when faceting. Same argument in
-\code{\link[=dv_build_html]{dv_build_html()}}.}
+\code{\link[=dv_export_dashboard]{dv_export_dashboard()}}.}
 
 \item{min_stomachs}{Minimum number of stomachs for a facet panel to be
 drawn (default 0: every panel is drawn). A panel with fewer stomachs shows
 its header, "Stomachs (n) = k" and "Too few stomachs to show (minimum:
 ...)" instead of a sunburst; e.g. with \code{min_stomachs = 10} a year with 4
 stomachs is not drawn, while a year with 522 is. The unfaceted sunburst is
-always drawn. Same argument in \code{\link[=dv_build_html]{dv_build_html()}}.}
+always drawn. Same argument in \code{\link[=dv_export_dashboard]{dv_export_dashboard()}}.}
 
 \item{...}{Passed to \code{\link[shiny:runApp]{shiny::runApp()}}.}
 }
@@ -47,7 +47,7 @@ by period).
 \details{
 The reporting resolution is either the full hierarchy (every record at
 every rank, unidentified material carried outward) or one of the three
-threshold aggregations of \code{\link[=dv_aggregate_threshold]{dv_aggregate_threshold()}}: pooled, pooled
+threshold aggregations of \code{\link[=dv_aggregate_rare_prey]{dv_aggregate_rare_prey()}}: pooled, pooled
 cross-predator (a category must also span \code{min_predators} predators) and
 per predator. Pooled aggregations are computed on all predators before one
 is selected, so the categories are the same in every predator's view.

@@ -82,14 +82,14 @@ original data unchanged. The package provides:
 - **diets from other evidence**: wide sample-by-taxon tables (ASV/OTU
   tables, counts of prey remains) and pipeline lineage strings (QIIME 2, SILVA,
   MIDORI, BOLD) come in with
-  [`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.html)
+  [`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.html)
   and
   [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.html);
   sequence reads are declared as such and summarized as relative read
   abundance (RRA);
 - **clean reads, then compare methods**: host DNA, parasites, contaminants
   and low-abundance reads are removed in a fixed, logged order
-  ([`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.html)), and two
+  ([`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.html)), and two
   methods applied to the same stomachs or scats (visual examination and DNA,
   hard parts and DNA) are compared unit by unit, within strata and with
   bootstrap intervals
@@ -170,7 +170,7 @@ each vignette.
 
 |  | Article | What it covers |
 |----|----|----|
-| 3 | [Rebuilding the CADI diet explorer](https://sosthenea.github.io/DietView/dev/articles/cadi-explorer.html) | five commercial fish of the southern Gulf of St. Lawrence, as two explorers: what `dv_build_html()` gives in one call ([open it](https://sosthenea.github.io/DietView/dev/cadi-explorer-package/)) and a full website built on DietView ([open it](https://sosthenea.github.io/DietView/dev/cadi-explorer/)) |
+| 3 | [Rebuilding the CADI diet explorer](https://sosthenea.github.io/DietView/dev/articles/cadi-explorer.html) | five commercial fish of the southern Gulf of St. Lawrence, as two explorers: what `dv_export_dashboard()` gives in one call ([open it](https://sosthenea.github.io/DietView/dev/cadi-explorer-package/)) and a full website built on DietView ([open it](https://sosthenea.github.io/DietView/dev/cadi-explorer/)) |
 | 4 | [Case study: a complete analysis of public ICES stomach data](https://sosthenea.github.io/DietView/dev/articles/case-study-ices.html) | a full worked analysis of the bundled ICES data, from the raw records to figures and a dashboard |
 
 ### Core concepts
@@ -278,8 +278,8 @@ dv_digestion_diagnostic(cod, by = "region")
 # 6. describe the sample, aggregate, and export
 dv_summary(prep)                                  # stomachs, records, taxa per predator
 
-agg  <- dv_aggregate_threshold(cod, threshold = 10)    # prey in < 10 stomachs move up a rank
-m    <- dv_matrix(agg, currency = "occurrence")        # stomach x prey matrix
+agg  <- dv_aggregate_rare_prey(cod, threshold = 10)    # prey in < 10 stomachs move up a rank
+m    <- dv_diet_matrix(agg, currency = "occurrence")        # stomach x prey matrix
 
 # 7. predator-prey relationships
 dv_foodweb(prep, rank = "class")                     # who eats whom: %FO, %records, %N, %W
@@ -287,7 +287,7 @@ dv_foodweb(prep, rank = "class", format = "matrix")  # as a predator x prey matr
 dv_overlap(prep, rank = "family")                    # Schoener's diet overlap
 
 # 8. write a standalone HTML dashboard (one file, opens in any browser)
-dv_build_html(cod, output = file.path(tempdir(), "cod_dashboard.html"),
+dv_export_dashboard(cod, output = file.path(tempdir(), "cod_dashboard.html"),
               strata = c("region", "quarter"),
               length_col = "length_cm")
 
@@ -320,15 +320,15 @@ how much, instead of hiding it.
 | Step | Functions |
 |----|----|
 | declare & validate | [`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.html), [`dv_validate()`](https://sosthenea.github.io/DietView/dev/reference/dv_validate.html) |
-| other data shapes | [`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.html), [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.html) |
-| clean reads & compare methods | [`dv_read_filter()`](https://sosthenea.github.io/DietView/dev/reference/dv_read_filter.html), [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.html) |
-| attach taxonomy | [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.html), [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_worms.html), [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_gbif.html), [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_report.html), [`dv_lineage_check()`](https://sosthenea.github.io/DietView/dev/reference/dv_lineage_check.html), [`dv_cache_clear()`](https://sosthenea.github.io/DietView/dev/reference/dv_cache_clear.html) |
+| other data shapes | [`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.html), [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.html) |
+| clean reads & compare methods | [`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.html), [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.html) |
+| attach taxonomy | [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.html), [`dv_taxonomy_worms()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_worms.html), [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_gbif.html), [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_report.html), [`dv_check_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_check_lineage.html), [`dv_clear_cache()`](https://sosthenea.github.io/DietView/dev/reference/dv_clear_cache.html) |
 | metrics | [`dv_tree()`](https://sosthenea.github.io/DietView/dev/reference/dv_tree.html), [`dv_build_tree()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_tree.html), [`dv_rank_table()`](https://sosthenea.github.io/DietView/dev/reference/dv_rank_table.html) |
 | figures | [`dv_sunburst()`](https://sosthenea.github.io/DietView/dev/reference/dv_sunburst.html), [`dv_palette()`](https://sosthenea.github.io/DietView/dev/reference/dv_palette.html) |
 | predator-prey relationships | [`dv_foodweb()`](https://sosthenea.github.io/DietView/dev/reference/dv_foodweb.html), [`dv_overlap()`](https://sosthenea.github.io/DietView/dev/reference/dv_overlap.html), [`dv_size_diet()`](https://sosthenea.github.io/DietView/dev/reference/dv_size_diet.html) |
 | identification resolution | [`dv_resolution()`](https://sosthenea.github.io/DietView/dev/reference/dv_resolution.html), [`dv_digestion_diagnostic()`](https://sosthenea.github.io/DietView/dev/reference/dv_digestion_diagnostic.html) |
-| dashboards & app | [`dv_build_html()`](https://sosthenea.github.io/DietView/dev/reference/dv_build_html.html), [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/dev/reference/dv_species_card_assets.html), [`run_dietview()`](https://sosthenea.github.io/DietView/dev/reference/run_dietview.html) |
-| describe, aggregate & export | [`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.html), [`dv_aggregate_threshold()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_threshold.html), [`dv_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_matrix.html) |
+| dashboards & app | [`dv_export_dashboard()`](https://sosthenea.github.io/DietView/dev/reference/dv_export_dashboard.html), [`dv_species_card_assets()`](https://sosthenea.github.io/DietView/dev/reference/dv_species_card_assets.html), [`run_dietview()`](https://sosthenea.github.io/DietView/dev/reference/run_dietview.html) |
+| describe, aggregate & export | [`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.html), [`dv_aggregate_rare_prey()`](https://sosthenea.github.io/DietView/dev/reference/dv_aggregate_rare_prey.html), [`dv_diet_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_diet_matrix.html) |
 
 ## Input format
 
@@ -367,10 +367,10 @@ dv_rank_table(dv_tree(seal), "Family")          # pct_w is the mean RRA
 dv_resolution(seal, by = "lab")                 # where identification stops
 
 # an ASV table straight from a pipeline
-long <- dv_from_wide(asv_table, id_cols = c("asv", "taxonomy"), meta = samples,
+long <- dv_wide_to_long(asv_table, id_cols = c("asv", "taxonomy"), meta = samples,
                      collapse_by = "taxonomy")
 long <- dv_parse_lineage(long, "taxonomy")      # "k__Animalia; p__..." -> rank columns
-long <- dv_read_filter(long, "sample", "reads",  # blanks, host DNA, contaminants, < 1 %
+long <- dv_filter_reads(long, "sample", "reads",  # blanks, host DNA, contaminants, < 1 %
                        blanks = c("EXT_BLANK", "PCR_BLANK"),
                        exclude = c("Phoca", "Homo sapiens", "Fungi"),
                        min_sample_reads = 1000, min_rra = 0.01)
@@ -411,10 +411,10 @@ citation("DietView")
 DietView describes diets and predator-prey links; it does not model diet
 composition, fit selectivity or estimate consumption. It complements
 multivariate diet analyses (for example with `vegan`), to which
-[`dv_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_matrix.html)
+[`dv_diet_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_diet_matrix.html)
 hands a stomach x prey matrix, the WoRMS toolchain (`worrms`), metabarcoding
 pipelines (QIIME 2, DADA2), whose outputs
-[`dv_from_wide()`](https://sosthenea.github.io/DietView/dev/reference/dv_from_wide.html)
+[`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.html)
 and
 [`dv_parse_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_parse_lineage.html)
 read, and interactive graphics via `plotly` and `htmlwidgets`. The

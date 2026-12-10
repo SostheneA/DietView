@@ -38,6 +38,6 @@ material; \code{gaps = "keep"} leaves them \code{NA}.
 }
 \examples{
 ices_lineage[ices_lineage$scientific_name \%in\% c("Crustacea", "Crangon crangon"), ]
-nrow(dv_lineage_check(ices_lineage))   # no spelling variants
+nrow(dv_check_lineage(ices_lineage))   # no spelling variants
 }
 \keyword{datasets}

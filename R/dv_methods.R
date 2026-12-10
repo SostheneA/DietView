@@ -1,5 +1,5 @@
 # ---- Several methods, one diet ------------------------------------------------
-# dv_read_filter():     clean sequence reads before any summary (negative
+# dv_filter_reads():     clean sequence reads before any summary (negative
 #                       controls, host DNA, contaminants, shallow samples,
 #                       low-abundance noise)
 # dv_compare_methods(): compare two methods applied to the same sampling units
@@ -18,7 +18,7 @@
 #' the choices change the result: occurrence is sensitive to the read
 #' threshold that defines a detection (Deagle et al. 2019), and commonly used
 #' thresholds change the ecological interpretation (Littleford-Colquhoun et
-#' al. 2022). `dv_read_filter()` applies these steps to a long table of
+#' al. 2022). `dv_filter_reads()` applies these steps to a long table of
 #' reads, in a fixed and reported order, so the choices are explicit and can
 #' be varied.
 #'
@@ -68,7 +68,7 @@
 #' blank count was shared among several rows of a taxon.
 #'
 #' @param data A long data.frame, one row per taxon in a sample (e.g. from
-#'   [dv_from_wide()], optionally after [dv_parse_lineage()] or a join with a
+#'   [dv_wide_to_long()], optionally after [dv_parse_lineage()] or a join with a
 #'   lineage table).
 #' @param sample Column with the sample (stomach, scat) identifier.
 #' @param reads Column with the read counts.
@@ -88,7 +88,10 @@
 #' @param min_taxon_share Minimum share of all remaining reads, pooled over
 #'   samples, for a taxon to be kept (default 0: no dataset-wide threshold).
 #' @param min_reads Minimum number of reads for a record to be kept
-#'   (default 1: every non-zero record).
+#'   (default 1: every non-zero record). When `reads` holds shares or
+#'   percentages (values that are not whole numbers), read thresholds do not
+#'   apply: the default then keeps every non-zero record, and setting
+#'   `min_reads` or `min_sample_reads` is an error; use `min_rra`.
 #' @param min_rra Minimum share of the sample's remaining reads for a record
 #'   to be kept (default 0: no proportional threshold).
 #' @param verbose Print the log.
@@ -106,11 +109,11 @@
 #'   and dietary DNA metabarcoding: commonly used abundance thresholds change
 #'   ecological interpretation. *Molecular Ecology*, 31, 1615-1626.
 #'   \doi{10.1111/mec.16352}
-#' @seealso [dv_from_wide()], [dv_parse_lineage()], [dv_compare_methods()].
+#' @seealso [dv_wide_to_long()], [dv_parse_lineage()], [dv_compare_methods()].
 #' @examples
 #' # COI reads from 185 redfish stomachs (see ?gsl_redfish_dna)
 #' d <- merge(gsl_redfish_dna, gsl_redfish_lineage, by = "prey_name", all.x = TRUE)
-#' clean <- dv_read_filter(d, sample = "sample_id", reads = "reads",
+#' clean <- dv_filter_reads(d, sample = "sample_id", reads = "reads",
 #'   exclude = c("Sebastes",                  # the predator's own DNA
 #'               "Nematoda",                  # parasites (Anisakis)
 #'               "Fungi", "Insecta", "Mammalia", "Chromista"),
@@ -122,9 +125,9 @@
 #' x <- data.frame(sample = c("s1", "s1", "s2", "blank1"),
 #'                 prey_name = c("Calanus", "Homo sapiens", "Calanus", "Homo sapiens"),
 #'                 reads = c(500, 40, 300, 25))
-#' dv_read_filter(x, "sample", "reads", blanks = "blank1")
+#' dv_filter_reads(x, "sample", "reads", blanks = "blank1")
 #' @export
-dv_read_filter <- function(data, sample, reads, exclude = NULL,
+dv_filter_reads <- function(data, sample, reads, exclude = NULL,
                            match_cols = NULL, drop_unresolved = FALSE,
                            blanks = NULL, taxon = "prey_name",
                            min_sample_reads = 0, min_taxon_share = 0,
@@ -157,9 +160,24 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
     stop(sum(r < 0 | is.infinite(r), na.rm = TRUE), " read count(s) are negative or ",
          "infinite in `", reads, "`.", call. = FALSE)
   frac <- !is.na(r) & r != round(r)
-  if (any(frac))
-    warning(sum(frac), " read count(s) are not whole numbers; check that `", reads,
-            "` holds raw read counts, not shares.", call. = FALSE)
+  if (any(frac)) {
+    # shares or percentages, not reads: a threshold in reads would remove
+    # every record under one "read" (most of a table in percent) without a word
+    if (min_reads > 0 && min_reads != 1 || min_sample_reads > 0)
+      stop("`", reads, "` holds values that are not whole numbers (shares or percentages, ",
+           "not read counts), so `min_reads` and `min_sample_reads` cannot apply. ",
+           "Use `min_rra` and `min_taxon_share` instead.", call. = FALSE)
+    if (min_reads == 1) {
+      if (!missing(min_reads))
+        stop("`", reads, "` holds values that are not whole numbers (shares or ",
+             "percentages, not read counts), so `min_reads` cannot apply. Use `min_rra`.",
+             call. = FALSE)
+      min_reads <- .Machine$double.eps    # default: keep every non-zero record
+    }
+    warning(sum(frac), " value(s) of `", reads, "` are not whole numbers: they are read as ",
+            "shares, not read counts. Only records equal to 0 are dropped; use `min_rra` ",
+            "for a threshold.", call. = FALSE)
+  }
   r[is.na(r)] <- 0
   r0 <- r
   sid <- as.character(data[[sample]])
@@ -378,7 +396,7 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
 #' @param metric For `plot = TRUE`: `"fo"` (default) or `"share"`.
 #' @return A data.frame (with the `by` columns first) sorted by stratum and by
 #'   decreasing `fo_a + fo_b`, or a plotly figure with `plot = TRUE`.
-#' @seealso [dv_read_filter()] to clean the reads first, [dv_overlap()] for
+#' @seealso [dv_filter_reads()] to clean the reads first, [dv_overlap()] for
 #'   overlaps between predators.
 #' @references Brown-Vuillemin, S. et al. (2025). DNA metabarcoding improves
 #'   the taxonomic resolution of visually determined diet composition of
@@ -395,7 +413,7 @@ dv_read_filter <- function(data, sample, reads, exclude = NULL,
 #'                   verbose = FALSE))
 #' # DNA: reads, cleaned, as relative read abundance
 #' d <- merge(gsl_redfish_dna, gsl_redfish_lineage, by = "prey_name", all.x = TRUE)
-#' d <- dv_read_filter(d, "sample_id", "reads",
+#' d <- dv_filter_reads(d, "sample_id", "reads",
 #'                     exclude = c("Sebastes", "Nematoda", "Fungi", "Insecta",
 #'                                 "Mammalia", "Chromista"),
 #'                     drop_unresolved = TRUE, min_rra = 0.01, verbose = FALSE)

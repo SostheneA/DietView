@@ -18,7 +18,9 @@ group such as \code{"Polychaeta (no order)"} counts as one category.}
 }
 \value{
 A data.frame with one row per predator (and per \code{by} level), with
-\code{n_stomachs}, \code{n_records}, \code{n_taxa}, \code{records_per_stomach}, and, when a
+\code{n_stomachs}, \code{n_records}, \code{n_taxa}, \code{records_per_stomach},
+\code{n_individuals} when samples pool several stomachs (\code{dv_spec(n_pooled = )}),
+and, when a
 weight column is declared, \code{total_weight} (the sum of the measured
 weights) and \code{weight_coverage} (the percentage of records with a measured
 weight, a count of records, not a share of the biomass); when a count
@@ -26,8 +28,10 @@ column is declared, \code{count_coverage} (the percentage of records with a
 count). Shares of weight or number in
 DietView are shares of what was measured: a record without a weight
 adds nothing to the weight views, so read them together with the
-coverage. The table holds the stomachs
-with prey records only: empty stomachs are not part of a diet table.
+coverage. \code{n_stomachs} counts the stomachs with prey records. When the
+empty stomachs were set aside with \code{dv_prepare(empty = )}, two columns are
+added: \code{n_empty} and \code{pct_empty}, the percentage of all stomachs of the
+group that were empty.
 }
 \description{
 A quick overview of sample structure, computed before any figure: how many

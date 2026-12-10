@@ -36,11 +36,11 @@ test_that("weight and count cannot be negative or infinite", {
 test_that("wide-table collapse retains NA taxonomy groups and conserves reads", {
   x <- data.frame(asv = c("A", "B", "C"), tax = c("x", NA, NA),
                   S1 = c(10, 5, 7), S2 = c(0, 3, 2))
-  long <- dv_from_wide(x, id_cols = c("asv", "tax"), collapse_by = "tax")
+  long <- dv_wide_to_long(x, id_cols = c("asv", "tax"), collapse_by = "tax")
   expect_equal(sum(long$reads), 27)
   expect_equal(long$reads[long$sample == "S1" & is.na(long$tax)], 12)
   expect_equal(long$reads[long$sample == "S2" & is.na(long$tax)], 5)
-  expect_error(dv_from_wide(x, id_cols = c("asv", "tax"),
+  expect_error(dv_wide_to_long(x, id_cols = c("asv", "tax"),
                             collapse_by = "reads"), "cannot contain")
 })
 
@@ -48,18 +48,18 @@ test_that("empty matrices are valid and unknown category errors are clear", {
   d <- data.frame(pred = "cod", stom = c("s1", "s2"), prey = "unknown",
                   weight = c(1, 2), phylum = NA_character_, class = NA_character_)
   prep <- local_prep(d)
-  m <- dv_matrix(prep, include_na = FALSE, currency = "occurrence")
+  m <- dv_diet_matrix(prep, include_na = FALSE, currency = "occurrence")
   expect_true(is.matrix(m))
   expect_equal(dim(m), c(0L, 0L))
-  expect_error(dv_matrix(prep, category = "absent"), "category.*not found")
+  expect_error(dv_diet_matrix(prep, category = "absent"), "category.*not found")
 })
 
 test_that("aggregation rejects invalid numerical parameters", {
   d <- data.frame(pred = "cod", stom = c("s1", "s2"), prey = "shrimp",
                   weight = 1, phylum = "Arthropoda", class = "Malacostraca")
   prep <- local_prep(d)
-  expect_error(dv_aggregate_threshold(prep, threshold = Inf), "finite")
-  expect_error(dv_aggregate_threshold(prep, threshold = 1,
+  expect_error(dv_aggregate_rare_prey(prep, threshold = Inf), "finite")
+  expect_error(dv_aggregate_rare_prey(prep, threshold = 1,
                                       min_predators = NA_real_), "positive whole")
 })
 
@@ -68,20 +68,20 @@ test_that("homonymous labels are distinct for matrices, richness, FO and aggrega
                   prey = c("A", "A", "B", "B"), weight = c(1, 2, 3, 4),
                   phylum = c("P1", "P1", "P2", "P2"), class = "Shared")
   prep <- local_prep(d)
-  m <- dv_matrix(prep, rank = "class", currency = "occurrence")
+  m <- dv_diet_matrix(prep, rank = "class", currency = "occurrence")
   expect_equal(dim(m), c(4L, 2L))
   expect_equal(sum(m), 4)
   expect_equal(dv_summary(prep, rank = "class")$n_taxa, 2L)
   fo <- dv_foodweb(prep, rank = "class")
   expect_equal(length(unique(fo$taxon)), 2L)
-  agg <- dv_aggregate_threshold(prep, threshold = 2)
+  agg <- dv_aggregate_rare_prey(prep, threshold = 2)
   expect_equal(attr(agg, "aggregation")$n_categories, 2L)
   expect_equal(length(unique(agg$data$prey_category)), 1L) # display labels unchanged
   expect_equal(length(unique(agg$data$prey_category_id)), 2L)
-  ma <- dv_matrix(agg, currency = "occurrence")
+  ma <- dv_diet_matrix(agg, currency = "occurrence")
   expect_equal(dim(ma), c(4L, 2L))
   expect_equal(sum(ma), 4)
-  stable <- dv_matrix(agg, category = "prey_category_id", currency = "occurrence")
+  stable <- dv_diet_matrix(agg, category = "prey_category_id", currency = "occurrence")
   expect_equal(ncol(stable), 2L)
 })
 
@@ -99,6 +99,6 @@ test_that("weight and occurrence conservation survives different taxon depths", 
     expect_equal(sum(tree$pct_occ[ix]), 100)
     expect_equal(sum(tree$pct_w[ix]), 100)
   }
-  expect_equal(sum(dv_matrix(prep, currency = "weight")), sum(d$weight))
-  expect_equal(sum(dv_matrix(prep, currency = "occurrence")), nrow(d))
+  expect_equal(sum(dv_diet_matrix(prep, currency = "weight")), sum(d$weight))
+  expect_equal(sum(dv_diet_matrix(prep, currency = "occurrence")), nrow(d))
 })

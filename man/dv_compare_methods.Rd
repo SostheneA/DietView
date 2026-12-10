@@ -139,7 +139,7 @@ vis <- suppressWarnings(dv_prepare(gsl_redfish_sca, spec_v, taxonomy = "table",
                   verbose = FALSE))
 # DNA: reads, cleaned, as relative read abundance
 d <- merge(gsl_redfish_dna, gsl_redfish_lineage, by = "prey_name", all.x = TRUE)
-d <- dv_read_filter(d, "sample_id", "reads",
+d <- dv_filter_reads(d, "sample_id", "reads",
                     exclude = c("Sebastes", "Nematoda", "Fungi", "Insecta",
                                 "Mammalia", "Chromista"),
                     drop_unresolved = TRUE, min_rra = 0.01, verbose = FALSE)
@@ -164,6 +164,6 @@ beaked redfish (\emph{Sebastes} sp.). \emph{Environmental DNA}, 7, e70045.
 \doi{10.1002/edn3.70045}
 }
 \seealso{
-\code{\link[=dv_read_filter]{dv_read_filter()}} to clean the reads first, \code{\link[=dv_overlap]{dv_overlap()}} for
+\code{\link[=dv_filter_reads]{dv_filter_reads()}} to clean the reads first, \code{\link[=dv_overlap]{dv_overlap()}} for
 overlaps between predators.
 }

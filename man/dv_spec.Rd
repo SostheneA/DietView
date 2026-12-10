@@ -17,7 +17,8 @@ dv_spec(
   predator_latin = NULL,
   weight_type = c("mass", "reads", "rra", "proportion"),
   unit_label = "stomach",
-  merge_note = NULL
+  merge_note = NULL,
+  n_pooled = NULL
 )
 }
 \arguments{
@@ -34,7 +35,7 @@ It must be unique across the whole table, not only within a predator.}
 
 \item{count}{Column with the number of prey individuals. Optional. It is
 used only when an output is asked for the numbers currency
-(\code{currency = "numbers"} in \code{\link[=dv_tree]{dv_tree()}}, \code{\link[=dv_build_html]{dv_build_html()}} and
+(\code{currency = "numbers"} in \code{\link[=dv_tree]{dv_tree()}}, \code{\link[=dv_export_dashboard]{dv_export_dashboard()}} and
 \code{\link[=run_dietview]{run_dietview()}}); otherwise each record counts once.}
 
 \item{digestion}{Column with the digestion level (enables digestion
@@ -48,7 +49,7 @@ seven flagship ranks kingdom..species. If your table already carries these
 columns, keep the default; otherwise they are filled by \code{\link[=dv_prepare]{dv_prepare()}}.}
 
 \item{predator_latin}{Optional column with the predator Latin name, shown
-in italics under the common name on the cards of \code{\link[=dv_build_html]{dv_build_html()}}.}
+in italics under the common name on the cards of \code{\link[=dv_export_dashboard]{dv_export_dashboard()}}.}
 
 \item{weight_type}{What the \code{weight} column measures:
 \itemize{
@@ -84,8 +85,19 @@ with an "s". Argument and column names (\verb{stomachs =}, \code{min_stomachs},
 
 \item{merge_note}{Optional sentence saying how the weights were obtained,
 e.g. \code{"16S and COI combined; salmonids split by COI (Thomas et al. 2022)"}. It is printed with the prepared data, written at the top of the
-dashboard of \code{\link[=dv_build_html]{dv_build_html()}} and kept by the script of the Shiny app,
+dashboard of \code{\link[=dv_export_dashboard]{dv_export_dashboard()}} and kept by the script of the Shiny app,
 so a reader knows where the shares come from.}
+
+\item{n_pooled}{Optional column giving how many individual stomachs one
+\code{stomach} holds, for surveys that pool the stomachs of several fish of a
+set or length class into one sample (1 for a single stomach). The value
+must be a whole number >= 1, the same on every record of a sample (when
+it is not, a warning is given and the largest value is used).
+DietView keeps the pool as its sampling unit: \%FO is then the percentage
+of samples, not of individual stomachs, because a prey found in a pool
+says nothing of how many of its stomachs held it. \code{\link[=dv_summary]{dv_summary()}} reports
+\code{n_individuals} (the stomachs the samples hold), and the weight and count
+shares are not affected.}
 }
 \value{
 An object of class \code{dietview_spec}.

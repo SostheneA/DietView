@@ -25,31 +25,31 @@ test_that("dv_parse_lineage reads positional strings with NCBI tax IDs", {
   expect_error(dv_parse_lineage(y, "nope"), "not in `data`")
 })
 
-test_that("dv_from_wide pivots ASV tables, joins metadata and collapses", {
+test_that("dv_wide_to_long pivots ASV tables, joins metadata and collapses", {
   asv <- data.frame(asv = c("a1", "a2", "a3"), tax = c("t1", "t1", "t2"),
                     S1 = c(120, 30, 0), S2 = c(0, NA, 400), stringsAsFactors = FALSE)
   meta <- data.frame(sample = c("S1", "S2"), predator = "seal", season = c("w", "s"))
-  long <- dv_from_wide(asv, id_cols = c("asv", "tax"), meta = meta)
+  long <- dv_wide_to_long(asv, id_cols = c("asv", "tax"), meta = meta)
   expect_equal(nrow(long), 3)                       # zeros and NA dropped
   expect_equal(long$reads, c(120, 30, 400))
   expect_equal(long$season, c("w", "w", "s"))
-  col <- dv_from_wide(asv, id_cols = c("asv", "tax"), collapse_by = "tax")
+  col <- dv_wide_to_long(asv, id_cols = c("asv", "tax"), collapse_by = "tax")
   expect_equal(col$reads[col$sample == "S1"], 150)
   expect_false("asv" %in% names(col))
-  expect_warning(dv_from_wide(asv, id_cols = c("asv", "tax"), meta = meta[1, ]),
+  expect_warning(dv_wide_to_long(asv, id_cols = c("asv", "tax"), meta = meta[1, ]),
                  "no row in `meta`")
-  expect_error(dv_from_wide(asv, id_cols = "asv"), "not counts")
+  expect_error(dv_wide_to_long(asv, id_cols = "asv"), "not counts")
 })
 
-test_that("dv_from_wide reads samples in rows", {
+test_that("dv_wide_to_long reads samples in rows", {
   w <- data.frame(sample = c("S1", "S2"), predator = "cod",
                   `Calanus finmarchicus` = c(3, 0), Euphausiacea = c(1, 2),
                   check.names = FALSE)
-  long <- dv_from_wide(w, taxa_in = "columns", id_cols = c("sample", "predator"),
-                       value_col = "n")
+  long <- dv_wide_to_long(w, taxa_in = "columns", id_cols = c("sample", "predator"),
+                       value = "n")
   expect_equal(long$prey_name, c("Calanus finmarchicus", "Euphausiacea", "Euphausiacea"))
   expect_equal(long$n, c(3, 1, 2))
-  expect_error(dv_from_wide(w, taxa_in = "columns", id_cols = "predator"),
+  expect_error(dv_wide_to_long(w, taxa_in = "columns", id_cols = "predator"),
                "must be one of `id_cols`")
 })
 
@@ -135,7 +135,7 @@ test_that("unit_label changes the wording, not the names", {
   expect_error(dv_spec(predator = "p", stomach = "s", prey_name = "n", unit_label = ""),
                "unit_label")
   f <- tempfile(fileext = ".html")
-  dv_build_html(prep, output = f)
+  dv_export_dashboard(prep, output = f)
   h <- paste(readLines(f, warn = FALSE), collapse = "")
   expect_match(h, "Total scats")
   expect_false(grepl("Total stomachs", h))

@@ -33,7 +33,7 @@ a genus or a family.
 Nothing was filtered: the table holds the predator's own DNA (\emph{Sebastes}),
 a parasite (\emph{Anisakis simplex}), dinoflagellates, fungi, insects, mammals
 (human, cattle, dog, pig, cat) and 87 records of unassigned reads, as
-metabarcoding tables do. Clean them with \code{\link[=dv_read_filter]{dv_read_filter()}} before any
+metabarcoding tables do. Clean them with \code{\link[=dv_filter_reads]{dv_filter_reads()}} before any
 summary; the article "Two methods, the same stomachs" shows how, and how
 much each step changes.
 }
@@ -43,6 +43,6 @@ d <- merge(gsl_redfish_dna, gsl_redfish_lineage, by = "prey_name", all.x = TRUE)
 tapply(d$reads, d$kingdom, sum, na.rm = TRUE) / sum(d$reads)
 }
 \seealso{
-\code{\link[=dv_read_filter]{dv_read_filter()}}, \code{\link[=dv_compare_methods]{dv_compare_methods()}}.
+\code{\link[=dv_filter_reads]{dv_filter_reads()}}, \code{\link[=dv_compare_methods]{dv_compare_methods()}}.
 }
 \keyword{datasets}

@@ -1,4 +1,4 @@
-test_that("dv_lineage_check flags spelling variants and misplaced labels", {
+test_that("dv_check_lineage flags spelling variants and misplaced labels", {
   lin <- data.frame(
     key     = 1:5,
     kingdom = "Animalia",
@@ -9,20 +9,20 @@ test_that("dv_lineage_check flags spelling variants and misplaced labels", {
     genus   = c("Trisopterus", "Trisopterus", "Gadus", NA, NA),
     species = c("Trisopterus esmarkii", "Trisopterus esmarki", "Merlangius merlangus",
                 NA, NA))
-  chk <- dv_lineage_check(lin)
+  chk <- dv_check_lineage(lin)
   expect_true(any(chk$check == "near_duplicate" & chk$rank == "species"))
   expect_true(any(chk$check == "multi_parent" & chk$label == "Polychaeta"))
   expect_true(any(chk$check == "genus_mismatch" & chk$label == "Merlangius merlangus"))
   # short labels two edits apart (Porifera / Rotifera style) are not flagged
   short <- data.frame(kingdom = "Animalia", phylum = c("Porifera", "Rotifera"),
                       class = NA, order = NA, family = NA, genus = NA, species = NA)
-  expect_equal(nrow(dv_lineage_check(short)), 0L)
+  expect_equal(nrow(dv_check_lineage(short)), 0L)
 })
 
-test_that("dv_lineage_check counts records on a prep and finds the ICES variants", {
+test_that("dv_check_lineage counts records on a prep and finds the ICES variants", {
   # the corrected lineage is clean; the raw one keeps three spelling variants
-  expect_equal(nrow(dv_lineage_check(ices_lineage)), 0L)
-  chk <- dv_lineage_check(ices_lineage_raw)
+  expect_equal(nrow(dv_check_lineage(ices_lineage)), 0L)
+  chk <- dv_check_lineage(ices_lineage_raw)
   expect_equal(nrow(chk), 3L)
   nd <- chk[chk$check == "near_duplicate", ]
   for (v in c("Trisopterus esmarki", "Aphrodite", "Lumpenus lampetraeformis"))
@@ -34,7 +34,7 @@ test_that("dv_lineage_check counts records on a prep and finds the ICES variants
                dv_spec(predator = "predator_common", stomach = "stomach_id",
                        prey_id = "prey_aphia_id"),
                taxonomy = "table", lineage = ices_lineage, verbose = FALSE))
-  chk_p <- dv_lineage_check(prep)
+  chk_p <- dv_check_lineage(prep)
   expect_true(all(chk_p$n_records >= 0))
   expect_named(chk_p, c("check", "rank", "parent", "label", "variant",
                         "distance", "n_records"))

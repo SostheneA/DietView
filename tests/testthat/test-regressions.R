@@ -64,8 +64,8 @@ test_that("a factor weight gives the same totals as a numeric one everywhere", {
                                         lineage = e$lin, verbose = FALSE))
   expect_equal(sum(dv_tree(prep_f)$value_w), sum(dv_tree(ref)$value_w))
   expect_equal(dv_summary(prep_f)$total_weight, dv_summary(ref)$total_weight)
-  expect_equal(sum(dv_matrix(prep_f, currency = "weight")),
-               sum(dv_matrix(ref, currency = "weight")))
+  expect_equal(sum(dv_diet_matrix(prep_f, currency = "weight")),
+               sum(dv_diet_matrix(ref, currency = "weight")))
   expect_equal(sum(dv_digestion_diagnostic(prep_f)$weight),
                sum(dv_digestion_diagnostic(ref)$weight))
 })
@@ -129,7 +129,7 @@ test_that("a failed WoRMS name lookup is reported, a genuine non-match is not", 
   expect_equal(nrow(DietView:::.dv_review_rows(out)), 2L)
 })
 
-# --- dv_aggregate_threshold() ----------------------------------------
+# --- dv_aggregate_rare_prey() ----------------------------------------
 
 agg_prep <- function(df) {
   spec <- dv_spec(predator = "pred", stomach = "stom", prey_name = "name",
@@ -142,7 +142,7 @@ test_that("a rank missing in the middle of a lineage does not prune finer ranks"
   df <- data.frame(pred = "cod", stom = paste0("s", 1:3), name = "Priapulus",
                    phylum = "Priapulida", class = NA_character_,
                    order = "Priapulimorphida")
-  agg <- dv_aggregate_threshold(agg_prep(df), threshold = 2)
+  agg <- dv_aggregate_rare_prey(agg_prep(df), threshold = 2)
   expect_equal(agg$data$prey_rank, rep("order", 3))
   expect_equal(agg$data$prey_category, rep("Priapulimorphida", 3))
   expect_equal(agg$data$order, rep("Priapulimorphida", 3))
@@ -151,7 +151,7 @@ test_that("a rank missing in the middle of a lineage does not prune finer ranks"
   spec <- dv_spec(predator = "pred", stomach = "stom", prey_name = "name",
                   ranks = c("phylum", "class", "order"))
   keep <- dv_prepare(df, spec, taxonomy = "columns", gaps = "keep", verbose = FALSE)
-  agg_k <- dv_aggregate_threshold(keep, threshold = 2)
+  agg_k <- dv_aggregate_rare_prey(keep, threshold = 2)
   expect_true(all(is.na(agg_k$data$class)))
   expect_identical(agg_k$data$prey_category, agg$data$prey_category)
 })
@@ -160,7 +160,7 @@ test_that("a gap record that fails the threshold moves up past the empty rank", 
   df <- data.frame(pred = "cod", stom = paste0("s", 1:3), name = "x",
                    phylum = "Priapulida", class = NA_character_,
                    order = c("Priapulimorphida", "Priapulimorphida", "Other"))
-  agg <- dv_aggregate_threshold(agg_prep(df), threshold = 3)
+  agg <- dv_aggregate_rare_prey(agg_prep(df), threshold = 3)
   expect_equal(agg$data$prey_rank, rep("phylum", 3))
   expect_equal(agg$data$prey_category, rep("Priapulida", 3))
 })
@@ -172,7 +172,7 @@ test_that("per-predator '(other)' labels depend only on that predator's records"
     name  = "x",
     phylum = "Arthropoda", class = "Malacostraca",
     order = c("Decapoda", "Decapoda", NA, NA, NA, NA))
-  agg <- dv_aggregate_threshold(agg_prep(df), threshold = 2, scope = "per_predator")
+  agg <- dv_aggregate_rare_prey(agg_prep(df), threshold = 2, scope = "per_predator")
   cat_A <- agg$data$prey_category[agg$data$pred == "A"]
   cat_B <- agg$data$prey_category[agg$data$pred == "B"]
   expect_equal(cat_A, c("Decapoda", "Decapoda",
@@ -182,6 +182,6 @@ test_that("per-predator '(other)' labels depend only on that predator's records"
 })
 
 test_that("an NA threshold gives a clear error", {
-  expect_error(dv_aggregate_threshold(example_prep(), threshold = NA_real_),
+  expect_error(dv_aggregate_rare_prey(example_prep(), threshold = NA_real_),
                "single finite number >= 1")
 })

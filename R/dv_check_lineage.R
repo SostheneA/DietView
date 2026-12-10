@@ -33,10 +33,10 @@
 #'   and `n_records` (`NA` for a lineage table). Zero rows when nothing is
 #'   flagged.
 #' @examples
-#' chk <- dv_lineage_check(ices_lineage)
+#' chk <- dv_check_lineage(ices_lineage)
 #' chk[, c("check", "rank", "label", "variant")]
 #' @export
-dv_lineage_check <- function(x, ranks = NULL, max_dist = 2L) {
+dv_check_lineage <- function(x, ranks = NULL, max_dist = 2L) {
   if (inherits(x, "dietview_prep")) {
     if (is.null(ranks)) ranks <- x$ranks
     d <- x$data

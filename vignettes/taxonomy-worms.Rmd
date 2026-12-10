@@ -105,11 +105,11 @@ almost entirely through the first two rows of the table. Most IDs are accepted
 (`id`). Some are not. The package ships the lineage twice: `ices_lineage_raw`
 as the stomachr lookup built it, from the AphiaIDs as reported, and
 `ices_lineage`, where unaccepted AphiaIDs carry the lineage of their accepted
-record. `dv_lineage_check()` finds the spelling variants in the raw table
+record. `dv_check_lineage()` finds the spelling variants in the raw table
 without going online:
 
 ```{r pairs}
-dv_lineage_check(ices_lineage_raw)[, c("check", "rank", "parent", "label", "variant")]
+dv_check_lineage(ices_lineage_raw)[, c("check", "rank", "parent", "label", "variant")]
 pairs <- c("Aphrodita aculeata", "Aphrodite aculeata",
            "Trisopterus esmarkii", "Trisopterus esmarki",
            "Lumpenus lampretaeformis", "Lumpenus lampetraeformis")
@@ -148,7 +148,7 @@ unaccepted AphiaID the lineage of its accepted record; the keys are unchanged,
 so the same records join to the accepted name and the check is clean:
 
 ```{r merge}
-nrow(dv_lineage_check(ices_lineage))
+nrow(dv_check_lineage(ices_lineage))
 ices_lineage[ices_lineage$prey_aphia_id %in% c(231869, 400596, 298205),
              c("prey_aphia_id", "scientific_name", "species")]
 prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,

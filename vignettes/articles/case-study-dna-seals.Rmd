@@ -187,12 +187,12 @@ head(do.call(rbind, season_tables), 12)
 
 ## Export data and prepare a dashboard
 
-`dv_matrix()` produces a **scat-by-taxon** numeric matrix for downstream
+`dv_diet_matrix()` produces a **scat-by-taxon** numeric matrix for downstream
 analysis; rows are scats, not repeated prey records. The `weight` currency
 contains sample-normalized proportions here.
 
 ```{r matrix}
-m <- dv_matrix(prep, rank = "family", currency = "weight")
+m <- dv_diet_matrix(prep, rank = "family", currency = "weight")
 c(samples = nrow(m), families_and_unidentified = ncol(m))
 head(round(rowSums(m), 5))
 ```
@@ -208,7 +208,7 @@ step is not run while the vignette is built, since it writes a second large
 HTML file; run it interactively when you want to share the result.
 
 ```{r dashboard, eval=FALSE}
-dv_build_html(prep,
+dv_export_dashboard(prep,
   output = file.path(getwd(), "salish_seal_dna_dashboard.html"),
   bands = c("occurrence", "weight"), strata = c("season", "lab"),
   min_stomachs = 25,

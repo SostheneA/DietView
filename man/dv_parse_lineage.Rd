@@ -10,9 +10,10 @@ dv_parse_lineage(
   ranks = c("kingdom", "phylum", "class", "order", "family", "genus", "species"),
   sep = ";",
   format = c("auto", "prefixed", "positional"),
-  name_col = "prey_name",
+  taxon = "prey_name",
   placeholders = c("", "na", "nan", "none", "null", "unassigned", "unclassified",
-    "uncultured", "unidentified", "unknown", "metagenome", "environmental sample")
+    "uncultured", "unidentified", "unknown", "metagenome", "environmental sample"),
+  ...
 )
 }
 \arguments{
@@ -27,14 +28,17 @@ ranks). For positional strings they must follow the order of the fields.}
 
 \item{format}{\code{"auto"} (default), \code{"prefixed"} or \code{"positional"}.}
 
-\item{name_col}{If not \code{NULL} (default \code{"prey_name"}), a column with the
+\item{taxon}{If not \code{NULL} (default \code{"prey_name"}), a column with the
 deepest identified name is added (or overwritten), ready for
 \code{dv_spec(prey_name = )}.}
 
 \item{placeholders}{Lower-case values treated as "not identified".}
+
+\item{...}{Deprecated argument name \code{name_col}, still accepted with a
+warning; use \code{taxon}.}
 }
 \value{
-\code{data} with one column per rank (and \code{name_col}).
+\code{data} with one column per rank (and \code{taxon}).
 }
 \description{
 Metabarcoding pipelines (QIIME 2, DADA2, mothur, SILVA, Greengenes, MIDORI,
@@ -79,5 +83,5 @@ y <- data.frame(lin = paste("Animalia;Arthropoda;Malacostraca;Euphausiacea",
 dv_parse_lineage(y, "lin")
 }
 \seealso{
-\code{\link[=dv_from_wide]{dv_from_wide()}} to reshape a sample-by-taxon table first.
+\code{\link[=dv_wide_to_long]{dv_wide_to_long()}} to reshape a sample-by-taxon table first.
 }

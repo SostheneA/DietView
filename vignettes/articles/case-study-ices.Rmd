@@ -582,9 +582,9 @@ n_stom <- tapply(prep4$data$stomach_id, prep4$data$predator_common,
                  function(x) length(unique(x)))
 th <- ceiling(0.01 * min(n_stom))
 sw <- do.call(rbind, lapply(sort(unique(c(1, 2, 5, th, 10, 20, 50))), function(x) {
-  pr <- dv_aggregate_threshold(prep4, x)$data$prey_rank
+  pr <- dv_aggregate_rare_prey(prep4, x)$data$prey_rank
   data.frame(threshold = x,
-             n_categories = length(unique(na.omit(dv_aggregate_threshold(prep4, x)$data$prey_category_id))),
+             n_categories = length(unique(na.omit(dv_aggregate_rare_prey(prep4, x)$data$prey_category_id))),
              pct_coarser = round(100 * mean(is.na(pr) | pr != "species"), 2))
 }))
 sw
@@ -598,8 +598,8 @@ gives a threshold of `r th` stomachs: a category rarer than that in the pooled
 data could hardly be compared between predators.
 
 ```{r choose}
-agg <- dv_aggregate_threshold(prep4, threshold = th)
-agg_pp <- dv_aggregate_threshold(prep4, threshold = th, scope = "per_predator")
+agg <- dv_aggregate_rare_prey(prep4, threshold = th)
+agg_pp <- dv_aggregate_rare_prey(prep4, threshold = th, scope = "per_predator")
 c(pooled = length(unique(agg$data$prey_category)),
   per_predator = length(unique(paste(agg_pp$data$predator_common,
                                      agg_pp$data$prey_category))))
@@ -612,16 +612,16 @@ predators. The per-predator version adapts the resolution to each predator's
 own sample, which suits single-predator descriptions but makes the categories
 differ between predators. For comparing predators we use the pooled one.
 
-`dv_matrix()` hands the result over as a matrix. With stomachs as rows it is
+`dv_diet_matrix()` hands the result over as a matrix. With stomachs as rows it is
 the input of ordination or PERMANOVA; with predators as the unit, it gives one
 diet vector per predator:
 
 ```{r matrix}
-m_st <- dv_matrix(agg, currency = "occurrence")
+m_st <- dv_diet_matrix(agg, currency = "occurrence")
 dim(m_st)
-m_pred <- dv_matrix(agg, unit = "predator_common", currency = "occurrence",
+m_pred <- dv_diet_matrix(agg, unit = "predator_common", currency = "occurrence",
                     include_na = FALSE)
-m_w <- dv_matrix(agg, unit = "predator_common", currency = "weight",
+m_w <- dv_diet_matrix(agg, unit = "predator_common", currency = "weight",
                  include_na = FALSE)
 ```
 
@@ -690,7 +690,7 @@ info <- lapply(setNames(m4, m4), function(p) {
 
 With network access, `dv_species_card_assets()` fetches an openly licensed
 iNaturalist photo, with its author and license; only the licenses you list are
-accepted. `dv_build_html(photo_source = "inaturalist")` does it for every card.
+accepted. `dv_export_dashboard(photo_source = "inaturalist")` does it for every card.
 
 ```{r inat, eval = FALSE}
 dv_species_card_assets("Atlantic cod", latin = "Gadus morhua",
@@ -708,7 +708,7 @@ region and quarter, plus length class crossed with period.
 ```{r dashboard}
 out <- file.path(tempdir(), "ices_dashboard.html")
 t0 <- Sys.time()
-dv_build_html(prep4, output = out,
+dv_export_dashboard(prep4, output = out,
               strata = c("region", "quarter"),
               cross = list(c("length_class", "period")),
               length_col = "length_cm",
@@ -725,7 +725,7 @@ size grows with bands and strata; a version with the record band and the
 regions only is much lighter:
 
 ```{r deploy}
-path <- dv_build_html(prep4, output = file.path(tempdir(), "ices_records.html"),
+path <- dv_export_dashboard(prep4, output = file.path(tempdir(), "ices_records.html"),
                       bands = "occurrence", strata = "region",
                       species_info = info)
 round(file.size(path) / 1e6, 1)

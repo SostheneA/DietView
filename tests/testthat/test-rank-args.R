@@ -33,7 +33,7 @@ test_that("every rank argument gives identical results for class, Class, ' CLASS
   expect_gt(nrow(rt), 0)
   same(function(r) dv_summary(prep, rank = r))
   same(function(r) dv_foodweb(prep, rank = r))
-  same(function(r) dv_matrix(prep, rank = r, currency = "occurrence"))
+  same(function(r) dv_diet_matrix(prep, rank = r, currency = "occurrence"))
   same(function(r) {
     s <- dv_script(prep, rank = r)
     unclass(s)[!grepl("^## Generated", s)]
@@ -47,6 +47,6 @@ test_that("an unknown rank is an error that lists the ranks", {
   expect_error(dv_rank_table(tree, "tribe"), "Kingdom, Phylum, Class")
   expect_error(dv_summary(prep, rank = "tribe"), msg)
   expect_error(dv_foodweb(prep, rank = "tribe"), msg)
-  expect_error(dv_matrix(prep, rank = "tribe"), msg)
+  expect_error(dv_diet_matrix(prep, rank = "tribe"), msg)
   expect_error(dv_script(prep, rank = "tribe"), msg)
 })

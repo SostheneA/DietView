@@ -47,7 +47,7 @@ photo page); each element is NULL when unknown.
 }
 \description{
 Builds the photo, description and credit line of one predator card in the
-dashboard (\code{\link[=dv_build_html]{dv_build_html()}}). It handles one predator at a time, and the
+dashboard (\code{\link[=dv_export_dashboard]{dv_export_dashboard()}}). It handles one predator at a time, and the
 card carries no taxonomic lineage. Looks for a photo in this priority order:
 \enumerate{
 \item an explicit local path in \code{info$photo}

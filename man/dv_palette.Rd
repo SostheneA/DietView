@@ -17,7 +17,7 @@ A named character vector mapping label -> hex color.
 \description{
 Every distinct taxon label gets one flat color from the d3 category-20 set,
 at every rank, with no shading by lineage: this is DietView's default (used
-by \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_build_html]{dv_build_html()}} and \code{\link[=run_dietview]{run_dietview()}}).
+by \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_export_dashboard]{dv_export_dashboard()}} and \code{\link[=run_dietview]{run_dietview()}}).
 Labels are sorted before colors are assigned, so a label gets the same color
 whatever the order of \code{labels}; build the dictionary from the pooled tree to
 give a taxon the same color in every panel. The palette cycles after 20

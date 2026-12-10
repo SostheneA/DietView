@@ -89,7 +89,7 @@
 #'
 #' Every distinct taxon label gets one flat color from the d3 category-20 set,
 #' at every rank, with no shading by lineage: this is DietView's default (used
-#' by [dv_sunburst()], [dv_build_html()] and [run_dietview()]).
+#' by [dv_sunburst()], [dv_export_dashboard()] and [run_dietview()]).
 #' Labels are sorted before colors are assigned, so a label gets the same color
 #' whatever the order of `labels`; build the dictionary from the pooled tree to
 #' give a taxon the same color in every panel. The palette cycles after 20
@@ -144,4 +144,129 @@ dv_palette <- function(labels, palette = .DV_D3) {
   u <- spec$unit_label %||% "stomach"
   out <- if (n == 1L) u[1] else if (length(u) >= 2L) u[2] else paste0(u[1], "s")
   if (cap) paste0(toupper(substr(out, 1, 1)), substr(out, 2, nchar(out))) else out
+}
+
+# Map deprecated argument names (caught by `...`) onto their new names.
+# `map` is c(old = "new"). Any other name in `dots` is an error, so that a
+# typo is not swallowed silently by `...`.
+.dv_renamed_args <- function(dots, map, fn) {
+  if (!length(dots)) return(list())
+  nm <- names(dots)
+  if (is.null(nm) || any(!nzchar(nm)))
+    stop("`", fn, "()` got an unnamed extra argument.", call. = FALSE)
+  unknown <- setdiff(nm, names(map))
+  if (length(unknown))
+    stop("`", fn, "()` has no argument ",
+         paste0("`", unknown, "`", collapse = ", "), ".", call. = FALSE)
+  out <- list()
+  for (o in nm) {
+    new <- map[[o]]
+    warning("`", fn, "(", o, " = )` is deprecated; use `", new, " = `.",
+            call. = FALSE)
+    out[new] <- list(dots[[o]])
+  }
+  out
+}
+
+# Internal: the name sent to WoRMS or GBIF for a prey label as written in a
+# stomach table. The label shown to the user is not changed; only the query is.
+#  * spaces are collapsed and an all-capitals name ("GADUS MORHUA", as in the
+#    DAPSTOM export) is written "Gadus morhua";
+#  * a trailing note in brackets is dropped: "Pseudocalanus elongatus
+#    (female)" -> "Pseudocalanus elongatus"; a subgenus inside the name is kept;
+#  * open nomenclature is cut to the genus: "Liparis sp.", "Ammodytes spp",
+#    "Calanus cf. finmarchicus" -> "Liparis", "Ammodytes", "Calanus";
+#  * a label naming two taxa ("Gadus morhua or G. ogac", "Sebastes/Helicolenus")
+#    is cut to their shared genus when they share one, and is otherwise NA,
+#    so that no fuzzy match picks one of the two at random.
+.dv_query_name <- function(x) {
+  x <- gsub("\\s+", " ", trimws(as.character(x)))
+  x <- sub("\\s*\\?+$", "", x)                  # "Cottidae ?": doubt is not a name
+  x[!is.na(x) & !nzchar(x)] <- NA
+  up <- !is.na(x) & grepl("[A-Z]", x) & !grepl("[a-z]", x)
+  x[up] <- paste0(substr(x[up], 1, 1), tolower(substring(x[up], 2)))
+  x[up] <- gsub("\\(([a-z])", "(\\U\\1", x[up], perl = TRUE)
+  x <- sub("\\s*\\([^()]*\\)$", "", x)
+  # "Macropipus (Liocarcinus) depurator", "Sprattus (Clupea) sprattus": a
+  # subgenus or former genus in brackets; WoRMS knows "Genus species" and
+  # follows a synonym to the valid name
+  x <- sub("^(\\S+)\\s*\\([^()]+\\)\\s+(\\S.*)$", "\\1 \\2", x)
+  # "Copepoda-Calanoida", "Brachyura-Cancridea": group, then finer group
+  hy <- !is.na(x) & grepl("^[A-Z][a-z]+-[A-Za-z][a-z]+$", x)
+  x[hy] <- sub("^(\\w)", "\\U\\1", sub("^.*-", "", x[hy]), perl = TRUE)
+  # "Osteichthys - Teleostei": the finer group is written last
+  x <- sub("^.*\\s-\\s", "", x)
+  x <- sub("^(\\w)", "\\U\\1", x, perl = TRUE)
+  # "unident. Pleuronectidae": an unidentified member of a named taxon
+  x <- sub("^(unident\\.?|unidentified|unid\\.?|indet\\.?|other)\\s+(?=(?-i)[A-Z][a-z])", "", x,
+           ignore.case = TRUE, perl = TRUE)
+  # unidentified material is not a taxon name: never sent to a fuzzy matcher
+  x[grepl(.DV_NOT_A_NAME, x, ignore.case = TRUE)] <- NA
+  two <- !is.na(x) & grepl("\\s(or|OR|Or)\\s|\\s?/\\s?", x)
+  if (any(two)) {
+    x[two] <- vapply(strsplit(x[two], "\\s(?:or|OR|Or)\\s|\\s?/\\s?", perl = TRUE),
+      function(p) {
+        p <- trimws(p); g <- sub("\\s.*$", "", p)
+        g1 <- g[1]
+        same <- vapply(g, function(z) z == g1 ||
+          (grepl("^[A-Z]\\.$", z) && substr(z, 1, 1) == substr(g1, 1, 1)), logical(1))
+        if (all(same) && grepl("^[A-Z][a-z]+$", g1)) g1 else NA_character_
+      }, character(1))
+  }
+  cf <- !is.na(x) & grepl("\\s(cf|aff|nr)\\.?(\\s|$)", x)
+  x[cf] <- sub("\\s.*$", "", x[cf])
+  x <- sub("\\s+(sp|spp|ssp|indet|species|sp\\. ?[A-Za-z0-9]+)\\.?$", "", x, ignore.case = TRUE)
+  # anglicised family names: "Cyclopterid", "Pleuronectid" -> "...idae"
+  fam <- !is.na(x) & grepl("^[A-Z][a-z]+id$", x)
+  x[fam] <- paste0(x[fam], "ae")
+  x[!is.na(x) & !nzchar(x)] <- NA
+  x
+}
+
+# Internal: is a fuzzy (TAXAMATCH) hit an acceptable spelling of the query?
+# A fuzzy matcher will always return something close; we keep it only when it
+# is the same kind of name: as many words, the same family-group or ordinal
+# ending (-idae, -inae, -oidea, -iformes), the same first letter, and at most
+# one edit in four characters; names under six characters are never fuzzy
+# matched. "Pholididae" -> "Pholadidea" (a bivalve), "Lamprey" -> "Lampea" (a
+# ctenophore) and "Mud" -> "Mus" (a polychaete) are refused.
+.dv_fuzzy_ok <- function(query, hit) {
+  if (is.na(query) || is.na(hit) || !nzchar(hit)) return(FALSE)
+  q <- tolower(trimws(query)); h <- tolower(trimws(.dv_drop_subgenus(hit)))
+  if (nchar(q) < 6) return(FALSE)              # "Mud" -> "Mus": too short to tell
+  nw <- function(z) length(strsplit(z, "\\s+")[[1]])
+  if (nw(q) != nw(h)) return(FALSE)
+  if (substr(q, 1, 1) != substr(h, 1, 1)) return(FALSE)
+  suf <- "(idae|inae|oidea|iformes|ini)$"
+  if (grepl(suf, q) != grepl(suf, h)) return(FALSE)
+  if (grepl(suf, q) && sub(paste0("^.*", suf), "\\1", q) != sub(paste0("^.*", suf), "\\1", h))
+    return(FALSE)
+  utils::adist(q, h)[1, 1] <= max(1, floor(nchar(q) / 4))
+}
+
+.DV_NOT_A_NAME <- paste0("^(empty|unidentified|unident\\.?|unknown|digested|remains|",
+                         "other|misc|miscellaneous|fish|debris|detritus|mucus|sand|stones?|",
+                         "plant material|bait|parasites?|rocks?|gut|unreadable|plastic|stomach)\\b")
+
+# Internal: warn about labels that name two taxa with no shared genus.
+.dv_warn_ambiguous <- function(raw, query) {
+  amb <- unique(raw[!is.na(raw) & nzchar(raw) & is.na(query) &
+                    !grepl(.DV_NOT_A_NAME, raw, ignore.case = TRUE)])
+  if (length(amb))
+    warning(length(amb), " prey name(s) name more than one taxon and were not looked up ",
+            "(e.g. ", paste0("'", utils::head(amb, 3), "'", collapse = ", "),
+            "); they stay unresolved. Give them one name to place them.", call. = FALSE)
+  invisible(amb)
+}
+
+# Internal: individual stomachs held by each sample (dv_spec(n_pooled = )),
+# named by sample id; 1 where the pool size is missing, the largest value where
+# it changes within a sample.
+.dv_pool_sizes <- function(data, spec) {
+  sid <- as.character(data[[spec$stomach]])
+  if (is.null(spec$n_pooled) || !spec$n_pooled %in% names(data))
+    return(stats::setNames(rep(1, length(unique(sid))), unique(sid)))
+  np <- .dv_as_num(data[[spec$n_pooled]]); np[is.na(np)] <- 1
+  m <- tapply(np, sid, max)
+  stats::setNames(as.numeric(m), names(m))
 }

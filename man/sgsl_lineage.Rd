@@ -30,7 +30,7 @@ Maldanidae) and no class to Sipuncula;
 \code{"Annelida (no class)"}, not as unidentified material.
 }
 \details{
-\code{\link[=dv_lineage_check]{dv_lineage_check()}} flags one pair of bivalve orders, Cardiida and
+\code{\link[=dv_check_lineage]{dv_check_lineage()}} flags one pair of bivalve orders, Cardiida and
 Carditida, as possible spelling variants: both are valid orders.
 }
 \examples{

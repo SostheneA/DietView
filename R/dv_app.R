@@ -9,7 +9,7 @@
 #'
 #' The reporting resolution is either the full hierarchy (every record at
 #' every rank, unidentified material carried outward) or one of the three
-#' threshold aggregations of [dv_aggregate_threshold()]: pooled, pooled
+#' threshold aggregations of [dv_aggregate_rare_prey()]: pooled, pooled
 #' cross-predator (a category must also span `min_predators` predators) and
 #' per predator. Pooled aggregations are computed on all predators before one
 #' is selected, so the categories are the same in every predator's view.
@@ -29,13 +29,13 @@
 #'   the spec). See [dv_tree()].
 #' @param na_strata `"drop"` (default) or `"show"`: whether records with a
 #'   missing covariate value get an "NA" panel when faceting. Same argument in
-#'   [dv_build_html()].
+#'   [dv_export_dashboard()].
 #' @param min_stomachs Minimum number of stomachs for a facet panel to be
 #'   drawn (default 0: every panel is drawn). A panel with fewer stomachs shows
 #'   its header, "Stomachs (n) = k" and "Too few stomachs to show (minimum:
 #'   ...)" instead of a sunburst; e.g. with `min_stomachs = 10` a year with 4
 #'   stomachs is not drawn, while a year with 522 is. The unfaceted sunburst is
-#'   always drawn. Same argument in [dv_build_html()].
+#'   always drawn. Same argument in [dv_export_dashboard()].
 #' @param ... Passed to [shiny::runApp()].
 #' @return Called for its side effect of running the app; returns the value
 #'   of [shiny::runApp()] once the app is closed.
@@ -184,7 +184,7 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
     prep_res <- shiny::reactive({
       a <- aggregation()
       if (is.null(a)) prep
-      else dv_aggregate_threshold(prep, threshold = a$threshold, scope = a$scope,
+      else dv_aggregate_rare_prey(prep, threshold = a$threshold, scope = a$scope,
                                   min_predators = a$min_predators)
     })
     prep_sel <- shiny::reactive({

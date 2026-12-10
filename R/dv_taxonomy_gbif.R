@@ -173,7 +173,7 @@ dv_taxonomy_gbif <- function(keys,
   }
 
   # ---- 2. names -> species-match service -------------------------------------
-  name_key <- function(nm) paste0("gnm:", tolower(nm), if (fuzzy) ":f" else ":s",
+  name_key <- function(nm) paste0("gnm:", tolower(nm), if (fuzzy) ":f:q2" else ":s",
                                   ":", tolower(kingdom %||% ""))
   by_name <- function(nm) {
     hit <- cache_get(name_key(nm))
@@ -217,6 +217,11 @@ dv_taxonomy_gbif <- function(keys,
            lineage = lineage_of(x))
     }
     if (!fuzzy && v$type == "fuzzy") v$type <- "unresolved"
+    # a fuzzy hit must be the same kind of name (see .dv_fuzzy_ok())
+    if (v$type == "fuzzy" && !.dv_fuzzy_ok(nm, x$canonicalName %||% x$scientificName %||% NA))
+      v <- list(type = "unresolved", used = NA_integer_, matched = NA_character_,
+                confidence = v$confidence, homonym = v$homonym,
+                n_candidates = v$n_candidates, lineage = NULL)
     # stepping up to a kingdom says nothing the name did not (e.g. "Plastic",
     # or "Unidentified material" with kingdom = "Animalia"): no match
     if (v$type == "higherrank" && identical(toupper(x$rank %||% ""), "KINGDOM"))
@@ -229,8 +234,10 @@ dv_taxonomy_gbif <- function(keys,
 
   # ---- resolve -----------------------------------------------------------------
   id_in   <- suppressWarnings(as.integer(as.character(keys$prey_id)))
-  name_in <- trimws(as.character(keys$prey_name))
-  has_name <- !is.na(name_in) & nzchar(name_in)
+  raw_name <- trimws(as.character(keys$prey_name))
+  name_in  <- .dv_query_name(raw_name)
+  has_name <- !is.na(name_in)
+  .dv_warn_ambiguous(raw_name, name_in)
   ids <- unique(id_in[!is.na(id_in)])
   if (verbose && length(ids)) message(" GBIF records: ", length(ids), " key(s)")
   rec <- stats::setNames(lapply(ids, by_key), as.character(ids))

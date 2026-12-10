@@ -1,5 +1,108 @@
 # DietView (development version)
 
+## Lot B: composition, diversity and sample adequacy
+
+* New `dv_composition()`: %FO, %N, %W, %records, IRI and %IRI (Pinkas et al.
+  1971) and %PSIRI (Brown et al. 2012) in one long table per predator, `by`
+  group and prey, with `coverage` and bootstrap intervals on request.
+  %N, %W and %records are shares of the prey identified at the rank, as in
+  the rest of DietView; %FO is over all stomachs with food.
+* New `dv_diversity()`: richness, Shannon, Simpson, inverse Simpson, Hill
+  numbers of order 1 and 2, Pielou evenness, Levins breadth and its
+  standardised form, from the shares in weight, number, records or %FO.
+  Checked against `vegan::diversity()`.
+* New `dv_accumulation()`: exact sample-based rarefaction curve of prey taxa
+  against stomachs, Chao2 richness and completeness, sample coverage for
+  incidence data (Chao & Jost 2012) and the slope at the end of the curve.
+  Checked against `vegan::specaccum(method = "exact")` and `vegan::specpool()`.
+* All three return a `dv_result`, take `by`, `include_na`, `min_stomachs`,
+  `ci`, `n_boot`, `conf`, `seed` and `boot_unit` (to resample sets instead of
+  stomachs), and share a vectorised core: on the full sGSL data (15,733
+  stomachs, 26 predators) a bootstrap replicate takes about 0.08 s.
+* `vegan` is added to Suggests, for the tests only.
+
+## Lot A: foundations for the predator-prey metrics
+
+* New result format `dv_result`: the metrics added from now on return a
+  data.frame with `metric`, `estimate`, `lo`, `hi`, `n_stomachs` and
+  `coverage`, and record how they were computed (method, reference,
+  denominator, rank, currency, filters, seed, version), printed as a header
+  and read with `dv_provenance()`. It stays a data.frame when subset.
+* An internal bootstrap engine, shared by the coming metrics: stomachs (or
+  sets, for a cluster bootstrap) are drawn with replacement within each
+  group, a stomach drawn twice counts twice, percentile intervals, a `seed`
+  that leaves the user's random stream untouched.
+* `dv_prepare(exclude = )` takes out what is not food before any share or RRA
+  is computed: stones, bait, "gut everted", or parasites named by taxon
+  ("Trematoda"). The removed records are counted in `prep$excluded`; a
+  stomach left with nothing is counted as empty, with
+  `reason = "only excluded items"`.
+* `dv_spec(n_pooled = )` declares samples that pool several stomachs (the
+  DAPSTOM export pools up to 277). The pool stays the sampling unit, so %FO
+  is a share of samples; `dv_summary()` adds `n_individuals`, the stomachs the
+  samples hold.
+
+## API changes before 0.2.0
+
+* Clearer function names, before any CRAN release (no aliases are kept):
+  `dv_export_dashboard()` (was `dv_build_html()`), `dv_diet_matrix()`
+  (`dv_matrix()`), `dv_aggregate_rare_prey()` (`dv_aggregate_threshold()`),
+  `dv_check_lineage()` (`dv_lineage_check()`), `dv_clear_cache()`
+  (`dv_cache_clear()`), and for the DNA functions `dv_wide_to_long()`
+  (`dv_from_wide()`) and `dv_filter_reads()` (`dv_read_filter()`). The rule:
+  a function that does something starts with a verb, a function that
+  returns a result is named after it.
+
+* Argument names now follow one pattern across the DNA functions: a bare
+  column name, as in `dv_filter_reads(sample = , reads = , taxon = )`.
+  `dv_wide_to_long()` gains `sample`, `value` and `taxon` (formerly
+  `sample_col`, `value_col`, `taxon_col`); `dv_parse_lineage()` gains
+  `taxon` (formerly `name_col`). The old names still work and give a
+  deprecation warning; they will be removed in a later release.
+* A test now checks the argument names of the DNA functions, so that a
+  rename cannot slip into a release by accident.
+
+## Tested on nine open diet datasets
+
+DietView was run on DFO bluefin tuna and harp seal stomachs, Conception Bay
+larval fish, Cefas DAPSTOM cod stomachs, Salish Sea seal hard parts, reef-fish
+18S/COI and brown-shrimp 12S/COI metabarcoding, and Arctic wolf-spider DNA
+detections. What broke or misled is fixed here and covered by
+`tests/testthat/test-stress-cases.R`.
+
+* Empty stomachs: `dv_prepare(empty = )` takes the label of an empty stomach
+  (e.g. `"Empty"`) or a logical column. Those rows are set aside in
+  `prep$empty` instead of being read as an unidentified prey, the shares and
+  %FO use the stomachs that held food, and `dv_summary()` adds `n_empty` and
+  `pct_empty`. A prey name that reads "empty" without `empty =` gives a
+  warning. (In the harp seal data, 1,180 of 2,132 stomachs are empty.)
+* Safer WoRMS and GBIF name matching. The name sent to the service is cleaned,
+  without changing the label shown: "sp."/"spp."/"cf." cut to the genus,
+  all-capital names, trailing notes such as "(female)", bracketed subgenera
+  or former genera, "Copepoda-Calanoida", anglicised families ("Cyclopterid
+  spp." -> Cyclopteridae), and "unident. Pleuronectidae". A label naming two
+  taxa ("Gadus morhua or G. ogac") goes to their shared genus or stays
+  unresolved, with a warning; it was matched to *Gadus macrocephalus* before.
+  Unidentified material ("Digested remains", "Rock/stones") is never sent to
+  a fuzzy matcher. A fuzzy hit is kept only when it is the same kind of name
+  (word count, family-group ending, one edit in four characters, at least six
+  characters): "Pholididae" no longer becomes a bivalve, nor "Mud" a
+  polychaete. Cached name lookups from earlier versions are not reused.
+* `dv_prepare(taxonomy = "worms")` warns when more than a quarter of the
+  names are not in WoRMS and points to `taxonomy = "gbif"`.
+* `dv_filter_reads()` no longer drops records under one "read" when the column
+  holds shares or percentages: the default then keeps every non-zero record,
+  and `min_reads`/`min_sample_reads` are an error (use `min_rra`). With a
+  percentage table, the old default removed 87% of the records.
+* `dv_wide_to_long()` warns when the taxon key repeats (a table stacking
+  stomach and sediment samples under the same column names), reports the
+  samples left with no record in the attributes `empty_samples` and
+  `missing_samples`, and with `collapse_by` keeps the columns that hold one
+  value per group (the rank columns) instead of dropping them.
+* New `dv_merge_markers()`: merges two or more DNA markers into one diet per
+  sample, as the mean (or largest) per-marker relative read abundance, and
+  writes a `merge_note`.
+
 ## Diet data beyond stomach contents
 
 * Brings in the fixes of the stable version: stomach IDs shared by two
@@ -7,7 +110,7 @@
   truncated; a predator or size class without any weight is `NA`, not a diet
   of zeros; `dv_summary()` reports `weight_coverage` and `count_coverage`;
   `dv_overlap()` reports the identified `"coverage"` behind each index.
-* `dv_read_filter()`: a blank is subtracted once per sample and taxon (several
+* `dv_filter_reads()`: a blank is subtracted once per sample and taxon (several
   ASVs of one taxon in a sample no longer receive it several times), and
   negative or infinite read counts are an error.
 * `dv_compare_methods()`: a bootstrap resample in which an estimator is
@@ -17,11 +120,11 @@
   minimum `n_boot_valid`). A method with no quantity at all has `NA` shares.
   The help says when a pooled read share equals the mean of the units'
   compositions.
-* `dv_read_filter()`: a taxon's count in a blank is its total over the rows of
+* `dv_filter_reads()`: a taxon's count in a blank is its total over the rows of
   that blank (several ASVs add up) before the largest blank is taken; records
   without a sample id are an error.
 
-* New `dv_read_filter()`: cleans a long table of reads in a fixed order and
+* New `dv_filter_reads()`: cleans a long table of reads in a fixed order and
   logs the records and reads each step removed: negative controls (`blanks`;
   the largest count of each taxon in a blank is subtracted everywhere), the
   predator's own DNA, parasites and contaminants (`exclude`, by name or by
@@ -77,10 +180,10 @@
   or as stacked bars, one panel per predator.
 * New article "Predator-prey relationships: food web, overlap and size".
 * One flat color per taxon is the only palette of `dv_sunburst()`,
-  `dv_build_html()` and `run_dietview()` (`dv_palette()`, which now sorts the
+  `dv_export_dashboard()` and `run_dietview()` (`dv_palette()`, which now sorts the
   labels so a taxon's color does not depend on their order).
-  `dv_build_html()` takes `colors`, as `dv_sunburst()` does.
-* Removed `dv_deploy()`: give `dv_build_html(output = )` a path in the folder
+  `dv_export_dashboard()` takes `colors`, as `dv_sunburst()` does.
+* Removed `dv_deploy()`: give `dv_export_dashboard(output = )` a path in the folder
   you serve.
 * Removed the survey-catch and benthic-community case studies, and the
   mentions of catch and community data: DietView describes predator diets,
@@ -91,7 +194,7 @@
 * Removed the empty-stomach (vacuity) machinery: the `stomachs` and
   `empty_col` arguments of `dv_prepare()`, the vacuity columns of
   `dv_summary()`, `dv_fo_table(denominator = "examined")`,
-  `dv_matrix(include_empty = )` and the `ices_stomachs` dataset. Vacuity
+  `dv_diet_matrix(include_empty = )` and the `ices_stomachs` dataset. Vacuity
   describes feeding activity, not diet; %FO is over the stomachs holding prey.
 * Removed `dv_fo_table()`: `dv_foodweb()` gives %FO (`pct_fo`) next to the
   other currencies, and the Shiny app's frequency-of-occurrence tab uses it.
@@ -102,7 +205,7 @@
 * Dashboard cards now show the predator's Latin name. `knitr` moves to
   Suggests (photos are embedded without it).
 * Removed `dv_palette_tree()`, `dv_threshold_sweep()` (a loop over
-  `dv_aggregate_threshold()`), and `dv_add_period()` and `dv_size_bins()`
+  `dv_aggregate_rare_prey()`), and `dv_add_period()` and `dv_size_bins()`
   (use `cut()`).
 * `dv_script()` is internal: it writes the script of the Shiny app's
   Reproduce tab.
@@ -139,7 +242,7 @@
   for the ICES case study.
 * New article "Rebuilding the CADI diet explorer with DietView": five
   commercial fish of the survey, shown as two explorers published with the
-  pkgdown site, the dashboard `dv_build_html()` writes in one call and the
+  pkgdown site, the dashboard `dv_export_dashboard()` writes in one call and the
   diet explorer website DietView grew out of, now computed by DietView.
 
 ## Beyond stomach contents
@@ -154,7 +257,7 @@
   (QIIME 2, DADA2, SILVA, MIDORI, BOLD, BLAST) into rank columns, so the
   reference taxonomy used for assignment (NCBI, SILVA, BOLD...) can be kept
   with `taxonomy = "columns"`.
-* `dv_from_wide()` reshapes wide sample-by-taxon tables (ASV/OTU tables, counts
+* `dv_wide_to_long()` reshapes wide sample-by-taxon tables (ASV/OTU tables, counts
   of prey remains) into the long format and joins sample metadata.
 * `dv_spec(weight_type = )`: `"mass"` (default), `"reads"` (pooled read share)
   or `"rra"` (relative read abundance, the mean over samples of per-sample read
@@ -169,10 +272,10 @@
 * New example data: `salish_seal_dna` and `salish_seal_lineage`, the DNA
   metabarcoding diet of 4,625 Salish Sea harbour seal scats (Thomas et al.
   2022, CC0).
-* `dv_cache_clear()` gains `source = c("all", "worms", "gbif")`.
+* `dv_clear_cache()` gains `source = c("all", "worms", "gbif")`.
 * WoRMS ranks with a qualifier, such as `"Phylum (Division)"` for plants and
   algae, are now read: Chlorophyta and other plant taxa keep their phylum.
-  Run `dv_cache_clear()` once if lineages were cached by an earlier build.
+  Run `dv_clear_cache()` once if lineages were cached by an earlier build.
 * A WoRMS or GBIF cache written by an earlier build, with time stamps in
   another format, no longer stops `dv_taxonomy_worms()`, `dv_taxonomy_gbif()`
   or `dv_prepare()`: such entries are treated as expired and looked up again.

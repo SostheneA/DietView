@@ -38,7 +38,7 @@ test_that("dv_sunburst() draws text, not labels, and hovers on hovertext", {
 test_that("the dashboard JSON blanks the text of NA nodes", {
   prep <- example_prep()
   out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
-  dv_build_html(prep, output = out, strata = character(0))
+  dv_export_dashboard(prep, output = out, strata = character(0))
   x <- dash_data(out)
   n <- x$data$nodes
   lab <- unlist(n$label); txt <- unlist(n$text); tax <- unlist(n$taxon)

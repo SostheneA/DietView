@@ -169,7 +169,7 @@ test_that("the dashboard card shows the linked credit line", {
     cod, example_spec(predator_latin = "predator_species_latin_name"),
     taxonomy = "table", lineage = e$lin, verbose = FALSE))
   out <- file.path(dir, "dash.html")
-  dv_build_html(prep, output = out, photo_source = "inaturalist",
+  dv_export_dashboard(prep, output = out, photo_source = "inaturalist",
                 image_dir = dir, self_contained = FALSE)
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   expect_match(html, "Photo: Jane Doe, CC BY, via iNaturalist", fixed = TRUE)

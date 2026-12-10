@@ -50,7 +50,7 @@ lineage <- data.frame(
 lineage <- lineage[!duplicated(lineage$prey_aphia_id), ]
 
 # The stomachr lookup keeps the lineage of unaccepted AphiaIDs, which splits one
-# taxon into two spellings (dv_lineage_check() flags them). The uncorrected
+# taxon into two spellings (dv_check_lineage() flags them). The uncorrected
 # table is kept as ices_lineage_raw to demonstrate that check; ices_lineage
 # gives those keys the lineage of their accepted record. The keys
 # (prey_aphia_id) are unchanged. Checked in WoRMS on 2026-11-02 with

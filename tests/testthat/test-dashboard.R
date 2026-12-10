@@ -3,7 +3,7 @@
 test_that("the dashboard stores each sunburst as data, not as a widget", {
   prep <- example_prep()
   out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
-  dv_build_html(prep, output = out, strata = "period")
+  dv_export_dashboard(prep, output = out, strata = "period")
   x <- dash_data(out)
   # plotly.js is embedded once; no htmlwidgets
   expect_equal(lengths(regmatches(x$html, gregexpr("plotly.js v", x$html, fixed = TRUE))), 1L)
@@ -34,7 +34,7 @@ test_that("the dashboard stores each sunburst as data, not as a widget", {
 test_that("cards are keyboard-accessible buttons", {
   prep <- example_prep()
   out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
-  dv_build_html(prep, output = out, strata = character(0), bands = "count")
+  dv_export_dashboard(prep, output = out, strata = character(0), bands = "count")
   html <- dash_data(out)$html
   n_cards <- lengths(regmatches(html, gregexpr("class=\"species-card\"", html)))
   expect_equal(lengths(regmatches(html, gregexpr("role=\"button\" tabindex=\"0\"", html))), n_cards)
@@ -45,7 +45,7 @@ test_that("cards are keyboard-accessible buttons", {
 test_that("self_contained = FALSE links plotly.js from a lib folder", {
   prep <- example_prep()
   dir <- tempfile("dv_lib_"); dir.create(dir); on.exit(unlink(dir, recursive = TRUE), add = TRUE)
-  out <- dv_build_html(prep, output = file.path(dir, "d.html"), strata = character(0),
+  out <- dv_export_dashboard(prep, output = file.path(dir, "d.html"), strata = character(0),
                        self_contained = FALSE)
   expect_true(file.exists(file.path(dir, "lib", "plotlyjs", "plotly-latest.min.js")))
   expect_match(paste(readLines(out, warn = FALSE), collapse = "\n"),

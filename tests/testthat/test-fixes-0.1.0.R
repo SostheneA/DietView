@@ -52,7 +52,7 @@ test_that("dashboard cards take a local photo, description and Latin name", {
   info <- stats::setNames(list(list(desc = "A test fish.", photo = img,
                                     credit = "Photo: me, CC0")), pred)
   out <- tempfile(fileext = ".html"); on.exit(unlink(out), add = TRUE)
-  dv_build_html(prep, output = out, strata = character(0), species_info = info)
+  dv_export_dashboard(prep, output = out, strata = character(0), species_info = info)
   h <- paste(readLines(out, warn = FALSE), collapse = "")
   expect_match(h, "data:image/png;base64,", fixed = TRUE)
   expect_match(h, "A test fish.", fixed = TRUE)

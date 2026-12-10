@@ -20,7 +20,7 @@
 #
 # Nothing is filtered here: host DNA (Sebastes), parasites, fungi and lab or
 # environmental contaminants are kept, so the examples can show what
-# dv_read_filter() removes and why.
+# dv_filter_reads() removes and why.
 
 library(DietView)
 src <- "data-raw/gsl_redfish/Brown-Vuillemin_DNA_metabarcoding_SCA_Redfish.xlsx"
@@ -41,10 +41,10 @@ stopifnot(identical(unname(chk), as.character(meta$size_class)))
 
 # ---- DNA: one row per taxon in a fish ---------------------------------------
 dna_w$sample_id <- sprintf("RF%03d", dna_w$ID_Redfish)
-dna <- dv_from_wide(dna_w[, setdiff(names(dna_w), c("ID_Redfish", "Redfish_size"))],
+dna <- dv_wide_to_long(dna_w[, setdiff(names(dna_w), c("ID_Redfish", "Redfish_size"))],
                     taxa_in = "columns", id_cols = "sample_id",
-                    sample_col = "sample_id", value_col = "reads",
-                    taxon_col = "taxon_reported", meta = meta)
+                    sample = "sample_id", value = "reads",
+                    taxon = "taxon_reported", meta = meta)
 dna$taxon_reported <- trimws(dna$taxon_reported)
 # "Amphipoda sp." -> "Amphipoda"; the misspelled dinoflagellate label fixed;
 # "Unidentified taxa" stays unidentified (no name)
@@ -59,10 +59,10 @@ rownames(dna) <- NULL
 
 # ---- Visual examination: one row per prey type in a fish ----------------------
 sca_w$sample_id <- sprintf("RF%03d", sca_w$ID_Redfish)
-sca <- dv_from_wide(sca_w[, setdiff(names(sca_w), c("ID_Redfish", "Size_class"))],
+sca <- dv_wide_to_long(sca_w[, setdiff(names(sca_w), c("ID_Redfish", "Size_class"))],
                     taxa_in = "columns", id_cols = "sample_id",
-                    sample_col = "sample_id", value_col = "prey_weight_g",
-                    taxon_col = "taxon_reported", meta = meta)
+                    sample = "sample_id", value = "prey_weight_g",
+                    taxon = "taxon_reported", meta = meta)
 # the sheet's column names lost their spaces; the original French labels for
 # unidentified fish and unidentifiable prey become unidentified records
 sca_names <- c(

@@ -128,7 +128,7 @@ test_that("successful GBIF lookups are served from the cache", {
   b <- dv_taxonomy_gbif(k, cache_dir = dir, verbose = FALSE)
   expect_equal(calls$n, n1)
   expect_equal(a$species, b$species)
-  expect_true(dv_cache_clear(dir, source = "gbif"))
+  expect_true(dv_clear_cache(dir, source = "gbif"))
   expect_false(dir.exists(dir))
 })
 

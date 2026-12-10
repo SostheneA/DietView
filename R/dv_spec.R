@@ -12,7 +12,7 @@
 #' @param weight     Column with prey weight (for the weight currency). Optional.
 #' @param count      Column with the number of prey individuals. Optional. It is
 #'   used only when an output is asked for the numbers currency
-#'   (`currency = "numbers"` in [dv_tree()], [dv_build_html()] and
+#'   (`currency = "numbers"` in [dv_tree()], [dv_export_dashboard()] and
 #'   [run_dietview()]); otherwise each record counts once.
 #' @param digestion  Column with the digestion level (enables digestion
 #'   diagnostics). Optional.
@@ -22,7 +22,7 @@
 #'   seven flagship ranks kingdom..species. If your table already carries these
 #'   columns, keep the default; otherwise they are filled by [dv_prepare()].
 #' @param predator_latin Optional column with the predator Latin name, shown
-#'   in italics under the common name on the cards of [dv_build_html()].
+#'   in italics under the common name on the cards of [dv_export_dashboard()].
 #' @param weight_type What the `weight` column measures:
 #'   \itemize{
 #'     \item `"mass"` (default): prey mass; the weight views show %W;
@@ -56,9 +56,19 @@
 #' @param merge_note Optional sentence saying how the weights were obtained,
 #'   e.g. `"16S and COI combined; salmonids split by COI (Thomas et al.
 #'   2022)"`. It is printed with the prepared data, written at the top of the
-#'   dashboard of [dv_build_html()] and kept by the script of the Shiny app,
+#'   dashboard of [dv_export_dashboard()] and kept by the script of the Shiny app,
 #'   so a reader knows where the shares come from.
 #'
+#' @param n_pooled Optional column giving how many individual stomachs one
+#'   `stomach` holds, for surveys that pool the stomachs of several fish of a
+#'   set or length class into one sample (1 for a single stomach). The value
+#'   must be a whole number >= 1, the same on every record of a sample (when
+#'   it is not, a warning is given and the largest value is used).
+#'   DietView keeps the pool as its sampling unit: %FO is then the percentage
+#'   of samples, not of individual stomachs, because a prey found in a pool
+#'   says nothing of how many of its stomachs held it. [dv_summary()] reports
+#'   `n_individuals` (the stomachs the samples hold), and the weight and count
+#'   shares are not affected.
 #' @return An object of class `dietview_spec`.
 #' @examples
 #' # the column roles of the public ICES data (see ?ices_diet)
@@ -83,7 +93,8 @@ dv_spec <- function(predator, stomach,
                               "family", "genus", "species"),
                     predator_latin = NULL,
                     weight_type = c("mass", "reads", "rra", "proportion"),
-                    unit_label = "stomach", merge_note = NULL) {
+                    unit_label = "stomach", merge_note = NULL,
+                    n_pooled = NULL) {
   if (is.null(prey_name) && is.null(prey_id)) {
     stop("Provide at least one of `prey_name` or `prey_id`.", call. = FALSE)
   }
@@ -104,7 +115,8 @@ dv_spec <- function(predator, stomach,
          weight = weight, count = count, digestion = digestion,
          covariates = covariates, ranks = ranks,
          predator_latin = predator_latin, weight_type = weight_type,
-         unit_label = unit_label, merge_note = merge_note),
+         unit_label = unit_label, merge_note = merge_note,
+         n_pooled = n_pooled),
     class = "dietview_spec"
   )
 }
@@ -279,6 +291,25 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
       warning("Covariate `", cv, "` takes more than one value within ", sum(k > 1L, na.rm = TRUE),
               " ", .dv_unit(spec, 2L), ". If it describes the ", .dv_unit(spec, 1L),
               " or the predator, check the data.", call. = FALSE)
+  }
+
+  if (!is.null(spec$n_pooled)) {
+    if (!spec$n_pooled %in% cols)
+      stop("The `n_pooled` column `", spec$n_pooled, "` is not in `data`.", call. = FALSE)
+    np <- .dv_as_num(data[[spec$n_pooled]])
+    bad <- !is.na(np) & (np < 1 | np != round(np))
+    if (any(bad))
+      stop(sum(bad), " value(s) of `", spec$n_pooled, "` are not whole numbers >= 1.",
+           call. = FALSE)
+    kp <- tapply(np, as.character(data[[spec$stomach]]), function(z) length(unique(z[!is.na(z)])))
+    if (any(kp > 1L, na.rm = TRUE))
+      warning("`", spec$n_pooled, "` changes within ", sum(kp > 1L, na.rm = TRUE), " ",
+              .dv_unit(spec, 2L), " (e.g. ", paste(utils::head(names(kp)[kp > 1L & !is.na(kp)], 3),
+              collapse = ", "), "); it should be the same on every record of a sample. ",
+              "The largest value is used.", call. = FALSE)
+    if (anyNA(np))
+      warning(sum(is.na(np)), " record(s) have no `", spec$n_pooled, "`; their samples ",
+              "are counted as one stomach.", call. = FALSE)
   }
 
   st <- table(as.character(data[[spec$stomach]]))

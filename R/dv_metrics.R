@@ -236,7 +236,7 @@ dv_tree <- function(prep, currency = c("records", "numbers")) {
 }
 
 # Internal: the count column to use for a currency ("records" -> NULL), with
-# the checks shared by dv_tree(), dv_build_html() and run_dietview().
+# the checks shared by dv_tree(), dv_export_dashboard() and run_dietview().
 .dv_count_col <- function(spec, data, currency = "records") {
   if (currency != "numbers") return(NULL)
   cc <- spec$count

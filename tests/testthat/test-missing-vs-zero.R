@@ -41,7 +41,7 @@ test_that("a size class without weights is left out of the size figure", {
   expect_warning(dv_size_diet(p, size = "size", rank = "class"), "left out of the figure")
 })
 
-test_that("dv_summary and dv_matrix report how much was measured", {
+test_that("dv_summary and dv_diet_matrix report how much was measured", {
   d <- data.frame(pred = "cod", st = c("c1", "c1", "c2"),
                   name = c("Clupea harengus", "Crangon septemspinosa", "Pandalus borealis"),
                   w = c(80, NA, 20), n = c(1, 3, NA))
@@ -50,7 +50,7 @@ test_that("dv_summary and dv_matrix report how much was measured", {
   expect_equal(s$total_weight, 100)
   expect_equal(s$weight_coverage, round(100 * 2 / 3, 1))
   expect_equal(s$count_coverage, round(100 * 2 / 3, 1))
-  m <- dv_matrix(p, rank = "species", currency = "weight", include_na = FALSE)
+  m <- dv_diet_matrix(p, rank = "species", currency = "weight", include_na = FALSE)
   expect_equal(unname(attr(m, "weight_coverage")[c("c1", "c2")]), c(50, 100))
 })
 

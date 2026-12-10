@@ -97,8 +97,8 @@ lineage table for a fully offline run.
   raw long table  +  dv_spec()                 -> dietview_spec
         |
         v
-  (wide table -> dv_from_wide();  lineage string -> dv_parse_lineage();
-   reads -> dv_read_filter())
+  (wide table -> dv_wide_to_long();  lineage string -> dv_parse_lineage();
+   reads -> dv_filter_reads())
         |
         v
   dv_prepare(data, spec, taxonomy=)            -> dietview_prep
@@ -111,19 +111,19 @@ lineage table for a fully offline run.
         +-------------------+--------------------+
         v                   v                    v
   dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
-  dv_build_html() / run_dietview()
+  dv_export_dashboard() / run_dietview()
   dv_foodweb() / dv_overlap() / dv_size_diet()
   dv_compare_methods(prep_a, prep_b)   (two methods, the same units)
 ```
 
 A typical analysis begins by reshaping data, where necessary, with
-`dv_from_wide()` or `dv_parse_lineage()`, and cleaning reads with
-`dv_read_filter()`. Column roles are declared with
+`dv_wide_to_long()` or `dv_parse_lineage()`, and cleaning reads with
+`dv_filter_reads()`. Column roles are declared with
 `dv_spec()` and checked with `dv_validate()`. `dv_prepare()` attaches taxonomy;
 WoRMS, GBIF, matching reports and lineage checks support that step.
 Grouping variables (periods, length classes) are ordinary columns made with
 `cut()`, while `dv_build_tree()` and `dv_rank_table()` calculate summaries. Figures and
-interactive outputs use `dv_sunburst()`, `dv_build_html()` or `run_dietview()`.
+interactive outputs use `dv_sunburst()`, `dv_export_dashboard()` or `run_dietview()`.
 Predator-prey relationships are described by `dv_foodweb()`, `dv_overlap()`
 and `dv_size_diet()`; `dv_compare_methods()` compares two methods applied to
 the same stomachs or scats. The remaining functions handle taxonomic
@@ -154,14 +154,14 @@ and `weight_type`.
 The complete per-argument reference lives on the
 [reference index](../reference/index.html). In brief:
 
-- **`dv_from_wide()`**: pivot a wide sample-by-taxon table (taxa in rows or
+- **`dv_wide_to_long()`**: pivot a wide sample-by-taxon table (taxa in rows or
   in columns) to the long format, drop zeros, join sample metadata, and
   optionally sum the rows of one taxon within a unit (`collapse_by`).
 - **`dv_parse_lineage()`**: split pipeline lineage strings into rank columns:
   prefixed (`k__`, `p__`...) or positional fields, placeholders and `sp.` to
   `NA`, NCBI tax IDs and underscores cleaned, `s__epithet` completed with its
   genus; adds the deepest name as `prey_name`.
-- **`dv_read_filter()`**: subtract negative controls (`blanks`), remove
+- **`dv_filter_reads()`**: subtract negative controls (`blanks`), remove
   host DNA, parasites and contaminants (by name or rank) and unassigned
   reads, then shallow samples (`min_sample_reads`), taxa rare over the whole
   dataset (`min_taxon_share`) and records under `min_reads` or under
@@ -212,7 +212,7 @@ The complete per-argument reference lives on the
   digestion column.
 - **`dv_digestion_diagnostic()`**: the same by digestion level, optionally
   crossed with a covariate.
-- **`dv_build_html()`**: assemble and render the self-contained
+- **`dv_export_dashboard()`**: assemble and render the self-contained
   dashboard (searchable cards + per-predator tabs, up to three bands).
 - **`dv_species_card_assets()`**: the photo, description and credit of a
   predator card: a local file, or an openly licensed photo from iNaturalist
@@ -222,11 +222,11 @@ The complete per-argument reference lives on the
   writes an R script that rebuilds the current view.
 - **`dv_summary()`**: sample structure per predator (stomachs, records,
   taxa, weight, and the share of records with a measured weight or count).
-- **`dv_aggregate_threshold()`**: merge rare prey up their lineage until every
-  category reaches a stated number of stomachs. **`dv_matrix()`**: stomach x
-  prey matrix for multivariate analysis. **`dv_lineage_check()`**: flag
+- **`dv_aggregate_rare_prey()`**: merge rare prey up their lineage until every
+  category reaches a stated number of stomachs. **`dv_diet_matrix()`**: stomach x
+  prey matrix for multivariate analysis. **`dv_check_lineage()`**: flag
   inconsistent lineages (multiple parents, near-duplicate names, genus
-  mismatches). **`dv_cache_clear()`**: empty the taxonomy cache.
+  mismatches). **`dv_clear_cache()`**: empty the taxonomy cache.
 - **`print.dietview_prep()`**: compact console summary.
 
 ### The metrics core, in detail

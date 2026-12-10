@@ -92,11 +92,11 @@
 #'                        verbose = FALSE)
 #'
 #' # a dashboard for cod, stratified by quarter, written to tempdir()
-#' out <- dv_build_html(prep_cod, output = file.path(tempdir(), "cod_dashboard.html"),
+#' out <- dv_export_dashboard(prep_cod, output = file.path(tempdir(), "cod_dashboard.html"),
 #'                      strata = "quarter")
 #' file.exists(out)
 #' @export
-dv_build_html <- function(prep, output,
+dv_export_dashboard <- function(prep, output,
                           strata = prep$spec$covariates,
                           cross = list(),
                           bands = c("occurrence", "weight"),
@@ -477,7 +477,7 @@ dv_build_html <- function(prep, output,
   )
 }
 
-# Internal: `min_stomachs` of dv_build_html(), run_dietview() and dv_script().
+# Internal: `min_stomachs` of dv_export_dashboard(), run_dietview() and dv_script().
 .dv_check_min_stomachs <- function(x) {
   if (!is.numeric(x) || length(x) != 1L || is.na(x) || x < 0)
     stop("`min_stomachs` must be a single number >= 0.", call. = FALSE)

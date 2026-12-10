@@ -70,7 +70,9 @@
 #'   (default) uses the finest resolved label. At a stated rank, a lineage gap
 #'   group such as `"Polychaeta (no order)"` counts as one category.
 #' @return A data.frame with one row per predator (and per `by` level), with
-#'   `n_stomachs`, `n_records`, `n_taxa`, `records_per_stomach`, and, when a
+#'   `n_stomachs`, `n_records`, `n_taxa`, `records_per_stomach`,
+#'   `n_individuals` when samples pool several stomachs (`dv_spec(n_pooled = )`),
+#'   and, when a
 #'   weight column is declared, `total_weight` (the sum of the measured
 #'   weights) and `weight_coverage` (the percentage of records with a measured
 #'   weight, a count of records, not a share of the biomass); when a count
@@ -78,8 +80,10 @@
 #'   count). Shares of weight or number in
 #'   DietView are shares of what was measured: a record without a weight
 #'   adds nothing to the weight views, so read them together with the
-#'   coverage. The table holds the stomachs
-#'   with prey records only: empty stomachs are not part of a diet table.
+#'   coverage. `n_stomachs` counts the stomachs with prey records. When the
+#'   empty stomachs were set aside with `dv_prepare(empty = )`, two columns are
+#'   added: `n_empty` and `pct_empty`, the percentage of all stomachs of the
+#'   group that were empty.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -123,6 +127,10 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     out$n_records  <- length(ix)
     out$n_taxa     <- length(unique(stats::na.omit(leaf[ix])))
     out$records_per_stomach <- round(out$n_records / out$n_stomachs, 2)
+    if (!is.null(prep$spec$n_pooled) && prep$spec$n_pooled %in% names(d)) {
+      ps <- .dv_pool_sizes(d[ix, , drop = FALSE], prep$spec)
+      out$n_individuals <- as.integer(sum(ps))
+    }
     if (!is.null(wcol) && wcol %in% names(d)) {
       wv <- .dv_as_num(d[[wcol]][ix])
       out$total_weight <- sum(wv, na.rm = TRUE)
@@ -143,8 +151,32 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     return(res)
   }
   res <- do.call(rbind, rows)
+  res <- .dv_add_empty(res, prep, gcols)
   res <- res[order(-res$n_stomachs), , drop = FALSE]
   rownames(res) <- NULL
+  res
+}
+
+# Internal: add n_empty and pct_empty (share of all stomachs that were empty)
+# to a dv_summary() table, from prep$empty. A group made of empty stomachs only
+# gets a row with n_stomachs = 0.
+.dv_add_empty <- function(res, prep, gcols) {
+  e <- prep$empty
+  if (is.null(e)) return(res)
+  if (!all(gcols %in% names(e))) return(res)
+  key_r <- do.call(paste, c(res[gcols], sep = "\r"))
+  key_e <- do.call(paste, c(e[gcols], sep = "\r"))
+  ne <- table(key_e)
+  extra <- setdiff(names(ne), key_r)
+  if (length(extra)) {
+    add <- e[match(extra, key_e), gcols, drop = FALSE]
+    fill <- res[rep(NA_integer_, length(extra)), setdiff(names(res), gcols), drop = FALSE]
+    fill$n_stomachs <- 0L; fill$n_records <- 0L; fill$n_taxa <- 0L
+    res <- rbind(res, cbind(add, fill))
+    key_r <- c(key_r, extra)
+  }
+  res$n_empty <- as.integer(ne[key_r]); res$n_empty[is.na(res$n_empty)] <- 0L
+  res$pct_empty <- round(100 * res$n_empty / (res$n_stomachs + res$n_empty), 1)
   res
 }
 
@@ -159,7 +191,7 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
 #'
 #' @param prep A `dietview_prep` from [dv_prepare()].
 #' @param category Column giving the prey category. Defaults to `prey_category`
-#'   (from [dv_aggregate_threshold()]) if present, otherwise the finest resolved
+#'   (from [dv_aggregate_rare_prey()]) if present, otherwise the finest resolved
 #'   rank label. Homonymous taxon labels are automatically qualified with their
 #'   lineage. Set `category = "prey_category_id"` after threshold aggregation
 #'   for a stable fully qualified category identifier across datasets.
@@ -196,13 +228,13 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
 #' cod <- dat[dat$predator_common == "Atlantic cod", ]
 #' prep_cod <- dv_prepare(cod, spec, taxonomy = "table", lineage = ices_lineage,
 #'                        verbose = FALSE)
-#' m <- dv_matrix(prep_cod, currency = "occurrence")
+#' m <- dv_diet_matrix(prep_cod, currency = "occurrence")
 #' dim(m)
-#' m_class <- dv_matrix(prep_cod, rank = "class", currency = "weight")
+#' m_class <- dv_diet_matrix(prep_cod, rank = "class", currency = "weight")
 #' m_class[1:5, 1:4]
 #' # vegan::decostand(m, "total"); vegan::vegdist(m, "bray")
 #' @export
-dv_matrix <- function(prep, category = NULL, unit = NULL, rank = NULL,
+dv_diet_matrix <- function(prep, category = NULL, unit = NULL, rank = NULL,
                       currency = c("weight", "occurrence", "fo"),
                       include_na = TRUE) {
   stopifnot(inherits(prep, "dietview_prep"))

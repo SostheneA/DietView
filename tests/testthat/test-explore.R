@@ -13,14 +13,14 @@ test_that("digestion shares sum to 100 within each level", {
 })
 
 test_that("every reported category reaches the threshold (needs fix P9)", {
-  d <- dv_aggregate_threshold(example_prep(), threshold = 3)$data
+  d <- dv_aggregate_rare_prey(example_prep(), threshold = 3)$data
   keep <- !is.na(d$prey_category) & !startsWith(d$prey_category, "other")
   n_st <- tapply(d$stomach_id[keep], d$prey_category[keep], function(z) length(unique(z)))
   expect_true(all(n_st >= 3))
 })
 
 test_that("the stomach x category matrix keeps every record", {
-  m <- dv_matrix(example_prep(), currency = "occurrence")
+  m <- dv_diet_matrix(example_prep(), currency = "occurrence")
   expect_equal(nrow(m), 11L)
   expect_equal(sum(m), 24)
 })

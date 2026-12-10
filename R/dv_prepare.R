@@ -62,10 +62,31 @@
 #'   identified ranks: `"label"` (default) fills it with
 #'   `"<ancestor> (no <rank>)"`, e.g. `"Polychaeta (no order)"`; `"keep"` leaves
 #'   it `NA`, so its records sit under the unidentified node of that rank.
+#' @param empty Marks the empty stomachs, so they are not read as a prey. Either
+#'   the label(s) that the prey name column uses for an empty stomach (e.g.
+#'   `"Empty"`; matched without regard to case or surrounding spaces), or the
+#'   name of a logical column of `data` that is `TRUE` on the row standing for
+#'   an empty stomach. Those rows are taken out of `data` and kept in
+#'   `prep$empty`, one row per empty stomach, so the diet shares and the %FO
+#'   are computed over the stomachs that held food, and [dv_summary()] reports
+#'   `n_empty` and `pct_empty`. A stomach with both an empty row and prey
+#'   records keeps its prey records, with a warning. With `empty = NULL`
+#'   (default) nothing is set aside, and a warning is given if the prey names
+#'   contain "empty".
+#' @param exclude Items that are not food, to take out before any share is
+#'   computed: stones, plastic, bait, "Gut everted", parasites ("Trematoda",
+#'   "Nematoda", "Hirudinella")... Each value is matched, without regard to
+#'   case, against the prey name and every rank column once the taxonomy is
+#'   attached, so a whole class or phylum can be named. The removed records are
+#'   counted in `prep$excluded`; a stomach left with nothing is counted as empty
+#'   (`prep$empty`, with `reason = "only excluded items"`). Exclusion comes before
+#'   the reads are turned into RRA.
 #' @param verbose Print progress and the validation summary.
 #' @return An object of class `dietview_prep`: a list with `data`, `spec` (minus
 #'   any dropped covariates), `ranks`, `taxonomy_source` (the taxonomy path
-#'   actually used) and `taxonomy_log`. When `taxonomy = "worms"` or `"gbif"`,
+#'   actually used), `taxonomy_log`, `empty` (the empty stomachs, or
+#'   `NULL`) and `excluded` (the records removed by `exclude`, per matched value,
+#'   or `NULL`). When `taxonomy = "worms"` or `"gbif"`,
 #'   `taxonomy_log` is the per-prey provenance table, with the attributes
 #'   `retrieved` (time of the run), `source` (`"WoRMS"` or `"GBIF Backbone"`)
 #'   and, for WoRMS, `worrms_version`; otherwise it is `NULL`. Its ID column is
@@ -105,9 +126,13 @@ dv_prepare <- function(data, spec,
                        cache_max_age = 180,
                        strict_covariates = TRUE,
                        gaps = c("label", "keep"),
+                       empty = NULL,
+                       exclude = NULL,
                        verbose = TRUE) {
   taxonomy <- match.arg(taxonomy)
   gaps <- match.arg(gaps)
+  em <- .dv_split_empty(as.data.frame(data), spec, empty)
+  data <- em$data
   checked <- dv_validate(data, spec, strict_covariates = strict_covariates,
                          quiet = !verbose)
   spec <- attr(checked, "dv_spec")
@@ -182,6 +207,12 @@ dv_prepare <- function(data, spec,
                        fuzzy = fuzzy, kingdom = kingdom,
                        cache_max_age = cache_max_age, verbose = verbose)
     id_col <- if (taxonomy == "worms") "aphia_used" else "gbif_key"
+    if (taxonomy == "worms" && marine_only && nrow(keys) >= 5 &&
+        mean(keys$match_type == "unresolved") > 0.25)
+      warning(sum(keys$match_type == "unresolved"), " of ", nrow(keys), " prey ",
+              "names were not found in WoRMS (marine taxa). For terrestrial or ",
+              "freshwater prey, use taxonomy = \"gbif\", or marine_only = FALSE.",
+              call. = FALSE)
     idx <- match(rec_key, keys$key)              # records without a key stay NA
     for (r in ranks) data[[r]] <- keys[[r]][idx]
 
@@ -227,6 +258,21 @@ dv_prepare <- function(data, spec,
   }
 
   n_gap <- stats::setNames(integer(length(ranks)), ranks)
+  if (!is.null(exclude)) {
+    ex <- .dv_apply_exclude(data, spec, ranks, exclude)
+    data <- ex$data
+    if (!is.null(ex$emptied)) {
+      em$empty <- rbind(if (!is.null(em$empty)) cbind(em$empty, reason = "empty"),
+                        cbind(ex$emptied, reason = "only excluded items"))
+    }
+    if (verbose)
+      message(sum(ex$log$n_records), " record(s) excluded (",
+              paste0(ex$log$matched, " = ", ex$log$n_records, collapse = ", "), ")",
+              if (!is.null(ex$emptied))
+                paste0("; ", nrow(ex$emptied), " ", .dv_unit(spec, 2L),
+                       " left with nothing are counted as empty"), ".")
+  }
+
   if (gaps == "label") {
     data <- .dv_fill_gaps(data, ranks)
     n_gap <- attr(data, "lineage_gaps"); attr(data, "lineage_gaps") <- NULL
@@ -248,7 +294,12 @@ dv_prepare <- function(data, spec,
     .dv_check_proportion(data, spec)
 
   out <- list(data = data, spec = spec, ranks = ranks,
-              taxonomy_source = taxonomy, taxonomy_log = tax_log)
+              taxonomy_source = taxonomy, taxonomy_log = tax_log,
+              empty = em$empty,
+              excluded = if (!is.null(exclude)) ex$log)
+  if (verbose && !is.null(em$empty))
+    message(nrow(em$empty), " empty ", .dv_unit(spec, if (nrow(em$empty) == 1) 1L else 2L),
+            " set aside: they count in dv_summary(), not in the diet shares.")
   class(out) <- "dietview_prep"
   attr(out, "lineage_gaps") <- n_gap
   out
@@ -293,6 +344,15 @@ print.dietview_prep <- function(x, ...) {
   cat("<dietview_prep>\n")
   cat("  records   :", nrow(x$data), "\n")
   cat(sprintf("  %-10s:", .dv_unit(x$spec, 2L)), length(unique(x$data[[x$spec$stomach]])), "\n")
+  if (!is.null(x$spec$n_pooled) && x$spec$n_pooled %in% names(x$data)) {
+    np <- .dv_pool_sizes(x$data, x$spec)
+    cat("  pooled    :", sum(np > 1), "sample(s) pool several stomachs;",
+        sum(np), "individual stomachs in all\n")
+  }
+  if (!is.null(x$excluded))
+    cat("  excluded  :", sum(x$excluded$n_records), "record(s) not food\n")
+  if (!is.null(x$empty))
+    cat(sprintf("  %-10s:", paste("empty", .dv_unit(x$spec, 2L))), nrow(x$empty), "(not in the shares)\n")
   cat("  predators :", length(unique(x$data[[x$spec$predator]])), "\n")
   cat("  ranks     :", paste(x$ranks, collapse = " > "), "\n")
   cat("  covariates:", paste(x$spec$covariates, collapse = ", "), "\n")
@@ -364,4 +424,90 @@ print.dietview_prep <- function(x, ...) {
   out <- rep(NA_integer_, length(x))
   out[ok] <- as.integer(num[ok])
   out
+}
+
+# Internal: take the rows standing for empty stomachs out of the diet table.
+# Returns list(data, empty), `empty` being one row per empty stomach (predator,
+# stomach and covariate columns) or NULL.
+.dv_split_empty <- function(data, spec, empty) {
+  pn <- spec$prey_name
+  if (is.null(empty)) {
+    if (!is.null(pn) && pn %in% names(data)) {
+      lab <- tolower(trimws(as.character(data[[pn]])))
+      n <- sum(lab %in% c("empty", "empty stomach", "vide", "estomac vide"), na.rm = TRUE)
+      if (n)
+        warning(n, " record(s) have a prey name that reads 'empty'. They are counted ",
+                "as unidentified prey; set `empty = ` in dv_prepare() to treat them ",
+                "as empty stomachs.", call. = FALSE)
+    }
+    return(list(data = data, empty = NULL))
+  }
+  if (!is.character(empty) || !length(empty))
+    stop("`empty` must be the label(s) of an empty stomach or the name of a ",
+         "logical column.", call. = FALSE)
+  if (length(empty) == 1L && empty %in% names(data)) {
+    flag <- data[[empty]]
+    if (!is.logical(flag))
+      stop("The `empty` column `", empty, "` must be logical (TRUE = empty stomach).",
+           call. = FALSE)
+    is_empty <- flag %in% TRUE
+  } else {
+    if (is.null(pn) || !pn %in% names(data))
+      stop("`empty` labels are matched against the prey name column; the spec has ",
+           "none in `data`. Give a logical column instead.", call. = FALSE)
+    lab <- tolower(trimws(as.character(data[[pn]])))
+    is_empty <- lab %in% tolower(trimws(empty))
+  }
+  if (!any(is_empty)) {
+    warning("No record matches `empty`; nothing was set aside.", call. = FALSE)
+    return(list(data = data, empty = NULL))
+  }
+  st <- as.character(data[[spec$stomach]])
+  mixed <- intersect(unique(st[is_empty]), unique(st[!is_empty]))
+  if (length(mixed))
+    warning(length(mixed), " stomach(s) have an empty row and prey records (e.g. ",
+            paste(utils::head(mixed, 3), collapse = ", "), "); their prey records are ",
+            "kept and the empty row is dropped.", call. = FALSE)
+  keep_cols <- intersect(c(spec$predator, spec$stomach, spec$covariates), names(data))
+  e <- data[is_empty & !st %in% mixed, keep_cols, drop = FALSE]
+  e <- e[!duplicated(as.character(e[[spec$stomach]])), , drop = FALSE]
+  rownames(e) <- NULL
+  d <- data[!is_empty, , drop = FALSE]
+  rownames(d) <- NULL
+  list(data = d, empty = if (nrow(e)) e else NULL)
+}
+
+# Internal: remove non-food records. Returns list(data, log, emptied).
+.dv_apply_exclude <- function(data, spec, ranks, exclude) {
+  if (!is.character(exclude) || !length(exclude) || anyNA(exclude))
+    stop("`exclude` must be a character vector of prey names or taxa.", call. = FALSE)
+  ex <- unique(tolower(trimws(exclude)))
+  cols <- intersect(c(spec$prey_name, ranks), names(data))
+  hit_by <- rep(NA_character_, nrow(data))
+  for (cl in cols) {
+    v <- tolower(trimws(as.character(data[[cl]])))
+    m <- is.na(hit_by) & v %in% ex
+    hit_by[m] <- v[m]
+  }
+  hit <- !is.na(hit_by)
+  log <- if (any(hit)) {
+    tb <- table(hit_by[hit])
+    data.frame(matched = names(tb), n_records = as.integer(tb), stringsAsFactors = FALSE)
+  } else data.frame(matched = character(0), n_records = integer(0))
+  miss <- setdiff(ex, log$matched)
+  if (length(miss))
+    warning("`exclude` matched nothing for: ", paste0("'", miss, "'", collapse = ", "),
+            call. = FALSE)
+  st <- as.character(data[[spec$stomach]])
+  gone <- setdiff(unique(st[hit]), unique(st[!hit]))
+  emptied <- NULL
+  if (length(gone)) {
+    keep_cols <- intersect(c(spec$predator, spec$stomach, spec$covariates), names(data))
+    emptied <- data[st %in% gone, keep_cols, drop = FALSE]
+    emptied <- emptied[!duplicated(as.character(emptied[[spec$stomach]])), , drop = FALSE]
+    rownames(emptied) <- NULL
+  }
+  d <- data[!hit, , drop = FALSE]
+  rownames(d) <- NULL
+  list(data = d, log = log, emptied = emptied)
 }

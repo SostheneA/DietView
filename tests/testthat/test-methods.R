@@ -10,9 +10,9 @@ toy_reads <- function() {
     stringsAsFactors = FALSE)
 }
 
-test_that("dv_read_filter applies its steps in order and logs them", {
+test_that("dv_filter_reads applies its steps in order and logs them", {
   x <- toy_reads()
-  out <- dv_read_filter(x, "sample", "reads", exclude = c("sebastes", "Mammalia"),
+  out <- dv_filter_reads(x, "sample", "reads", exclude = c("sebastes", "Mammalia"),
                         drop_unresolved = TRUE, min_reads = 2, min_rra = 0.005,
                         verbose = FALSE)
   # Sebastes (2 records) and human excluded; NA unresolved; Themisto (1 read)
@@ -25,7 +25,7 @@ test_that("dv_read_filter applies its steps in order and logs them", {
   expect_equal(log$reads_removed, c(850, 40, 0, 0, 1, 0))
   expect_equal(log$samples_emptied, c(1L, 0L, 0L, 0L, 0L, 0L))   # s3 held only host DNA
   # dataset-wide threshold: Themisto (1) and Pandalus (9) are < 1% of 1900 reads
-  out3 <- dv_read_filter(x, "sample", "reads", exclude = c("sebastes", "Mammalia"),
+  out3 <- dv_filter_reads(x, "sample", "reads", exclude = c("sebastes", "Mammalia"),
                          drop_unresolved = TRUE, min_taxon_share = 0.01, verbose = FALSE)
   expect_equal(sort(unique(out3$prey_name)), "Calanus")
   expect_equal(attr(out3, "read_filter")$records_removed[4], 2L)
@@ -34,29 +34,29 @@ test_that("dv_read_filter applies its steps in order and logs them", {
   expect_true(all(c("exclude", "unresolved", "min_reads") %in% attr(log, "removed")$filter_step))
 })
 
-test_that("dv_read_filter computes min_rra after exclusion", {
+test_that("dv_filter_reads computes min_rra after exclusion", {
   x <- toy_reads()[1:3, ]          # s1: Calanus 900, Sebastes 500, human 50
   # with host DNA in the denominator Calanus is 62%; after exclusion it is 100%
-  out <- dv_read_filter(x, "sample", "reads", exclude = "Sebastes", min_rra = 0.05,
+  out <- dv_filter_reads(x, "sample", "reads", exclude = "Sebastes", min_rra = 0.05,
                         verbose = FALSE)
   # human: 50 / 950 = 5.3% -> kept
   expect_equal(sort(out$prey_name), c("Calanus", "Homo sapiens"))
-  out2 <- dv_read_filter(x, "sample", "reads", min_rra = 0.05, verbose = FALSE)
+  out2 <- dv_filter_reads(x, "sample", "reads", min_rra = 0.05, verbose = FALSE)
   # without the exclusion, human is 50 / 1450 = 3.4% -> removed
   expect_false("Homo sapiens" %in% out2$prey_name)
 })
 
-test_that("dv_read_filter checks its arguments and reports", {
+test_that("dv_filter_reads checks its arguments and reports", {
   x <- toy_reads()
-  expect_error(dv_read_filter(x, "nope", "reads"), "not in `data`")
-  expect_error(dv_read_filter(x, "sample", "reads", min_rra = 1), "min_rra")
-  expect_error(dv_read_filter(x, "sample", "reads", min_reads = -1), "min_reads")
-  expect_error(dv_read_filter(x, "sample", "reads", match_cols = "zz"), "match_cols")
-  msgs <- testthat::capture_messages(dv_read_filter(x, "sample", "reads", exclude = "Sebastes"))
+  expect_error(dv_filter_reads(x, "nope", "reads"), "not in `data`")
+  expect_error(dv_filter_reads(x, "sample", "reads", min_rra = 1), "min_rra")
+  expect_error(dv_filter_reads(x, "sample", "reads", min_reads = -1), "min_reads")
+  expect_error(dv_filter_reads(x, "sample", "reads", match_cols = "zz"), "match_cols")
+  msgs <- testthat::capture_messages(dv_filter_reads(x, "sample", "reads", exclude = "Sebastes"))
   expect_match(msgs[1], "kept 6 of 8")
   expect_match(msgs[2], "exclude")
   # nothing asked: only zero-read records would go
-  expect_equal(nrow(dv_read_filter(x, "sample", "reads", verbose = FALSE)), 8L)
+  expect_equal(nrow(dv_filter_reads(x, "sample", "reads", verbose = FALSE)), 8L)
 })
 
 paired_preps <- function() {
@@ -132,7 +132,7 @@ test_that("the shipped redfish data run end to end", {
   vis <- suppressWarnings(dv_prepare(gsl_redfish_sca, sv, taxonomy = "table",
                                      lineage = lin, verbose = FALSE))
   d <- merge(gsl_redfish_dna, gsl_redfish_lineage, by = "prey_name", all.x = TRUE)
-  d <- dv_read_filter(d, "sample_id", "reads",
+  d <- dv_filter_reads(d, "sample_id", "reads",
                       exclude = c("Sebastes", "Fungi", "Insecta", "Mammalia",
                                   "Amoebozoa", "Nematoda"),
                       drop_unresolved = TRUE, min_rra = 0.01, verbose = FALSE)
@@ -174,12 +174,12 @@ test_that("a homonym across kingdoms keeps the animal record", {
 })
 
 
-test_that("dv_read_filter subtracts negative controls and drops shallow samples", {
+test_that("dv_filter_reads subtracts negative controls and drops shallow samples", {
   x <- data.frame(sample = c("s1", "s1", "s2", "s2", "s3", "b1", "b1", "b2"),
                   prey_name = c("Calanus", "Homo sapiens", "Calanus", "Homo sapiens",
                                 "Pandalus", "Homo sapiens", "Calanus", "Homo sapiens"),
                   reads = c(500L, 40L, 300L, 10L, 30L, 25L, 5L, 12L))
-  out <- dv_read_filter(x, "sample", "reads", blanks = c("b1", "b2"),
+  out <- dv_filter_reads(x, "sample", "reads", blanks = c("b1", "b2"),
                         min_sample_reads = 100, verbose = FALSE)
   # human: max in blanks 25 -> s1 40-25 = 15 kept, s2 10-25 <= 0 removed;
   # Calanus: max 5 -> 495, 295; s3 (30 reads) too shallow
@@ -195,9 +195,9 @@ test_that("dv_read_filter subtracts negative controls and drops shallow samples"
   expect_equal(log$samples_emptied[log$step == "min_sample_reads"], 1L)
   expect_equal(unname(attr(log, "blank_max")[c("Calanus", "Homo sapiens")]), c(5, 25))
   expect_equal(attr(log, "samples_lost"), "s3")
-  expect_error(dv_read_filter(x, "sample", "reads", blanks = "zz"), "None of `blanks`")
-  expect_error(dv_read_filter(x, "sample", "reads", blanks = "b1", taxon = "zz"), "taxon")
-  expect_error(dv_read_filter(x, "sample", "reads", min_sample_reads = -1), "min_sample_reads")
+  expect_error(dv_filter_reads(x, "sample", "reads", blanks = "zz"), "None of `blanks`")
+  expect_error(dv_filter_reads(x, "sample", "reads", blanks = "b1", taxon = "zz"), "taxon")
+  expect_error(dv_filter_reads(x, "sample", "reads", min_sample_reads = -1), "min_sample_reads")
 })
 
 test_that("dv_compare_methods bootstrap intervals bracket the estimates and are reproducible", {
@@ -281,7 +281,7 @@ test_that("weight_type = 'proportion' keeps supplied proportions and the note", 
   expect_output(print(prep), "16S and COI, mean of markers")
   expect_output(print(prep), "as supplied")
   out <- withr::local_tempfile(fileext = ".html")
-  dv_build_html(prep, out, self_contained = FALSE)
+  dv_export_dashboard(prep, out, self_contained = FALSE)
   expect_true(any(grepl("mean of markers", readLines(out, warn = FALSE))))
   bad <- x; bad$p[1] <- 1.4
   expect_error(dv_prepare(bad, sp, taxonomy = "table", lineage = lin, verbose = FALSE),
@@ -326,16 +326,16 @@ test_that("a failed WoRMS name batch falls back to one-name requests", {
 test_that("a blank is subtracted once per sample and taxon, not once per ASV", {
   x <- data.frame(sample = c("s1", "s1", "blank1"), prey_name = "Taxon A",
                   asv = c("ASV1", "ASV2", "ASV1"), reads = c(80, 60, 20))
-  out <- dv_read_filter(x, "sample", "reads", blanks = "blank1", verbose = FALSE)
+  out <- dv_filter_reads(x, "sample", "reads", blanks = "blank1", verbose = FALSE)
   expect_equal(sum(out$reads), 120)
   expect_equal(out$reads, c(80, 60) * 120 / 140)
 })
 
 test_that("negative or infinite reads stop the cleaning", {
   x <- data.frame(sample = c("s1", "s2"), prey_name = "A", reads = c(10, -1))
-  expect_error(dv_read_filter(x, "sample", "reads", verbose = FALSE), "negative or infinite")
+  expect_error(dv_filter_reads(x, "sample", "reads", verbose = FALSE), "negative or infinite")
   x$reads <- c(10, 2.5)
-  expect_warning(dv_read_filter(x, "sample", "reads", verbose = FALSE), "not whole numbers")
+  expect_warning(dv_filter_reads(x, "sample", "reads", verbose = FALSE), "not whole numbers")
 })
 
 test_that("bootstrap resamples without a quantity are NA, not a diet of zeros", {
@@ -364,7 +364,7 @@ test_that("a taxon's count in a blank is its total over the blank's rows", {
   x <- data.frame(sample = c("s1", "blank1", "blank1", "blank2"),
                   prey_name = "Taxon A", asv = c("ASV1", "ASV1", "ASV2", "ASV1"),
                   reads = c(100, 20, 15, 10))
-  out <- dv_read_filter(x, "sample", "reads", blanks = c("blank1", "blank2"),
+  out <- dv_filter_reads(x, "sample", "reads", blanks = c("blank1", "blank2"),
                         verbose = FALSE)
   expect_equal(unname(attr(attr(out, "read_filter"), "blank_max")[["Taxon A"]]), 35)
   expect_equal(out$reads, 65)
@@ -372,7 +372,7 @@ test_that("a taxon's count in a blank is its total over the blank's rows", {
 
 test_that("a record without a sample id stops the read cleaning", {
   x <- data.frame(sample = c("s1", NA, ""), prey_name = "A", reads = c(10, 5, 3))
-  expect_error(dv_read_filter(x, "sample", "reads", verbose = FALSE),
+  expect_error(dv_filter_reads(x, "sample", "reads", verbose = FALSE),
                "missing or blank")
 })
 

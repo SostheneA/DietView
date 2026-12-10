@@ -49,7 +49,7 @@
 #' from the file each time it is read (and fetched again when needed), as are
 #' malformed (undated) entries. An unreadable cache file is
 #' ignored with a warning and rebuilt. The file is rewritten only when something
-#' changed, even if the run is interrupted, and [dv_cache_clear()] deletes it.
+#' changed, even if the run is interrupted, and [dv_clear_cache()] deletes it.
 #'
 #' @param keys Data.frame with columns `prey_id` (AphiaID, may be NA) and
 #'   `prey_name` (may be NA); one row per unique prey. Other columns are kept.
@@ -231,7 +231,9 @@ dv_taxonomy_worms <- function(keys,
          n_candidates = nrow(df), homonym = length(ok) > 1L)
   }
   # the key carries every option that changes the answer
-  name_key <- function(nm) paste0("nm:", tolower(nm), if (fuzzy) ":f" else ":e",
+  # ":q2": names are cleaned and fuzzy hits checked since 0.1.0.9000, so
+  # entries cached before that are not reused
+  name_key <- function(nm) paste0("nm:", tolower(nm), if (fuzzy) ":f:q2" else ":e",
                                   if (marine_only) ":m" else ":a")
   name_pass <- function(nms, fun, type, single = NULL) {
     for (ch in chunks(nms)) {
@@ -255,7 +257,13 @@ dv_taxonomy_worms <- function(keys,
       lst <- if (isTRUE(r$no_match)) vector("list", length(ch)) else r$value
       for (k in seq_along(ch)) {
         if (!ch_ok[k]) next
-        p <- if (k <= length(lst)) pick(lst[[k]], type) else NULL
+        cand <- if (k <= length(lst)) lst[[k]] else NULL
+        if (type == "fuzzy" && is.data.frame(cand) && nrow(cand)) {
+          okf <- vapply(as.character(cand$scientificname), function(h) .dv_fuzzy_ok(ch[k], h),
+                        logical(1))
+          cand <- cand[okf, , drop = FALSE]
+        }
+        p <- pick(cand, type)
         if (!is.null(p)) {
           nm_res[[ch[k]]] <<- p; nm_status[[ch[k]]] <<- "ok"
           cache_set(name_key(ch[k]), p)
@@ -283,8 +291,10 @@ dv_taxonomy_worms <- function(keys,
 
   # ---- resolve: records, their lineages, then names, then those lineages -----
   aphia_in <- suppressWarnings(as.integer(keys$prey_id))
-  name_in  <- trimws(as.character(keys$prey_name))
-  has_name <- !is.na(name_in) & nzchar(name_in)
+  raw_name <- trimws(as.character(keys$prey_name))
+  name_in  <- .dv_query_name(raw_name)
+  has_name <- !is.na(name_in)
+  .dv_warn_ambiguous(raw_name, name_in)
   fetch_records(unique(aphia_in[!is.na(aphia_in)]))
   used_id <- vapply(seq_len(n), function(i) {
     a <- aphia_in[i]
@@ -447,10 +457,10 @@ dv_taxonomy_worms <- function(keys,
 #' dir <- file.path(tempdir(), "dietview-cache")
 #' dir.create(dir)
 #' saveRDS(list(), file.path(dir, "worms_lineage.rds"))
-#' dv_cache_clear(dir)
+#' dv_clear_cache(dir)
 #' dir.exists(dir)
 #' @export
-dv_cache_clear <- function(cache_dir = tools::R_user_dir("DietView", "cache"),
+dv_clear_cache <- function(cache_dir = tools::R_user_dir("DietView", "cache"),
                            source = c("all", "worms", "gbif")) {
   source <- match.arg(source)
   files <- switch(source, all = c(.DV_CACHE_FILE, .DV_GBIF_CACHE_FILE),

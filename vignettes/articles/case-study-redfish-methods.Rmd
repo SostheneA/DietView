@@ -104,7 +104,7 @@ depth <- tapply(d0$reads, d0$sample_id, sum)
 summary(depth)
 ```
 
-`dv_read_filter()` applies these removals, then a minimum depth per stomach
+`dv_filter_reads()` applies these removals, then a minimum depth per stomach
 and a per-stomach abundance threshold. It runs them in a fixed order and logs
 what each step removed:
 
@@ -112,7 +112,7 @@ what each step removed:
 not_prey <- c("Sebastes", "Nematoda", "Fungi", "Insecta", "Collembola",
               "Psocodea", "Mammalia", "Amoebozoa", "Rotifera", "Chromista",
               "Plantae")
-d <- dv_read_filter(d0, sample = "sample_id", reads = "reads",
+d <- dv_filter_reads(d0, sample = "sample_id", reads = "reads",
                     exclude = not_prey, drop_unresolved = TRUE,
                     min_sample_reads = 1000, min_rra = 0.01)
 attr(d, "read_filter")
@@ -151,7 +151,7 @@ than hidden:
 
 ```{r sweep}
 sweep <- do.call(rbind, lapply(c(0, 0.001, 0.01, 0.05), function(th) {
-  di <- dv_read_filter(d0, "sample_id", "reads", exclude = not_prey,
+  di <- dv_filter_reads(d0, "sample_id", "reads", exclude = not_prey,
                        drop_unresolved = TRUE, min_sample_reads = 1000,
                        min_rra = th, verbose = FALSE)
   pi <- dv_prepare(di, spec_d, taxonomy = "columns", verbose = FALSE)
@@ -304,11 +304,11 @@ This article does not reproduce the authors' figures, for three reasons.
 2. **Different filters.** The paper kept the taxa holding at least 0.1 % of
    all reads, pooled over stomachs. It then removed unassigned and
    "Arthropoda" reads, the parasite *Anisakis simplex*, the chaetognath
-   *Eukrohnia hamata* and *Sebastes*. `dv_read_filter()` does the same with
+   *Eukrohnia hamata* and *Sebastes*. `dv_filter_reads()` does the same with
    `min_taxon_share`:
 
     ```{r paper-filter}
-    paper <- dv_read_filter(d0, "sample_id", "reads",
+    paper <- dv_filter_reads(d0, "sample_id", "reads",
       exclude = c("Sebastes", "Anisakis simplex", "Eukrohnia hamata", "Arthropoda"),
       match_cols = c("genus", "prey_name"), drop_unresolved = TRUE,
       min_taxon_share = 0.001, verbose = FALSE)
@@ -339,7 +339,7 @@ clean the reads, pair the stomachs and report the uncertainty.
 
 - The two methods, the paired units (`n_units`) and the units without prey
   at the compared rank in each method.
-- Every exclusion of `dv_read_filter()` and why (host, parasites,
+- Every exclusion of `dv_filter_reads()` and why (host, parasites,
   contaminants, secondary prey), with the log of reads and records removed.
 - The minimum depth per sample and the read threshold, with a sensitivity
   to the threshold, as above.

@@ -16,6 +16,8 @@ dv_prepare(
   cache_max_age = 180,
   strict_covariates = TRUE,
   gaps = c("label", "keep"),
+  empty = NULL,
+  exclude = NULL,
   verbose = TRUE
 )
 }
@@ -57,12 +59,35 @@ identified ranks: \code{"label"} (default) fills it with
 \code{"<ancestor> (no <rank>)"}, e.g. \code{"Polychaeta (no order)"}; \code{"keep"} leaves
 it \code{NA}, so its records sit under the unidentified node of that rank.}
 
+\item{empty}{Marks the empty stomachs, so they are not read as a prey. Either
+the label(s) that the prey name column uses for an empty stomach (e.g.
+\code{"Empty"}; matched without regard to case or surrounding spaces), or the
+name of a logical column of \code{data} that is \code{TRUE} on the row standing for
+an empty stomach. Those rows are taken out of \code{data} and kept in
+\code{prep$empty}, one row per empty stomach, so the diet shares and the \%FO
+are computed over the stomachs that held food, and \code{\link[=dv_summary]{dv_summary()}} reports
+\code{n_empty} and \code{pct_empty}. A stomach with both an empty row and prey
+records keeps its prey records, with a warning. With \code{empty = NULL}
+(default) nothing is set aside, and a warning is given if the prey names
+contain "empty".}
+
+\item{exclude}{Items that are not food, to take out before any share is
+computed: stones, plastic, bait, "Gut everted", parasites ("Trematoda",
+"Nematoda", "Hirudinella")... Each value is matched, without regard to
+case, against the prey name and every rank column once the taxonomy is
+attached, so a whole class or phylum can be named. The removed records are
+counted in \code{prep$excluded}; a stomach left with nothing is counted as empty
+(\code{prep$empty}, with \code{reason = "only excluded items"}). Exclusion comes before
+the reads are turned into RRA.}
+
 \item{verbose}{Print progress and the validation summary.}
 }
 \value{
 An object of class \code{dietview_prep}: a list with \code{data}, \code{spec} (minus
 any dropped covariates), \code{ranks}, \code{taxonomy_source} (the taxonomy path
-actually used) and \code{taxonomy_log}. When \code{taxonomy = "worms"} or \code{"gbif"},
+actually used), \code{taxonomy_log}, \code{empty} (the empty stomachs, or
+\code{NULL}) and \code{excluded} (the records removed by \code{exclude}, per matched value,
+or \code{NULL}). When \code{taxonomy = "worms"} or \code{"gbif"},
 \code{taxonomy_log} is the per-prey provenance table, with the attributes
 \code{retrieved} (time of the run), \code{source} (\code{"WoRMS"} or \code{"GBIF Backbone"})
 and, for WoRMS, \code{worrms_version}; otherwise it is \code{NULL}. Its ID column is

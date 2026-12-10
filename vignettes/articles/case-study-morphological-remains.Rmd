@@ -148,7 +148,7 @@ were recorded for the sampled units or prey remains.
 ## Export as a pellet x prey matrix
 
 ```{r matrix}
-m <- dv_matrix(prep, rank = "family", currency = "fo")
+m <- dv_diet_matrix(prep, rank = "family", currency = "fo")
 c(pellets = nrow(m), columns = ncol(m))
 head(rowSums(m))
 utils::write.csv(m, file.path(tempdir(), "pellet_presence_matrix.csv"))
@@ -159,7 +159,7 @@ A zero is *no recorded remains* in that pellet, not proof the prey was not
 eaten. Pellets without remains are not rows of the matrix.
 
 ```{r optional-dashboard, eval=FALSE}
-dv_build_html(prep,
+dv_export_dashboard(prep,
   output = file.path(getwd(), "pellet_remains_demo.html"),
   bands = "occurrence", currency = "numbers", strata = "season",
   title = "Simulated pellets: minimum prey individuals")

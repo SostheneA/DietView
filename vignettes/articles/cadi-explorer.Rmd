@@ -25,7 +25,7 @@ This article rebuilds it twice, from the same data (`sgsl_diet` and
 predators:
 
 1. **[The package alone](../cadi-explorer-package/index.html)**: the dashboard
-   that `dv_build_html()` writes in one call, with no code of our own around it.
+   that `dv_export_dashboard()` writes in one call, with no code of our own around it.
    This is what any user gets from DietView.
 2. **[The CADI explorer](../cadi-explorer/index.html)**: the CADI front end
    (bilingual, home cards, food web, digestion tab, R code under each view),
@@ -127,14 +127,14 @@ prep
 example the order of the polychaete family Maldanidae): they show as a gray
 "Polychaeta (no order)" wedge, not as unidentified material, which stays white.
 
-## 1. What the package gives: `dv_build_html()`
+## 1. What the package gives: `dv_export_dashboard()`
 
 **[Open the package explorer](../cadi-explorer-package/index.html)**
 
 One call writes the whole dashboard:
 
 ```{r build-html, eval = FALSE}
-dv_build_html(
+dv_export_dashboard(
   prep,
   output       = "cadi-explorer-package/index.html",
   title        = "Diet of five commercial fish: southern Gulf of St. Lawrence",
@@ -270,7 +270,7 @@ package):
 
 | File | Role |
 |---|---|
-| `build_package.R` | explorer 1: the cleaning, `dv_prepare()` and `dv_build_html()` |
+| `build_package.R` | explorer 1: the cleaning, `dv_prepare()` and `dv_export_dashboard()` |
 | `export_sgsl.R` | explorer 2: the same cleaning and `dv_prepare()`, then every DietView call above, written to JSON |
 | `write_page.R` | explorer 2: writes the page skeleton (`index.html`) from R with htmltools |
 | `app.js`, `app.css`, `dietview.js` | explorer 2: the CADI front end and its browser engine |

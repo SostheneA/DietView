@@ -57,6 +57,7 @@ Suggests:
     rmarkdown,
     shiny,
     testthat (>= 3.1.7),
+    vegan,
     withr,
     worrms
 VignetteBuilder:

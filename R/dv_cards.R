@@ -1,7 +1,7 @@
 #' Resolve an identification photo and description for a predator
 #'
 #' Builds the photo, description and credit line of one predator card in the
-#' dashboard ([dv_build_html()]). It handles one predator at a time, and the
+#' dashboard ([dv_export_dashboard()]). It handles one predator at a time, and the
 #' card carries no taxonomic lineage. Looks for a photo in this priority order:
 #' 1) an explicit local path in `info$photo`
 #' 2) a local file in `image_dir` named after the predator

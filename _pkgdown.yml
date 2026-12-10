@@ -120,17 +120,36 @@ reference:
     Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains)
     into the long format, and split pipeline lineage strings into rank columns.
   contents:
-  - dv_from_wide
+  - dv_wide_to_long
   - dv_parse_lineage
 
 - title: 1c · Clean reads and compare methods
   desc: >
     Remove host DNA, contaminants and low-abundance reads in a fixed, logged
     order; then compare two methods applied to the same stomachs or scats
-    (visual examination and DNA, hard parts and DNA, two markers).
+    (visual examination and DNA, hard parts and DNA, two markers), or merge
+    two markers into one diet per sample.
   contents:
-  - dv_read_filter
+  - dv_filter_reads
+  - dv_merge_markers
   - dv_compare_methods
+
+- title: 3b · Composition, diversity and sample adequacy
+  desc: >
+    The standard diet indices in one table, diet breadth, and whether enough
+    stomachs were examined. Each returns a dv_result, with bootstrap intervals
+    on request.
+  contents:
+  - dv_composition
+  - dv_diversity
+  - dv_accumulation
+
+- title: 1d · Results
+  desc: >
+    The metrics return a dv_result: a data.frame with the estimate, its
+    interval, the stomachs behind it and a record of how it was computed.
+  contents:
+  - dv_result
 
 - title: 2 · Attach and harmonize taxonomy
   desc: >
@@ -143,8 +162,8 @@ reference:
   - dv_taxonomy_worms
   - dv_taxonomy_gbif
   - dv_taxonomy_report
-  - dv_lineage_check
-  - dv_cache_clear
+  - dv_check_lineage
+  - dv_clear_cache
 
 - title: 3 · Compute within-rank importance
   desc: >
@@ -183,7 +202,7 @@ reference:
     A self-contained HTML dashboard to share, and a Shiny explorer that also
     writes an R script reproducing the view on screen.
   contents:
-  - dv_build_html
+  - dv_export_dashboard
   - dv_species_card_assets
   - run_dietview
 
@@ -194,8 +213,8 @@ reference:
     multivariate analysis.
   contents:
   - dv_summary
-  - dv_aggregate_threshold
-  - dv_matrix
+  - dv_aggregate_rare_prey
+  - dv_diet_matrix
 
 footer:
   structure:

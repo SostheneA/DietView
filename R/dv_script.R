@@ -20,20 +20,20 @@
 #' @param currency `"records"` or `"numbers"`. See [dv_tree()].
 #' @param aggregation `NULL` (default: the full hierarchy, every record at
 #'   every rank) or a list with `threshold` and, optionally, `scope` and
-#'   `min_predators`, passed to [dv_aggregate_threshold()].
+#'   `min_predators`, passed to [dv_aggregate_rare_prey()].
 #' @param facet Up to two covariates to draw one panel per level (or per
 #'   combination of levels), or `NULL`. With two, `c(inner, outer)` as in the
 #'   app: `panels` is then a list over the levels of `outer`, each a list over
 #'   the levels of `inner`.
 #' @param na_strata `"drop"` (default) leaves records with a missing covariate
 #'   value out of the panels; `"show"` gives them an `"NA"` panel. As in
-#'   [run_dietview()] and [dv_build_html()].
+#'   [run_dietview()] and [dv_export_dashboard()].
 #' @param min_stomachs Minimum number of stomachs for a facet panel to be
 #'   drawn (default 0: every panel is drawn). In the script, a panel with fewer
 #'   stomachs is replaced by a line giving its title, "Stomachs (n) = k" and
 #'   "Too few stomachs to show (minimum: ...)"; e.g. with `min_stomachs = 10` a
 #'   year with 4 stomachs is not drawn, while a year with 522 is. The unfaceted
-#'   sunburst is always drawn. As in [run_dietview()] and [dv_build_html()].
+#'   sunburst is always drawn. As in [run_dietview()] and [dv_export_dashboard()].
 #' @param rank Rank for the rank table and the food-web table,
 #'   by column name or display label, case-insensitive. Defaults to the third
 #'   rank of `prep`.
@@ -73,7 +73,7 @@ dv_script <- function(prep, predator = NULL,
 
   spec_args <- spec[c("predator", "predator_latin", "stomach", "prey_id", "prey_name",
                       "weight", "count", "digestion", "covariates", "ranks",
-                      "weight_type", "unit_label", "merge_note")]
+                      "weight_type", "unit_label", "merge_note", "n_pooled")]
   if (identical(spec_args$weight_type, "mass")) spec_args$weight_type <- NULL
   if (identical(spec_args$unit_label, "stomach")) spec_args$unit_label <- NULL
   spec_args <- spec_args[!vapply(spec_args, function(v) is.null(v) || !length(v), logical(1))]
@@ -120,7 +120,7 @@ dv_script <- function(prep, predator = NULL,
     L <- c(L, "",
       "## 2. Reporting resolution: rare prey merged up their lineage",
       "## (applied before selecting a predator, so pooled counts use all predators)",
-      sprintf("prep <- dv_aggregate_threshold(prep, threshold = %s, scope = %s, min_predators = %d)",
+      sprintf("prep <- dv_aggregate_rare_prey(prep, threshold = %s, scope = %s, min_predators = %d)",
               format(aggregation$threshold), dq(aggregation$scope), aggregation$min_predators),
       "attr(prep, \"aggregation\")")
   }
