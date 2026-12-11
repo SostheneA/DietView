@@ -51,7 +51,10 @@ presence only: prey shared over prey eaten by either.}
 a \link{dv_result} with the stomachs and coverage of both groups.}
 
 \item{ci}{Bootstrap percentile intervals (\code{format = "long"} only). The
-stomachs of each group are resampled, so both diets vary.}
+stomachs of each group are resampled, so both diets vary. Jaccard counts
+presences only: a resample misses rare prey, so its interval tends to sit
+a little low (on the sGSL data, 7 of 780 pairs had the estimate above the
+interval); prefer the share-based indices when intervals matter.}
 
 \item{n_boot, conf, seed, boot_unit}{Bootstrap settings, as in
 \code{\link[=dv_composition]{dv_composition()}}.}

@@ -76,6 +76,13 @@ the percentage of stomachs with at least one prey identified at
 }
 }
 \details{
+With molecular data (\verb{dv_spec(weight_type = "reads"}, \code{"rra"} or
+\verb{"proportion")}), the \code{weight} column holds reads, relative read abundance
+or proportions, not prey mass: the share is reported as \code{pct_reads}
+(pooled share of reads), \code{pct_rra} (mean RRA over samples) or
+\code{pct_proportion}, never as \code{pct_weight}, and IRI, \%IRI and \%PSIRI, which
+are built on \%W, are left out.
+
 \%N, \%W and \%records are shares of the prey identified at \code{rank}, as in the
 rest of DietView: they add up to 100. \%FO is over all the group's stomachs
 with food, including those whose prey are not identified at \code{rank};

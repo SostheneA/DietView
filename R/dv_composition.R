@@ -165,6 +165,13 @@
 #'     `rank` (100 with `include_na = TRUE`).}
 #' }
 #'
+#' With molecular data (`dv_spec(weight_type = "reads"`, `"rra"` or
+#' `"proportion")`), the `weight` column holds reads, relative read abundance
+#' or proportions, not prey mass: the share is reported as `pct_reads`
+#' (pooled share of reads), `pct_rra` (mean RRA over samples) or
+#' `pct_proportion`, never as `pct_weight`, and IRI, %IRI and %PSIRI, which
+#' are built on %W, are left out.
+#'
 #' %N, %W and %records are shares of the prey identified at `rank`, as in the
 #' rest of DietView: they add up to 100. %FO is over all the group's stomachs
 #' with food, including those whose prey are not identified at `rank`;
@@ -245,11 +252,19 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
     .dv_boot(d0, core, prep$spec$stomach, groups, n_boot, conf, seed, boot_unit,
              keys = c(".key", "prey", "metric"), fill = 0)
   else core(d0)
+  wtype <- prep$spec$weight_type %||% "mass"
+  if (has_w && wtype != "mass") {
+    # reads, RRA or proportions are not prey mass: name the share for what it
+    # is, and leave out the indices built on %W
+    est <- est[!est$metric %in% c("iri", "pct_iri", "pct_psiri"), , drop = FALSE]
+    est$metric[est$metric == "pct_weight"] <- paste0("pct_", wtype)
+  }
   est <- .dv_expand_key(est, groups)
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
   est <- est[order(do.call(paste, c(est[groups], sep = "\r")), est$metric, -est$estimate), ,
              drop = FALSE]
-  .dv_result(est, method = "Diet composition (%FO, %N, %W, IRI, %PSIRI)",
+  .dv_result(est, method = if (wtype == "mass") "Diet composition (%FO, %N, %W, IRI, %PSIRI)"
+                           else paste0("Diet composition (%FO, %", wtype, ", %records)"),
              reference = "Pinkas et al. 1971; Brown et al. 2012",
              denominator = "%FO: stomachs with food in each group; %N, %W, %records: prey identified at rank",
              rank = rank, currency = "all",
@@ -290,6 +305,16 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   if (currency == "number" && !has_n) stop("currency = 'number' needs `count` in the spec.",
                                            call. = FALSE)
   currency
+}
+
+# Internal: the name of a currency for provenance: "weight" is prey mass only
+# when weight_type is "mass"; otherwise it is reads, RRA or proportions.
+.dv_currency_label <- function(prep, currency) {
+  wt <- prep$spec$weight_type %||% "mass"
+  if (identical(currency, "weight") && wt != "mass")
+    switch(wt, reads = "reads (pooled share, not mass)", rra = "RRA (relative read abundance, not mass)",
+           proportion = "proportions given by the user (not mass)")
+  else currency
 }
 
 # Internal: diversity of one share vector (shares in any unit; rescaled here).
@@ -390,7 +415,7 @@ dv_diversity <- function(prep, rank = "family", currency = NULL, by = NULL,
   .dv_result(est, method = "Diet diversity and niche breadth",
              reference = "Hill 1973; Levins 1968; Hurlbert 1978",
              denominator = paste("prey shares pooled over each group's stomachs, by", currency),
-             rank = rank, currency = currency,
+             rank = rank, currency = .dv_currency_label(prep, currency),
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
                          if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",

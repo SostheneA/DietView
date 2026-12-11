@@ -26,7 +26,7 @@ net_prep <- function(...) {
 est <- function(r, m) r$estimate[r$metric == m]
 
 test_that("network metrics match a hand calculation", {
-  r <- dv_network_metrics(net_prep(), rank = "family")
+  r <- dv_network_metrics(net_prep(), rank = "family", weighting = "pooled")
   expect_s3_class(r, "dv_result")
   # 3 predators, 3 prey, links: cod-Gad, cod-Cal, skate-Cal, skate-Pan, dab-Pan
   expect_equal(est(r, "n_predators"), 3)
@@ -47,6 +47,27 @@ test_that("network metrics match a hand calculation", {
   expect_equal(nd$degree[nd$node == "cod"], 2L)
   expect_equal(nd$degree[nd$node == "Pandalidae"], 2L)
   expect_setequal(unique(nd$role), c("predator", "prey"))
+})
+
+test_that("diet weighting does not depend on the number of stomachs per predator", {
+  eff <- function(v) { p <- v / sum(v); exp(-sum(p * log(p))) }
+  r <- dv_network_metrics(net_prep(), rank = "family")       # weighting = "diet"
+  # every predator weighs 1: cod (18, 2), skate (5, 5), dab (3)
+  expect_equal(est(r, "generality_w"), mean(c(eff(c(18, 2)), eff(c(5, 5)), 1)))
+  # prey weights = summed diet shares: Gad 0.9; Cal 0.1 + 0.5; Pan 0.5 + 1
+  vw <- (0.9 * 1 + 0.6 * eff(c(0.1, 0.5)) + 1.5 * eff(c(0.5, 1))) / 3
+  expect_equal(est(r, "vulnerability_w"), vw)
+  # ten times more cod stomachs, same diet: unchanged with "diet", not with "pooled"
+  d <- net_tiny(); cod <- d[d$predator == "cod", ]
+  more <- do.call(rbind, lapply(1:10, function(i) transform(cod, st = paste0(st, "_", i))))
+  p2 <- dv_prepare(rbind(d[d$predator != "cod", ], more),
+                   dv_spec(predator = "predator", stomach = "st", prey_name = "prey", weight = "w"),
+                   taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  r2 <- dv_network_metrics(p2, rank = "family")
+  expect_equal(est(r2, "vulnerability_w"), est(r, "vulnerability_w"))
+  rp <- dv_network_metrics(net_prep(), rank = "family", weighting = "pooled")
+  rp2 <- dv_network_metrics(p2, rank = "family", weighting = "pooled")
+  expect_false(isTRUE(all.equal(est(rp2, "vulnerability_w"), est(rp, "vulnerability_w"))))
 })
 
 test_that("min_fo drops weak links and by splits the networks", {
@@ -158,7 +179,7 @@ test_that("network metrics agree with bipartite", {
                              prey_id = "prey_aphia_id", prey_name = "prey_name",
                              weight = "prey_weight_g"),
                   taxonomy = "table", lineage = sgsl_lineage, verbose = FALSE)
-  r <- dv_network_metrics(p, rank = "family")
+  r <- dv_network_metrics(p, rank = "family", weighting = "pooled")
   lab <- .dv_taxon_label(p$data, p$ranks, "family")
   ok <- !is.na(lab)
   web <- tapply(p$data$prey_weight_g[ok], list(lab[ok], p$data$predator_common[ok]), sum)
@@ -179,4 +200,73 @@ test_that("a prey with links but no weight does not make weighted vulnerability 
   r <- dv_network_metrics(p, rank = "family")
   expect_false(is.na(r$estimate[r$metric == "vulnerability_w"]))
   expect_equal(r$estimate[r$metric == "n_prey"], 4)
+})
+
+test_that("selectivity is NA, not -1, when the diet holds none of the available prey", {
+  # skate ate Calanidae and Pandalidae only; the table holds Gadidae and Mysidae
+  av <- data.frame(family = c("Gadidae", "Mysidae"), available = c(1, 1))
+  expect_warning(r <- dv_selectivity(net_prep(), av, rank = "family"), "ate none")
+  sk <- r[r$predator == "skate", ]
+  expect_true(all(is.na(sk$estimate)))
+  expect_equal(unique(sk$diet_matched), 0)
+  # cod ate Gadidae: defined
+  expect_false(anyNA(r$estimate[r$predator == "cod" & r$metric == "ivlev"]))
+  # nothing matches anywhere: an error
+  av0 <- data.frame(family = "Mysidae", available = 1)
+  expect_error(suppressWarnings(dv_selectivity(net_prep(), av0, rank = "family")), "No prey")
+})
+
+test_that("selectivity separates zero, unknown and infinite availability", {
+  av <- data.frame(family = c("Gadidae", "Calanidae", "Pandalidae"), available = c(2, 0, NA))
+  expect_message(w <- capture_warnings(r <- dv_selectivity(net_prep(), av, rank = "family")),
+                 "unknown")
+  expect_true(any(grepl("recorded as unavailable", w)))
+  cod <- r[r$predator == "cod", ]
+  expect_false("Pandalidae" %in% cod$prey)                       # unknown: left out
+  expect_equal(cod$p[cod$prey == "Calanidae" & cod$metric == "ivlev"], 0)
+  expect_equal(cod$estimate[cod$prey == "Calanidae" & cod$metric == "ivlev"], 1)
+  expect_true(all(is.na(cod$estimate[cod$metric == "chesson"])))  # eaten but "absent"
+  expect_error(dv_selectivity(net_prep(), data.frame(family = "Gadidae", available = Inf),
+                              rank = "family"), "infinite")
+  # a group with no availability row is reported
+  d <- net_tiny(); d$area <- ifelse(d$predator == "cod", "N", "S")
+  p <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",
+                             weight = "w", covariates = "area"),
+                  taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  avn <- data.frame(area = "N", family = c("Gadidae", "Calanidae"), available = c(1, 1))
+  expect_warning(dv_selectivity(p, avn, rank = "family", by = "area"), "no row in `availability`")
+})
+
+test_that("prey size reports the coverage of measurements and drops infinite sizes", {
+  d <- net_tiny(); d$plen[2] <- NA; d$plen[3] <- Inf
+  p <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",
+                             weight = "w", prey_size = "plen", covariates = "pred_len"),
+                  taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  expect_warning(r <- dv_prey_size(p, predator_size = "pred_len", min_measured = 1), "infinite")
+  cod <- r[r$predator == "cod", ]
+  expect_equal(est(cod, "n_measured"), 1)
+  expect_equal(est(cod, "pct_measured"), 100 / 3)
+})
+
+test_that("molecular shares are not called weight and drop the mass indices", {
+  d <- net_tiny(); d$n <- c(2, 1, 3, 1, 2, 1)
+  p <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",
+                             weight = "w", count = "n", weight_type = "reads"),
+                  taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  r <- dv_composition(p, rank = "family")
+  expect_true("pct_reads" %in% r$metric)
+  expect_false(any(c("pct_weight", "iri", "pct_iri", "pct_psiri") %in% r$metric))
+  expect_match(attr(dv_diversity(p, rank = "family"), "currency"), "reads")
+  pr <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",
+                              weight = "w", weight_type = "rra"),
+                   taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  expect_true("pct_rra" %in% dv_composition(pr, rank = "family")$metric)
+  av <- data.frame(family = c("Gadidae", "Calanidae", "Pandalidae"), available = 1)
+  expect_warning(dv_selectivity(p, av, rank = "family"), "not prey mass")
+  # mass data keep the classical indices
+  pm <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",
+                              weight = "w", count = "n"),
+                   taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  expect_true(all(c("pct_weight", "iri", "pct_psiri") %in%
+                    dv_composition(pm, rank = "family")$metric))
 })

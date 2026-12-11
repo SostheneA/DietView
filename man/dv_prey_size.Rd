@@ -22,9 +22,14 @@ dv_prey_size(
 \arguments{
 \item{prep}{A \code{dietview_prep} from \code{\link[=dv_prepare]{dv_prepare()}}.}
 
-\item{predator_size}{Column with the predator size (length, mass...).}
+\item{predator_size}{Column with the predator size (length, mass...).
+DietView cannot check units: give prey and predator sizes in the same
+unit and dimension (two lengths in cm, not a length against a mass), or
+the ratios mean nothing.}
 
-\item{rank}{Taxonomic rank of the prey (default \code{"family"}).}
+\item{rank}{Optional rank at which prey are named in \code{attr(, "points")}
+(default \code{NULL}: the finest name available). The statistics do not
+depend on it.}
 
 \item{by}{Optional column(s) to split each predator by (area, year, size
 class...).}
@@ -59,7 +64,11 @@ predator (and each level of \code{by}), \code{dv_prey_size()} describes the prey
 measured (\code{dv_spec(prey_size = )}) against the size of the predator that
 ate them (\code{predator_size}):
 \describe{
-\item{\code{n_measured}}{prey with a size and a predator size.}
+\item{\code{n_measured}}{records with a prey size and a predator size. Each
+record counts once, whatever the number of prey it stands for (a
+record of 10 shrimps of mean length 2 cm is one value, 2 cm).}
+\item{\code{pct_measured}}{the percentage of the group's food records that
+are measured: what part of the diet the statistics describe.}
 \item{\code{prey_mean}, \code{prey_min}, \code{prey_q10}, \code{prey_q25}, \code{prey_q50},
 \code{prey_q75}, \code{prey_q90}, \code{prey_max}}{the distribution of prey size.}
 \item{\code{ratio_q25}, \code{ratio_q50}, \code{ratio_q75}}{quartiles of the
@@ -67,7 +76,7 @@ prey-to-predator size ratio (same units for both).}
 \item{\code{spearman}}{rank correlation between predator and prey size, as
 a description of the trend (no model is fitted).}
 }
-Each measured prey counts once, whatever its count. The points are in the
+Each measured record counts once, whatever its count. The points are in the
 attribute \code{"points"}, so that any model of the relationship (log-log,
 quantile regression...) can be fitted to them outside DietView.
 \code{n_stomachs} counts the stomachs with at least one measured prey.

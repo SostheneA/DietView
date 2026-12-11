@@ -23,7 +23,9 @@ dv_selectivity(
 
 \item{availability}{A data.frame with a column named as \code{rank} (the prey
 taxon), a column \code{available} (abundance, biomass or proportion), and
-the \code{by} columns if availability differs between levels.}
+the \code{by} columns if availability differs between levels. \code{0} means the
+prey is known to be absent; \code{NA} means unknown, and the row is left out.
+Infinite or negative values are refused.}
 
 \item{rank}{Taxonomic rank of the prey (default \code{"family"}).}
 
@@ -31,7 +33,13 @@ the \code{by} columns if availability differs between levels.}
 class...).}
 
 \item{currency}{Diet share: \code{"weight"}, \code{"number"} or \code{"records"}.
-Default: weight if present, otherwise counts, otherwise records.}
+Default: weight if present, otherwise counts, otherwise records.
+A group that ate none of the prey of the table gets \code{NA} for every index
+(its diet shares over the table are undefined), not -1: absence from the
+stomachs is not shown to be avoidance. A prey eaten but recorded with
+availability 0 makes Chesson's alpha \code{NA} for that group. Bootstrap
+intervals resample the stomachs only: they carry no uncertainty of the
+availability table.}
 
 \item{min_stomachs}{Groups with fewer stomachs are dropped (default 1).}
 

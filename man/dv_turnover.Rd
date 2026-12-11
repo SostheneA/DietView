@@ -16,7 +16,8 @@ dv_turnover(
   n_boot = 999,
   conf = 0.95,
   seed = NULL,
-  boot_unit = NULL
+  boot_unit = NULL,
+  partition = c("commondenom", "poisot")
 )
 }
 \arguments{
@@ -48,6 +49,9 @@ random stream of the session.}
 \item{boot_unit}{Optional column of a coarser unit to resample instead of
 stomachs (a set or haul), for a cluster bootstrap when stomachs of one set
 are not independent.}
+
+\item{partition}{\code{"commondenom"} (default, Fruend 2021) or \code{"poisot"}
+(Poisot et al. 2012); see Details.}
 }
 \value{
 A \link{dv_result}: \code{level_a}, \code{level_b}, \code{metric}, \code{estimate} (\code{lo},
@@ -57,17 +61,30 @@ A \link{dv_result}: \code{level_a}, \code{level_b}, \code{metric}, \code{estimat
 Do predators eat the same prey from one period (or area, season...) to the
 next? \code{dv_turnover()} builds one predator-prey network per level of \code{by}
 (a link when a predator's stomachs hold the prey, at \code{rank}) and compares
-the networks two by two with the decomposition of Poisot et al. (2012):
+the networks two by two (Poisot et al. 2012), with the additive partition
+of Fruend (2021) by default:
 \describe{
-\item{\code{beta_s}}{turnover of the species (predators and prey) themselves.}
+\item{\code{beta_s}}{turnover of the species themselves (Sorensen), predators
+and prey counted as separate nodes.}
 \item{\code{beta_wn}}{dissimilarity of the whole networks: the share of links
-that are not common to both, \verb{(b + c) / (2a + b + c)}.}
-\item{\code{beta_os}}{dissimilarity of the links among the species present in
-both networks: \emph{rewiring}, the same predators and prey linked
-differently.}
-\item{\code{beta_st}}{\code{beta_wn - beta_os}: the part due to species that appear
-or disappear.}
+that are not common to both, \verb{(b + c) / (2a + b + c)}, with \code{a} shared
+links and \code{b}, \code{c} the links of one network only.}
+\item{\code{beta_os}}{the part of \code{beta_wn} due to \emph{rewiring}: links that
+differ although both their predator and their prey are present in both
+networks.}
+\item{\code{beta_st}}{the part due to \emph{species turnover}: links that differ
+because their predator or their prey is absent from the other network.}
 }
+With \code{partition = "commondenom"} (default), both parts share the
+denominator of \code{beta_wn}: \code{beta_os + beta_st = beta_wn}, and both are
+between 0 and 1. With \code{partition = "poisot"}, \code{beta_os} is the
+dissimilarity of the sub-networks of shared species and \code{beta_st = beta_wn - beta_os}, as in the betalink package. Its \code{beta_os} is computed
+over a smaller denominator than \code{beta_wn}, so it overstates the share of
+the change due to rewiring (Fruend 2021): on the sGSL periods at family
+level, 0.53 of a \code{beta_wn} of 0.68 with \code{"poisot"}, against 0.37 with
+\code{"commondenom"}. Both partitions agree with \code{bipartite::betalinkr()}.
+A name that is a predator in one network and a prey in the other is not a
+shared species: predators and prey are distinct nodes.
 with the counts of links in each network, shared, lost, gained, and
 rewired. The table of every link and its fate is in the attribute
 \code{"links"}: \code{shared}, or \code{lost}/\code{gained} because a predator or prey is
@@ -79,8 +96,11 @@ A link is a presence in the stomachs, so rare prey make links as easily
 as main prey: \code{min_fo} keeps only the links seen in at least that
 percentage of the predator's stomachs. Networks sampled with fewer
 stomachs have fewer links, which inflates the dissimilarity: compare
-networks of similar effort, keep \code{min_stomachs} high, and use \code{ci = TRUE}
-to see how much of the turnover the sampling alone can produce.
+networks of similar effort, keep \code{min_stomachs} high, and compare the
+results with and without \code{min_fo}. No bootstrap interval is given
+(\code{ci = TRUE} only warns): a resample misses the rare links, so the
+dissimilarity of resampled networks is biased upward, and an interval
+would not correct for unequal effort between networks anyway.
 
 These are descriptive measures of the networks as observed. A link not
 seen in a period is a link not detected, which is not the same as a link
@@ -105,6 +125,9 @@ table(links$fate)
 Poisot T., Canard E., Mouillot D., Mouquet N. & Gravel D.
 (2012) The dissimilarity of species interaction networks. Ecology Letters
 15: 1353-1361.
+
+Fruend J. (2021) Dissimilarity of species interaction networks: how to
+partition rewiring and species turnover components. Ecosphere 12: e03653.
 }
 \seealso{
 \code{\link[=dv_foodweb]{dv_foodweb()}} for the network of one level, \code{\link[=dv_overlap]{dv_overlap()}} for

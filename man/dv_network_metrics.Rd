@@ -16,7 +16,8 @@ dv_network_metrics(
   n_boot = 999,
   conf = 0.95,
   seed = NULL,
-  boot_unit = NULL
+  boot_unit = NULL,
+  weighting = c("diet", "pooled")
 )
 }
 \arguments{
@@ -48,6 +49,18 @@ random stream of the session.}
 \item{boot_unit}{Optional column of a coarser unit to resample instead of
 stomachs (a set or haul), for a cluster bootstrap when stomachs of one set
 are not independent.}
+
+\item{weighting}{How the links are weighted for \code{generality_w} and
+\code{vulnerability_w}:
+\itemize{
+\item \code{"diet"} (default): each link is the prey's share of the
+predator's diet, so every predator's links sum to 1. A predator's
+weight does not depend on how many of its stomachs were sampled.
+\item \code{"pooled"}: each link is the currency summed over all stomachs
+(the web of \code{bipartite::networklevel()} built from raw totals). A
+predator with 1,000 stomachs then weighs 20 times more than one with
+50: the weights mix diet and sampling effort.
+}}
 }
 \value{
 A \link{dv_result}: the \code{by} column (if any), \code{metric}, \code{estimate}
@@ -67,9 +80,11 @@ al. 2009):
 \item{\code{generality}, \code{vulnerability}}{mean number of prey per predator,
 and of predators per prey.}
 \item{\code{generality_w}, \code{vulnerability_w}}{the same, weighted by the
-shares of the links (Bersier et al. 2002): the effective number of prey
-of a predator is \code{exp(H)} of its diet shares, averaged over predators
-weighted by their total; likewise for the predators of a prey.}
+links (Bersier et al. 2002): the effective number of prey of a
+predator is \code{exp(H)} of its link weights, averaged over predators
+weighted by their total weight; likewise for the predators of a prey.
+With the default \code{weighting = "diet"}, every predator weighs the same
+in \code{generality_w} (see \code{weighting}).}
 }
 Node-level degrees are in the attribute \code{"nodes"}.
 }

@@ -214,7 +214,10 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #' @param format `"matrix"` (default) or `"long"`: one row per pair of groups,
 #'   a [dv_result] with the stomachs and coverage of both groups.
 #' @param ci Bootstrap percentile intervals (`format = "long"` only). The
-#'   stomachs of each group are resampled, so both diets vary.
+#'   stomachs of each group are resampled, so both diets vary. Jaccard counts
+#'   presences only: a resample misses rare prey, so its interval tends to sit
+#'   a little low (on the sGSL data, 7 of 780 pairs had the estimate above the
+#'   interval); prefer the share-based indices when intervals matter.
 #' @param n_boot,conf,seed,boot_unit Bootstrap settings, as in
 #'   [dv_composition()].
 #' @return With `format = "matrix"`, a symmetric matrix of overlaps with 1 on the diagonal, the group
@@ -373,7 +376,7 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   .dv_result(out, method = paste("Diet overlap:", index),
              reference = ref, denominator = paste("prey shares by", currency,
                                                   "identified at rank in each group"),
-             rank = rank, currency = currency,
+             rank = rank, currency = .dv_currency_label(prep, currency),
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
                          if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
