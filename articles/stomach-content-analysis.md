@@ -1,0 +1,70 @@
+# Case study 01 — Stomach Content Analysis
+
+Case study 01 · Direct observations
+
+SGSL visual exploration and ICES quantitative analysis
+
+[← All scientific case
+studies](https://sosthenea.github.io/DietView/articles/stomach-content-case-studies.md)
+
+*Understanding predator–prey relationships in marine ecosystems*
+
+Stomach contents provide direct evidence of prey recovered from
+individual predators. A diet record is not necessarily one prey
+individual: a record may represent several individuals or partially
+digested material. Count, mass and frequency of occurrence answer
+different questions and must not be interchanged.
+
+## Two datasets, one analytical framework
+
+| Dataset | Role | Sampling context |
+|----|----|----|
+| Southern Gulf of St. Lawrence (SGSL) | Visual exploration | September bottom-trawl survey; 2004–2006 and 2018–2019 |
+| ICES stomach database | Quantitative analysis | Public extract; North Sea, Skagerrak–Kattegat and Baltic Sea, 2020–2024 |
+
+Both datasets and their frozen taxonomic lineages are distributed with
+DietView. See
+[`?sgsl_diet`](https://sosthenea.github.io/DietView/reference/sgsl_diet.md)
+and
+[`?ices_diet`](https://sosthenea.github.io/DietView/reference/ices_diet.md)
+for source details, processing and citations. They are separate studies,
+not samples from one pooled population.
+
+## Choose your path
+
+### Part A — Explore: Southern Gulf of St. Lawrence
+
+[Open the SGSL visual workflow and mini CADI
+explorer](https://sosthenea.github.io/DietView/articles/cadi-explorer.md).
+
+Follow the same five commercial predators through taxonomic hierarchies,
+sunbursts, digestion, size classes and interactive dashboards. The
+article explains how to reproduce both the generic DietView dashboard
+and the CADI front end.
+
+### Part B — Analyse: ICES stomach data
+
+[Open the ICES
+workflow](https://sosthenea.github.io/DietView/articles/case-study-ices.md).
+Describe samples, calculate food-web shares, overlap and size-related
+changes using the stable API. Advanced composition, diversity and
+turnover indicators are in the development version.
+
+## Interpret with care
+
+Stomach contents are a snapshot of recovered material, not consumption
+rates or energy flux. Digestion and taxonomic identification change
+detectability. The bundled extracts do not provide a complete
+empty-stomach sampling frame; occurrence is conditional on the retained
+sampling units. Exclusion rules and missing measurements must be
+reported. Differences among regions, years or predator groups are
+descriptive; unequal sampling can produce apparent changes without a
+change in the underlying food web.
+
+For a first analysis, read [Get
+started](https://sosthenea.github.io/DietView/articles/getting-started.md)
+and [Core data
+concepts](https://sosthenea.github.io/DietView/articles/data-model.md).
+The [technical
+reference](https://sosthenea.github.io/DietView/articles/technical-reference.md)
+provides indicator definitions.
