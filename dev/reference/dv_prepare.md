@@ -34,15 +34,15 @@ dv_prepare(
   taxonomy = c("auto", "columns", "worms", "gbif", "table"),
   lineage = NULL,
   fuzzy = TRUE,
-  kingdom = NULL,
   marine_only = TRUE,
   cache_dir = tools::R_user_dir("DietView", "cache"),
   cache_max_age = 180,
   strict_covariates = TRUE,
   gaps = c("label", "keep"),
+  verbose = TRUE,
+  kingdom = NULL,
   empty = NULL,
-  exclude = NULL,
-  verbose = TRUE
+  exclude = NULL
 )
 ```
 
@@ -73,12 +73,6 @@ dv_prepare(
   fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching; default
   `TRUE`). Fuzzy hits are flagged, never silent - review them with
   [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_report.md).
-
-- kingdom:
-
-  For `taxonomy = "gbif"`: an optional kingdom hint, e.g. `"Animalia"`.
-  See
-  [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_gbif.md).
 
 - marine_only:
 
@@ -112,6 +106,16 @@ dv_prepare(
   leaves it `NA`, so its records sit under the unidentified node of that
   rank.
 
+- verbose:
+
+  Print progress and the validation summary.
+
+- kingdom:
+
+  For `taxonomy = "gbif"`: an optional kingdom hint, e.g. `"Animalia"`.
+  See
+  [`dv_taxonomy_gbif()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_gbif.md).
+
 - empty:
 
   Marks the empty stomachs, so they are not read as a prey. Either the
@@ -134,13 +138,10 @@ dv_prepare(
   "Nematoda", "Hirudinella")... Each value is matched, without regard to
   case, against the prey name and every rank column once the taxonomy is
   attached, so a whole class or phylum can be named. The removed records
-  are counted in `prep$excluded`; a stomach left with nothing is counted
-  as empty (`prep$empty`, with `reason = "only excluded items"`).
-  Exclusion comes before the reads are turned into RRA.
-
-- verbose:
-
-  Print progress and the validation summary.
+  are counted in `prep$excluded`; a stomach left with nothing is tracked
+  separately from observed empty stomachs (`prep$empty`, with
+  `reason = "only excluded items"`). Exclusion comes before the reads
+  are turned into RRA.
 
 ## Value
 

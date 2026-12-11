@@ -42,11 +42,13 @@ not a share of the biomass); when a count column is declared,
 weight or number in DietView are shares of what was measured: a record
 without a weight adds nothing to the weight views, so read them together
 with the coverage. `n_stomachs` counts the stomachs with prey records.
-When the empty stomachs were set aside with `dv_prepare(empty = )`, two
-columns are added: `n_empty` and `pct_empty`, the percentage of all
-stomachs of the group that were empty. For estimated contributions,
-record counts and observed taxon richness are undefined; `n_sources`
-counts modeled sources.
+When the empty stomachs were set aside with `dv_prepare(empty = )`,
+additional columns are added: `n_empty` and `pct_empty`, the percentage
+of all stomachs of the group that were observed empty (including
+excluded-only units in the denominator); `n_excluded_only` counts units
+with only excluded items. For estimated contributions, record counts and
+observed taxon richness are undefined; `n_sources` counts modeled
+sources.
 
 ## Details
 

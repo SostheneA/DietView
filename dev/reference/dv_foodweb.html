@@ -150,6 +150,10 @@ predator. <code>pct_weight</code> is a share in the unit of <code>weight</code>:
 RRA or proportions when <code>weight_type</code> says so (see <code><a href="dv_spec.html">dv_spec()</a></code>). With
 <code>weight_type = "estimated"</code>, <code>pct_fo</code> and <code>pct_records</code> are <code>NA</code>: every
 source has an estimated contribution above 0, so presence means nothing.</p>
+<p>Weight and count shares use measured values only: missing measurements
+contribute zero to sums, not evidence of biological absence. Consult
+<code><a href="dv_summary.html">dv_summary()</a></code> for measurement coverage. An empty long result indicates
+no identified prey; a matrix request then reports an error.</p>
 <p>Unlike the metrics added in 0.2.0, <code>include_na</code> is <code>TRUE</code> by default here,
 as in DietView 0.1.0.</p>
 <p>Prey not identified at <code>rank</code> form an explicit <code>"NA"</code> prey with

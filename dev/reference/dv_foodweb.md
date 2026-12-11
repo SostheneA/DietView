@@ -82,6 +82,12 @@ With `weight_type = "estimated"`, `pct_fo` and `pct_records` are `NA`:
 every source has an estimated contribution above 0, so presence means
 nothing.
 
+Weight and count shares use measured values only: missing measurements
+contribute zero to sums, not evidence of biological absence. Consult
+[`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)
+for measurement coverage. An empty long result indicates no identified
+prey; a matrix request then reports an error.
+
 Unlike the metrics added in 0.2.0, `include_na` is `TRUE` by default
 here, as in DietView 0.1.0.
 

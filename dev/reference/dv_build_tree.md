@@ -39,11 +39,12 @@ dv_build_tree(
 
 - weight_type:
 
-  What `weight_col` measures (`"mass"`, `"reads"`, `"rra"` or
-  `"proportion"`; see
+  What `weight_col` measures (`"mass"`, `"reads"`, `"rra"`,
+  `"proportion"`, `"volume"`, or `"estimated"`; see
   [`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.md)).
-  It only changes the labels of the weight views and is stored as the
-  attribute `weight_type`.
+  For estimated contributions, occurrence and item fields are NA;
+  otherwise it changes the labels of the weight views and is stored as
+  the attribute `weight_type`.
 
 ## Value
 
