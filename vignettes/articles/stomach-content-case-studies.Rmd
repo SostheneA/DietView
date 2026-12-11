@@ -1,0 +1,30 @@
+---
+title: "Scientific case studies"
+output: rmarkdown::html_vignette
+---
+
+Six complementary workflows, using DietView after the original acquisition
+and identification steps. Choose the workflow matching your data; the
+[getting started guide](getting-started.html) and
+[data model](data-model.html) remain separate.
+
+| Study | Data and question |
+|---|---|
+| [01 — Stomach contents](stomach-content-analysis.html) | SGSL visualization and ICES quantitative analysis |
+| [02 — Morphological prey remains](case-study-hardparts-real.html) | Published Salish Sea seal scat identifications |
+| [03 — DNA metabarcoding](case-study-dna-seals.html) | Published Salish Sea DNA fractions |
+| [04 — Stable isotopes](case-study-isotopes.html) | Published MixSIAR example output |
+| [05 — Fatty acids](case-study-fatty-acids.html) | QFASA example contributions |
+| [06 — Multi-method analysis](case-study-redfish-methods.html) | Paired redfish stomachs, visual and COI |
+
+The simulated [ASV workflow](case-study-asv-pipeline.html) and
+[morphological workflow](case-study-morphological-remains.html) remain
+learning exercises rather than biological case studies.
+
+## Scientific safeguards
+
+Observed prey records, molecular detections and model-estimated source
+contributions have different interpretations. Never interpret trace reads
+or positive mixing-model contributions as recovered prey biomass or observed
+presence. Independently checked arithmetic is not independent evidence that
+the underlying ecological inference is unbiased.

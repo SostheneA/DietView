@@ -1,11 +1,13 @@
 ---
-title: "Complete case study: harbour seal scat DNA metabarcoding (Salish Sea)"
+title: "Case study 03 — Complete case study: harbour seal scat DNA metabarcoding (Salish Sea)"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Complete case study: harbour seal scat DNA metabarcoding (Salish Sea)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
+
+[All case studies](stomach-content-case-studies.html)
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
@@ -230,3 +232,29 @@ population-level seasonal changes.
 <https://doi.org/10.1038/s41597-022-01152-5> (data CC0);
 Deagle et al. (2019), *Molecular Ecology* 28:391–406,
 <https://doi.org/10.1111/mec.14734>.
+
+## Independent numerical benchmark
+
+At the original published label level (not a uniform taxonomic rank), compare
+mean normalized fractions and frequencies directly with base R. Positive
+fractions are detections; zero fractions do not contribute detections.
+
+```{r independent-dna}
+d0 <- dat[dat$diet_fraction > 0,]
+d0$normalized <- d0$diet_fraction / ave(d0$diet_fraction,d0$sample_id,FUN=sum)
+sp0 <- dv_spec("predator","sample_id",prey_name="prey_label",weight="diet_fraction",
+               weight_type="rra",ranks="prey_label",unit_label="scat")
+p0 <- dv_prepare(d0,sp0,taxonomy="columns",verbose=FALSE)
+fw0 <- dv_foodweb(p0,rank="prey_label")
+inc0 <- unique(d0[c("sample_id","prey_label")])
+N <- length(unique(d0$sample_id))
+a <- 100*tapply(d0$normalized,d0$prey_label,sum)/N
+b <- 100*table(inc0$prey_label)/N
+errors <- c(RRA=max(abs(fw0$pct_weight-as.numeric(a[fw0$taxon]))),
+            detection=max(abs(fw0$pct_fo-as.numeric(b[fw0$taxon]))))
+stopifnot(all(errors<1e-8))
+errors
+```
+
+Agreement is conditional on the published assignments; it does not validate
+the molecular pipeline or the ecological interpretation of read fractions.

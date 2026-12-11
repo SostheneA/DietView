@@ -1,0 +1,73 @@
+---
+title: "Case study 04 — Stable isotope analysis"
+output: rmarkdown::html_vignette
+---
+
+*Explore model-estimated dietary contributions without refitting the model*
+
+[All case studies](stomach-content-case-studies.html)
+
+## Source and scope
+
+The [MixSIAR output tutorial](https://brianstock.github.io/MixSIAR/articles/modify_output.html)
+publishes posterior summary statistics for a wolf example. The underlying
+example reconstructs data from [Semmens et al. (2009)](https://doi.org/10.1371/journal.pone.0006187);
+it is not the original field dataset. We use the published regional posterior
+means and marginal 95% credible limits, not raw isotope values or invented
+posterior draws. DietView does not fit or validate mixing models.
+
+## Import and declare source groups
+
+```{r setup}
+library(DietView)
+d <- data.frame(region=rep(paste("Region",1:3),each=3),
+  source=rep(c("Deer","Marine Mammals","Salmon"),3),
+  mean=c(.689,.128,.183,.560,.179,.261,.486,.230,.284),
+  lower=c(.280,.005,.011,.215,.029,.057,.052,.013,.027),
+  upper=c(.928,.392,.584,.841,.431,.603,.875,.649,.845),
+  predator="Wolf")
+stopifnot(all(abs(tapply(d$mean,d$region,sum)-1)<1e-8))
+sp <- dv_spec("predator","region",prey_name="source",weight="mean",
+              weight_type="estimated",ranks="source")
+p <- dv_prepare(d,sp,taxonomy="columns",verbose=FALSE)
+knitr::kable(d)
+```
+
+Each region is one modeled composition, not a single sampled wolf.
+Source labels are functional groups, not species; the global and pack-level
+estimates are deliberately excluded to prevent double-counting.
+
+## Compare compositions
+
+```{r results}
+f <- dv_foodweb(p,rank="source",by="region")
+knitr::kable(f[c("region","taxon","pct_weight")])
+dv_overlap(p,rank="source",group="region",currency="weight",index="schoener")
+dv_diversity(p,rank="source",by="region",currency="weight")
+```
+
+```{r intervals}
+ix <- seq_len(nrow(d))
+plot(ix,100*d$mean,ylim=c(0,100),xaxt="n",xlab="",ylab="Estimated contribution (%)")
+axis(1,ix,paste(d$region,d$source,sep=": "),las=2,cex.axis=.55)
+arrows(ix,100*d$lower,ix,100*d$upper,angle=90,code=3,length=.04)
+```
+
+The intervals are the source model's marginal credible intervals. They are
+not independent, and DietView does not propagate them through diversity or
+overlap. The plotted means describe estimated contributions (deer dominates
+the three regional mean compositions); the intervals overlap substantially.
+Do not use these means alone to claim significant regional differences.
+
+## Independent check
+
+```{r benchmark}
+key <- paste(d$region,d$source)
+err <- max(abs(f$pct_weight-100*d$mean[match(paste(f$region,f$taxon),key)]))
+stopifnot(err<1e-8,all(is.na(f$pct_fo)))
+err
+```
+
+Posterior draws would be necessary to quantify uncertainty of derived
+metrics. Regional averaging should be weighted only if valid regional sample
+weights are available; no pooled global estimate is calculated here.

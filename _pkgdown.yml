@@ -57,19 +57,26 @@ navbar:
         href: articles/taxonomy-worms.html
       - text: "-------"
       - text: "Case studies"
-      - text: "Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)"
-        href: articles/cadi-explorer.html
-      - text: "Stomach contents: public ICES survey"
-        href: articles/case-study-ices.html
-      - text: "Two methods, the same stomachs: redfish of the northern Gulf (visual and DNA)"
-        href: articles/case-study-redfish-methods.html
-      - text: "Scat DNA metabarcoding: Salish Sea study"
+      - text: "All six scientific case studies"
+        href: articles/stomach-content-case-studies.html
+      - text: "01 — Stomach Content Analysis"
+        href: articles/stomach-content-analysis.html
+      - text: "02 — Morphological prey remains"
+        href: articles/case-study-hardparts-real.html
+      - text: "03 — DNA metabarcoding"
         href: articles/case-study-dna-seals.html
-      - text: "ASV / OTU data: simulated read counts"
+      - text: "04 — Stable isotope analysis"
+        href: articles/case-study-isotopes.html
+      - text: "05 — Fatty acid analysis"
+        href: articles/case-study-fatty-acids.html
+      - text: "06 — Multi-method diet analysis"
+        href: articles/case-study-redfish-methods.html
+      - text: "Supplementary workflows"
+      - text: "ASV / OTU simulated read counts"
         href: articles/case-study-asv-pipeline.html
-      - text: "Morphological remains: simulated pellets and scats"
+      - text: "Simulated morphological remains"
         href: articles/case-study-morphological-remains.html
-      - text: "Beyond stomachs: diets from scat DNA and prey remains"
+      - text: "Beyond stomachs"
         href: articles/other-data.html
       - text: "-------"
       - text: "Outputs"

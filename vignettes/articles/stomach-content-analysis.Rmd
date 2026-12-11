@@ -1,0 +1,61 @@
+---
+title: "Case study 01 — Stomach Content Analysis"
+output: rmarkdown::html_vignette
+---
+
+*Understanding predator–prey relationships in marine ecosystems*
+
+Stomach contents provide direct evidence of prey recovered from individual
+predators. A diet record is not necessarily one prey individual: a record may
+represent several individuals or partially digested material. Count, mass and
+frequency of occurrence answer different questions and must not be interchanged.
+
+## Two datasets, one analytical framework
+
+| Dataset | Role | Sampling context |
+|---|---|---|
+| Southern Gulf of St. Lawrence (SGSL) | Visual exploration | September bottom-trawl survey; 2004–2006 and 2018–2019 |
+| ICES stomach database | Quantitative analysis | Public extract; North Sea, Skagerrak–Kattegat and Baltic Sea, 2020–2024 |
+
+Both datasets and their frozen taxonomic lineages are distributed with DietView.
+See `?sgsl_diet` and `?ices_diet` for source details, processing and citations.
+They are separate studies, not samples from one pooled population.
+
+## Choose your path
+
+### Part A — Explore: Southern Gulf of St. Lawrence
+
+[Open the SGSL visual workflow and mini CADI explorer](cadi-explorer.html).
+
+Follow the same five commercial predators through taxonomic hierarchies,
+sunbursts, digestion, size classes and interactive dashboards. The article
+explains how to reproduce both the generic DietView dashboard and the CADI
+front end.
+
+### Part B — Analyse: ICES stomach data
+
+[Open the quantitative workflow](stomach-content-ices.html).
+
+Calculate composition, diversity, sample adequacy, overlap, network structure
+and observed link turnover. The [extended ICES data walkthrough](case-study-ices.html)
+provides detailed cleaning, taxonomy and exploratory analysis.
+
+### Scientific validation
+
+[Open the independent numerical benchmark](stomach-content-validation.html).
+Compare selected DietView outputs against direct calculations on real ICES
+records, with explicit denominators and numerical tolerances.
+
+## Interpret with care
+
+Stomach contents are a snapshot of recovered material, not consumption rates
+or energy flux. Digestion and taxonomic identification change detectability.
+The bundled extracts do not provide a complete empty-stomach sampling frame;
+occurrence is conditional on the retained sampling units. Exclusion rules and
+missing measurements must be reported. Differences among regions, years or
+predator groups are descriptive; unequal sampling can produce apparent
+changes without a change in the underlying food web.
+
+For a first analysis, read [Get started](getting-started.html) and
+[Core data concepts](data-model.html). The [technical reference](technical-reference.html)
+provides indicator definitions.

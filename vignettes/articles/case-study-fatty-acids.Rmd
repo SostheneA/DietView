@@ -1,0 +1,70 @@
+---
+title: "Case study 05 — Fatty acid analysis"
+output: rmarkdown::html_vignette
+---
+
+*Exploring QFASA-estimated dietary contributions*
+
+[All case studies](stomach-content-case-studies.html)
+
+## Source and scope
+
+[QFASA](https://cran.r-project.org/package=QFASA) version 1.2.1 provides
+`bal.diet.data`, an example balanced repeatability dataset with 50 predator
+IDs measured twice and 11 source categories. The supplied CSV is a direct
+export of that example object; it is not claimed to represent a specified
+field survey. It validates interoperability with fitted contributions rather
+than fatty-acid calibration or the accuracy of a mixing model.
+
+## Wide input to long compositions
+
+```{r setup}
+library(DietView)
+w <- read.csv(system.file("extdata","case-studies","qfasa-balanced.csv",package="DietView"))
+w$unit <- paste(w$Seal.ID,w$Year,sep="_")
+src <- setdiff(names(w),c("Seal.ID","Year","unit"))
+stopifnot(all(abs(rowSums(w[src])-1)<.001))
+d <- dv_wide_to_long(w,taxa_in="columns",id_cols=c("unit","Seal.ID","Year"),
+                    sample="unit",value="p",taxon="source",drop_zero=FALSE)
+d$predator <- "Seal (example)"
+# Sources can include size classes; do not pretend they are species.
+sp <- dv_spec("predator","unit",prey_name="source",weight="p",
+              ranks="source",weight_type="estimated",covariates="Year")
+p <- dv_prepare(d,sp,taxonomy="columns",verbose=FALSE)
+dv_summary(p,by="Year")
+```
+
+## Describe estimated contributions
+
+```{r results}
+f <- dv_foodweb(p,rank="source",by="Year")
+head(f[c("Year","taxon","pct_weight")])
+dv_diversity(p,rank="source",currency="weight",by="Year")
+dv_overlap(p,rank="source",group="Year",currency="weight",index="schoener")
+mplot <- xtabs(pct_weight ~ Year + taxon,f)
+barplot(t(mplot),legend.text=colnames(mplot),ylab="Estimated contribution (%)",
+        args.legend=list(x="topright",cex=.6))
+```
+
+An interactive alternative is `dv_sunburst(dv_tree(p), mode = "weight")`.
+
+The same predator IDs occur in both years. Pooled compositions are descriptive;
+this is not a paired longitudinal model or inference about population change.
+No occurrence or richness of observed prey is inferred from positive estimates.
+
+## Independent numerical validation
+
+```{r benchmark}
+expected <- aggregate(w[src],list(Year=w$Year),mean)
+m <- as.matrix(expected[src])
+m <- sweep(m,1,rowSums(m),"/")*100
+i <- cbind(match(f$Year,expected$Year),match(f$taxon,src))
+err <- max(abs(f$pct_weight-m[i]))
+stopifnot(err<1e-8,all(is.na(f$pct_fo)))
+err
+```
+
+The expected result is a mean source contribution by year, with rounding
+normalization matching the supplied compositions. QFASA uncertainty is not
+available in this example. Actual applications should report calibration,
+source library, model diagnostics and model-derived uncertainty separately.

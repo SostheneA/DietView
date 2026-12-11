@@ -1,0 +1,97 @@
+---
+title: "Case study 01B — Quantitative analysis of ICES stomach data"
+output: rmarkdown::html_vignette
+---
+
+[Case study overview](stomach-content-analysis.html) · [SGSL visual workflow](cadi-explorer.html)
+
+## Question and data
+
+How do recorded diets differ among four well-sampled predators, and how does
+the observed network change between sampled years? We use the bundled ICES
+extract, not the complete ICES database. See `?ices_diet` for provenance and
+the [extended walkthrough](case-study-ices.html) for detailed cleaning choices.
+
+```{r setup, message=FALSE}
+library(DietView)
+predators <- c("Atlantic mackerel", "Atlantic cod", "European plaice", "Whiting")
+d <- ices_diet
+phylum <- ices_lineage$phylum[match(d$prey_aphia_id, ices_lineage$prey_aphia_id)]
+d <- d[d$predator_common %in% predators & !d$item_type %in% "non_food" &
+       !phylum %in% "Nematoda", ]
+spec <- dv_spec(predator="predator_common", stomach="stomach_id",
+                prey_id="prey_aphia_id", prey_name="prey_name",
+                weight="prey_weight_g", count="prey_count",
+                covariates=c("year","region","quarter"))
+prep <- dv_prepare(d, spec, taxonomy="table", lineage=ices_lineage, verbose=FALSE)
+dv_summary(prep, rank="family")
+```
+
+## Composition
+
+Occurrence counts distinct stomachs containing a taxon; mass and numerical
+shares describe the retained identified material. Compare coverage before
+interpreting a low percentage as biological evidence of absence.
+
+```{r composition}
+c <- dv_composition(prep, rank="family", include_na=FALSE)
+head(c[c$metric %in% c("pct_fo","pct_weight","pct_number"), ])
+fw <- dv_foodweb(prep, rank="family", include_na=FALSE, format="matrix", currency="weight")
+top <- head(order(colSums(fw, na.rm=TRUE), decreasing=TRUE), 8)
+barplot(t(fw[, top, drop=FALSE]), beside=FALSE, las=2,
+        ylab="Measured mass share (%)", legend.text=colnames(fw)[top],
+        args.legend=list(x="topright", cex=.65))
+```
+
+The plot displays only the eight leading categories; omitted categories are
+not renormalized. Each entire identified diet totals 100% when mass is available.
+
+## Diversity and sampling adequacy
+
+```{r diversity}
+dv_diversity(prep, rank="family", currency="weight")
+dv_accumulation(prep, rank="family")
+```
+
+The family-level mass distributions are most concentrated for mackerel in
+this extract. A substantial fraction of records is unidentified at family
+rank, especially for plaice and mackerel, so differences in apparent diversity
+must not be interpreted as differences in true niche breadth without
+considering identification coverage.
+
+Diversity describes the measured diet, not absolute prey richness. Accumulation
+describes sampling adequacy at the selected rank, not proof that all prey
+have been detected.
+
+## Overlap and observed networks
+
+```{r overlap}
+dv_overlap(prep, rank="family", currency="weight", index="schoener")
+dv_network_metrics(prep, rank="family", currency="weight", min_stomachs=20)
+```
+
+Network edges represent observed diet links, not energy flows. Weight
+normalization and the minimum sample threshold affect the result.
+
+## Change across years
+
+```{r turnover}
+dv_summary(prep, by="year", rank="family")
+dv_turnover(prep, by="year", rank="family", min_stomachs=20)
+```
+
+In this extract the four predators are not surveyed in the same years.
+For example, mackerel occurs in 2022 and plaice in 2024. Therefore the
+network comparison blends changes in sampled predator membership with
+changes in observed links; it is not an estimate of ecosystem-wide change.
+Use a common predator set and comparable strata for a biological comparison.
+
+Link turnover is descriptive: detection and sampling effort can contribute to
+apparent changes. No causal inference or time-series model is fitted.
+
+## Reproducibility
+
+The [independent benchmark](stomach-content-validation.html) checks numerical
+agreement for selected indicators. For visual exploration, see the [SGSL
+workflow](cadi-explorer.html). Consult the extended ICES walkthrough for
+details on taxonomy, covariates, size, digestion and dashboard exports.
