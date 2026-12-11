@@ -1,0 +1,27 @@
+---
+title: "Scientific case studies"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Scientific case studies}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<div class="dv-case-intro">
+<p class="dv-case-kicker">DietView scientific workflows</p>
+<p><strong>From diet data to predator–prey insights.</strong></p>
+<p>Choose the workflow matching your records. Learn the data contract, follow reproducible code and interpret the result within its measurement limits.</p>
+</div>
+
+<div class="dv-case-grid">
+<a class="dv-case-card dv-case-01" href="stomach-content-analysis.html"><span class="dv-case-no">01</span><span class="dv-case-mode">Direct observations</span><strong>Stomach Content Analysis</strong><span>SGSL visual exploration and ICES quantitative analysis</span><span class="dv-case-action">Explore the workflow →</span></a>
+<a class="dv-case-card dv-case-02" href="case-study-hardparts-real.html"><span class="dv-case-no">02</span><span class="dv-case-mode">Direct observations</span><strong>Morphological Prey Remains</strong><span>Published Salish Sea seal scat identifications</span><span class="dv-case-action">Explore the workflow →</span></a>
+</div>
+
+## Learn the foundations
+
+[Get started](getting-started.html) · [Data model](data-model.html) · [Technical reference](technical-reference.html)
+
+Observed records, DNA detections and estimated contributions have different meanings. Numerical agreement does not establish biological accuracy.
+
+Four additional workflows are available on the [development site](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.html).

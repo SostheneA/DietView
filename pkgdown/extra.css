@@ -28,3 +28,26 @@ main .section-toc li {
 @media (max-width: 576px) {
   main p, main li, main dd, main blockquote { text-align: left; }
 }
+
+/* Scientific case-study identity — scoped to the documentation cards. */
+.dv-case-intro { padding: 1.4rem 1.6rem; border: 1px solid var(--bs-border-color);
+  border-radius: 1rem; border-left: 5px solid #238b83; margin: 1.3rem 0;
+  background: var(--bs-tertiary-bg); }
+.dv-case-intro p { margin: .4rem 0; text-align: left; }
+.dv-case-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem;
+  font-weight: 700; color: var(--bs-secondary-color); }
+.dv-case-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; margin: 1.5rem 0; }
+a.dv-case-card { display: flex; flex-direction: column; align-items:flex-start; gap:.55rem;
+  border:1px solid var(--bs-border-color); border-top:4px solid #238b83; padding:1.2rem;
+  border-radius:.8rem; color:var(--bs-body-color); background:var(--bs-body-bg); text-decoration:none; }
+a.dv-case-card:hover,a.dv-case-card:focus-visible { border-color:#238b83; outline:2px solid #238b83; outline-offset:2px; }
+.dv-case-card strong { font-size:1.15rem; line-height:1.25; }
+.dv-case-no { font-size:2rem; line-height:1; font-weight:700; color:var(--bs-secondary-color); }
+.dv-case-mode { font-size:.78rem; font-weight:600; color:var(--bs-secondary-color); }
+.dv-case-action { margin-top:auto; color:var(--bs-link-color); font-weight:600; }
+.dv-case-03,.dv-case-06 { border-top-color:#3d78b4!important; }
+.dv-case-04,.dv-case-05 { border-top-color:#b27735!important; }
+@media (max-width:640px) { .dv-case-grid { grid-template-columns:1fr; } }
+
+/* Pandoc may wrap adjacent card anchors in a paragraph. */
+.dv-case-grid > p { display: contents; }

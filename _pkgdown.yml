@@ -26,14 +26,26 @@ home:
 
 navbar:
   structure:
-    left:  [reference, articles, news]
+    left:  [get_started, articles, case_studies, reference, news]
     right: [search, other_version, github]
   components:
+    get_started:
+      text: Get Started
+      href: articles/getting-started.html
+    case_studies:
+      text: Case Studies
+      menu:
+      - text: All scientific case studies
+        href: articles/stomach-content-case-studies.html
+      - text: "01 — Stomach Content Analysis"
+        href: articles/stomach-content-analysis.html
+      - text: "02 — Morphological Prey Remains"
+        href: articles/case-study-hardparts-real.html
     other_version:
       text: "Development version"
       href: https://sosthenea.github.io/DietView/dev/
     articles:
-      text: Articles
+      text: Core Concepts
       menu:
       - text: "Get started"
       - text: Getting started with DietView
@@ -51,11 +63,6 @@ navbar:
       - text: Resolving prey taxonomy with WoRMS
         href: articles/taxonomy-worms.html
       - text: "-------"
-      - text: "Case studies"
-      - text: "Stomach contents: southern Gulf of St. Lawrence (the CADI explorer)"
-        href: articles/cadi-explorer.html
-      - text: "Stomach contents: public ICES survey"
-        href: articles/case-study-ices.html
       - text: "-------"
       - text: "Outputs"
       - text: "Building a self-contained diet dashboard (and the Shiny app)"
