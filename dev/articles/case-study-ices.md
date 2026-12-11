@@ -1,5 +1,10 @@
 # Case study: a complete analysis of public ICES stomach data
 
+[Case study 01
+overview](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md)
+· [Quantitative
+indicators](https://sosthenea.github.io/DietView/dev/articles/stomach-content-ices.md)
+
 This case study follows four well-sampled predators in a public extract
 of the ICES Stomach Content Database: Atlantic mackerel, Atlantic cod,
 European plaice and whiting. Their stomach records come from the North

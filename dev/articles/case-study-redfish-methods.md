@@ -1,4 +1,7 @@
-# Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence
+# Case study 06 — Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence
+
+[All case
+studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
 
 ## Question, source and sampling unit
 
@@ -295,6 +298,37 @@ attr(cmp, "summary")
 #> 1 0.95
 ```
 
+## Independent paired detection benchmark
+
+The prepared data are used as inputs to an independent base R
+calculation of the paired order detections. The denominator is the
+intersection of sample IDs, including units without an identified order
+in either method.
+
+``` r
+
+ids <- intersect(unique(vis$data$sample_id),unique(dna$data$sample_id))
+presence <- function(d, ids, taxa) {
+  d <- unique(d[d$sample_id %in% ids & !is.na(d$order),c("sample_id","order")])
+  m <- table(factor(d$sample_id,levels=ids),factor(d$order,levels=taxa))
+  m>0
+}
+# Compare unqualified order labels only; ambiguous paths need a reviewed crosswalk.
+taxa <- cmp$taxon[!grepl("[",cmp$taxon,fixed=TRUE)]
+A <- presence(vis$data,ids,taxa)
+B <- presence(dna$data,ids,taxa)
+ii <- match(taxa,cmp$taxon)
+errors <- c(FO_visual=max(abs(100*colMeans(A)-cmp$fo_a[ii])),
+            FO_DNA=max(abs(100*colMeans(B)-cmp$fo_b[ii])),
+            shared=max(abs(colSums(A&B)-cmp$n_both[ii])))
+stopifnot(length(ids)==attr(cmp,"n_units"),all(errors<1e-8))
+errors
+#>    FO_visual       FO_DNA       shared 
+#> 3.552714e-15 7.105427e-15 0.000000e+00
+```
+
+This tests the paired arithmetic, not biological detection accuracy.
+
 A difference whose interval excludes 0 is one these 173 stomachs
 support. The intervals are not adjusted for the number of orders
 compared, so read them as a guide, not as a series of tests.
@@ -302,7 +336,8 @@ compared, so read them as a guide, not as a series of tests.
 Read the table row by row:
 
 - **Calanoida, Decapoda, Mysida**: both methods find them. DNA finds
-  them in more stomachs (`n_only_b`), which is the digested material.
+  them in more stomachs (`n_only_b`), which may include digested
+  material; detection differences alone do not establish why.
 - **Amphipoda**: visual examination finds them alone in many stomachs
   (`n_only_a`). Most of that amphipod DNA is there but falls under the 1
   % threshold (without a threshold, `n_only_a` drops to a few stomachs).

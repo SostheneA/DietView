@@ -1,5 +1,10 @@
 # Rebuilding the CADI diet explorer with DietView
 
+[Case study 01
+overview](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md)
+· [Quantitative ICES
+workflow](https://sosthenea.github.io/DietView/dev/articles/stomach-content-ices.md)
+
 DietView grew out of a diet explorer built for the southern Gulf of
 St. Lawrence: a static website, the CADI explorer, where a reader picks
 a fish predator of the September bottom-trawl survey and sees its diet
