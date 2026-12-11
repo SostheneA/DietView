@@ -113,7 +113,12 @@ With molecular data (`dv_spec(weight_type = "reads"`, `"rra"` or
 abundance or proportions, not prey mass: the share is reported as
 `pct_reads` (pooled share of reads), `pct_rra` (mean RRA over samples)
 or `pct_proportion`, never as `pct_weight`, and IRI, %IRI and %PSIRI,
-which are built on %W, are left out.
+which are built on %W, are left out. With `weight_type = "volume"`, the
+share is %V (`pct_volume`) and IRI is the volumetric IRI of Pinkas et
+al. (1971). With `weight_type = "estimated"` (mixing-model
+contributions), only `pct_estimated` (and %N if counts are given) is
+reported: %FO, %records, IRI and %PSIRI rest on prey presence, which a
+mixing model does not give.
 
 %N, %W and %records are shares of the prey identified at `rank`, as in
 the rest of DietView: they add up to 100. %FO is over all the group's
@@ -155,7 +160,7 @@ prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
 comp <- dv_composition(prep, rank = "family")
 comp[comp$metric == "pct_psiri" & comp$estimate > 10, ]
 #> <dv_result> Diet composition (%FO, %N, %W, IRI, %PSIRI)
-#>   rank: family | currency: all | denominator: %FO: stomachs with food in each group; %N, %W, %records: prey identified at rank
+#>   rank: family | currency: all | denominator: %FO: stomachs with food in each group; other shares: prey identified at rank
 #>   filters: records not identified at rank left out of the shares
 #>   ref: Pinkas et al. 1971; Brown et al. 2012
 #>      predator_common        prey    metric estimate n_stomachs n_with_prey
@@ -176,7 +181,7 @@ ci <- dv_composition(prep, rank = "class", by = "period", ci = TRUE,
                      n_boot = 199, seed = 1)
 ci[ci$metric == "pct_fo", ]
 #> <dv_result> Diet composition (%FO, %N, %W, IRI, %PSIRI)
-#>   rank: class | currency: all | 95% bootstrap percentile interval, 199 replicates, unit: stomach | denominator: %FO: stomachs with food in each group; %N, %W, %records: prey identified at rank
+#>   rank: class | currency: all | 95% bootstrap percentile interval, 199 replicates, unit: stomach | denominator: %FO: stomachs with food in each group; other shares: prey identified at rank
 #>   filters: records not identified at rank left out of the shares
 #>   ref: Pinkas et al. 1971; Brown et al. 2012
 #>     predator_common    period                prey metric estimate n_stomachs

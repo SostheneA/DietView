@@ -226,7 +226,11 @@ group's records identified at <code>rank</code>).</p>
 or proportions, not prey mass: the share is reported as <code>pct_reads</code>
 (pooled share of reads), <code>pct_rra</code> (mean RRA over samples) or
 <code>pct_proportion</code>, never as <code>pct_weight</code>, and IRI, %IRI and %PSIRI, which
-are built on %W, are left out.</p>
+are built on %W, are left out. With <code>weight_type = "volume"</code>, the share
+is %V (<code>pct_volume</code>) and IRI is the volumetric IRI of Pinkas et al.
+(1971). With <code>weight_type = "estimated"</code> (mixing-model contributions), only
+<code>pct_estimated</code> (and %N if counts are given) is reported: %FO, %records,
+IRI and %PSIRI rest on prey presence, which a mixing model does not give.</p>
 <p>%N, %W and %records are shares of the prey identified at <code>rank</code>, as in the
 rest of DietView: they add up to 100. %FO is over all the group's stomachs
 with food, including those whose prey are not identified at <code>rank</code>;
@@ -263,7 +267,7 @@ hierarchical view.</p></div>
 <span class="r-in"><span><span class="va">comp</span> <span class="op">&lt;-</span> <span class="fu">dv_composition</span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"family"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">comp</span><span class="op">[</span><span class="va">comp</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"pct_psiri"</span> <span class="op">&amp;</span> <span class="va">comp</span><span class="op">$</span><span class="va">estimate</span> <span class="op">&gt;</span> <span class="fl">10</span>, <span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;dv_result&gt; Diet composition (%FO, %N, %W, IRI, %PSIRI)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   rank: family | currency: all | denominator: %FO: stomachs with food in each group; %N, %W, %records: prey identified at rank</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   rank: family | currency: all | denominator: %FO: stomachs with food in each group; other shares: prey identified at rank</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   filters: records not identified at rank left out of the shares</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ref: Pinkas et al. 1971; Brown et al. 2012</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      predator_common        prey    metric estimate n_stomachs n_with_prey</span>
@@ -284,7 +288,7 @@ hierarchical view.</p></div>
 <span class="r-in"><span>                     n_boot <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ci</span><span class="op">[</span><span class="va">ci</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"pct_fo"</span>, <span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;dv_result&gt; Diet composition (%FO, %N, %W, IRI, %PSIRI)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   rank: class | currency: all | 95% bootstrap percentile interval, 199 replicates, unit: stomach | denominator: %FO: stomachs with food in each group; %N, %W, %records: prey identified at rank</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   rank: class | currency: all | 95% bootstrap percentile interval, 199 replicates, unit: stomach | denominator: %FO: stomachs with food in each group; other shares: prey identified at rank</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   filters: records not identified at rank left out of the shares</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ref: Pinkas et al. 1971; Brown et al. 2012</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     predator_common    period                prey metric estimate n_stomachs</span>

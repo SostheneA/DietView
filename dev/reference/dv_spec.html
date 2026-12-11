@@ -83,7 +83,7 @@ table must be one prey record in a stomach.</p>
 <span>  covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  ranks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kingdom"</span>, <span class="st">"phylum"</span>, <span class="st">"class"</span>, <span class="st">"order"</span>, <span class="st">"family"</span>, <span class="st">"genus"</span>, <span class="st">"species"</span><span class="op">)</span>,</span>
 <span>  predator_latin <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  weight_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mass"</span>, <span class="st">"reads"</span>, <span class="st">"rra"</span>, <span class="st">"proportion"</span><span class="op">)</span>,</span>
+<span>  weight_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mass"</span>, <span class="st">"reads"</span>, <span class="st">"rra"</span>, <span class="st">"proportion"</span>, <span class="st">"volume"</span>, <span class="st">"estimated"</span><span class="op">)</span>,</span>
 <span>  unit_label <span class="op">=</span> <span class="st">"stomach"</span>,</span>
 <span>  merge_note <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_pooled <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -165,6 +165,20 @@ warning lists the samples that do, beyond a rounding tolerance of
 the share of the summed proportions, which is the mean proportion
 over samples when each sample sums to 1. Say how they were made with
 <code>merge_note</code>.</p></li>
+<li><p><code>"volume"</code>: prey volume (ml by displacement, or points of a
+fullness scale). The share is reported as %V (<code>pct_volume</code>) and IRI
+keeps its original volumetric form (Pinkas et al. 1971);</p></li>
+<li><p><code>"estimated"</code>: diet contributions estimated upstream, typically
+by a stable-isotope or fatty-acid mixing model (one row per consumer,
+or per group, and source, with its contribution in [0, 1];
+<code>stomach</code> is then the consumer or group). They are estimates, not
+prey observed in a gut: a mixing model gives every source a
+contribution above 0, so results built on presence mean nothing and
+are not computed (%FO, %records, IRI, %PSIRI, richness, accumulation,
+turnover, Jaccard overlap, unweighted network metrics). Shares,
+diversity, overlap and weighted network metrics remain. Checked like
+<code>"proportion"</code>. Mixing models are not part of DietView, and their
+uncertainty is not carried over: keep it in extra columns;</p></li>
 </ul><p>With reads or proportions, <code>stomach</code> is still the sampling unit (a
 stomach, a scat, a pellet, a sample); <code>count</code> and <code>digestion</code> are usually
 absent.</p></dd>
