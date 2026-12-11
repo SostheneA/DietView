@@ -170,7 +170,11 @@
 #' or proportions, not prey mass: the share is reported as `pct_reads`
 #' (pooled share of reads), `pct_rra` (mean RRA over samples) or
 #' `pct_proportion`, never as `pct_weight`, and IRI, %IRI and %PSIRI, which
-#' are built on %W, are left out.
+#' are built on %W, are left out. With `weight_type = "volume"`, the share
+#' is %V (`pct_volume`) and IRI is the volumetric IRI of Pinkas et al.
+#' (1971). With `weight_type = "estimated"` (mixing-model contributions), only
+#' `pct_estimated` (and %N if counts are given) is reported: %FO, %records,
+#' IRI and %PSIRI rest on prey presence, which a mixing model does not give.
 #'
 #' %N, %W and %records are shares of the prey identified at `rank`, as in the
 #' rest of DietView: they add up to 100. %FO is over all the group's stomachs
@@ -253,25 +257,40 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
              keys = c(".key", "prey", "metric"), fill = 0)
   else core(d0)
   wtype <- prep$spec$weight_type %||% "mass"
-  if (has_w && wtype != "mass") {
+  if (has_w && wtype %in% c("reads", "rra", "proportion")) {
     # reads, RRA or proportions are not prey mass: name the share for what it
     # is, and leave out the indices built on %W
     est <- est[!est$metric %in% c("iri", "pct_iri", "pct_psiri"), , drop = FALSE]
     est$metric[est$metric == "pct_weight"] <- paste0("pct_", wtype)
+  } else if (has_w && wtype == "volume") {
+    est$metric[est$metric == "pct_weight"] <- "pct_volume"   # IRI on %V (Pinkas 1971)
+  } else if (wtype == "estimated") {
+    # contributions estimated by a mixing model: every source is "present",
+    # so nothing built on presence is shown
+    est <- est[!est$metric %in% c("pct_fo", "pct_records", "iri", "pct_iri", "pct_psiri"), ,
+               drop = FALSE]
+    est$metric[est$metric == "pct_weight"] <- "pct_estimated"
   }
   est <- .dv_expand_key(est, groups)
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
   est <- est[order(do.call(paste, c(est[groups], sep = "\r")), est$metric, -est$estimate), ,
              drop = FALSE]
-  .dv_result(est, method = if (wtype == "mass") "Diet composition (%FO, %N, %W, IRI, %PSIRI)"
-                           else paste0("Diet composition (%FO, %", wtype, ", %records)"),
-             reference = "Pinkas et al. 1971; Brown et al. 2012",
-             denominator = "%FO: stomachs with food in each group; %N, %W, %records: prey identified at rank",
-             rank = rank, currency = "all",
+  .dv_result(est, method = switch(wtype,
+                           mass = "Diet composition (%FO, %N, %W, IRI, %PSIRI)",
+                           volume = "Diet composition (%FO, %N, %V, IRI, %PSIRI)",
+                           estimated = "Shares of diet contributions estimated upstream (not observed prey)",
+                           paste0("Diet composition (%FO, %", wtype, ", %records)")),
+             reference = if (wtype == "estimated") "contributions from a mixing model run outside DietView"
+                         else "Pinkas et al. 1971; Brown et al. 2012",
+             denominator = if (wtype == "estimated")
+                             "share of the summed contributions of each group, sources identified at rank"
+                           else paste0("%FO: ", .dv_unit(prep$spec, 2L), " with food in each group; ",
+                                       "other shares: prey identified at rank"),
+             rank = rank, currency = if (wtype == "mass") "all" else .dv_currency_label(prep, "weight"),
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out of the shares",
                          if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
-                                          100 * conf, n_boot, boot_unit %||% "stomach"),
+                                          100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
              seed = seed)
 }
 
@@ -300,6 +319,9 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   has_n <- !is.null(prep$spec$count) && prep$spec$count %in% names(prep$data)
   if (is.null(currency)) return(if (has_w) "weight" else if (has_n) "number" else "records")
   currency <- match.arg(currency, c("weight", "number", "records", "fo"))
+  if (currency %in% c("records", "fo") && identical(prep$spec$weight_type, "estimated"))
+    stop("currency = '", currency, "' rests on prey presence; with weight_type = 'estimated' ",
+         "use 'weight' (the estimated contributions).", call. = FALSE)
   if (currency == "weight" && !has_w) stop("currency = 'weight' needs `weight` in the spec.",
                                            call. = FALSE)
   if (currency == "number" && !has_n) stop("currency = 'number' needs `count` in the spec.",
@@ -313,8 +335,20 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   wt <- prep$spec$weight_type %||% "mass"
   if (identical(currency, "weight") && wt != "mass")
     switch(wt, reads = "reads (pooled share, not mass)", rra = "RRA (relative read abundance, not mass)",
-           proportion = "proportions given by the user (not mass)")
+           proportion = "proportions given by the user (not mass)", volume = "volume",
+           estimated = "contributions estimated upstream (not observed prey)")
   else currency
+}
+
+# Internal: results built on presence mean nothing for contributions
+# estimated by a mixing model (every source is above 0).
+.dv_is_estimated <- function(prep) identical(prep$spec$weight_type, "estimated")
+.dv_refuse_estimated <- function(prep, what) {
+  if (.dv_is_estimated(prep))
+    stop(what, " needs prey observed in guts. With weight_type = 'estimated', every ",
+         "source has a contribution above 0, so presence carries no information.",
+         call. = FALSE)
+  invisible(TRUE)
 }
 
 # Internal: diversity of one share vector (shares in any unit; rescaled here).
@@ -410,6 +444,7 @@ dv_diversity <- function(prep, rank = "family", currency = NULL, by = NULL,
              keys = c(".key", "metric"))
   else core(d0)
   if (isTRUE(ci)) est[est$metric == "richness", c("lo", "hi")] <- NA_real_
+  if (.dv_is_estimated(prep)) est <- est[est$metric != "richness", , drop = FALSE]
   est <- .dv_expand_key(est, groups)
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
   .dv_result(est, method = "Diet diversity and niche breadth",
@@ -419,7 +454,7 @@ dv_diversity <- function(prep, rank = "family", currency = NULL, by = NULL,
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
                          if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
-                                          100 * conf, n_boot, boot_unit %||% "stomach"),
+                                          100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
              seed = seed)
 }
 
@@ -508,6 +543,7 @@ dv_diversity <- function(prep, rank = "family", currency = NULL, by = NULL,
 dv_accumulation <- function(prep, rank = "family", by = NULL, include_na = FALSE,
                             min_stomachs = 1, ci = FALSE, n_boot = 999, conf = 0.95,
                             seed = NULL, boot_unit = NULL, plot = FALSE) {
+  .dv_refuse_estimated(prep, "dv_accumulation()")
   groups <- .dv_metric_groups(prep, by)
   rank <- .dv_match_rank(rank, prep$ranks)
   core <- function(d) {
@@ -547,7 +583,7 @@ dv_accumulation <- function(prep, rank = "family", by = NULL, include_na = FALSE
                     filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
                                 if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
                     ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
-                                                 100 * conf, n_boot, boot_unit %||% "stomach"),
+                                                 100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
                     seed = seed)
   attr(res, "curve") <- curve
   if (isTRUE(plot) && !is.null(curve)) {

@@ -81,7 +81,11 @@ With molecular data (\verb{dv_spec(weight_type = "reads"}, \code{"rra"} or
 or proportions, not prey mass: the share is reported as \code{pct_reads}
 (pooled share of reads), \code{pct_rra} (mean RRA over samples) or
 \code{pct_proportion}, never as \code{pct_weight}, and IRI, \%IRI and \%PSIRI, which
-are built on \%W, are left out.
+are built on \%W, are left out. With \code{weight_type = "volume"}, the share
+is \%V (\code{pct_volume}) and IRI is the volumetric IRI of Pinkas et al.
+(1971). With \code{weight_type = "estimated"} (mixing-model contributions), only
+\code{pct_estimated} (and \%N if counts are given) is reported: \%FO, \%records,
+IRI and \%PSIRI rest on prey presence, which a mixing model does not give.
 
 \%N, \%W and \%records are shares of the prey identified at \code{rank}, as in the
 rest of DietView: they add up to 100. \%FO is over all the group's stomachs

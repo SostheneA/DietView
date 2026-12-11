@@ -53,6 +53,7 @@ Imports:
     utils
 Suggests:
     bipartite,
+    QFASA,
     DT,
     knitr,
     rmarkdown,

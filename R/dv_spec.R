@@ -44,6 +44,20 @@
 #'       the share of the summed proportions, which is the mean proportion
 #'       over samples when each sample sums to 1. Say how they were made with
 #'       `merge_note`.
+#'     \item `"volume"`: prey volume (ml by displacement, or points of a
+#'       fullness scale). The share is reported as %V (`pct_volume`) and IRI
+#'       keeps its original volumetric form (Pinkas et al. 1971);
+#'     \item `"estimated"`: diet contributions estimated upstream, typically
+#'       by a stable-isotope or fatty-acid mixing model (one row per consumer,
+#'       or per group, and source, with its contribution in \[0, 1\];
+#'       `stomach` is then the consumer or group). They are estimates, not
+#'       prey observed in a gut: a mixing model gives every source a
+#'       contribution above 0, so results built on presence mean nothing and
+#'       are not computed (%FO, %records, IRI, %PSIRI, richness, accumulation,
+#'       turnover, Jaccard overlap, unweighted network metrics). Shares,
+#'       diversity, overlap and weighted network metrics remain. Checked like
+#'       `"proportion"`. Mixing models are not part of DietView, and their
+#'       uncertainty is not carried over: keep it in extra columns;
 #'   }
 #'   With reads or proportions, `stomach` is still the sampling unit (a
 #'   stomach, a scat, a pellet, a sample); `count` and `digestion` are usually
@@ -99,7 +113,8 @@ dv_spec <- function(predator, stomach,
                     ranks = c("kingdom", "phylum", "class", "order",
                               "family", "genus", "species"),
                     predator_latin = NULL,
-                    weight_type = c("mass", "reads", "rra", "proportion"),
+                    weight_type = c("mass", "reads", "rra", "proportion", "volume",
+                                    "estimated"),
                     unit_label = "stomach", merge_note = NULL,
                     n_pooled = NULL, prey_size = NULL, prey_stage = NULL) {
   for (a in c("prey_size", "prey_stage")) {
@@ -119,7 +134,8 @@ dv_spec <- function(predator, stomach,
     stop("`merge_note` must be one sentence (a single string).", call. = FALSE)
   if (weight_type != "mass" && is.null(weight))
     stop("weight_type = '", weight_type, "' needs the `weight` column (",
-         if (weight_type == "proportion") "the proportions" else "the reads", ").",
+         switch(weight_type, proportion = "the proportions", volume = "the volumes",
+                estimated = "the estimated contributions", "the reads"), ").",
          call. = FALSE)
   structure(
     list(predator = predator, stomach = stomach,

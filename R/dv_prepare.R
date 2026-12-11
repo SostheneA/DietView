@@ -290,7 +290,7 @@ dv_prepare <- function(data, spec,
     if (verbose) message("Reads turned into relative read abundance per sample (column `",
                          spec$weight, "`).")
   }
-  if (identical(spec$weight_type, "proportion") && !is.null(spec$weight))
+  if ((spec$weight_type %||% "mass") %in% c("proportion", "estimated") && !is.null(spec$weight))
     .dv_check_proportion(data, spec)
 
   out <- list(data = data, spec = spec, ranks = ranks,
@@ -382,7 +382,7 @@ print.dietview_prep <- function(x, ...) {
   bad <- !is.na(v) & (v < 0 | v > 1)
   if (any(bad))
     stop(sum(bad), " value(s) of `", spec$weight, "` are outside [0, 1]: ",
-         "weight_type = 'proportion' expects proportions, not reads or percentages.",
+         "weight_type = '", spec$weight_type, "' expects proportions, not reads or percentages.",
          call. = FALSE)
   v[is.na(v)] <- 0
   tot <- tapply(v, as.character(data[[spec$stomach]]), sum)

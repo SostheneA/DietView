@@ -144,6 +144,7 @@ dv_turnover <- function(prep, by, rank = "family", pairs = c("consecutive", "all
                         partition = c("commondenom", "poisot")) {
   stopifnot(inherits(prep, "dietview_prep"))
   pairs <- match.arg(pairs); partition <- match.arg(partition)
+  .dv_refuse_estimated(prep, "dv_turnover()")
   if (missing(by) || length(by) != 1L) stop("`by` must name one column.", call. = FALSE)
   pred <- prep$spec$predator
   groups <- .dv_metric_groups(prep, by)

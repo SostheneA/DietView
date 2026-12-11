@@ -136,6 +136,9 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
     cnt <- !est$metric %in% c("generality_w", "vulnerability_w")
     est$lo[cnt] <- NA_real_; est$hi[cnt] <- NA_real_
   }
+  if (.dv_is_estimated(prep))   # every link exists in a mixing model: weighted metrics only
+    est <- est[est$metric %in% c("n_predators", "n_prey", "generality_w", "vulnerability_w"), ,
+               drop = FALSE]
   ns <- if (is.null(by)) c(all = length(unique(d0[[prep$spec$stomach]]))) else
     tapply(as.character(d0[[prep$spec$stomach]]), as.character(d0[[by]]),
            function(z) length(unique(z)))
@@ -160,7 +163,7 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
                                 if (min_stomachs > 1) paste("predators with >=", min_stomachs,
                                                             "stomachs per level")),
                     ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
-                                                 100 * conf, n_boot, boot_unit %||% "stomach"),
+                                                 100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
                     seed = seed)
   attr(res, "nodes") <- nodes
   res
@@ -293,7 +296,7 @@ dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL,
                     filters = c(paste("groups with >=", min_measured, "measured prey"),
                                 if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
                     ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
-                                                 100 * conf, n_boot, boot_unit %||% "stomach"),
+                                                 100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
                     seed = seed)
   attr(res, "points") <- pts
   if (isTRUE(plot)) {
@@ -391,7 +394,7 @@ dv_selectivity <- function(prep, availability, rank = "family", by = NULL, curre
   currency <- .dv_pick_currency(prep, currency)
   if (currency == "fo") stop("%FO is not a share of the diet: use weight, number or records.",
                              call. = FALSE)
-  if (currency == "weight" && !identical(prep$spec$weight_type %||% "mass", "mass"))
+  if (currency == "weight" && !(prep$spec$weight_type %||% "mass") %in% c("mass", "volume"))
     warning("The diet shares are ", prep$spec$weight_type, ", not prey mass: compare them only ",
             "with an availability measured in a comparable way.", call. = FALSE)
   if (!is.data.frame(availability) || !all(c(rank, "available") %in% names(availability)))
@@ -496,6 +499,6 @@ dv_selectivity <- function(prep, availability, rank = "family", by = NULL, curre
              rank = rank, currency = .dv_currency_label(prep, currency),
              filters = if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs"),
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval (diet only), %d replicates, unit: %s",
-                                          100 * conf, n_boot, boot_unit %||% "stomach"),
+                                          100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
              seed = seed)
 }

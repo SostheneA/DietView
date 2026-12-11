@@ -23,6 +23,37 @@ parameters from outside the data.
 * `dv_turnover()` states that a link not seen is a link not detected, not a
   link that no longer exists.
 
+## Volume and estimated contributions (11 December)
+
+Two more kinds of diet data enter the way DNA did: through `weight_type`,
+with the results that make sense for each, and no new function.
+
+* `weight_type = "volume"`: prey volume (ml by displacement, or points). The
+  share is %V (`pct_volume`), labelled "Volume" in trees, sunbursts and the
+  dashboard, and IRI keeps its original volumetric form (Pinkas et al.
+  1971). The numbers are those of mass; only the names change.
+* `weight_type = "estimated"`: diet contributions estimated upstream by a
+  stable-isotope or fatty-acid mixing model (MixSIAR, QFASA...), one row per
+  consumer (or group) and source. They are checked as proportions. A mixing
+  model gives every source a contribution above 0, so results that rest on
+  prey presence are not computed: `dv_composition()` reports
+  `pct_estimated` only (no %FO, %records, IRI, %PSIRI), `dv_diversity()`
+  drops richness, `dv_network_metrics()` keeps the weighted metrics, and
+  `dv_accumulation()`, `dv_turnover()`, the Jaccard overlap and the
+  currencies "records" and "fo" stop with a message. Shares, diversity,
+  Morisita-Horn, Schoener and Pianka overlap and selectivity remain. Mixing
+  models stay outside DietView, and their uncertainty is not carried over. A
+  QFASA table (consumers x prey) enters through `dv_wide_to_long()`. The
+  trees and the dashboard still show %FO, which is 100% for every source
+  with this kind of data: read the shares only. Checked on the QFASA diet
+  estimates `bal.diet.data` (100 diets, 11 sources) and `unbal.diet.data`
+  (96 diets, unbalanced repeated measures): every contribution is above 0
+  (down to 1e-12) and each diet sums to 1, as expected; the shares equal the
+  mean contribution per year. A test reads `bal.diet.data` when QFASA is
+  installed. Raw fatty-acid or isotope signatures stay outside DietView.
+* Bootstrap provenance names the unit of the data (`unit_label`), not always
+  "stomach".
+
 ## Scientific hardening (10 December, final)
 
 An external read-only audit of `fbf7989` raised seven points; each was

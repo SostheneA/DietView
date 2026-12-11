@@ -65,7 +65,8 @@
 dv_build_tree <- function(df, ranks,
                           weight_col = NULL, count_col = NULL,
                           rank_labels = NULL, weight_type = "mass") {
-  weight_type <- match.arg(weight_type, c("mass", "reads", "rra", "proportion"))
+  weight_type <- match.arg(weight_type, c("mass", "reads", "rra", "proportion", "volume",
+                                          "estimated"))
   df <- as.data.frame(df)
   if (is.null(rank_labels)) rank_labels <- .dv_titlecase(ranks)
   n <- nrow(df)
@@ -267,6 +268,14 @@ dv_tree <- function(prep, currency = c("records", "numbers")) {
                       share = "Share of the supplied proportions at this rank",
                       home = "supplied diet proportions (share of the summed sample proportions)",
                       digits = 2L, mode = "Diet proportion (as supplied)"),
+    volume = list(title = "Volume (% of total volume)", value = "Volume",
+                  share = "Volume share at this rank", home = "volume (% of total volume)",
+                  digits = 1L, mode = "Volume (% of total volume)"),
+    estimated = list(title = "Estimated contribution (mixing model, not observed prey)",
+                     value = "Summed estimated contributions",
+                     share = "Share of the estimated contributions at this rank",
+                     home = "diet contributions estimated upstream (not observed prey)",
+                     digits = 2L, mode = "Estimated contribution (not observed prey)"),
     list(title = "Weight (% of total weight)", value = "Weight",
          share = "Weight share at this rank", home = "weight (% of total weight)",
          digits = 1L, mode = "Weight (% of total weight)"))

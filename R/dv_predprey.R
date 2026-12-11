@@ -138,7 +138,8 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
                        format = c("long", "matrix"),
                        currency = c("weight", "records", "number", "fo")) {
   format <- match.arg(format)
-  currency <- if (missing(currency)) .dv_pick_currency(prep, NULL) else match.arg(currency)
+  currency <- if (missing(currency)) .dv_pick_currency(prep, NULL) else
+    .dv_pick_currency(prep, match.arg(currency))
   pcol <- prep$spec$predator
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, c(pcol, by), include_na))
   if (format == "matrix") {
@@ -263,8 +264,10 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
                        include_na = FALSE, min_stomachs = 1,
                        format = c("matrix", "long"), ci = FALSE, n_boot = 999,
                        conf = 0.95, seed = NULL, boot_unit = NULL) {
-  currency <- if (missing(currency)) .dv_pick_currency(prep, NULL) else match.arg(currency)
+  currency <- if (missing(currency)) .dv_pick_currency(prep, NULL) else
+    .dv_pick_currency(prep, match.arg(currency))
   index <- match.arg(index)
+  if (index == "jaccard") .dv_refuse_estimated(prep, "The Jaccard overlap")
   format <- match.arg(format)
   if (is.null(group)) group <- prep$spec$predator
   if (isTRUE(ci) && format == "matrix")
@@ -380,7 +383,7 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
                          if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
-                                          100 * conf, n_boot, boot_unit %||% "stomach"),
+                                          100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
              seed = seed)
 }
 

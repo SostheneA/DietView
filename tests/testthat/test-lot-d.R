@@ -270,3 +270,101 @@ test_that("molecular shares are not called weight and drop the mass indices", {
   expect_true(all(c("pct_weight", "iri", "pct_psiri") %in%
                     dv_composition(pm, rank = "family")$metric))
 })
+
+test_that("volume is reported as %V and keeps the volumetric IRI", {
+  d <- net_tiny(); d$n <- c(2, 1, 3, 1, 2, 1)
+  p <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",
+                             weight = "w", count = "n", weight_type = "volume"),
+                  taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  r <- dv_composition(p, rank = "family")
+  expect_true(all(c("pct_volume", "iri", "pct_iri", "pct_psiri", "pct_fo") %in% r$metric))
+  expect_false("pct_weight" %in% r$metric)
+  # same numbers as mass, other name
+  pm <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",
+                              weight = "w", count = "n"),
+                   taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  rm <- dv_composition(pm, rank = "family")
+  expect_equal(r$estimate[r$metric == "pct_volume"], rm$estimate[rm$metric == "pct_weight"])
+  expect_equal(attr(dv_diversity(p, rank = "family"), "currency"), "volume")
+  expect_match(attr(dv_build_tree(d, ranks = "family", weight_col = "w", weight_type = "volume"),
+                    "weight_type"), "volume")
+  av <- data.frame(family = c("Gadidae", "Calanidae", "Pandalidae"), available = 1)
+  expect_no_warning(dv_selectivity(p, av, rank = "family"))
+})
+
+est_prep <- function() {
+  # mixing-model output: 4 seals x 3 sources, every contribution > 0
+  d <- expand.grid(seal = paste0("s", 1:4), source = c("Clupeidae", "Gadidae", "Pandalidae"),
+                   stringsAsFactors = FALSE)
+  d$p <- c(0.6, 0.5, 0.2, 0.1, 0.3, 0.3, 0.3, 0.2, 0.1, 0.2, 0.5, 0.7)
+  d$group <- ifelse(d$seal %in% c("s1", "s2"), "grey", "harbour")
+  d$family <- d$source
+  d$kingdom <- "Animalia"; d$phylum <- "X"; d$class <- NA; d$order <- NA
+  d$genus <- NA; d$species <- NA
+  dv_prepare(d, dv_spec(predator = "group", stomach = "seal", prey_name = "source",
+                        weight = "p", weight_type = "estimated"),
+             taxonomy = "columns", gaps = "keep", verbose = FALSE)
+}
+
+test_that("estimated contributions keep shares and refuse presence-based results", {
+  p <- est_prep()
+  r <- dv_composition(p, rank = "family")
+  expect_setequal(unique(r$metric), "pct_estimated")
+  g <- r[r$group == "grey", ]
+  # pooled share of the summed contributions = mean over the two seals
+  expect_equal(g$estimate[g$prey == "Clupeidae"], 100 * (0.6 + 0.5) / 2)
+  expect_match(dv_provenance(r)$method, "not observed")
+  dvr <- dv_diversity(p, rank = "family")
+  expect_false("richness" %in% dvr$metric)
+  expect_true("hill_1" %in% dvr$metric)
+  expect_error(dv_accumulation(p, rank = "family"), "observed in guts")
+  expect_error(dv_overlap(p, rank = "family", index = "jaccard"), "observed in guts")
+  expect_error(dv_overlap(p, rank = "family", currency = "records"), "presence")
+  ov <- dv_overlap(p, rank = "family", index = "morisita_horn", format = "long")
+  expect_true(ov$estimate > 0 && ov$estimate < 1)
+  net <- dv_network_metrics(p, rank = "family")
+  expect_setequal(net$metric, c("n_predators", "n_prey", "generality_w", "vulnerability_w"))
+  d <- p$data; d$period <- ifelse(d$seal %in% c("s1", "s3"), "A", "B")
+  p2 <- dv_prepare(d, dv_spec(predator = "group", stomach = "seal", prey_name = "source",
+                              weight = "p", weight_type = "estimated", covariates = "period"),
+                   taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  expect_error(dv_turnover(p2, by = "period", rank = "family"), "observed in guts")
+})
+
+test_that("estimated contributions are checked as proportions", {
+  d <- est_prep()$data; d$p[1] <- 60
+  expect_error(dv_prepare(d, dv_spec(predator = "group", stomach = "seal", prey_name = "source",
+                                     weight = "p", weight_type = "estimated"),
+                          taxonomy = "columns", gaps = "keep", verbose = FALSE),
+               "expects proportions")
+  expect_error(dv_spec(predator = "a", stomach = "b", prey_name = "c",
+                       weight_type = "estimated"), "estimated contributions")
+})
+
+test_that("QFASA diet estimates enter through dv_wide_to_long() as estimated contributions", {
+  skip_if_not_installed("QFASA")
+  e <- new.env()
+  utils::data("bal.diet.data", package = "QFASA", envir = e)
+  w <- e$bal.diet.data
+  w$diet_id <- paste(w$Seal.ID, w$Year, sep = "_")
+  prey <- setdiff(names(w), c("Seal.ID", "Year", "diet_id"))
+  long <- dv_wide_to_long(w[c("diet_id", "Year", prey)], taxa_in = "columns",
+                          id_cols = c("diet_id", "Year"), sample = "diet_id", value = "p",
+                          taxon = "prey_name")
+  expect_equal(nrow(long), nrow(w) * length(prey))          # every source > 0
+  long$predator <- "seal"; long$year <- paste0("Y", long$Year)
+  long$kingdom <- "Animalia"; long$phylum <- "Chordata"; long$class <- "Teleostei"
+  long$order <- NA; long$family <- long$prey_name; long$genus <- NA; long$species <- NA
+  p <- dv_prepare(long, dv_spec(predator = "predator", stomach = "diet_id", prey_name = "prey_name",
+                                weight = "p", weight_type = "estimated", covariates = "year"),
+                  taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  r <- dv_composition(p, rank = "family", by = "year")
+  expect_setequal(unique(r$metric), "pct_estimated")
+  # pooled share = mean contribution over the seals of a year (each diet sums to 1)
+  y1 <- w[w$Year == 1, prey]
+  expect_equal(r$estimate[r$year == "Y1" & r$prey == "capelin"], 100 * mean(y1$capelin),
+               tolerance = 1e-8)
+  expect_error(dv_accumulation(p, rank = "family"), "observed in guts")
+  ov <- dv_overlap(p, rank = "family", group = "year", index = "morisita_horn", format = "long")
+  expect_true(ov$estimate > 0 && ov$estimate < 1)
+})
