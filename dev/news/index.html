@@ -62,6 +62,10 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="dietview-development-version">DietView (development version)<a class="anchor" aria-label="anchor" href="#dietview-development-version"></a></h2>
 <div class="section level3">
+<h3 id="lot-e-consumption-development-version">Lot E: consumption<a class="anchor" aria-label="anchor" href="#lot-e-consumption-development-version"></a></h3>
+<ul><li>New <code><a href="../reference/dv_consumption.html">dv_consumption()</a></code>: daily ration from stomach content mass and an hourly evacuation rate, with the models of Eggers (1977) and Elliott &amp; Persson (1978). The rate is one number or a function of the per-stomach table (temperature, predator size…). Empty stomachs count with content 0, and a warning is given when there are none, since dropping them overestimates the ration. Pooled samples are divided by the number of stomachs they hold. The ration is split among the prey at <code>rank</code>, with the unidentified content as its own row so that the prey rations add up to the total; <code>relative_ration</code> gives it as % of body mass per day.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="lot-d-network-structure-prey-size-and-selectivity-development-version">Lot D: network structure, prey size and selectivity<a class="anchor" aria-label="anchor" href="#lot-d-network-structure-prey-size-and-selectivity-development-version"></a></h3>
 <ul><li>New <code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: size, connectance, link density, generality and vulnerability of the predator-prey network, plain and weighted by the diet shares (Bersier et al. 2002), per level of <code>by</code>, with node degrees in <code>attr(, "nodes")</code>. <code>min_fo</code> keeps only the links above a %FO. On the sGSL data at family level: 637 links and connectance 0.19 in 2004-2006, 602 and 0.16 in 2018-2019 (with fewer stomachs).</li>
 <li>

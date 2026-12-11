@@ -2,6 +2,20 @@
 
 ## DietView (development version)
 
+### Lot E: consumption
+
+- New
+  [`dv_consumption()`](https://sosthenea.github.io/DietView/dev/reference/dv_consumption.md):
+  daily ration from stomach content mass and an hourly evacuation rate,
+  with the models of Eggers (1977) and Elliott & Persson (1978). The
+  rate is one number or a function of the per-stomach table
+  (temperature, predator size…). Empty stomachs count with content 0,
+  and a warning is given when there are none, since dropping them
+  overestimates the ration. Pooled samples are divided by the number of
+  stomachs they hold. The ration is split among the prey at `rank`, with
+  the unidentified content as its own row so that the prey rations add
+  up to the total; `relative_ration` gives it as % of body mass per day.
+
 ### Lot D: network structure, prey size and selectivity
 
 - New

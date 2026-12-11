@@ -117,6 +117,14 @@ the predator, and which prey are eaten more than their availability.
 - [`dv_selectivity()`](https://sosthenea.github.io/DietView/dev/reference/dv_selectivity.md)
   : Prey selectivity: diet against what is available
 
+## 5d · Consumption
+
+Daily ration from stomach content mass and gastric evacuation, split
+among the prey.
+
+- [`dv_consumption()`](https://sosthenea.github.io/DietView/dev/reference/dv_consumption.md)
+  : Daily food consumption from stomach contents
+
 ## 1d · Results
 
 The metrics return a dv_result: a data.frame with the estimate, its
