@@ -59,8 +59,8 @@
   pct <- function(v) { s <- tot(v); ifelse(s > 0, 100 * v / s, NA_real_) }
   tb$pct_fo      <- 100 * tb$n_stomachs / tb$n_total
   tb$pct_records <- pct(tb$n_records)
-  tb$pct_number  <- if (attr(tb, "has")[["number"]]) pct(tb$number) else NA_real_
-  tb$pct_weight  <- if (attr(tb, "has")[["weight"]]) pct(tb$weight) else NA_real_
+  tb$pct_number  <- if (attr(tb, "has")[["number"]]) pct(tb$number) else rep(NA_real_, nrow(tb))
+  tb$pct_weight  <- if (attr(tb, "has")[["weight"]]) pct(tb$weight) else rep(NA_real_, nrow(tb))
   tb
 }
 
@@ -93,6 +93,11 @@
 #' RRA or proportions when `weight_type` says so (see [dv_spec()]). With
 #' `weight_type = "estimated"`, `pct_fo` and `pct_records` are `NA`: every
 #' source has an estimated contribution above 0, so presence means nothing.
+#'
+#' Weight and count shares use measured values only: missing measurements
+#' contribute zero to sums, not evidence of biological absence. Consult
+#' [dv_summary()] for measurement coverage. An empty long result indicates
+#' no identified prey; a matrix request then reports an error.
 #'
 #' Unlike the metrics added in 0.2.0, `include_na` is `TRUE` by default here,
 #' as in DietView 0.1.0.
@@ -150,6 +155,7 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
   pcol <- prep$spec$predator
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, c(pcol, by), include_na))
   if (format == "matrix") {
+    if (!nrow(tb)) stop("No prey identified at this rank.", call. = FALSE)
     col <- .dv_pp_currency(currency, tb)
     rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
     m <- tapply(tb[[col]], list(rows, tb$taxon), sum)
@@ -171,9 +177,9 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
   tb <- tb[order(tb$.key, -tb[[ord_col]], tb$taxon), , drop = FALSE]
   out <- tb[, c(pcol, by, "taxon", "n_stomachs", "n_total", "n_records", "number",
                 "weight", "pct_fo", "pct_records", "pct_number", "pct_weight")]
-  if (!attr(tb, "has")[["number"]]) out$number <- NA_real_
-  if (!attr(tb, "has")[["weight"]]) out$weight <- NA_real_
-  if (.dv_is_estimated(prep)) for (nm in c("n_stomachs", "n_records", "number", "pct_fo", "pct_records", "pct_number")) out[[nm]] <- NA_real_
+  if (!attr(tb, "has")[["number"]]) out$number <- rep(NA_real_, nrow(out))
+  if (!attr(tb, "has")[["weight"]]) out$weight <- rep(NA_real_, nrow(out))
+  if (.dv_is_estimated(prep)) for (nm in c("n_stomachs", "n_records", "number", "pct_fo", "pct_records", "pct_number")) out[[nm]] <- rep(NA_real_, nrow(out))
   rownames(out) <- NULL
   attr(out, "rank") <- attr(tb, "rank")
   out

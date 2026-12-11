@@ -64,6 +64,11 @@ RRA or proportions when \code{weight_type} says so (see \code{\link[=dv_spec]{dv
 \code{weight_type = "estimated"}, \code{pct_fo} and \code{pct_records} are \code{NA}: every
 source has an estimated contribution above 0, so presence means nothing.
 
+Weight and count shares use measured values only: missing measurements
+contribute zero to sums, not evidence of biological absence. Consult
+\code{\link[=dv_summary]{dv_summary()}} for measurement coverage. An empty long result indicates
+no identified prey; a matrix request then reports an error.
+
 Unlike the metrics added in 0.2.0, \code{include_na} is \code{TRUE} by default here,
 as in DietView 0.1.0.
 

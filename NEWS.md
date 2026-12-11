@@ -1,4 +1,11 @@
-# DietView (development version)
+# DietView 0.1.0.9000
+
+## Audit follow-up
+
+* Reconcile unambiguous ancestry even with synthetic gap labels.
+* Handle empty food-web results and distinguish observed empty samples from excluded-only units.
+* Suppress occurrence fields in estimated trees and preserve historical positional arguments.
+
 
 ## Additional pre-release hardening (11 December)
 
@@ -260,7 +267,7 @@ beta_wn`, Chesson's alpha adding up to 1. Fixes:
 * `dv_prepare(exclude = )` takes out what is not food before any share or RRA
   is computed: stones, bait, "gut everted", or parasites named by taxon
   ("Trematoda"). The removed records are counted in `prep$excluded`; a
-  stomach left with nothing is counted as empty, with
+  stomach left with nothing is tracked as excluded-only, with
   `reason = "only excluded items"`.
 * `dv_spec(n_pooled = )` declares samples that pool several stomachs (the
   DAPSTOM export pools up to 277). The pool stays the sampling unit, so %FO

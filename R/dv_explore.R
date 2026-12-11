@@ -48,14 +48,14 @@
     if (length(ix) < 2L) next
     known <- lapply(ranks, function(r) {
       v <- as.character(data[[r]][ix])
-      unique(v[!is.na(v) & nzchar(v) & v != "NA"])
+      unique(v[!is.na(v) & nzchar(v) & v != "NA" & !.dv_is_gap(v)])
     })
     if (any(lengths(known) > 1L)) next
     for (j in seq_along(ranks)) {
       if (length(known[[j]]) != 1L) next
       r <- ranks[j]
       v <- data[[r]][ix]
-      missing <- is.na(v) | !nzchar(v) | v == "NA"
+      missing <- is.na(v) | !nzchar(v) | v == "NA" | .dv_is_gap(v)
       data[[r]][ix[missing]] <- known[[j]]
     }
   }
@@ -99,9 +99,10 @@
 #'   DietView are shares of what was measured: a record without a weight
 #'   adds nothing to the weight views, so read them together with the
 #'   coverage. `n_stomachs` counts the stomachs with prey records. When the
-#'   empty stomachs were set aside with `dv_prepare(empty = )`, two columns are
+#'   empty stomachs were set aside with `dv_prepare(empty = )`, additional columns are
 #'   added: `n_empty` and `pct_empty`, the percentage of all stomachs of the
-#'   group that were empty. For estimated contributions, record counts and
+#'   group that were observed empty (including excluded-only units in the denominator);
+#'   `n_excluded_only` counts units with only excluded items. For estimated contributions, record counts and
 #'   observed taxon richness are undefined; `n_sources` counts modeled sources.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
@@ -172,7 +173,7 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
       res$total_weight <- numeric(0); res$weight_coverage <- numeric(0)
     }
     if (!is.null(ccol) && ccol %in% names(d)) res$count_coverage <- numeric(0)
-    return(res)
+    return(.dv_add_empty(res, prep, gcols))
   }
   res <- do.call(rbind, rows)
   res <- .dv_add_empty(res, prep, gcols)
@@ -190,8 +191,9 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
   if (!all(gcols %in% names(e))) return(res)
   key_r <- do.call(paste, c(res[gcols], sep = "\r"))
   key_e <- do.call(paste, c(e[gcols], sep = "\r"))
-  ne <- table(key_e)
-  extra <- setdiff(names(ne), key_r)
+  excl <- if ("reason" %in% names(e)) e$reason %in% "only excluded items" else rep(FALSE, nrow(e))
+  ne <- table(key_e[!excl]); nx <- table(key_e[excl])
+  extra <- setdiff(unique(key_e), key_r)
   if (length(extra)) {
     add <- e[match(extra, key_e), gcols, drop = FALSE]
     fill <- res[rep(NA_integer_, length(extra)), setdiff(names(res), gcols), drop = FALSE]
@@ -200,7 +202,8 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     key_r <- c(key_r, extra)
   }
   res$n_empty <- as.integer(ne[key_r]); res$n_empty[is.na(res$n_empty)] <- 0L
-  res$pct_empty <- round(100 * res$n_empty / (res$n_stomachs + res$n_empty), 1)
+  res$n_excluded_only <- as.integer(nx[key_r]); res$n_excluded_only[is.na(res$n_excluded_only)] <- 0L
+  res$pct_empty <- round(100 * res$n_empty / (res$n_stomachs + res$n_empty + res$n_excluded_only), 1)
   res
 }
 

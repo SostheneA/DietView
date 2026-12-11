@@ -37,7 +37,9 @@
 #' @param count_col Name of a count column (or `NULL`: each record counts once).
 #' @param rank_labels Optional display labels for the ranks.
 #' @param weight_type What `weight_col` measures (`"mass"`, `"reads"`,
-#'   `"rra"` or `"proportion"`; see [dv_spec()]). It only changes the labels of the weight views
+#'   `"rra"`, `"proportion"`, `"volume"`, or `"estimated"`; see [dv_spec()]).
+#'   For estimated contributions, occurrence and item fields are NA; otherwise
+#'   it changes the labels of the weight views
 #'   and is stored as the attribute `weight_type`.
 #' @return A `dietview_tree` data.frame: `id, label, parent, rank, value_item,
 #'   value_occ, value_w, pct_occ, pct_w`, with the attributes `currency`
@@ -144,6 +146,9 @@ dv_build_tree <- function(df, ranks,
   ord  <- order(match(tree$rank, rank_labels), tree$parent, tree$label == "NA", tree$label)
   tree <- tree[ord, , drop = FALSE]; rownames(tree) <- NULL
 
+  if (identical(weight_type, "estimated")) {
+    for (nm in c("value_item", "value_occ", "pct_occ")) tree[[nm]] <- rep(NA_real_, nrow(tree))
+  }
   class(tree) <- c("dietview_tree", "data.frame")
   attr(tree, "currency") <- if (is.null(count_col)) "records" else "numbers"
   attr(tree, "weight_type") <- weight_type

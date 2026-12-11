@@ -78,7 +78,7 @@
 #'   "Nematoda", "Hirudinella")... Each value is matched, without regard to
 #'   case, against the prey name and every rank column once the taxonomy is
 #'   attached, so a whole class or phylum can be named. The removed records are
-#'   counted in `prep$excluded`; a stomach left with nothing is counted as empty
+#'   counted in `prep$excluded`; a stomach left with nothing is tracked separately from observed empty stomachs
 #'   (`prep$empty`, with `reason = "only excluded items"`). Exclusion comes before
 #'   the reads are turned into RRA.
 #' @param verbose Print progress and the validation summary.
@@ -120,15 +120,15 @@ dv_prepare <- function(data, spec,
                        taxonomy = c("auto", "columns", "worms", "gbif", "table"),
                        lineage = NULL,
                        fuzzy = TRUE,
-                       kingdom = NULL,
                        marine_only = TRUE,
                        cache_dir = tools::R_user_dir("DietView", "cache"),
                        cache_max_age = 180,
                        strict_covariates = TRUE,
                        gaps = c("label", "keep"),
+                       verbose = TRUE,
+                       kingdom = NULL,
                        empty = NULL,
-                       exclude = NULL,
-                       verbose = TRUE) {
+                       exclude = NULL) {
   taxonomy <- match.arg(taxonomy)
   gaps <- match.arg(gaps)
   em <- .dv_split_empty(as.data.frame(data), spec, empty)
@@ -270,7 +270,7 @@ dv_prepare <- function(data, spec,
               paste0(ex$log$matched, " = ", ex$log$n_records, collapse = ", "), ")",
               if (!is.null(ex$emptied))
                 paste0("; ", nrow(ex$emptied), " ", .dv_unit(spec, 2L),
-                       " left with nothing are counted as empty"), ".")
+                       " left with only excluded items"), ".")
   }
 
   if (gaps == "label") {

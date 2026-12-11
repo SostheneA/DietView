@@ -10,15 +10,15 @@ dv_prepare(
   taxonomy = c("auto", "columns", "worms", "gbif", "table"),
   lineage = NULL,
   fuzzy = TRUE,
-  kingdom = NULL,
   marine_only = TRUE,
   cache_dir = tools::R_user_dir("DietView", "cache"),
   cache_max_age = 180,
   strict_covariates = TRUE,
   gaps = c("label", "keep"),
+  verbose = TRUE,
+  kingdom = NULL,
   empty = NULL,
-  exclude = NULL,
-  verbose = TRUE
+  exclude = NULL
 )
 }
 \arguments{
@@ -36,9 +36,6 @@ never picks \code{"gbif"}: ask for it explicitly.}
 fails, try fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching;
 default \code{TRUE}). Fuzzy hits are flagged, never silent - review them with
 \code{\link[=dv_taxonomy_report]{dv_taxonomy_report()}}.}
-
-\item{kingdom}{For \code{taxonomy = "gbif"}: an optional kingdom hint, e.g.
-\code{"Animalia"}. See \code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}}.}
 
 \item{marine_only}{For \code{taxonomy = "worms"}: restrict name matching to
 marine taxa (default \code{TRUE}). Set \code{FALSE} for freshwater or terrestrial
@@ -59,6 +56,11 @@ identified ranks: \code{"label"} (default) fills it with
 \code{"<ancestor> (no <rank>)"}, e.g. \code{"Polychaeta (no order)"}; \code{"keep"} leaves
 it \code{NA}, so its records sit under the unidentified node of that rank.}
 
+\item{verbose}{Print progress and the validation summary.}
+
+\item{kingdom}{For \code{taxonomy = "gbif"}: an optional kingdom hint, e.g.
+\code{"Animalia"}. See \code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}}.}
+
 \item{empty}{Marks the empty stomachs, so they are not read as a prey. Either
 the label(s) that the prey name column uses for an empty stomach (e.g.
 \code{"Empty"}; matched without regard to case or surrounding spaces), or the
@@ -76,11 +78,9 @@ computed: stones, plastic, bait, "Gut everted", parasites ("Trematoda",
 "Nematoda", "Hirudinella")... Each value is matched, without regard to
 case, against the prey name and every rank column once the taxonomy is
 attached, so a whole class or phylum can be named. The removed records are
-counted in \code{prep$excluded}; a stomach left with nothing is counted as empty
+counted in \code{prep$excluded}; a stomach left with nothing is tracked separately from observed empty stomachs
 (\code{prep$empty}, with \code{reason = "only excluded items"}). Exclusion comes before
 the reads are turned into RRA.}
-
-\item{verbose}{Print progress and the validation summary.}
 }
 \value{
 An object of class \code{dietview_prep}: a list with \code{data}, \code{spec} (minus

@@ -30,11 +30,11 @@ test_that("exclude removes non-food by name or by taxon, and counts what it remo
   expect_false(any(tolower(p$data$prey) %in% c("stones", "bait", "hirudinella")))
   expect_equal(sum(p$excluded$n_records), 4L)
   expect_setequal(p$excluded$matched, c("stones", "bait", "trematoda"))
-  # d held only stones, f only bait: both counted as empty, with the reason
+  # d held only stones, f only bait: both tracked separately, with the reason
   expect_setequal(p$empty$st, c("d", "f"))
   expect_true(all(p$empty$reason == "only excluded items"))
   s <- dv_summary(p)
-  expect_equal(s$n_stomachs, 4L); expect_equal(s$n_empty, 2L)
+  expect_equal(s$n_stomachs, 4L); expect_equal(s$n_empty, 0L); expect_equal(s$n_excluded_only, 2L)
   expect_output(print(p), "not food")
   expect_warning(dv_prepare(d, sp, taxonomy = "columns", exclude = c("stones", "plastic"),
                             verbose = FALSE), "matched nothing for: 'plastic'")
