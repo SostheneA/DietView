@@ -30,9 +30,10 @@
 # Internal: split "a\rb" keys back into group columns.
 .dv_key_cols <- function(keys, groups) {
   parts <- strsplit(keys, "\r", fixed = TRUE)
-  out <- as.data.frame(stats::setNames(lapply(seq_along(groups), function(i)
+  out <- as.data.frame(lapply(seq_along(groups), function(i)
     vapply(parts, function(p) if (length(p) >= i) p[i] else NA_character_, character(1))),
-    groups), stringsAsFactors = FALSE)
+    stringsAsFactors = FALSE, col.names = paste0("g", seq_along(groups)))
+  names(out) <- groups   # keep names such as "Fish species" as they are
   out
 }
 
@@ -96,6 +97,18 @@
   d$.key <- r$key; d$.lab <- r$lab
   d$.n <- if (!is.null(r$n)) r$n else NULL
   d$.w <- if (!is.null(r$w)) r$w else NULL
+  if (length(groups) > 1L) {
+    st <- as.character(d[[prep$spec$stomach]])
+    first <- !duplicated(st)
+    k1 <- stats::setNames(d$.key[first], st[first])
+    split_st <- unique(st[d$.key != k1[st]])
+    if (length(split_st))
+      warning(length(split_st), " ", .dv_unit(prep$spec, if (length(split_st) == 1) 1L else 2L),
+              " fall in more than one group (e.g. ", paste(utils::head(split_st, 3), collapse = ", "),
+              "): a grouping column varies within a ", .dv_unit(prep$spec, 1L),
+              ". They are counted in each group, and the bootstrap will refuse them.",
+              call. = FALSE)
+  }
   d
 }
 

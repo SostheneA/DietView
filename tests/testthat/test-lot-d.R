@@ -149,3 +149,34 @@ test_that("diversity gives richness no bootstrap interval", {
   expect_true(all(is.na(r$lo[r$metric == "richness"])))
   expect_false(all(is.na(r$lo[r$metric == "shannon"])))
 })
+
+test_that("network metrics agree with bipartite", {
+  skip_if_not_installed("bipartite")
+  phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+  d <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
+  p <- dv_prepare(d, dv_spec(predator = "predator_common", stomach = "stomach_id",
+                             prey_id = "prey_aphia_id", prey_name = "prey_name",
+                             weight = "prey_weight_g"),
+                  taxonomy = "table", lineage = sgsl_lineage, verbose = FALSE)
+  r <- dv_network_metrics(p, rank = "family")
+  lab <- .dv_taxon_label(p$data, p$ranks, "family")
+  ok <- !is.na(lab)
+  web <- tapply(p$data$prey_weight_g[ok], list(lab[ok], p$data$predator_common[ok]), sum)
+  web[is.na(web)] <- 0
+  nl <- bipartite::networklevel(web, index = c("connectance", "links per species", "generality"))
+  e <- function(m) r$estimate[r$metric == m]
+  expect_equal(e("connectance"), unname(nl["connectance"]), tolerance = 1e-8)
+  expect_equal(e("link_density"), unname(nl["links per species"]), tolerance = 1e-8)
+  expect_equal(e("generality_w"), unname(nl["generality.HL"]), tolerance = 1e-8)
+  expect_equal(e("vulnerability_w"), unname(nl["vulnerability.LL"]), tolerance = 1e-8)
+})
+
+test_that("a prey with links but no weight does not make weighted vulnerability NA", {
+  d <- net_tiny(); d <- rbind(d, d[6, ]); d$st[7] <- "s5"; d$family[7] <- "Mysidae"
+  d$prey[7] <- "Mysidae"; d$w[7] <- NA
+  p <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey", weight = "w"),
+                  taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  r <- dv_network_metrics(p, rank = "family")
+  expect_false(is.na(r$estimate[r$metric == "vulnerability_w"]))
+  expect_equal(r$estimate[r$metric == "n_prey"], 4)
+})

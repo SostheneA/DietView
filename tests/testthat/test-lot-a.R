@@ -73,9 +73,8 @@ test_that("pooled samples are validated and reported", {
   expect_equal(s$n_individuals, 1L + 2L + 1L + 3L + 1L + 1L)
   expect_output(print(p), "pool several stomachs")
   bad <- d; bad$pool[2] <- 2               # changes within stomach a
-  expect_warning(pb <- dv_prepare(bad, sp, taxonomy = "columns", verbose = FALSE),
-                 "largest value")
-  expect_equal(dv_summary(pb)$n_individuals, 2L + 2L + 1L + 3L + 1L + 1L)
+  expect_error(dv_prepare(bad, sp, taxonomy = "columns", verbose = FALSE),
+               "must be the same on every record")
   bad <- d; bad$pool[1:2] <- 1.5
   expect_error(dv_prepare(bad, sp, taxonomy = "columns", verbose = FALSE), "whole numbers")
   expect_error(dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",

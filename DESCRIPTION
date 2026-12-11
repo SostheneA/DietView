@@ -52,6 +52,7 @@ Imports:
     tools,
     utils
 Suggests:
+    bipartite,
     DT,
     knitr,
     rmarkdown,

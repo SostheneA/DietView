@@ -93,8 +93,8 @@ so a reader knows where the shares come from.}
 \item{n_pooled}{Optional column giving how many individual stomachs one
 \code{stomach} holds, for surveys that pool the stomachs of several fish of a
 set or length class into one sample (1 for a single stomach). The value
-must be a whole number >= 1, the same on every record of a sample (when
-it is not, a warning is given and the largest value is used).
+must be a whole number >= 1, the same on every record of a sample (a
+value that changes within a sample is an error: correct the data).
 DietView keeps the pool as its sampling unit: \%FO is then the percentage
 of samples, not of individual stomachs, because a prey found in a pool
 says nothing of how many of its stomachs held it. \code{\link[=dv_summary]{dv_summary()}} reports

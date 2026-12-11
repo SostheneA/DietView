@@ -30,8 +30,9 @@ case-insensitive).}
 column. With several columns, each combination is one diet (for example
 \code{c("predator_common", "period")}).}
 
-\item{currency}{\code{"weight"} (default), \code{"records"} or \code{"number"}: the shares
-compared. Frequency of occurrence is not a share of the diet and is not
+\item{currency}{\code{"weight"}, \code{"records"} or \code{"number"}: the shares
+compared. Default: weight if the spec has it, otherwise counts, otherwise
+records. Frequency of occurrence is not a share of the diet and is not
 accepted.}
 
 \item{index}{\code{"schoener"} (default), \code{"pianka"}, \code{"morisita_horn"} or

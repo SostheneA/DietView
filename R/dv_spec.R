@@ -69,8 +69,8 @@
 #' @param n_pooled Optional column giving how many individual stomachs one
 #'   `stomach` holds, for surveys that pool the stomachs of several fish of a
 #'   set or length class into one sample (1 for a single stomach). The value
-#'   must be a whole number >= 1, the same on every record of a sample (when
-#'   it is not, a warning is given and the largest value is used).
+#'   must be a whole number >= 1, the same on every record of a sample (a
+#'   value that changes within a sample is an error: correct the data).
 #'   DietView keeps the pool as its sampling unit: %FO is then the percentage
 #'   of samples, not of individual stomachs, because a prey found in a pool
 #'   says nothing of how many of its stomachs held it. [dv_summary()] reports
@@ -315,10 +315,10 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
            call. = FALSE)
     kp <- tapply(np, as.character(data[[spec$stomach]]), function(z) length(unique(z[!is.na(z)])))
     if (any(kp > 1L, na.rm = TRUE))
-      warning("`", spec$n_pooled, "` changes within ", sum(kp > 1L, na.rm = TRUE), " ",
-              .dv_unit(spec, 2L), " (e.g. ", paste(utils::head(names(kp)[kp > 1L & !is.na(kp)], 3),
-              collapse = ", "), "); it should be the same on every record of a sample. ",
-              "The largest value is used.", call. = FALSE)
+      stop("`", spec$n_pooled, "` changes within ", sum(kp > 1L, na.rm = TRUE), " ",
+           .dv_unit(spec, 2L), " (e.g. ", paste(utils::head(names(kp)[kp > 1L & !is.na(kp)], 3),
+           collapse = ", "), "). It must be the same on every record of a sample: ",
+           "correct the data, or split the sample.", call. = FALSE)
     if (anyNA(np))
       warning(sum(is.na(np)), " record(s) have no `", spec$n_pooled, "`; their samples ",
               "are counted as one stomach.", call. = FALSE)

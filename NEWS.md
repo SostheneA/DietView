@@ -23,6 +23,32 @@ parameters from outside the data.
 * `dv_turnover()` states that a link not seen is a link not detected, not a
   link that no longer exists.
 
+## Final checks before freezing dev (10 December)
+
+Every metric was run on the ten datasets of the stress tests (tuna, harp
+seal, larval fish, dottyback 18S and COI, shrimp 12S and COI, Arctic spiders,
+Salish Sea seals, DAPSTOM, sGSL, ICES), with checks of their invariants:
+shares that add up to 100, indices within their bounds, `beta_os + beta_st =
+beta_wn`, Chesson's alpha adding up to 1. Fixes:
+
+* `dv_overlap()` and `dv_foodweb()` no longer stop on data without prey
+  weights: the default currency is weight if the spec has it, otherwise
+  counts, otherwise records (as in the other metrics).
+* The new metrics no longer fail on column names with spaces (`"Fish
+  species"`): the group columns keep their names.
+* A grouping column that varies within a stomach (a length class that
+  changes inside a DAPSTOM pooled sample) is now reported with a warning;
+  such stomachs are counted in each group, and the bootstrap refuses them.
+* `dv_network_metrics()`: a prey linked to a predator but never weighed no
+  longer turns weighted vulnerability into `NA`; connectance, links per
+  species and weighted generality and vulnerability are checked against
+  bipartite (Suggests) in the tests.
+* `dv_spec(n_pooled = )`: a pool size that changes within a sample is now an
+  error, not a warning that kept the largest value: DietView does not choose
+  for the user.
+* `dv_compare_methods()`: the help says what `metric` does (the axis of the
+  plot only) next to `currency` (the unit of the shares).
+
 ## Lot D: network structure, prey size and selectivity
 
 * New `dv_network_metrics()`: size, connectance, link density, generality

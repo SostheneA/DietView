@@ -107,8 +107,9 @@
 #'   prey was not observed in the predator's stomachs (which is not proof
 #'   that it was never eaten), and `NA` across a whole row when the
 #'   currency was not recorded for that predator, for example no weights).
-#' @param currency For `format = "matrix"`: `"weight"` (default), `"records"`,
-#'   `"number"` or `"fo"`.
+#' @param currency For `format = "matrix"`: `"weight"`, `"records"`,
+#'   `"number"` or `"fo"`. Default: weight if the spec has it, otherwise
+#'   counts, otherwise records.
 #' @return With `format = "long"`, a data.frame with the predator column, the
 #'   `by` column(s), `taxon`, `n_stomachs` (stomachs holding the prey),
 #'   `n_total` (stomachs of the predator), `n_records`, `number`, `weight`,
@@ -136,7 +137,8 @@
 dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
                        format = c("long", "matrix"),
                        currency = c("weight", "records", "number", "fo")) {
-  format <- match.arg(format); currency <- match.arg(currency)
+  format <- match.arg(format)
+  currency <- if (missing(currency)) .dv_pick_currency(prep, NULL) else match.arg(currency)
   pcol <- prep$spec$predator
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, c(pcol, by), include_na))
   if (format == "matrix") {
@@ -197,8 +199,9 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #' @param group Column(s) defining the diets to compare. Default: the predator
 #'   column. With several columns, each combination is one diet (for example
 #'   `c("predator_common", "period")`).
-#' @param currency `"weight"` (default), `"records"` or `"number"`: the shares
-#'   compared. Frequency of occurrence is not a share of the diet and is not
+#' @param currency `"weight"`, `"records"` or `"number"`: the shares
+#'   compared. Default: weight if the spec has it, otherwise counts, otherwise
+#'   records. Frequency of occurrence is not a share of the diet and is not
 #'   accepted.
 #' @param index `"schoener"` (default), `"pianka"`, `"morisita_horn"` or
 #'   `"jaccard"`. Schoener's index is the shared proportion,
@@ -257,7 +260,8 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
                        include_na = FALSE, min_stomachs = 1,
                        format = c("matrix", "long"), ci = FALSE, n_boot = 999,
                        conf = 0.95, seed = NULL, boot_unit = NULL) {
-  currency <- match.arg(currency); index <- match.arg(index)
+  currency <- if (missing(currency)) .dv_pick_currency(prep, NULL) else match.arg(currency)
+  index <- match.arg(index)
   format <- match.arg(format)
   if (is.null(group)) group <- prep$spec$predator
   if (isTRUE(ci) && format == "matrix")

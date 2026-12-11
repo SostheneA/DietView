@@ -30,8 +30,9 @@ prey was not observed in the predator's stomachs (which is not proof
 that it was never eaten), and \code{NA} across a whole row when the
 currency was not recorded for that predator, for example no weights).}
 
-\item{currency}{For \code{format = "matrix"}: \code{"weight"} (default), \code{"records"},
-\code{"number"} or \code{"fo"}.}
+\item{currency}{For \code{format = "matrix"}: \code{"weight"}, \code{"records"},
+\code{"number"} or \code{"fo"}. Default: weight if the spec has it, otherwise
+counts, otherwise records.}
 }
 \value{
 With \code{format = "long"}, a data.frame with the predator column, the

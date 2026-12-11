@@ -393,7 +393,10 @@ dv_filter_reads <- function(data, sample, reads, exclude = NULL,
 #'   method `b` (one point per taxon, the 1:1 line dashed, with the intervals
 #'   as error bars when `ci = TRUE`) instead of the table. Not available with
 #'   `by`: subset the data to one stratum instead.
-#' @param metric For `plot = TRUE`: `"fo"` (default) or `"share"`.
+#' @param metric For `plot = TRUE` only: which column the plot shows, `"fo"`
+#'   (default, frequency of occurrence) or `"share"` (the diet share in
+#'   `currency`). The table always holds both; `currency` sets the unit of
+#'   the shares, `metric` only the axis of the plot.
 #' @return A data.frame (with the `by` columns first) sorted by stratum and by
 #'   decreasing `fo_a + fo_b`, or a plotly figure with `plot = TRUE`.
 #' @seealso [dv_filter_reads()] to clean the reads first, [dv_overlap()] for

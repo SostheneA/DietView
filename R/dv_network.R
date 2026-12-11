@@ -91,9 +91,12 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
       gen <- if (K) mean(tapply(l$taxon, l$predator, length)) else NA_real_
       vul <- if (K) mean(tapply(l$predator, l$taxon, length)) else NA_real_
       tw_p <- tapply(l$w, l$predator, sum); tw_r <- tapply(l$w, l$taxon, sum)
-      gw <- if (K && sum(tw_p) > 0) sum(tw_p / sum(tw_p) *
+      # nodes with no weight in this currency (e.g. a prey only ever unweighed)
+      # carry no weight in the mean, as in bipartite
+      tw_p <- tw_p[tw_p > 0]; tw_r <- tw_r[tw_r > 0]
+      gw <- if (K && length(tw_p)) sum(tw_p / sum(tw_p) *
               vapply(names(tw_p), function(p) eff(l$w[l$predator == p]), numeric(1))) else NA_real_
-      vw <- if (K && sum(tw_r) > 0) sum(tw_r / sum(tw_r) *
+      vw <- if (K && length(tw_r)) sum(tw_r / sum(tw_r) *
               vapply(names(tw_r), function(r) eff(l$w[l$taxon == r]), numeric(1))) else NA_real_
       m <- c(n_predators = P, n_prey = R, n_links = K,
              connectance = if (P && R) K / (P * R) else NA_real_,

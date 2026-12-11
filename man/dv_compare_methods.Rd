@@ -56,7 +56,10 @@ method \code{b} (one point per taxon, the 1:1 line dashed, with the intervals
 as error bars when \code{ci = TRUE}) instead of the table. Not available with
 \code{by}: subset the data to one stratum instead.}
 
-\item{metric}{For \code{plot = TRUE}: \code{"fo"} (default) or \code{"share"}.}
+\item{metric}{For \code{plot = TRUE} only: which column the plot shows, \code{"fo"}
+(default, frequency of occurrence) or \code{"share"} (the diet share in
+\code{currency}). The table always holds both; \code{currency} sets the unit of
+the shares, \code{metric} only the axis of the plot.}
 }
 \value{
 A data.frame (with the \code{by} columns first) sorted by stratum and by
