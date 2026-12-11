@@ -146,7 +146,12 @@ of occurrence, over stomachs with records; it does not sum to 100),
 <code>pct_records</code> the share of its prey records, <code>pct_number</code> the share of its
 prey individuals (needs <code>count</code> in the spec) and <code>pct_weight</code> the share of
 its prey weight (needs <code>weight</code>). The last three sum to 100 within a
-predator.</p>
+predator. <code>pct_weight</code> is a share in the unit of <code>weight</code>: volume, reads,
+RRA or proportions when <code>weight_type</code> says so (see <code><a href="dv_spec.html">dv_spec()</a></code>). With
+<code>weight_type = "estimated"</code>, <code>pct_fo</code> and <code>pct_records</code> are <code>NA</code>: every
+source has an estimated contribution above 0, so presence means nothing.</p>
+<p>Unlike the metrics added in 0.2.0, <code>include_na</code> is <code>TRUE</code> by default here,
+as in DietView 0.1.0.</p>
 <p>Prey not identified at <code>rank</code> form an explicit <code>"NA"</code> prey with
 <code>include_na = TRUE</code> (default), so the shares stay shares of everything the
 predator ate. With <code>include_na = FALSE</code> they are dropped before the shares

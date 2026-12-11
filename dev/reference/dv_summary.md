@@ -44,7 +44,9 @@ without a weight adds nothing to the weight views, so read them together
 with the coverage. `n_stomachs` counts the stomachs with prey records.
 When the empty stomachs were set aside with `dv_prepare(empty = )`, two
 columns are added: `n_empty` and `pct_empty`, the percentage of all
-stomachs of the group that were empty.
+stomachs of the group that were empty. For estimated contributions,
+record counts and observed taxon richness are undefined; `n_sources`
+counts modeled sources.
 
 ## Details
 

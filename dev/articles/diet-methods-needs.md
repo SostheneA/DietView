@@ -209,9 +209,10 @@ dv_resolution(authors, by = "marker_source")
   the ontogenetic shift of bluefin tuna diets inferred from muscle
   isotopes in Atlantic Canada (Burbank et al. 2024), and fatty acids
   used alongside stomach contents for redfish. These are not prey
-  records and fall outside DietView. The proportions a mixing model
-  estimates can still be compared with a DietView table at a shared
-  rank, outside the package.
+  records, and DietView does not fit the mixing models. The proportions
+  a model estimates can be read with `weight_type = "estimated"`
+  (shares, diversity, overlap, weighted network metrics, nothing built
+  on prey presence) and compared with a DietView table at a shared rank.
 - **Consumption.** Shares of the diet are not rations. Estimating the
   biomass consumed needs predator abundance and bioenergetics.
 

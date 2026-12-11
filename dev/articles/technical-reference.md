@@ -502,8 +502,10 @@ with [`cut()`](https://rdrr.io/r/base/cut.html)); use GBIF for
 non-marine prey. See [Beyond
 stomachs](https://sosthenea.github.io/DietView/dev/articles/other-data.md)
 for DNA metabarcoding, scats and other compositional data. Stable
-isotopes and fatty acids, which estimate source contributions rather
-than identify prey, are out of scope.
+isotopes and fatty acids estimate source contributions rather than
+identify prey: DietView does not fit the mixing models, but reads their
+estimated contributions with `weight_type = "estimated"` (no result
+built on prey presence).
 
 ## References
 

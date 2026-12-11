@@ -126,9 +126,9 @@ dv_spec(
     on presence are therefore not computed (%FO, %records, IRI, %PSIRI,
     richness, accumulation, turnover, Jaccard overlap, unweighted
     network metrics). Shares, diversity, overlap and weighted network
-    metrics remain. Checked like `"proportion"`. Mixing models are not
-    part of DietView, and their uncertainty is not carried over: keep it
-    in extra columns;
+    metrics remain. Contributions must be complete and sum to 1 per unit
+    (tolerance 0.001). Mixing models are not part of DietView, and their
+    uncertainty is not carried over: keep it in extra columns;
 
   With reads or proportions, `stomach` is still the sampling unit (a
   stomach, a scat, a pellet, a sample); `count` and `digestion` are

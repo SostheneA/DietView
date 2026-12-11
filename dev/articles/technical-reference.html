@@ -667,9 +667,11 @@ mapped with <code><a href="../reference/dv_spec.html">dv_spec()</a></code>. Free
 for a fully offline run; pass custom <code>ranks</code> or
 <code>colors</code>; add covariates (periods, length classes made with
 <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>); use GBIF for non-marine prey. See <a href="other-data.html">Beyond stomachs</a> for DNA metabarcoding, scats
-and other compositional data. Stable isotopes and fatty acids, which
-estimate source contributions rather than identify prey, are out of
-scope.</p>
+and other compositional data. Stable isotopes and fatty acids estimate
+source contributions rather than identify prey: DietView does not fit
+the mixing models, but reads their estimated contributions with
+<code>weight_type = "estimated"</code> (no result built on prey
+presence).</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

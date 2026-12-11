@@ -74,7 +74,16 @@ Four currencies are given side by side, each with its own denominator:
 100), `pct_records` the share of its prey records, `pct_number` the
 share of its prey individuals (needs `count` in the spec) and
 `pct_weight` the share of its prey weight (needs `weight`). The last
-three sum to 100 within a predator.
+three sum to 100 within a predator. `pct_weight` is a share in the unit
+of `weight`: volume, reads, RRA or proportions when `weight_type` says
+so (see
+[`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.md)).
+With `weight_type = "estimated"`, `pct_fo` and `pct_records` are `NA`:
+every source has an estimated contribution above 0, so presence means
+nothing.
+
+Unlike the metrics added in 0.2.0, `include_na` is `TRUE` by default
+here, as in DietView 0.1.0.
 
 Prey not identified at `rank` form an explicit `"NA"` prey with
 `include_na = TRUE` (default), so the shares stay shares of everything

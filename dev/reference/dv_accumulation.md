@@ -24,9 +24,11 @@ measures of how complete the sample is:
 
 - `slope_end`:
 
-  new taxa expected from one more stomach at the end of the curve. A
-  slope under 0.05 is a common rule for a curve that has levelled off
-  (Bizzarro et al. 2007).
+  new taxa expected from one more stomach at the end of the curve.
+  Bizzarro et al. (2007) took a curve as levelled off when a line fitted
+  through its last four points had a slope of 0.05 or less; `slope_end`
+  measures the same gain over the last stomach of the exact curve, and
+  the same threshold is commonly applied to it.
 
 ## Usage
 
@@ -71,22 +73,10 @@ dv_accumulation(
 
   Groups with fewer stomachs are dropped (default 1).
 
-- ci:
+- ci, n_boot, conf, seed, boot_unit:
 
-  Add bootstrap percentile intervals `lo`, `hi` (default `FALSE`).
-  Stomachs are resampled within each group, or the units of `boot_unit`.
-
-- n_boot, conf, seed:
-
-  Number of bootstrap replicates (default 999), interval level (0.95)
-  and seed (none). The seed does not change the random stream of the
-  session.
-
-- boot_unit:
-
-  Optional column of a coarser unit to resample instead of stomachs (a
-  set or haul), for a cluster bootstrap when stomachs of one set are not
-  independent.
+  Kept for a common signature with the other metrics; `ci = TRUE` warns
+  that no interval is given.
 
 - plot:
 
@@ -97,12 +87,15 @@ dv_accumulation(
 
 A
 [dv_result](https://sosthenea.github.io/DietView/dev/reference/dv_result.md):
-the group columns, `metric`, `estimate` (`lo`, `hi` with `ci = TRUE`),
-`n_stomachs` and `coverage` (identification coverage at `rank`, not the
-sample coverage, which is the metric `coverage`). The curve is in the
-attribute `"curve"`: the group columns, `stomachs`, `expected_taxa`.
+the group columns, `metric`, `estimate`, `n_stomachs` and `coverage`
+(identification coverage at `rank`, not the sample coverage, which is
+the metric `coverage`). The curve is in the attribute `"curve"`: the
+group columns, `stomachs`, `expected_taxa`.
 
 ## References
+
+Chao A. (1987) Estimating the population size for capture-recapture data
+with unequal catchability. Biometrics 43: 783-791.
 
 Colwell R.K., Mao C.X. & Chang J. (2004) Interpolating, extrapolating,
 and comparing incidence-based species accumulation curves. Ecology 85:
@@ -138,7 +131,7 @@ acc[acc$metric %in% c("n_taxa", "chao2", "slope_end"), ]
 #> <dv_result> Prey accumulation and sample adequacy
 #>   rank: family | currency: incidence | denominator: stomachs with food in each group
 #>   filters: records not identified at rank left out
-#>   ref: Colwell et al. 2004; Chao & Jost 2012; Bizzarro et al. 2007
+#>   ref: Chao 1987; Colwell et al. 2004; Chao & Jost 2012; Bizzarro et al. 2007
 #>    predator_common    metric  estimate n_stomachs coverage
 #> 1  American plaice    n_taxa 7.900e+01       1389     39.6
 #> 2  American plaice     chao2 1.070e+02       1389     39.6

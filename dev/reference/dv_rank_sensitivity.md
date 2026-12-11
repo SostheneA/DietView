@@ -75,12 +75,12 @@ rs[rs$metric == "levins_std", ]
 #>   filters: records not identified at rank left out
 #>   ref: Hill 1973; Levins 1968; Hurlbert 1978
 #>      rank predator_common     metric estimate n_stomachs coverage
-#> 9   class      White hake levins_std  0.09790        478     94.3
-#> 18  class    Atlantic cod levins_std  0.07835       2539     92.6
-#> 27  order      White hake levins_std  0.19200        478     80.0
-#> 36  order    Atlantic cod levins_std  0.09705       2539     71.2
-#> 45 family      White hake levins_std  0.11890        478     59.1
-#> 54 family    Atlantic cod levins_std  0.09803       2539     51.2
+#> 7   class      White hake levins_std  0.09790        478     94.3
+#> 14  class    Atlantic cod levins_std  0.07835       2539     92.6
+#> 21  order      White hake levins_std  0.19200        478     80.0
+#> 28  order    Atlantic cod levins_std  0.09705       2539     71.2
+#> 35 family      White hake levins_std  0.11890        478     59.1
+#> 42 family    Atlantic cod levins_std  0.09803       2539     51.2
 dv_rank_sensitivity(prep, dv_overlap, ranks = c("class", "family"),
                     group = c("predator_common", "period"), format = "long")
 #> <dv_result> Diet overlap: schoener - across ranks

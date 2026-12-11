@@ -401,9 +401,10 @@ describe a diet integrated over weeks or months, through mixing models.
 Examples are the ontogenetic shift of bluefin tuna diets inferred from
 muscle isotopes in Atlantic Canada (Burbank et al. 2024), and fatty
 acids used alongside stomach contents for redfish. These are not prey
-records and fall outside DietView. The proportions a mixing model
-estimates can still be compared with a DietView table at a shared rank,
-outside the package.</li>
+records, and DietView does not fit the mixing models. The proportions a
+model estimates can be read with <code>weight_type = "estimated"</code>
+(shares, diversity, overlap, weighted network metrics, nothing built on
+prey presence) and compared with a DietView table at a shared rank.</li>
 <li>
 <strong>Consumption.</strong> Shares of the diet are not rations.
 Estimating the biomass consumed needs predator abundance and

@@ -2,10 +2,8 @@
 
 Diversity of the diet of each predator (and each level of `by`), from
 the prey shares at `rank` in one currency: richness, Shannon entropy,
-Simpson index (1 - sum p^2), inverse Simpson, Hill numbers of order 1
-and 2, Pielou evenness, and Levins niche breadth with its standardised
-form (Hurlbert 1978), `(B - 1) / (S - 1)`, from 0 (one prey) to 1 (all
-prey equal).
+Simpson index (1 - sum p^2), Hill numbers of order 1 and 2, Pielou
+evenness, and the standardised Levins niche breadth (Hurlbert 1978).
 
 ## Usage
 
@@ -77,11 +75,16 @@ dv_diversity(
 
 A
 [dv_result](https://sosthenea.github.io/DietView/dev/reference/dv_result.md):
-the group columns, `metric` (`richness`, `shannon`, `simpson`,
-`inv_simpson`, `hill_1`, `hill_2`, `pielou`, `levins`, `levins_std`),
+the group columns, `metric` (`richness`, `shannon`, `simpson`, `hill_1`,
+`hill_2` (= inverse Simpson = Levins' B), `pielou`, `levins_std`),
 `estimate`, `lo`, `hi` with `ci = TRUE`, `n_stomachs` and `coverage`.
 
 ## Details
+
+Levins' niche breadth B = 1 / sum p^2 is the inverse Simpson index and
+the Hill number of order 2 (Hill 1973): it is given once, as `hill_2`.
+Its standardised form, `levins_std` = `(B - 1) / (S - 1)`, runs from 0
+(one prey) to 1 (all prey equal).
 
 The shares are pooled over the group's stomachs, so the indices describe
 the diet of the group, not of an average individual. Richness grows with
@@ -91,8 +94,11 @@ to see whether richness has levelled off. With `ci = TRUE`, richness
 gets no interval: a bootstrap sample misses the rare prey, so its
 interval would sit below the observed richness; Chao2 in
 [`dv_accumulation()`](https://sosthenea.github.io/DietView/dev/reference/dv_accumulation.md)
-is the estimate to use. Records not identified at `rank` are left out
-(or kept as one prey called `"NA"` with `include_na = TRUE`).
+is the estimate to use. The other indices computed from pooled shares
+are biased low in small samples (in simulations, Hill numbers were about
+5% low with 50 stomachs and 1-2% low with 200), so compare groups of
+similar size. Records not identified at `rank` are left out (or kept as
+one prey called `"NA"` with `include_na = TRUE`).
 
 ## References
 
@@ -128,92 +134,74 @@ dv_diversity(prep, rank = "family")
 #>   rank: family | currency: weight | denominator: prey shares pooled over each group's stomachs, by weight
 #>   filters: records not identified at rank left out
 #>   ref: Hill 1973; Levins 1968; Hurlbert 1978
-#>    predator_common      metric estimate n_stomachs coverage
-#> 1       White hake    richness 44.00000        478     59.1
-#> 2       White hake     shannon  2.19000        478     59.1
-#> 3       White hake     simpson  0.83640        478     59.1
-#> 4       White hake inv_simpson  6.11200        478     59.1
-#> 5       White hake      hill_1  8.93500        478     59.1
-#> 6       White hake      hill_2  6.11200        478     59.1
-#> 7       White hake      pielou  0.57870        478     59.1
-#> 8       White hake      levins  6.11200        478     59.1
-#> 9       White hake  levins_std  0.11890        478     59.1
-#> 10 American plaice    richness 79.00000       1389     39.6
-#> 11 American plaice     shannon  3.07800       1389     39.6
-#> 12 American plaice     simpson  0.92540       1389     39.6
-#> 13 American plaice inv_simpson 13.40000       1389     39.6
-#> 14 American plaice      hill_1 21.70000       1389     39.6
-#> 15 American plaice      hill_2 13.40000       1389     39.6
-#> 16 American plaice      pielou  0.70430       1389     39.6
-#> 17 American plaice      levins 13.40000       1389     39.6
-#> 18 American plaice  levins_std  0.15890       1389     39.6
-#> 19    Atlantic cod    richness 71.00000       2539     51.2
-#> 20    Atlantic cod     shannon  2.60100       2539     51.2
-#> 21    Atlantic cod     simpson  0.87280       2539     51.2
-#> 22    Atlantic cod inv_simpson  7.86200       2539     51.2
-#> 23    Atlantic cod      hill_1 13.48000       2539     51.2
-#> 24    Atlantic cod      hill_2  7.86200       2539     51.2
-#> 25    Atlantic cod      pielou  0.61020       2539     51.2
-#> 26    Atlantic cod      levins  7.86200       2539     51.2
-#> 27    Atlantic cod  levins_std  0.09803       2539     51.2
+#>    predator_common     metric estimate n_stomachs coverage
+#> 1       White hake   richness 44.00000        478     59.1
+#> 2       White hake    shannon  2.19000        478     59.1
+#> 3       White hake    simpson  0.83640        478     59.1
+#> 4       White hake     hill_1  8.93500        478     59.1
+#> 5       White hake     hill_2  6.11200        478     59.1
+#> 6       White hake     pielou  0.57870        478     59.1
+#> 7       White hake levins_std  0.11890        478     59.1
+#> 8  American plaice   richness 79.00000       1389     39.6
+#> 9  American plaice    shannon  3.07800       1389     39.6
+#> 10 American plaice    simpson  0.92540       1389     39.6
+#> 11 American plaice     hill_1 21.70000       1389     39.6
+#> 12 American plaice     hill_2 13.40000       1389     39.6
+#> 13 American plaice     pielou  0.70430       1389     39.6
+#> 14 American plaice levins_std  0.15890       1389     39.6
+#> 15    Atlantic cod   richness 71.00000       2539     51.2
+#> 16    Atlantic cod    shannon  2.60100       2539     51.2
+#> 17    Atlantic cod    simpson  0.87280       2539     51.2
+#> 18    Atlantic cod     hill_1 13.48000       2539     51.2
+#> 19    Atlantic cod     hill_2  7.86200       2539     51.2
+#> 20    Atlantic cod     pielou  0.61020       2539     51.2
+#> 21    Atlantic cod levins_std  0.09803       2539     51.2
 dv_diversity(prep, rank = "family", currency = "number", by = "period")
 #> <dv_result> Diet diversity and niche breadth
 #>   rank: family | currency: number | denominator: prey shares pooled over each group's stomachs, by number
 #>   filters: records not identified at rank left out
 #>   ref: Hill 1973; Levins 1968; Hurlbert 1978
-#>    predator_common    period      metric estimate n_stomachs coverage
-#> 1       White hake 2004-2006    richness 31.00000        299     63.7
-#> 2       White hake 2004-2006     shannon  2.29300        299     63.7
-#> 3       White hake 2004-2006     simpson  0.84620        299     63.7
-#> 4       White hake 2004-2006 inv_simpson  6.50000        299     63.7
-#> 5       White hake 2004-2006      hill_1  9.90100        299     63.7
-#> 6       White hake 2004-2006      hill_2  6.50000        299     63.7
-#> 7       White hake 2004-2006      pielou  0.66760        299     63.7
-#> 8       White hake 2004-2006      levins  6.50000        299     63.7
-#> 9       White hake 2004-2006  levins_std  0.18330        299     63.7
-#> 10 American plaice 2004-2006    richness 43.00000        951     40.9
-#> 11 American plaice 2004-2006     shannon  2.34900        951     40.9
-#> 12 American plaice 2004-2006     simpson  0.79690        951     40.9
-#> 13 American plaice 2004-2006 inv_simpson  4.92300        951     40.9
-#> 14 American plaice 2004-2006      hill_1 10.47000        951     40.9
-#> 15 American plaice 2004-2006      hill_2  4.92300        951     40.9
-#> 16 American plaice 2004-2006      pielou  0.62450        951     40.9
-#> 17 American plaice 2004-2006      levins  4.92300        951     40.9
-#> 18 American plaice 2004-2006  levins_std  0.09340        951     40.9
-#> 19    Atlantic cod 2004-2006    richness 48.00000       2096     52.2
-#> 20    Atlantic cod 2004-2006     shannon  2.54500       2096     52.2
-#> 21    Atlantic cod 2004-2006     simpson  0.89120       2096     52.2
-#> 22    Atlantic cod 2004-2006 inv_simpson  9.18900       2096     52.2
-#> 23    Atlantic cod 2004-2006      hill_1 12.74000       2096     52.2
-#> 24    Atlantic cod 2004-2006      hill_2  9.18900       2096     52.2
-#> 25    Atlantic cod 2004-2006      pielou  0.65740       2096     52.2
-#> 26    Atlantic cod 2004-2006      levins  9.18900       2096     52.2
-#> 27    Atlantic cod 2004-2006  levins_std  0.17420       2096     52.2
-#> 28      White hake 2018-2019    richness 26.00000        179     50.4
-#> 29      White hake 2018-2019     shannon  1.71600        179     50.4
-#> 30      White hake 2018-2019     simpson  0.71690        179     50.4
-#> 31      White hake 2018-2019 inv_simpson  3.53200        179     50.4
-#> 32      White hake 2018-2019      hill_1  5.56200        179     50.4
-#> 33      White hake 2018-2019      hill_2  3.53200        179     50.4
-#> 34      White hake 2018-2019      pielou  0.52670        179     50.4
-#> 35      White hake 2018-2019      levins  3.53200        179     50.4
-#> 36      White hake 2018-2019  levins_std  0.10130        179     50.4
-#> 37 American plaice 2018-2019    richness 58.00000        438     37.1
-#> 38 American plaice 2018-2019     shannon  2.68100        438     37.1
-#> 39 American plaice 2018-2019     simpson  0.84220        438     37.1
-#> 40 American plaice 2018-2019 inv_simpson  6.33500        438     37.1
-#> 41 American plaice 2018-2019      hill_1 14.60000        438     37.1
-#> 42 American plaice 2018-2019      hill_2  6.33500        438     37.1
-#> 43 American plaice 2018-2019      pielou  0.66030        438     37.1
-#> 44 American plaice 2018-2019      levins  6.33500        438     37.1
-#> 45 American plaice 2018-2019  levins_std  0.09360        438     37.1
-#> 46    Atlantic cod 2018-2019    richness 45.00000        443     43.8
-#> 47    Atlantic cod 2018-2019     shannon  2.04900        443     43.8
-#> 48    Atlantic cod 2018-2019     simpson  0.75360        443     43.8
-#> 49    Atlantic cod 2018-2019 inv_simpson  4.05900        443     43.8
-#> 50    Atlantic cod 2018-2019      hill_1  7.76100        443     43.8
-#> 51    Atlantic cod 2018-2019      hill_2  4.05900        443     43.8
-#> 52    Atlantic cod 2018-2019      pielou  0.53830        443     43.8
-#> 53    Atlantic cod 2018-2019      levins  4.05900        443     43.8
-#> 54    Atlantic cod 2018-2019  levins_std  0.06952        443     43.8
+#>    predator_common    period     metric estimate n_stomachs coverage
+#> 1       White hake 2004-2006   richness 31.00000        299     63.7
+#> 2       White hake 2004-2006    shannon  2.29300        299     63.7
+#> 3       White hake 2004-2006    simpson  0.84620        299     63.7
+#> 4       White hake 2004-2006     hill_1  9.90100        299     63.7
+#> 5       White hake 2004-2006     hill_2  6.50000        299     63.7
+#> 6       White hake 2004-2006     pielou  0.66760        299     63.7
+#> 7       White hake 2004-2006 levins_std  0.18330        299     63.7
+#> 8  American plaice 2004-2006   richness 43.00000        951     40.9
+#> 9  American plaice 2004-2006    shannon  2.34900        951     40.9
+#> 10 American plaice 2004-2006    simpson  0.79690        951     40.9
+#> 11 American plaice 2004-2006     hill_1 10.47000        951     40.9
+#> 12 American plaice 2004-2006     hill_2  4.92300        951     40.9
+#> 13 American plaice 2004-2006     pielou  0.62450        951     40.9
+#> 14 American plaice 2004-2006 levins_std  0.09340        951     40.9
+#> 15    Atlantic cod 2004-2006   richness 48.00000       2096     52.2
+#> 16    Atlantic cod 2004-2006    shannon  2.54500       2096     52.2
+#> 17    Atlantic cod 2004-2006    simpson  0.89120       2096     52.2
+#> 18    Atlantic cod 2004-2006     hill_1 12.74000       2096     52.2
+#> 19    Atlantic cod 2004-2006     hill_2  9.18900       2096     52.2
+#> 20    Atlantic cod 2004-2006     pielou  0.65740       2096     52.2
+#> 21    Atlantic cod 2004-2006 levins_std  0.17420       2096     52.2
+#> 22      White hake 2018-2019   richness 26.00000        179     50.4
+#> 23      White hake 2018-2019    shannon  1.71600        179     50.4
+#> 24      White hake 2018-2019    simpson  0.71690        179     50.4
+#> 25      White hake 2018-2019     hill_1  5.56200        179     50.4
+#> 26      White hake 2018-2019     hill_2  3.53200        179     50.4
+#> 27      White hake 2018-2019     pielou  0.52670        179     50.4
+#> 28      White hake 2018-2019 levins_std  0.10130        179     50.4
+#> 29 American plaice 2018-2019   richness 58.00000        438     37.1
+#> 30 American plaice 2018-2019    shannon  2.68100        438     37.1
+#> 31 American plaice 2018-2019    simpson  0.84220        438     37.1
+#> 32 American plaice 2018-2019     hill_1 14.60000        438     37.1
+#> 33 American plaice 2018-2019     hill_2  6.33500        438     37.1
+#> 34 American plaice 2018-2019     pielou  0.66030        438     37.1
+#> 35 American plaice 2018-2019 levins_std  0.09360        438     37.1
+#> 36    Atlantic cod 2018-2019   richness 45.00000        443     43.8
+#> 37    Atlantic cod 2018-2019    shannon  2.04900        443     43.8
+#> 38    Atlantic cod 2018-2019    simpson  0.75360        443     43.8
+#> 39    Atlantic cod 2018-2019     hill_1  7.76100        443     43.8
+#> 40    Atlantic cod 2018-2019     hill_2  4.05900        443     43.8
+#> 41    Atlantic cod 2018-2019     pielou  0.53830        443     43.8
+#> 42    Atlantic cod 2018-2019 levins_std  0.06952        443     43.8
 ```

@@ -126,13 +126,15 @@ stomachs with food, including those whose prey are not identified at
 `rank`; `coverage` gives the percentage of the group's records
 identified at `rank`. With `include_na = TRUE` the unidentified records
 become one prey called `"NA"`. Empty stomachs set aside with
-`dv_prepare(empty = )` are not counted.
+`dv_prepare(empty = )` are not counted. When one row of the stomach
+column is a pooled sample (`dv_spec(n_pooled = )`), %FO is the share of
+samples, not of fish.
 
 ## References
 
 Pinkas L., Oliphant M.S. & Iverson I.L.K. (1971) Food habits of
-albacore, bluefin tuna and bonito in California waters. Fish Bulletin
-152.
+albacore, bluefin tuna and bonito in California waters. California
+Department of Fish and Game, Fish Bulletin 152.
 
 Brown S.C., Bizzarro J.J., Cailliet G.M. & Ebert D.A. (2012) Breaking
 with tradition: redefining measures for diet description with a case

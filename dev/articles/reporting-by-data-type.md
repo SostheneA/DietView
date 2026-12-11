@@ -116,10 +116,10 @@ Use
 [`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.md)
 to state those mappings in code, then
 [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.md)
-to check them. If the data have no defensible taxonomic assignments
-(e.g., an isotope mixing-model posterior over broad sources), the
-DietView hierarchy is not an appropriate substitute for the original
-model and its uncertainty.
+to check them. Contributions estimated by an isotope or fatty-acid
+mixing model are read with `weight_type = "estimated"`; the DietView
+hierarchy then only groups the sources, and is not a substitute for the
+original model and its uncertainty.
 
 **Further reading:** Deagle et al. (2019), *Molecular Ecology*
 28:391–406; Thomas et al. (2022), *Scientific Data* 9:68; ICES Stomach

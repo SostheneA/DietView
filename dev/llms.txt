@@ -396,9 +396,13 @@ prep <- dv_prepare(dat, spec, taxonomy = "gbif", kingdom = "Animalia")
 ```
 
 `weight_type = "reads"` gives the pooled share of reads instead.
-Biomarker methods such as stable isotopes or fatty acids estimate source
-contributions rather than identifying prey, and are out of scope. See
-the article [Beyond
+`weight_type = "volume"` reads prey volume (%V, volumetric IRI). Stable
+isotopes and fatty acids do not identify prey: DietView does not fit
+mixing models, but the contributions a model estimated upstream
+(MixSIAR, QFASA) can be read with `weight_type = "estimated"`, for
+shares, diversity, overlap and weighted network metrics; results built
+on prey presence are refused, and the model’s uncertainty stays in the
+model output. See the article [Beyond
 stomachs](https://sosthenea.github.io/DietView/dev/articles/other-data.html).
 
 ## Getting help
@@ -416,9 +420,10 @@ citation("DietView")
 
 ## Related work
 
-DietView describes diets and predator-prey links; it does not model diet
-composition, fit selectivity or estimate consumption. It complements
-multivariate diet analyses (for example with `vegan`), to which
+DietView describes diets and predator-prey links; it does not fit mixing
+models or estimate consumption, and its selectivity indices need an
+availability table measured by the user. It complements multivariate
+diet analyses (for example with `vegan`), to which
 [`dv_diet_matrix()`](https://sosthenea.github.io/DietView/dev/reference/dv_diet_matrix.html)
 hands a stomach x prey matrix, the WoRMS toolchain (`worrms`),
 metabarcoding pipelines (QIIME 2, DADA2), whose outputs

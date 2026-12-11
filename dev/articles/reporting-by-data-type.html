@@ -304,10 +304,11 @@ design.</p>
 <span><span class="co">#&gt; 2 Seal scat DNA    scat               reads/RRA  pipeline lineage</span></span>
 <span><span class="co">#&gt; 3 Raptor pellet  pellet             individuals validated columns</span></span></code></pre></div>
 <p>Use <code><a href="../reference/dv_spec.html">dv_spec()</a></code> to state those mappings in code, then
-<code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> to check them. If the data have no defensible
-taxonomic assignments (e.g., an isotope mixing-model posterior over
-broad sources), the DietView hierarchy is not an appropriate substitute
-for the original model and its uncertainty.</p>
+<code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> to check them. Contributions estimated by an
+isotope or fatty-acid mixing model are read with
+<code>weight_type = "estimated"</code>; the DietView hierarchy then only
+groups the sources, and is not a substitute for the original model and
+its uncertainty.</p>
 <p><strong>Further reading:</strong> Deagle et al. (2019), <em>Molecular
 Ecology</em> 28:391–406; Thomas et al. (2022), <em>Scientific Data</em>
 9:68; ICES Stomach Content Database.</p>

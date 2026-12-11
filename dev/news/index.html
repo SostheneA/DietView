@@ -62,6 +62,29 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="dietview-development-version">DietView (development version)<a class="anchor" aria-label="anchor" href="#dietview-development-version"></a></h2>
 <div class="section level3">
+<h3 id="additional-pre-release-hardening-december-development-version">Additional pre-release hardening (11 December)<a class="anchor" aria-label="anchor" href="#additional-pre-release-hardening-december-development-version"></a></h3>
+<ul><li>Composition denominators are local to each analytical group; bootstrap IDs must be nonmissing and intervals use finite replicates.</li>
+<li>DNA zero-read rows are not detections; samples without positive reads are explicitly excluded. Estimated contributions must be complete and sum to one per sampling unit. Occurrence-based indicators and views are disabled for estimated data; the exported dashboard supports quantitative bands.</li>
+<li>Wide-table conversion preserves numeric factor labels; mixed lineage formats are parsed row by row. Taxonomic identifiers and missing ancestry, invalid numeric inputs, and empty networks receive stricter handling.</li>
+<li>Regression tests cover these cases; estimated examples use valid closed compositions rather than partial mixtures.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="independent-audit-before-december-development-version">Independent audit before 0.2.0 (11 December)<a class="anchor" aria-label="anchor" href="#independent-audit-before-december-development-version"></a></h3>
+<p>Every metric was rerun on simulated diets with a known truth (composition, diversity, overlap, network weights, selectivity, prey size, accumulation, turnover). Estimates converge on the truth; the changes below follow from what the simulations showed.</p>
+<ul><li>
+<code><a href="../reference/dv_diversity.html">dv_diversity()</a></code>: <code>inv_simpson</code> and <code>levins</code> are removed. Both were <code>1 / sum p^2</code>, the same value as <code>hill_2</code>, which is kept (documented as the inverse Simpson index and Levins’ B). <code>levins_std</code> is unchanged.</li>
+<li>
+<code><a href="../reference/dv_accumulation.html">dv_accumulation()</a></code> no longer gives bootstrap intervals (<code>ci = TRUE</code> only warns, as in <code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>): with 60 prey taxa in the simulations, the intervals of <code>n_taxa</code> and <code>chao2</code> covered the true richness in 0 to 3% of samples. Chao (1987) is cited for Chao2, and the Bizzarro et al. (2007) criterion is described as it was defined.</li>
+<li>
+<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>: with <code>weight_type = "estimated"</code>, <code>pct_fo</code> and <code>pct_records</code> are <code>NA</code>. <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> refuses the records and number currencies for estimated data and labels its axis with the quantity declared (volume, reads, RRA, proportions, estimated contributions) instead of always “weight”.</li>
+<li>
+<code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: the denominator reads “%FO &gt;= min_fo”, as the filter does.</li>
+<li>Documentation: the bootstrap intervals are described as percentile intervals with their simulated coverage (<code><a href="../reference/dv_result.html">?dv_result</a></code>); the small-sample bias of Schoener’s index (<code><a href="../reference/dv_overlap.html">?dv_overlap</a></code>), of the diversity indices (<code><a href="../reference/dv_diversity.html">?dv_diversity</a></code>) and of turnover (<code><a href="../reference/dv_turnover.html">?dv_turnover</a></code>) is quantified; %FO of pooled samples counts samples; the selectivity notes are back in the details of <code><a href="../reference/dv_selectivity.html">?dv_selectivity</a></code> (they had slipped under <code>currency</code>); Jaccard
+<ol start="1912" style="list-style-type: decimal"><li>is cited.</li>
+</ol></li>
+<li>README and articles: mixing-model contributions are no longer called out of scope; they are read with <code>weight_type = "estimated"</code>. The README no longer says that DietView does not compute selectivity.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="recentering-december-development-version">Recentering (10 December)<a class="anchor" aria-label="anchor" href="#recentering-december-development-version"></a></h3>
 <p>DietView stays a descriptive framework: ecological indicators computed from the stomachs, with their uncertainty, and no model that needs biological parameters from outside the data.</p>
 <ul><li>

@@ -332,12 +332,19 @@ unchanged.
 
 Stable isotopes and fatty acids do not identify prey: mixing models
 (MixSIAR, simmr, QFASA) estimate the contributions of a few source
-groups chosen by the analyst, with posterior uncertainty. A sunburst of
-posterior means would hide that uncertainty and the shallow, often
-functional, grouping of the sources. DietView is not meant for those
-outputs; it can, however, hold the stomach or DNA data from the same
-predators on one taxonomic backbone, the reference against which
-isotope-based diets are often compared.
+groups chosen by the analyst, with posterior uncertainty. DietView does
+not fit these models. Their estimated contributions (posterior means or
+medians, one row per consumer or group and source) can be read with
+`dv_spec(weight_type = "estimated")`: shares, diversity, overlap and
+weighted network metrics are computed, and everything built on prey
+presence (%FO, IRI, %PSIRI, richness, accumulation, turnover, Jaccard)
+is refused, because a mixing model gives every source a contribution
+above 0. The posterior uncertainty is not carried over: report it from
+the model, and keep in mind that a sunburst of means hides it, as well
+as the shallow, often functional, grouping of the sources. DietView can
+also hold the stomach or DNA data from the same predators on one
+taxonomic backbone, the reference against which isotope-based diets are
+often compared.
 
 ## References
 

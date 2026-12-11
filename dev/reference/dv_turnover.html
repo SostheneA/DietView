@@ -269,7 +269,13 @@ networks of similar effort, keep <code>min_stomachs</code> high, and compare the
 results with and without <code>min_fo</code>. No bootstrap interval is given
 (<code>ci = TRUE</code> only warns): a resample misses the rare links, so the
 dissimilarity of resampled networks is biased upward, and an interval
-would not correct for unequal effort between networks anyway.</p>
+would not correct for unequal effort between networks anyway.
+Sampling alone produces turnover: in simulations of two periods with the
+same true network (two predators, 25 prey), <code>beta_wn</code> was 0.15 with 50
+stomachs per predator and period, 0.07 with 200 and 0.01 with 1000.
+A <code>min_fo</code> threshold makes the links close to it come and go between
+samples (0.03 with 1000 stomachs and <code>min_fo = 5</code>). Read a turnover
+against what sampling alone gives at the same effort.</p>
 <p>These are descriptive measures of the networks as observed. A link not
 seen in a period is a link not detected, which is not the same as a link
 that no longer exists: "lost" and "gained" mean lost from and gained in
