@@ -165,7 +165,7 @@ prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
 dv_network_metrics(prep, rank = "family", by = "period", min_stomachs = 30)
 #> <dv_result> Structure of the predator-prey network
-#>   rank: family | currency: weight | denominator: links = predator x prey at rank with %FO > 0; weights: weight
+#>   rank: family | currency: weight | denominator: links = predator x prey at rank with %FO > 0; weights: weight (diet)
 #>   filters: records not identified at rank left out; predators with >= 30 stomachs per level
 #>   ref: Bersier et al. 2002; Dormann et al. 2009
 #>       period          metric estimate n_stomachs

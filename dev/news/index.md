@@ -40,9 +40,12 @@ function.
   et al. 1971). The numbers are those of mass; only the names change.
 - `weight_type = "estimated"`: diet contributions estimated upstream by
   a stable-isotope or fatty-acid mixing model (MixSIAR, QFASA…), one row
-  per consumer (or group) and source. They are checked as proportions. A
-  mixing model gives every source a contribution above 0, so results
-  that rest on prey presence are not computed:
+  per consumer (or group) and source. They are checked as proportions.
+  Mixing models give every source a contribution above 0 (down to 1e-11
+  in [`QFASA::p.QFASA()`](https://rdrr.io/pkg/QFASA/man/p.QFASA.html) on
+  real seal biopsies), so whether a source is “present” would rest on an
+  arbitrary threshold, and results that rest on prey presence are not
+  computed:
   [`dv_composition()`](https://sosthenea.github.io/DietView/dev/reference/dv_composition.md)
   reports `pct_estimated` only (no %FO, %records, IRI, %PSIRI),
   [`dv_diversity()`](https://sosthenea.github.io/DietView/dev/reference/dv_diversity.md)
@@ -65,6 +68,23 @@ function.
   expected; the shares equal the mean contribution per year. A test
   reads `bal.diet.data` when QFASA is installed. Raw fatty-acid or
   isotope signatures stay outside DietView.
+- Run on real open data from around the world:
+  - volume: 425 *Herichthys minckleyi* from 11 lakes of Cuatro Cienegas,
+    Mexico (Magalhaes et al. 2015, shipped in dietr): %V matches a hand
+    calculation to 1e-10; a test reads it when dietr is installed;
+  - fatty acids: 14 cladocerans from Finnish lakes (Galloway et
+    al. 2014) and isotopes: 66 wolves in 8 packs of British Columbia
+    (Semmens et al. 2009), both fitted with MixSIAR 3.1
+    (`run = "short"`), posterior means per consumer or pack entered as
+    `"estimated"`; contributions sum to 1 and stay above 0 (min 4e-4 and
+    0.05);
+  - fatty acids: 10 grey seal biopsies fitted with
+    [`QFASA::p.QFASA()`](https://rdrr.io/pkg/QFASA/man/p.QFASA.html) on
+    the package’s prey library: every one of the 110 contributions is
+    above 0 (min 5e-11), which is why presence is not used.
+- A grouping column with no value at all now stops with a clear message
+  (it crashed); the denominators and network weights name the currency
+  (volume, reads, estimated contributions) instead of “weight”.
 - Bootstrap provenance names the unit of the data (`unit_label`), not
   always “stomach”.
 
