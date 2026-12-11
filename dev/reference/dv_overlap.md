@@ -45,7 +45,8 @@ dv_overlap(
 
 - currency:
 
-  `"weight"` (default), `"records"` or `"number"`: the shares compared.
+  `"weight"`, `"records"` or `"number"`: the shares compared. Default:
+  weight if the spec has it, otherwise counts, otherwise records.
   Frequency of occurrence is not a share of the diet and is not
   accepted.
 

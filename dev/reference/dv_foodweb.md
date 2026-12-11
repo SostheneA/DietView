@@ -51,8 +51,9 @@ dv_foodweb(
 
 - currency:
 
-  For `format = "matrix"`: `"weight"` (default), `"records"`, `"number"`
-  or `"fo"`.
+  For `format = "matrix"`: `"weight"`, `"records"`, `"number"` or
+  `"fo"`. Default: weight if the spec has it, otherwise counts,
+  otherwise records.
 
 ## Value
 

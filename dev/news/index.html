@@ -76,6 +76,20 @@
 <code><a href="../reference/dv_turnover.html">dv_turnover()</a></code> states that a link not seen is a link not detected, not a link that no longer exists.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="final-checks-before-freezing-dev-december-development-version">Final checks before freezing dev (10 December)<a class="anchor" aria-label="anchor" href="#final-checks-before-freezing-dev-december-development-version"></a></h3>
+<p>Every metric was run on the ten datasets of the stress tests (tuna, harp seal, larval fish, dottyback 18S and COI, shrimp 12S and COI, Arctic spiders, Salish Sea seals, DAPSTOM, sGSL, ICES), with checks of their invariants: shares that add up to 100, indices within their bounds, <code>beta_os + beta_st = beta_wn</code>, Chesson’s alpha adding up to 1. Fixes:</p>
+<ul><li>
+<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> no longer stop on data without prey weights: the default currency is weight if the spec has it, otherwise counts, otherwise records (as in the other metrics).</li>
+<li>The new metrics no longer fail on column names with spaces (<code>"Fish species"</code>): the group columns keep their names.</li>
+<li>A grouping column that varies within a stomach (a length class that changes inside a DAPSTOM pooled sample) is now reported with a warning; such stomachs are counted in each group, and the bootstrap refuses them.</li>
+<li>
+<code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: a prey linked to a predator but never weighed no longer turns weighted vulnerability into <code>NA</code>; connectance, links per species and weighted generality and vulnerability are checked against bipartite (Suggests) in the tests.</li>
+<li>
+<code>dv_spec(n_pooled = )</code>: a pool size that changes within a sample is now an error, not a warning that kept the largest value: DietView does not choose for the user.</li>
+<li>
+<code><a href="../reference/dv_compare_methods.html">dv_compare_methods()</a></code>: the help says what <code>metric</code> does (the axis of the plot only) next to <code>currency</code> (the unit of the shares).</li>
+</ul></div>
+<div class="section level3">
 <h3 id="lot-d-network-structure-prey-size-and-selectivity-development-version">Lot D: network structure, prey size and selectivity<a class="anchor" aria-label="anchor" href="#lot-d-network-structure-prey-size-and-selectivity-development-version"></a></h3>
 <ul><li>New <code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: size, connectance, link density, generality and vulnerability of the predator-prey network, plain and weighted by the diet shares (Bersier et al. 2002), per level of <code>by</code>, with node degrees in <code>attr(, "nodes")</code>. <code>min_fo</code> keeps only the links above a %FO. On the sGSL data at family level: 637 links and connectance 0.19 in 2004-2006, 602 and 0.16 in 2018-2019 (with fewer stomachs).</li>
 <li>
