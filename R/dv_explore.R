@@ -41,6 +41,24 @@
   if (!length(labels)) return(labels)
   valid <- !is.na(labels) & nzchar(labels) & labels != "NA"
   if (!any(valid)) return(labels)
+  # Missing ancestry is not evidence that a taxon is a different taxon.
+  # Reconcile only labels whose known ancestry is unambiguous at every rank.
+  data[ranks] <- lapply(data[ranks], as.character)
+  for (ix in split(which(valid), labels[valid])) {
+    if (length(ix) < 2L) next
+    known <- lapply(ranks, function(r) {
+      v <- as.character(data[[r]][ix])
+      unique(v[!is.na(v) & nzchar(v) & v != "NA" & !.dv_is_gap(v)])
+    })
+    if (any(lengths(known) > 1L)) next
+    for (j in seq_along(ranks)) {
+      if (length(known[[j]]) != 1L) next
+      r <- ranks[j]
+      v <- data[[r]][ix]
+      missing <- is.na(v) | !nzchar(v) | v == "NA" | .dv_is_gap(v)
+      data[[r]][ix[missing]] <- known[[j]]
+    }
+  }
   path <- .dv_taxon_paths(data, ranks)
   unique_pairs <- unique(data.frame(label = labels[valid], path = path[valid],
                                    stringsAsFactors = FALSE))

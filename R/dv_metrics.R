@@ -64,6 +64,11 @@ dv_build_tree <- function(df, ranks,
                           rank_labels = NULL) {
   weight_type <- "mass"   # internal: labels of the weight views
   df <- as.data.frame(df)
+  if (anyDuplicated(ranks) || !length(ranks) || !all(ranks %in% names(df))) stop("Invalid or duplicated ranks.", call. = FALSE)
+  for (col in intersect(c(weight_col, count_col), names(df))) {
+    v <- .dv_as_num(df[[col]])
+    if (any(v < 0 | is.infinite(v), na.rm = TRUE)) stop("Tree measures must be nonnegative and finite.", call. = FALSE)
+  }
   if (is.null(rank_labels)) rank_labels <- .dv_titlecase(ranks)
   n <- nrow(df)
   if (n == 0) {

@@ -58,8 +58,8 @@
   pct <- function(v) { s <- tot(v); ifelse(s > 0, 100 * v / s, NA_real_) }
   tb$pct_fo      <- 100 * tb$n_stomachs / tb$n_total
   tb$pct_records <- pct(tb$n_records)
-  tb$pct_number  <- if (attr(tb, "has")[["number"]]) pct(tb$number) else NA_real_
-  tb$pct_weight  <- if (attr(tb, "has")[["weight"]]) pct(tb$weight) else NA_real_
+  tb$pct_number  <- if (attr(tb, "has")[["number"]]) pct(tb$number) else rep(NA_real_, nrow(tb))
+  tb$pct_weight  <- if (attr(tb, "has")[["weight"]]) pct(tb$weight) else rep(NA_real_, nrow(tb))
   tb
 }
 
@@ -88,7 +88,10 @@
 #' `pct_records` the share of its prey records, `pct_number` the share of its
 #' prey individuals (needs `count` in the spec) and `pct_weight` the share of
 #' its prey weight (needs `weight`). The last three sum to 100 within a
-#' predator.
+#' predator. Weight and count shares use measured values only: missing
+#' measurements contribute zero to sums, not evidence of biological absence.
+#' Consult [dv_summary()] for measurement coverage. An empty long result
+#' indicates no identified prey; a matrix request then reports an error.
 #'
 #' Prey not identified at `rank` form an explicit `"NA"` prey with
 #' `include_na = TRUE` (default), so the shares stay shares of everything the
@@ -140,6 +143,7 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
   pcol <- prep$spec$predator
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, c(pcol, by), include_na))
   if (format == "matrix") {
+    if (!nrow(tb)) stop("No prey identified at this rank.", call. = FALSE)
     col <- .dv_pp_currency(currency, tb)
     rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
     m <- tapply(tb[[col]], list(rows, tb$taxon), sum)
@@ -161,8 +165,8 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
   tb <- tb[order(tb$.key, -tb[[ord_col]], tb$taxon), , drop = FALSE]
   out <- tb[, c(pcol, by, "taxon", "n_stomachs", "n_total", "n_records", "number",
                 "weight", "pct_fo", "pct_records", "pct_number", "pct_weight")]
-  if (!attr(tb, "has")[["number"]]) out$number <- NA_real_
-  if (!attr(tb, "has")[["weight"]]) out$weight <- NA_real_
+  if (!attr(tb, "has")[["number"]]) out$number <- rep(NA_real_, nrow(out))
+  if (!attr(tb, "has")[["weight"]]) out$weight <- rep(NA_real_, nrow(out))
   rownames(out) <- NULL
   attr(out, "rank") <- attr(tb, "rank")
   out

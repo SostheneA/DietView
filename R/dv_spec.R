@@ -47,6 +47,7 @@ dv_spec <- function(predator, stomach,
                     ranks = c("kingdom", "phylum", "class", "order",
                               "family", "genus", "species"),
                     predator_latin = NULL) {
+  if (!length(ranks) || anyNA(ranks) || any(!nzchar(ranks)) || anyDuplicated(ranks)) stop("Ranks must be unique nonempty column names.", call. = FALSE)
   if (is.null(prey_name) && is.null(prey_id)) {
     stop("Provide at least one of `prey_name` or `prey_id`.", call. = FALSE)
   }
