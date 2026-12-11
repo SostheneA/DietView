@@ -64,6 +64,11 @@
 #' networks of similar effort, keep `min_stomachs` high, and use `ci = TRUE`
 #' to see how much of the turnover the sampling alone can produce.
 #'
+#' These are descriptive measures of the networks as observed. A link not
+#' seen in a period is a link not detected, which is not the same as a link
+#' that no longer exists: "lost" and "gained" mean lost from and gained in
+#' the observed stomachs.
+#'
 #' @inheritParams dv_composition
 #' @param by Column whose levels define the networks (period, area...).
 #' @param pairs `"consecutive"` (default: each level against the next, in the

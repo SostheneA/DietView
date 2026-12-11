@@ -65,6 +65,14 @@ dependent on the prey's abundance than Ivlev's.}
 }
 }
 \details{
+The indices compare two observed distributions; they do not by
+themselves establish a preference. Stomach contents alone cannot give
+selectivity: the availability must come from independent data supplied by
+the user. Before reading the indices, check that the two tables match in
+space (same area), time (same season), taxonomy (same rank, same names)
+and quantity (abundance against counts, biomass against mass), and that
+the survey catches the prey sizes the predator eats.
+
 Selectivity is only as good as the availability table: the survey must
 sample the prey the predator can reach, at the same place and time, and
 at the same rank. Only the prey present in the availability table are

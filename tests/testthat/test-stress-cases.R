@@ -130,25 +130,3 @@ test_that("dv_wide_to_long reports stacked sample kinds and samples with no reco
   expect_false("id" %in% names(l2))
   expect_equal(l2$reads[l2$family == "Gadidae"], 8)
 })
-
-test_that("dv_merge_markers averages per-marker RRA within a sample", {
-  x <- data.frame(sample = c("s1", "s1", "s1", "s2", "s2", "s3"),
-                  marker = c("18S", "COI", "COI", "18S", "COI", "18S"),
-                  family = c("Calanidae", "Calanidae", "Gadidae", "Mysidae", NA, "Mysidae"),
-                  reads = c(900, 100, 300, 50, 10, 7), predator = "cod")
-  m <- dv_merge_markers(x, "sample", "marker", "family", "reads")
-  expect_equal(as.vector(tapply(m$proportion, m$sample, sum)), c(1, 1, 1))
-  expect_equal(m$proportion[m$sample == "s1" & m$family == "Calanidae"], 0.625)
-  expect_equal(m$markers[m$sample == "s1" & m$family == "Gadidae"], "COI")
-  # s3 was sequenced with 18S only: COI is NA there, not 0
-  expect_true(is.na(m$rra_COI[m$sample == "s3"]))
-  expect_equal(m$proportion[m$sample == "s3"], 1)
-  # an unidentified taxon is its own group
-  expect_equal(m$proportion[m$sample == "s2" & is.na(m$family)], 0.5)
-  expect_true("predator" %in% names(m))
-  expect_match(attr(m, "merge_note"), "18S and COI merged at family")
-  mx <- dv_merge_markers(x, "sample", "marker", "family", "reads", method = "max")
-  expect_equal(mx$proportion[mx$sample == "s1" & mx$family == "Calanidae"], 1 / 1.75)
-  expect_warning(dv_merge_markers(x[x$marker == "18S", ], "sample", "marker", "family", "reads"),
-                 "Only one marker")
-})

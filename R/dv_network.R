@@ -144,36 +144,37 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
 
 #' Prey size against predator size
 #'
-#' How large are the prey a predator eats, and does prey size grow with
-#' predator size? For each predator (and each level of `by`),
-#' `dv_prey_size()` summarises the prey measured (`dv_spec(prey_size = )`)
-#' against the size of the predator that ate them (`predator_size`):
+#' How large are the prey a predator eats, relative to the predator? For each
+#' predator (and each level of `by`), `dv_prey_size()` describes the prey
+#' measured (`dv_spec(prey_size = )`) against the size of the predator that
+#' ate them (`predator_size`):
 #' \describe{
 #'   \item{`n_measured`}{prey with a size and a predator size.}
-#'   \item{`prey_q05`, `prey_q50`, `prey_q95`}{quantiles of prey size.}
-#'   \item{`ratio_q50`}{median prey-to-predator size ratio (same units).}
-#'   \item{`slope_log`}{slope of log(prey size) on log(predator size)
-#'     (ordinary least squares): 1 means prey grow in proportion to the
-#'     predator.}
-#'   \item{`spearman`}{rank correlation between predator and prey size.}
-#'   \item{`q90_slope`}{slope of the 90th quantile of prey size on predator
-#'     size (log-log): how the largest prey a predator can take grows, as in
-#'     Scharf et al. (2000). It is estimated by binning the predators in
-#'     `n_bins` size classes.}
+#'   \item{`prey_mean`, `prey_min`, `prey_q10`, `prey_q25`, `prey_q50`,
+#'     `prey_q75`, `prey_q90`, `prey_max`}{the distribution of prey size.}
+#'   \item{`ratio_q25`, `ratio_q50`, `ratio_q75`}{quartiles of the
+#'     prey-to-predator size ratio (same units for both).}
+#'   \item{`spearman`}{rank correlation between predator and prey size, as
+#'     a description of the trend (no model is fitted).}
 #' }
-#' Each measured prey counts once, whatever its count; the points are in the
-#' attribute `"points"`. `n_stomachs` counts the stomachs with at least one
-#' measured prey. Prey size and predator size must be in the same
-#' unit for `ratio_q50` to be meaningful.
+#' Each measured prey counts once, whatever its count. The points are in the
+#' attribute `"points"`, so that any model of the relationship (log-log,
+#' quantile regression...) can be fitted to them outside DietView.
+#' `n_stomachs` counts the stomachs with at least one measured prey.
+#'
+#' Prey size is often measured on part of the prey only (fish, large
+#' crustaceans): the statistics describe the measured prey, not the whole
+#' diet.
 #'
 #' @inheritParams dv_composition
 #' @param predator_size Column with the predator size (length, mass...).
-#' @param n_bins Number of predator size classes for `q90_slope` (default 5).
 #' @param min_measured Groups with fewer measured prey are left out
-#'   (default 10): a slope or a 95th percentile on a handful of prey means
-#'   little.
+#'   (default 10).
+#' @param plot If `TRUE`, also draw prey size against predator size (plotly,
+#'   log scales), returned in the attribute `"plot"`.
 #' @return A [dv_result]: the group columns, `metric`, `estimate` (`lo`,
-#'   `hi`), `n_stomachs`; attribute `"points"`.
+#'   `hi`), `n_stomachs`; attributes `"points"` and, with `plot = TRUE`,
+#'   `"plot"`.
 #' @references Scharf F.S., Juanes F. & Rountree R.A. (2000) Predator size -
 #'   prey size relationships of marine fish predators: interspecific variation
 #'   and effects of ontogeny and body size on trophic-niche breadth. Marine
@@ -187,8 +188,9 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
 #'                    verbose = FALSE)
 #' dv_prey_size(prep, predator_size = "length_cm")
 #' @export
-dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL, n_bins = 5,
-                         min_measured = 10, min_stomachs = 1, ci = FALSE, n_boot = 999, conf = 0.95,
+dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL,
+                         min_measured = 10, min_stomachs = 1, plot = FALSE,
+                         ci = FALSE, n_boot = 999, conf = 0.95,
                          seed = NULL, boot_unit = NULL) {
   stopifnot(inherits(prep, "dietview_prep"))
   ps <- prep$spec$prey_size
@@ -217,27 +219,17 @@ dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL, n_bins = 5
   if (!length(keepk))
     stop("No group has `min_measured` measured prey and `min_stomachs` stomachs.", call. = FALSE)
   d0 <- d0[d0$.key %in% keepk, , drop = FALSE]
-  q90 <- function(x, y) {
-    if (length(unique(x)) < 3) return(NA_real_)
-    br <- unique(stats::quantile(x, seq(0, 1, length.out = n_bins + 1), names = FALSE))
-    if (length(br) < 3) return(NA_real_)
-    b <- cut(x, br, include.lowest = TRUE)
-    mx <- tapply(x, b, stats::median); qy <- tapply(y, b, stats::quantile, 0.9, names = FALSE)
-    okb <- !is.na(mx) & !is.na(qy)
-    if (sum(okb) < 3) return(NA_real_)
-    unname(stats::coef(stats::lm(log(qy[okb]) ~ log(mx[okb])))[2])
-  }
   core <- function(dd) {
     do.call(rbind, lapply(sort(unique(dd$.key)), function(k) {
       x <- dd$.pred[dd$.key == k]; y <- dd$.prey[dd$.key == k]
-      sl <- if (length(unique(x)) > 1) unname(stats::coef(stats::lm(log(y) ~ log(x)))[2]) else NA_real_
-      m <- c(n_measured = length(y),
-             prey_q05 = stats::quantile(y, 0.05, names = FALSE),
-             prey_q50 = stats::median(y), prey_q95 = stats::quantile(y, 0.95, names = FALSE),
-             ratio_q50 = stats::median(y / x), slope_log = sl,
-             spearman = if (length(unique(x)) > 1 && length(unique(y)) > 1)
-               suppressWarnings(stats::cor(x, y, method = "spearman")) else NA_real_,
-             q90_slope = q90(x, y))
+      q <- function(v, p) stats::quantile(v, p, names = FALSE)
+      r <- y / x
+      m <- c(n_measured = length(y), prey_mean = mean(y), prey_min = min(y),
+             prey_q10 = q(y, 0.10), prey_q25 = q(y, 0.25), prey_q50 = q(y, 0.5),
+             prey_q75 = q(y, 0.75), prey_q90 = q(y, 0.90), prey_max = max(y),
+             ratio_q25 = q(r, 0.25), ratio_q50 = q(r, 0.5), ratio_q75 = q(r, 0.75),
+             spearman = if (length(y) >= 3 && length(unique(x)) > 1 && length(unique(y)) > 1)
+               suppressWarnings(stats::cor(x, y, method = "spearman")) else NA_real_)
       data.frame(.key = k, metric = names(m), estimate = as.numeric(m), stringsAsFactors = FALSE)
     }))
   }
@@ -252,7 +244,7 @@ dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL, n_bins = 5
   pts <- d0[c(groups, prep$spec$stomach, ".lab", ".pred", ".prey")]
   names(pts)[names(pts) %in% c(".lab", ".pred", ".prey")] <- c("prey", "predator_size", "prey_size")
   res <- .dv_result(est, method = "Prey size against predator size",
-                    reference = "Scharf et al. 2000",
+                    reference = "descriptive statistics; see Scharf et al. 2000",
                     denominator = "measured prey with a predator size",
                     rank = rank, currency = "size",
                     filters = c(paste("groups with >=", min_measured, "measured prey"),
@@ -261,6 +253,15 @@ dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL, n_bins = 5
                                                  100 * conf, n_boot, boot_unit %||% "stomach"),
                     seed = seed)
   attr(res, "points") <- pts
+  if (isTRUE(plot)) {
+    g <- do.call(paste, c(lapply(groups, function(gc) as.character(pts[[gc]])), sep = " / "))
+    pl <- plotly::plot_ly(x = pts$predator_size, y = pts$prey_size, color = g,
+                          type = "scatter", mode = "markers",
+                          text = pts$prey, marker = list(opacity = 0.6, size = 6))
+    attr(res, "plot") <- plotly::layout(pl,
+      xaxis = list(title = paste("Predator size (", predator_size, ")"), type = "log"),
+      yaxis = list(title = paste("Prey size (", prep$spec$prey_size, ")"), type = "log"))
+  }
   res
 }
 
@@ -277,6 +278,14 @@ dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL, n_bins = 5
 #'     `(r / p) / sum(r / p)`; random feeding gives `1 / m` for `m` prey.}
 #'   \item{`strauss`}{Strauss' linear index, `(r - p)`.}
 #' }
+#'
+#' The indices compare two observed distributions; they do not by
+#' themselves establish a preference. Stomach contents alone cannot give
+#' selectivity: the availability must come from independent data supplied by
+#' the user. Before reading the indices, check that the two tables match in
+#' space (same area), time (same season), taxonomy (same rank, same names)
+#' and quantity (abundance against counts, biomass against mass), and that
+#' the survey catches the prey sizes the predator eats.
 #'
 #' Selectivity is only as good as the availability table: the survey must
 #' sample the prey the predator can reach, at the same place and time, and

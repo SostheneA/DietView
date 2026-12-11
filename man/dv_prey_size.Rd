@@ -9,9 +9,9 @@ dv_prey_size(
   predator_size,
   rank = NULL,
   by = NULL,
-  n_bins = 5,
   min_measured = 10,
   min_stomachs = 1,
+  plot = FALSE,
   ci = FALSE,
   n_boot = 999,
   conf = 0.95,
@@ -29,13 +29,13 @@ dv_prey_size(
 \item{by}{Optional column(s) to split each predator by (area, year, size
 class...).}
 
-\item{n_bins}{Number of predator size classes for \code{q90_slope} (default 5).}
-
 \item{min_measured}{Groups with fewer measured prey are left out
-(default 10): a slope or a 95th percentile on a handful of prey means
-little.}
+(default 10).}
 
 \item{min_stomachs}{Groups with fewer stomachs are dropped (default 1).}
+
+\item{plot}{If \code{TRUE}, also draw prey size against predator size (plotly,
+log scales), returned in the attribute \code{"plot"}.}
 
 \item{ci}{Add bootstrap percentile intervals \code{lo}, \code{hi} (default \code{FALSE}).
 Stomachs are resampled within each group, or the units of \code{boot_unit}.}
@@ -50,30 +50,32 @@ are not independent.}
 }
 \value{
 A \link{dv_result}: the group columns, \code{metric}, \code{estimate} (\code{lo},
-\code{hi}), \code{n_stomachs}; attribute \code{"points"}.
+\code{hi}), \code{n_stomachs}; attributes \code{"points"} and, with \code{plot = TRUE},
+\code{"plot"}.
 }
 \description{
-How large are the prey a predator eats, and does prey size grow with
-predator size? For each predator (and each level of \code{by}),
-\code{dv_prey_size()} summarises the prey measured (\code{dv_spec(prey_size = )})
-against the size of the predator that ate them (\code{predator_size}):
+How large are the prey a predator eats, relative to the predator? For each
+predator (and each level of \code{by}), \code{dv_prey_size()} describes the prey
+measured (\code{dv_spec(prey_size = )}) against the size of the predator that
+ate them (\code{predator_size}):
 \describe{
 \item{\code{n_measured}}{prey with a size and a predator size.}
-\item{\code{prey_q05}, \code{prey_q50}, \code{prey_q95}}{quantiles of prey size.}
-\item{\code{ratio_q50}}{median prey-to-predator size ratio (same units).}
-\item{\code{slope_log}}{slope of log(prey size) on log(predator size)
-(ordinary least squares): 1 means prey grow in proportion to the
-predator.}
-\item{\code{spearman}}{rank correlation between predator and prey size.}
-\item{\code{q90_slope}}{slope of the 90th quantile of prey size on predator
-size (log-log): how the largest prey a predator can take grows, as in
-Scharf et al. (2000). It is estimated by binning the predators in
-\code{n_bins} size classes.}
+\item{\code{prey_mean}, \code{prey_min}, \code{prey_q10}, \code{prey_q25}, \code{prey_q50},
+\code{prey_q75}, \code{prey_q90}, \code{prey_max}}{the distribution of prey size.}
+\item{\code{ratio_q25}, \code{ratio_q50}, \code{ratio_q75}}{quartiles of the
+prey-to-predator size ratio (same units for both).}
+\item{\code{spearman}}{rank correlation between predator and prey size, as
+a description of the trend (no model is fitted).}
 }
-Each measured prey counts once, whatever its count; the points are in the
-attribute \code{"points"}. \code{n_stomachs} counts the stomachs with at least one
-measured prey. Prey size and predator size must be in the same
-unit for \code{ratio_q50} to be meaningful.
+Each measured prey counts once, whatever its count. The points are in the
+attribute \code{"points"}, so that any model of the relationship (log-log,
+quantile regression...) can be fitted to them outside DietView.
+\code{n_stomachs} counts the stomachs with at least one measured prey.
+}
+\details{
+Prey size is often measured on part of the prey only (fish, large
+crustaceans): the statistics describe the measured prey, not the whole
+diet.
 }
 \examples{
 spec <- dv_spec(predator = "predator_common", stomach = "stomach_id",

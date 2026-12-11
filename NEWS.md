@@ -1,16 +1,27 @@
 # DietView (development version)
 
-## Lot E: consumption
+## Recentering (10 December)
 
-* New `dv_consumption()`: daily ration from stomach content mass and an
-  hourly evacuation rate, with the models of Eggers (1977) and Elliott &
-  Persson (1978). The rate is one number or a function of the per-stomach
-  table (temperature, predator size...). Empty stomachs count with content
-  0, and a warning is given when there are none, since dropping them
-  overestimates the ration. Pooled samples are divided by the number of
-  stomachs they hold. The ration is split among the prey at `rank`, with
-  the unidentified content as its own row so that the prey rations add up
-  to the total; `relative_ration` gives it as % of body mass per day.
+DietView stays a descriptive framework: ecological indicators computed from
+the stomachs, with their uncertainty, and no model that needs biological
+parameters from outside the data.
+
+* `dv_consumption()` (daily ration from evacuation models) is removed from
+  the API before any release: it needs an evacuation model and assumptions
+  on feeding that DietView cannot check.
+* `dv_merge_markers()` is removed: merging DNA markers needs choices on
+  amplification and detection biases that belong upstream. Give DietView a
+  table already harmonised by the metabarcoding analysis.
+* `dv_prey_size()` is descriptive only: mean, minimum, quantiles (10, 25, 50,
+  75, 90 %) and maximum of prey size, quartiles of the prey-to-predator
+  ratio, and the Spearman correlation. The log-log slope and the slope of
+  the 90th percentile are gone; the points are in `attr(, "points")` for any
+  model fitted outside DietView. New `plot = TRUE`.
+* `dv_selectivity()` states that the indices compare two observed
+  distributions, need availability data supplied by the user, and must be
+  checked for spatial, temporal, taxonomic and quantitative comparability.
+* `dv_turnover()` states that a link not seen is a link not detected, not a
+  link that no longer exists.
 
 ## Lot D: network structure, prey size and selectivity
 
@@ -22,11 +33,8 @@
   0.16 in 2018-2019 (with fewer stomachs).
 * `dv_spec()` gains `prey_size` (size of each prey item) and `prey_stage`
   (life stage), both checked by `dv_validate()` and written by `dv_script()`.
-* New `dv_prey_size()`: quantiles of prey size, median prey-to-predator size
-  ratio, log-log slope, Spearman correlation and the slope of the 90th
-  percentile (Scharf et al. 2000), per predator and `by` group, with the
-  points in `attr(, "points")`. Groups with fewer than `min_measured` (10)
-  measured prey are left out.
+* New `dv_prey_size()`: prey size against predator size, per predator and
+  `by` group (made descriptive only by the recentering above).
 * `dv_composition(by_stage = TRUE)` splits each prey taxon by life stage;
   the denominators do not change.
 * New `dv_selectivity()`: Ivlev, Jacobs, Chesson (Manly's alpha) and Strauss
@@ -157,9 +165,7 @@ detections. What broke or misled is fixed here and covered by
   samples left with no record in the attributes `empty_samples` and
   `missing_samples`, and with `collapse_by` keeps the columns that hold one
   value per group (the rank columns) instead of dropping them.
-* New `dv_merge_markers()`: merges two or more DNA markers into one diet per
-  sample, as the mean (or largest) per-marker relative read abundance, and
-  writes a `merge_note`.
+* `dv_merge_markers()`, added here, was removed again by the recentering.
 
 ## Diet data beyond stomach contents
 

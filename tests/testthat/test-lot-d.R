@@ -77,14 +77,20 @@ test_that("prey size against predator size matches a hand calculation", {
   cod <- r[r$predator == "cod", ]
   y <- c(1, 0.5, 2); x <- c(40, 40, 60)
   expect_equal(est(cod, "n_measured"), 3)
+  expect_equal(est(cod, "prey_mean"), mean(y))
+  expect_equal(est(cod, "prey_min"), 0.5)
+  expect_equal(est(cod, "prey_max"), 2)
   expect_equal(est(cod, "prey_q50"), 1)
+  expect_equal(est(cod, "prey_q25"), unname(stats::quantile(y, 0.25)))
   expect_equal(est(cod, "ratio_q50"), stats::median(y / x))
-  expect_equal(est(cod, "slope_log"), unname(stats::coef(stats::lm(log(y) ~ log(x)))[2]))
   expect_equal(est(cod, "spearman"), stats::cor(x, y, method = "spearman"))
-  expect_true(is.na(est(cod, "q90_slope")))     # fewer than 3 predator sizes
+  # descriptive only: no fitted slope
+  expect_false(any(grepl("slope", r$metric)))
   expect_equal(nrow(attr(r, "points")), 6L)
   # min_measured drops the small groups
   expect_error(dv_prey_size(p, predator_size = "pred_len"), "min_measured")
+  pl <- dv_prey_size(p, predator_size = "pred_len", min_measured = 1, plot = TRUE)
+  expect_s3_class(attr(pl, "plot"), "plotly")
 })
 
 test_that("prey_size and prey_stage are checked in the spec", {

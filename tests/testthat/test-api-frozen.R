@@ -10,7 +10,6 @@ frozen <- list(
                    "meta", "drop_zero", "collapse_by", "..."),
   dv_parse_lineage = c("data", "col", "ranks", "sep", "format", "taxon",
                        "placeholders", "..."),
-  dv_merge_markers = c("data", "sample", "marker", "taxon", "reads", "method", "keep"),
   dv_compare_methods = c("a", "b", "rank", "labels", "currency", "by",
                          "paired", "ci", "n_boot", "conf", "seed", "plot",
                          "metric")
@@ -61,10 +60,12 @@ test_that("the exported names are the final ones", {
   ex <- getNamespaceExports("DietView")
   expect_true(all(c("dv_export_dashboard", "dv_diet_matrix", "dv_aggregate_rare_prey",
                     "dv_check_lineage", "dv_clear_cache", "dv_wide_to_long",
-                    "dv_filter_reads", "dv_merge_markers", "dv_composition",
+                    "dv_filter_reads", "dv_composition",
                     "dv_diversity", "dv_accumulation", "dv_turnover",
                     "dv_rank_sensitivity", "dv_provenance", "dv_network_metrics",
-                    "dv_prey_size", "dv_selectivity", "dv_consumption") %in% ex))
+                    "dv_prey_size", "dv_selectivity") %in% ex))
+  # removed from the API on 10 December (recentering): not exported
+  expect_false(any(c("dv_consumption", "dv_merge_markers") %in% ex))
   expect_false(any(c("dv_build_html", "dv_matrix", "dv_aggregate_threshold",
                      "dv_lineage_check", "dv_cache_clear", "dv_from_wide",
                      "dv_read_filter") %in% ex))

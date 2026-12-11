@@ -131,7 +131,6 @@ reference:
     two markers into one diet per sample.
   contents:
   - dv_filter_reads
-  - dv_merge_markers
   - dv_compare_methods
 
 - title: 3b · Composition, diversity and sample adequacy
@@ -160,13 +159,6 @@ reference:
   - dv_network_metrics
   - dv_prey_size
   - dv_selectivity
-
-- title: 5d · Consumption
-  desc: >
-    Daily ration from stomach content mass and gastric evacuation, split
-    among the prey.
-  contents:
-  - dv_consumption
 
 - title: 1d · Results
   desc: >

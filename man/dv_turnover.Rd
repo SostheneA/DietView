@@ -81,6 +81,11 @@ percentage of the predator's stomachs. Networks sampled with fewer
 stomachs have fewer links, which inflates the dissimilarity: compare
 networks of similar effort, keep \code{min_stomachs} high, and use \code{ci = TRUE}
 to see how much of the turnover the sampling alone can produce.
+
+These are descriptive measures of the networks as observed. A link not
+seen in a period is a link not detected, which is not the same as a link
+that no longer exists: "lost" and "gained" mean lost from and gained in
+the observed stomachs.
 }
 \examples{
 phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
