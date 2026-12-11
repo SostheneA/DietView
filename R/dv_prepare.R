@@ -284,6 +284,13 @@ dv_prepare <- function(data, spec,
     }
   }
 
+  if (spec$weight_type %in% c("reads", "rra") && !is.null(spec$weight)) {
+    v <- .dv_as_num(data[[spec$weight]])
+    keep <- !is.na(v) & v > 0
+    lost <- setdiff(unique(data[[spec$stomach]]), unique(data[[spec$stomach]][keep]))
+    if (length(lost)) warning(length(lost), " sample(s) have no reads (positive values) and were excluded; not biological absences.", call. = FALSE)
+    data <- data[keep, , drop = FALSE]
+  }
   if (identical(spec$weight_type, "rra") && !is.null(spec$weight)) {
     ra <- .dv_add_rra(data, spec)
     data <- ra$data; spec <- ra$spec
@@ -384,8 +391,10 @@ print.dietview_prep <- function(x, ...) {
     stop(sum(bad), " value(s) of `", spec$weight, "` are outside [0, 1]: ",
          "weight_type = '", spec$weight_type, "' expects proportions, not reads or percentages.",
          call. = FALSE)
+  if (identical(spec$weight_type, "estimated") && anyNA(v)) stop("Estimated contributions cannot be missing.", call. = FALSE)
   v[is.na(v)] <- 0
   tot <- tapply(v, as.character(data[[spec$stomach]]), sum)
+  if (identical(spec$weight_type, "estimated") && any(abs(tot - 1) > 0.001)) stop("Estimated contributions must sum to 1 per sampling unit.", call. = FALSE)
   over <- names(tot)[tot > 1.001]          # tolerance for rounded proportions
   if (length(over))
     warning(length(over), " sample(s) have proportions summing to more than 1 (e.g. ",

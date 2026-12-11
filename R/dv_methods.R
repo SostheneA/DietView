@@ -441,6 +441,8 @@ dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
                                plot = FALSE, metric = c("fo", "share")) {
   if (!inherits(a, "dietview_prep") || !inherits(b, "dietview_prep"))
     stop("`a` and `b` must be dietview_prep objects from dv_prepare().", call. = FALSE)
+  .dv_refuse_estimated(a, "dv_compare_methods()")
+  .dv_refuse_estimated(b, "dv_compare_methods()")
   currency <- match.arg(currency); metric <- match.arg(metric)
   if (!is.character(labels) || length(labels) != 2L || anyNA(labels) ||
       labels[1] == labels[2])

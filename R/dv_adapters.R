@@ -78,16 +78,9 @@ dv_parse_lineage <- function(data, col,
   fields <- lapply(strsplit(ifelse(is.na(s), "", s), sep, fixed = TRUE), trimws)
 
   code_re <- "^([A-Za-z]+)(__|:)(.*)$"
-  if (format == "auto") {
-    nonempty <- !is.na(s) & nzchar(trimws(s))
-    if (!any(nonempty)) {
-      format <- "positional"          # nothing to parse: every rank stays NA
-    } else {
-      has_code <- vapply(fields, function(f) length(f) > 0 &&
-                           mean(grepl(code_re, f)) >= 0.5, logical(1))
-      format <- if (mean(has_code[nonempty]) >= 0.5) "prefixed" else "positional"
-    }
-  }
+  formats <- if (format == "auto") vapply(fields, function(f)
+    if (any(grepl(code_re, f))) "prefixed" else "positional", character(1))
+  else rep(format, length(fields))
   codes <- c(d = "domain", domain = "domain", k = "kingdom", kingdom = "kingdom",
              p = "phylum", phylum = "phylum", c = "class", class = "class",
              o = "order", order = "order", f = "family", family = "family",
@@ -106,6 +99,7 @@ dv_parse_lineage <- function(data, col,
   out <- matrix(NA_character_, n, length(ranks), dimnames = list(NULL, ranks))
   for (i in seq_len(n)) {
     f <- fields[[i]]
+    format <- formats[i]
     f <- f[nzchar(f) | format == "positional"]
     if (!length(f)) next
     if (format == "prefixed") {
@@ -221,6 +215,9 @@ dv_wide_to_long <- function(x, taxa_in = c("rows", "columns"), id_cols,
   if (!is.null(old$taxon)) taxon <- old$taxon
   taxa_in <- match.arg(taxa_in)
   x <- as.data.frame(x, stringsAsFactors = FALSE, check.names = FALSE)
+  if (anyDuplicated(names(x)) || anyDuplicated(id_cols)) stop("Input and id column names must be unique.", call. = FALSE)
+  new_cols <- c(if (taxa_in == "rows") sample else taxon, value)
+  if (anyDuplicated(new_cols) || any(new_cols %in% id_cols)) stop("Output column names collide with id columns.", call. = FALSE)
   miss <- setdiff(id_cols, names(x))
   if (length(miss)) stop("`id_cols` not in `x`: ", paste(miss, collapse = ", "), call. = FALSE)
   if (taxa_in == "columns" && !sample %in% id_cols)
@@ -229,7 +226,7 @@ dv_wide_to_long <- function(x, taxa_in = c("rows", "columns"), id_cols,
   val_cols <- setdiff(names(x), id_cols)
   if (!length(val_cols)) stop("No count columns left once `id_cols` are set aside.", call. = FALSE)
   bad <- val_cols[!vapply(x[val_cols], function(v)
-    is.numeric(v) || all(is.na(suppressWarnings(as.numeric(v))) == is.na(v)), logical(1))]
+    is.numeric(v) || all(is.na(suppressWarnings(as.numeric(as.character(v)))) == is.na(v)), logical(1))]
   if (length(bad))
     stop("These columns are not counts (add them to `id_cols`?): ",
          paste(utils::head(bad, 5), collapse = ", "), call. = FALSE)
@@ -247,7 +244,7 @@ dv_wide_to_long <- function(x, taxa_in = c("rows", "columns"), id_cols,
   # samples with no record at all: every value 0 (an empty sample) or missing
   # (not analysed). They vanish from a long table, so they are reported.
   vals <- if (taxa_in == "rows") x[val_cols] else x[val_cols]
-  num <- as.data.frame(lapply(vals, function(v) suppressWarnings(as.numeric(v))))
+  num <- as.data.frame(lapply(vals, function(v) suppressWarnings(as.numeric(as.character(v)))))
   if (taxa_in == "rows") {
     all_na <- vapply(num, function(v) all(is.na(v)), logical(1))
     all_0  <- vapply(num, function(v) !all(is.na(v)) && all(is.na(v) | v == 0), logical(1))
@@ -268,7 +265,7 @@ dv_wide_to_long <- function(x, taxa_in = c("rows", "columns"), id_cols,
   long <- do.call(rbind, lapply(val_cols, function(v) {
     d <- x[, id_cols, drop = FALSE]
     d[[key_name]] <- v
-    d[[value]] <- suppressWarnings(as.numeric(x[[v]]))
+    d[[value]] <- suppressWarnings(as.numeric(as.character(x[[v]])))
     d
   }))
   if (drop_zero) long <- long[!is.na(long[[value]]) & long[[value]] != 0, , drop = FALSE]

@@ -48,26 +48,32 @@ are not independent.}
 }
 \value{
 A \link{dv_result}: the group columns, \code{metric} (\code{richness}, \code{shannon},
-\code{simpson}, \code{inv_simpson}, \code{hill_1}, \code{hill_2}, \code{pielou}, \code{levins},
-\code{levins_std}), \code{estimate}, \code{lo}, \code{hi} with \code{ci = TRUE}, \code{n_stomachs} and
+\code{simpson}, \code{hill_1}, \code{hill_2} (= inverse Simpson = Levins' B),
+\code{pielou}, \code{levins_std}), \code{estimate}, \code{lo}, \code{hi} with \code{ci = TRUE}, \code{n_stomachs} and
 \code{coverage}.
 }
 \description{
 Diversity of the diet of each predator (and each level of \code{by}), from the
 prey shares at \code{rank} in one currency: richness, Shannon entropy, Simpson
-index (1 - sum p^2), inverse Simpson, Hill numbers of order 1 and 2,
-Pielou evenness, and Levins niche breadth with its standardised form
-(Hurlbert 1978), \code{(B - 1) / (S - 1)}, from 0 (one prey) to 1 (all prey
-equal).
+index (1 - sum p^2), Hill numbers of order 1 and 2, Pielou evenness, and
+the standardised Levins niche breadth (Hurlbert 1978).
 }
 \details{
+Levins' niche breadth B = 1 / sum p^2 is the inverse Simpson index and the
+Hill number of order 2 (Hill 1973): it is given once, as \code{hill_2}. Its
+standardised form, \code{levins_std} = \code{(B - 1) / (S - 1)}, runs from 0 (one
+prey) to 1 (all prey equal).
+
 The shares are pooled over the group's stomachs, so the indices describe
 the diet of the group, not of an average individual. Richness grows with
 the number of stomachs: compare groups of similar size, or use
 \code{\link[=dv_accumulation]{dv_accumulation()}} to see whether richness has levelled off. With
 \code{ci = TRUE}, richness gets no interval: a bootstrap sample misses the rare
 prey, so its interval would sit below the observed richness; Chao2 in
-\code{\link[=dv_accumulation]{dv_accumulation()}} is the estimate to use. Records not
+\code{\link[=dv_accumulation]{dv_accumulation()}} is the estimate to use. The other indices computed
+from pooled shares are biased low in small samples (in simulations,
+Hill numbers were about 5\% low with 50 stomachs and 1-2\% low with 200),
+so compare groups of similar size. Records not
 identified at \code{rank} are left out (or kept as one prey called \code{"NA"} with
 \code{include_na = TRUE}).
 }

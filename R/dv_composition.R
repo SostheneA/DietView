@@ -46,7 +46,8 @@
 .dv_agg <- function(d, stomach, has_n, has_w) {
   key <- d$.key; lab <- d$.lab
   gl <- unique(key); g <- match(key, gl); G <- length(gl)
-  s <- match(as.character(d[[stomach]]), unique(as.character(d[[stomach]])))
+  unit <- paste(g, as.character(d[[stomach]]), sep = "\r")
+  s <- match(unit, unique(unit))
   first_s <- !duplicated(s)
   n_total <- tabulate(g[first_s], G)
   id <- !is.na(lab)
@@ -185,7 +186,8 @@
 #' `coverage` gives the percentage of the group's records identified at
 #' `rank`. With `include_na = TRUE` the unidentified records become one prey
 #' called `"NA"`. Empty stomachs set aside with `dv_prepare(empty = )` are not
-#' counted.
+#' counted. When one row of the stomach column is a pooled sample
+#' (`dv_spec(n_pooled = )`), %FO is the share of samples, not of fish.
 #'
 #' @param prep A `dietview_prep` from [dv_prepare()].
 #' @param rank Taxonomic rank of the prey (default `"family"`).
@@ -212,7 +214,8 @@
 #'   group's records identified at `rank`).
 #' @references
 #' Pinkas L., Oliphant M.S. & Iverson I.L.K. (1971) Food habits of albacore,
-#'   bluefin tuna and bonito in California waters. Fish Bulletin 152.
+#'   bluefin tuna and bonito in California waters. California Department of
+#'   Fish and Game, Fish Bulletin 152.
 #'
 #' Brown S.C., Bizzarro J.J., Cailliet G.M. & Ebert D.A. (2012) Breaking with
 #'   tradition: redefining measures for diet description with a case study of
@@ -255,6 +258,7 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   has_n <- !is.null(d0$.n); has_w <- !is.null(d0$.w)
   core <- function(d) .dv_composition_from_agg(.dv_agg(d, prep$spec$stomach, has_n, has_w),
                                                groups, has_n, has_w)
+  if (!any(!is.na(d0$.lab))) stop("No prey identified at this rank. Try include_na = TRUE.", call. = FALSE)
   est <- if (isTRUE(ci))
     .dv_boot(d0, core, prep$spec$stomach, groups, n_boot, conf, seed, boot_unit,
              keys = c(".key", "prey", "metric"), fill = 0)
@@ -272,7 +276,9 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
     # the fit, so nothing built on presence is shown
     est <- est[!est$metric %in% c("pct_fo", "pct_records", "iri", "pct_iri", "pct_psiri"), ,
                drop = FALSE]
+    est <- est[est$metric == "pct_weight", , drop = FALSE]
     est$metric[est$metric == "pct_weight"] <- "pct_estimated"
+    est$n_with_prey <- NA_integer_
   }
   est <- .dv_expand_key(est, groups)
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
@@ -322,7 +328,7 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   has_n <- !is.null(prep$spec$count) && prep$spec$count %in% names(prep$data)
   if (is.null(currency)) return(if (has_w) "weight" else if (has_n) "number" else "records")
   currency <- match.arg(currency, c("weight", "number", "records", "fo"))
-  if (currency %in% c("records", "fo") && identical(prep$spec$weight_type, "estimated"))
+  if (currency %in% c("records", "fo", "number") && identical(prep$spec$weight_type, "estimated"))
     stop("currency = '", currency, "' rests on prey presence; with weight_type = 'estimated' ",
          "use 'weight' (the estimated contributions).", call. = FALSE)
   if (currency == "weight" && !has_w) stop("currency = 'weight' needs `weight` in the spec.",
@@ -360,24 +366,27 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
 .dv_div_indices <- function(x) {
   x <- x[!is.na(x) & x > 0]
   S <- length(x)
-  if (!S) return(c(richness = 0, shannon = NA, simpson = NA, inv_simpson = NA,
-                   hill_1 = NA, hill_2 = NA, pielou = NA, levins = NA, levins_std = NA))
+  if (!S) return(c(richness = 0, shannon = NA, simpson = NA,
+                   hill_1 = NA, hill_2 = NA, pielou = NA, levins_std = NA))
   p <- x / sum(x)
   H <- -sum(p * log(p)); D <- sum(p^2)
-  c(richness = S, shannon = H, simpson = 1 - D, inv_simpson = 1 / D,
+  c(richness = S, shannon = H, simpson = 1 - D,
     hill_1 = exp(H), hill_2 = 1 / D,
     pielou = if (S > 1) H / log(S) else NA_real_,
-    levins = 1 / D, levins_std = if (S > 1) (1 / D - 1) / (S - 1) else NA_real_)
+    levins_std = if (S > 1) (1 / D - 1) / (S - 1) else NA_real_)
 }
 
 #' Diet diversity and niche breadth
 #'
 #' Diversity of the diet of each predator (and each level of `by`), from the
 #' prey shares at `rank` in one currency: richness, Shannon entropy, Simpson
-#' index (1 - sum p^2), inverse Simpson, Hill numbers of order 1 and 2,
-#' Pielou evenness, and Levins niche breadth with its standardised form
-#' (Hurlbert 1978), `(B - 1) / (S - 1)`, from 0 (one prey) to 1 (all prey
-#' equal).
+#' index (1 - sum p^2), Hill numbers of order 1 and 2, Pielou evenness, and
+#' the standardised Levins niche breadth (Hurlbert 1978).
+#'
+#' Levins' niche breadth B = 1 / sum p^2 is the inverse Simpson index and the
+#' Hill number of order 2 (Hill 1973): it is given once, as `hill_2`. Its
+#' standardised form, `levins_std` = `(B - 1) / (S - 1)`, runs from 0 (one
+#' prey) to 1 (all prey equal).
 #'
 #' The shares are pooled over the group's stomachs, so the indices describe
 #' the diet of the group, not of an average individual. Richness grows with
@@ -385,7 +394,10 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
 #' [dv_accumulation()] to see whether richness has levelled off. With
 #' `ci = TRUE`, richness gets no interval: a bootstrap sample misses the rare
 #' prey, so its interval would sit below the observed richness; Chao2 in
-#' [dv_accumulation()] is the estimate to use. Records not
+#' [dv_accumulation()] is the estimate to use. The other indices computed
+#' from pooled shares are biased low in small samples (in simulations,
+#' Hill numbers were about 5% low with 50 stomachs and 1-2% low with 200),
+#' so compare groups of similar size. Records not
 #' identified at `rank` are left out (or kept as one prey called `"NA"` with
 #' `include_na = TRUE`).
 #'
@@ -394,8 +406,8 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
 #'   (the %FO values rescaled to sum to 1). Default: weight if the spec has
 #'   it, otherwise counts, otherwise records.
 #' @return A [dv_result]: the group columns, `metric` (`richness`, `shannon`,
-#'   `simpson`, `inv_simpson`, `hill_1`, `hill_2`, `pielou`, `levins`,
-#'   `levins_std`), `estimate`, `lo`, `hi` with `ci = TRUE`, `n_stomachs` and
+#'   `simpson`, `hill_1`, `hill_2` (= inverse Simpson = Levins' B),
+#'   `pielou`, `levins_std`), `estimate`, `lo`, `hi` with `ci = TRUE`, `n_stomachs` and
 #'   `coverage`.
 #' @references
 #' Hill M.O. (1973) Diversity and evenness: a unifying notation and its
@@ -506,19 +518,26 @@ dv_diversity <- function(prep, rank = "family", currency = NULL, by = NULL,
 #'     in %: the estimated share of the predator's prey occurrences that
 #'     belong to taxa already seen.}
 #'   \item{`slope_end`}{new taxa expected from one more stomach at the end of
-#'     the curve. A slope under 0.05 is a common rule for a curve that has
-#'     levelled off (Bizzarro et al. 2007).}
+#'     the curve. Bizzarro et al. (2007) took a curve as levelled off when
+#'     a line fitted through its last four points had a slope of 0.05 or
+#'     less; `slope_end` measures the same gain over the last stomach of the
+#'     exact curve, and the same threshold is commonly applied to it.}
 #' }
 #'
 #' @inheritParams dv_composition
 #' @param plot If `TRUE`, also draw the curves (plotly), returned in the
 #'   attribute `"plot"`.
-#' @return A [dv_result]: the group columns, `metric`, `estimate` (`lo`, `hi`
-#'   with `ci = TRUE`), `n_stomachs` and `coverage` (identification
+#' @param ci,n_boot,conf,seed,boot_unit Kept for a common signature with the other
+#'   metrics; `ci = TRUE` warns that no interval is given.
+#' @return A [dv_result]: the group columns, `metric`, `estimate`,
+#'   `n_stomachs` and `coverage` (identification
 #'   coverage at `rank`, not the sample coverage, which is the metric
 #'   `coverage`). The curve is in the attribute `"curve"`: the group columns,
 #'   `stomachs`, `expected_taxa`.
 #' @references
+#' Chao A. (1987) Estimating the population size for capture-recapture data
+#'   with unequal catchability. Biometrics 43: 783-791.
+#'
 #' Colwell R.K., Mao C.X. & Chang J. (2004) Interpolating, extrapolating, and
 #'   comparing incidence-based species accumulation curves. Ecology 85:
 #'   2717-2727.
@@ -565,9 +584,11 @@ dv_accumulation <- function(prep, rank = "family", by = NULL, include_na = FALSE
     }))
     cbind(.dv_key_cols(out$.key, groups), out[setdiff(names(out), ".key")])
   }
-  est <- if (isTRUE(ci))
-    .dv_boot(prep$data, core, prep$spec$stomach, groups, n_boot, conf, seed, boot_unit)
-  else core(prep$data)
+  if (isTRUE(ci))
+    warning("dv_accumulation() gives no bootstrap interval: a resample misses the rare ",
+            "prey, so intervals for the number of taxa and Chao2 sit below the observed ",
+            "values. The measures describe the sample as it is.", call. = FALSE)
+  est <- core(prep$data)
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
 
   r <- .dv_records(prep, rank, groups, include_na)
@@ -582,14 +603,11 @@ dv_accumulation <- function(prep, rank = "family", by = NULL, include_na = FALSE
   if (!is.null(curve))
     curve <- cbind(.dv_key_cols(curve$.key, groups), curve[c("stomachs", "expected_taxa")])
   res <- .dv_result(est, method = "Prey accumulation and sample adequacy",
-                    reference = "Colwell et al. 2004; Chao & Jost 2012; Bizzarro et al. 2007",
+                    reference = "Chao 1987; Colwell et al. 2004; Chao & Jost 2012; Bizzarro et al. 2007",
                     denominator = "stomachs with food in each group",
                     rank = rank, currency = "incidence",
                     filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
-                                if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
-                    ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
-                                                 100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
-                    seed = seed)
+                                if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")))
   attr(res, "curve") <- curve
   if (isTRUE(plot) && !is.null(curve)) {
     lab <- do.call(paste, c(curve[groups], sep = " | "))

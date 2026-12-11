@@ -1,6 +1,6 @@
 # Common contract for DietView metrics -----------------------------------------
 #
-# Every metric added from 0.3.0 on returns a `dv_result`: a data.frame with the
+# Every metric added in 0.2.0 returns a `dv_result`: a data.frame with the
 # group columns, `metric`, `estimate`, optional `lo`/`hi`, `n_stomachs` and
 # `coverage`, plus attributes saying how it was computed. The bootstrap engine
 # below gives every metric the same confidence intervals.
@@ -18,6 +18,14 @@
 #' `rank`, `currency`, `filters`, `ci`, `seed` and `version` say how it was
 #' obtained; they are printed in a header and can be read with
 #' [dv_provenance()].
+#'
+#' The intervals are percentile bootstrap intervals: the stomachs (or the
+#' `boot_unit`) are resampled within each group and the metric recomputed.
+#' They describe sampling variation between stomachs, not the bias of an
+#' estimator. In simulations with known diets, 95% intervals covered the
+#' true value in about 90-95% of samples of 150 stomachs, less for the
+#' dominant and the rarest prey and for indices that are biased in small
+#' samples (Shannon, Schoener); they are a guide, not an exact test.
 #'
 #' A `dv_result` is a data.frame: it can be filtered, merged, written to CSV
 #' or passed to ggplot2 as it is.
@@ -103,6 +111,7 @@ dv_provenance <- function(x) {
       stop("`boot_unit` column `", boot_unit, "` is not in the data.", call. = FALSE)
     as.character(d[[boot_unit]])
   }
+  if (anyNA(unit) || any(!nzchar(trimws(unit)))) stop("Resampling units must not be missing or blank.", call. = FALSE)
   gkey <- if (length(groups)) do.call(paste, c(lapply(d[groups], as.character), sep = "\r"))
           else rep("", nrow(d))
   spread <- tapply(gkey, unit, function(z) length(unique(z)))
@@ -123,9 +132,9 @@ dv_provenance <- function(x) {
 .dv_boot <- function(d, stat, stomach, groups = character(0), n_boot = 999,
                      conf = 0.95, seed = NULL, boot_unit = NULL,
                      keys = NULL, fill = NA_real_) {
-  if (!is.numeric(n_boot) || length(n_boot) != 1L || n_boot < 10)
+  if (!is.numeric(n_boot) || length(n_boot) != 1L || !is.finite(n_boot) || n_boot != floor(n_boot) || n_boot < 10)
     stop("`n_boot` must be a number >= 10.", call. = FALSE)
-  if (!is.numeric(conf) || length(conf) != 1L || conf <= 0 || conf >= 1)
+  if (!is.numeric(conf) || length(conf) != 1L || !is.finite(conf) || conf <= 0 || conf >= 1)
     stop("`conf` must be in (0, 1).", call. = FALSE)
   est <- stat(d)
   # `keys`: the columns that identify a row of the result (default: the
@@ -133,6 +142,7 @@ dv_provenance <- function(x) {
   # (0 for a prey share: a prey missing from the draw has a share of 0).
   keycols <- keys %||% c(groups, "metric")
   key <- function(t) do.call(paste, c(lapply(t[keycols], as.character), sep = "\r"))
+  if (is.null(est) || !nrow(est)) stop("No estimable result for bootstrap.", call. = FALSE)
   k0 <- key(est)
   u <- .dv_boot_units(d, stomach, groups, boot_unit)
   rows_by_unit <- split(seq_len(nrow(d)), u$unit)
@@ -158,8 +168,11 @@ dv_provenance <- function(x) {
     db[[stomach]] <- paste(db[[stomach]], rep_id, sep = "#")
     if (!is.null(boot_unit)) db[[boot_unit]] <- paste(db[[boot_unit]], rep_id, sep = "#")
     sb <- stat(db)
-    v <- sb$estimate[match(k0, key(sb))]
-    v[is.na(match(k0, key(sb)))] <- fill
+    if (is.null(sb) || !nrow(sb)) next
+    idx_match <- match(k0, key(sb))
+    v <- sb$estimate[idx_match]
+    v[is.na(idx_match)] <- fill
+    v[!is.finite(v)] <- NA_real_
     draws[, b] <- v
   }
   a <- (1 - conf) / 2

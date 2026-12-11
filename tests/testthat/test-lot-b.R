@@ -92,9 +92,9 @@ test_that("diversity indices agree with vegan", {
       e <- function(m) r$estimate[r$predator_common == pr & r$metric == m]
       expect_equal(e("shannon"), vegan::diversity(x, "shannon"), info = paste(pr, cur))
       expect_equal(e("simpson"), vegan::diversity(x, "simpson"), info = paste(pr, cur))
-      expect_equal(e("inv_simpson"), vegan::diversity(x, "invsimpson"), info = paste(pr, cur))
+      expect_equal(e("hill_2"), vegan::diversity(x, "invsimpson"), info = paste(pr, cur))
       expect_equal(e("richness"), length(x))
-      expect_equal(e("levins_std"), (e("levins") - 1) / (length(x) - 1))
+      expect_equal(e("levins_std"), (e("hill_2") - 1) / (length(x) - 1))
     }
   }
 })
@@ -107,6 +107,8 @@ test_that("diversity of a single prey and of an even diet", {
   even <- ix(c(a = 1, b = 1, c = 1, d = 1))
   expect_equal(even[["hill_1"]], 4); expect_equal(even[["hill_2"]], 4)
   expect_equal(even[["pielou"]], 1); expect_equal(even[["levins_std"]], 1)
+  # Levins' B, the inverse Simpson index and Hill-2 are one quantity, given once
+  expect_false(any(c("inv_simpson", "levins") %in% names(even)))
 })
 
 test_that("the accumulation curve and Chao2 agree with vegan", {
@@ -148,6 +150,11 @@ test_that("metrics respect by, min_stomachs, boot_unit and the plot option", {
   expect_true("period" %in% names(d))
   a <- dv_accumulation(p, rank = "order", plot = TRUE)
   expect_s3_class(attr(a, "plot"), "plotly")
+  # no bootstrap interval for counts of taxa: ci = TRUE only warns
+  expect_warning(a2 <- dv_accumulation(p, rank = "order", ci = TRUE, n_boot = 9),
+                 "no bootstrap interval")
+  expect_equal(a2$estimate, a$estimate)
+  expect_false(any(c("lo", "hi") %in% names(a2)))
   expect_error(dv_composition(p, by = "nope"), "not in the data")
   expect_error(dv_diversity(tiny_prep(), currency = "fo2"), "should be one of")
 })

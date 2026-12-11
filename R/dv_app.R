@@ -66,6 +66,7 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
     stop("Install 'shiny' to run the app.", call. = FALSE)
   }
   stopifnot(inherits(prep, "dietview_prep"))
+  .dv_refuse_estimated(prep, "run_dietview(); use a weight-only exported dashboard")
   currency <- match.arg(currency)
   na_strata <- match.arg(na_strata)
   .dv_check_min_stomachs(min_stomachs)

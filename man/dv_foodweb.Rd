@@ -59,7 +59,13 @@ of occurrence, over stomachs with records; it does not sum to 100),
 \code{pct_records} the share of its prey records, \code{pct_number} the share of its
 prey individuals (needs \code{count} in the spec) and \code{pct_weight} the share of
 its prey weight (needs \code{weight}). The last three sum to 100 within a
-predator.
+predator. \code{pct_weight} is a share in the unit of \code{weight}: volume, reads,
+RRA or proportions when \code{weight_type} says so (see \code{\link[=dv_spec]{dv_spec()}}). With
+\code{weight_type = "estimated"}, \code{pct_fo} and \code{pct_records} are \code{NA}: every
+source has an estimated contribution above 0, so presence means nothing.
+
+Unlike the metrics added in 0.2.0, \code{include_na} is \code{TRUE} by default here,
+as in DietView 0.1.0.
 
 Prey not identified at \code{rank} form an explicit \code{"NA"} prey with
 \code{include_na = TRUE} (default), so the shares stay shares of everything the

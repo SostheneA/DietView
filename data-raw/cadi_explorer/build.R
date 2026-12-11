@@ -55,7 +55,7 @@ invisible(file.copy(list.files(file.path(work, "predators"), full.names = TRUE),
 # the .json sidecars are build caches)
 man <- jsonlite::read_json(file.path(work, "manifest.json"))
 photos <- unlist(lapply(man$predators, `[[`, "photo"))
-invisible(file.copy(file.path(work, "images", basename(photos)),
+if (length(photos)) invisible(file.copy(file.path(work, "images", basename(photos)),
                     file.path(site_dir, "data", "images")))
 ok <- all(file.exists(file.path(site_dir, c("index.html", "data/manifest.json", "data/foodweb.json"))))
 message(if (ok) ">> SUCCESS." else ">> WARNING: some outputs are missing.")

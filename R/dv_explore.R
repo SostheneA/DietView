@@ -41,6 +41,24 @@
   if (!length(labels)) return(labels)
   valid <- !is.na(labels) & nzchar(labels) & labels != "NA"
   if (!any(valid)) return(labels)
+  # Missing ancestry is not evidence that a taxon is a different taxon.
+  # Reconcile only labels whose known ancestry is unambiguous at every rank.
+  data[ranks] <- lapply(data[ranks], as.character)
+  for (ix in split(which(valid), labels[valid])) {
+    if (length(ix) < 2L) next
+    known <- lapply(ranks, function(r) {
+      v <- as.character(data[[r]][ix])
+      unique(v[!is.na(v) & nzchar(v) & v != "NA"])
+    })
+    if (any(lengths(known) > 1L)) next
+    for (j in seq_along(ranks)) {
+      if (length(known[[j]]) != 1L) next
+      r <- ranks[j]
+      v <- data[[r]][ix]
+      missing <- is.na(v) | !nzchar(v) | v == "NA"
+      data[[r]][ix[missing]] <- known[[j]]
+    }
+  }
   path <- .dv_taxon_paths(data, ranks)
   unique_pairs <- unique(data.frame(label = labels[valid], path = path[valid],
                                    stringsAsFactors = FALSE))
@@ -83,7 +101,8 @@
 #'   coverage. `n_stomachs` counts the stomachs with prey records. When the
 #'   empty stomachs were set aside with `dv_prepare(empty = )`, two columns are
 #'   added: `n_empty` and `pct_empty`, the percentage of all stomachs of the
-#'   group that were empty.
+#'   group that were empty. For estimated contributions, record counts and
+#'   observed taxon richness are undefined; `n_sources` counts modeled sources.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -127,6 +146,10 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     out$n_records  <- length(ix)
     out$n_taxa     <- length(unique(stats::na.omit(leaf[ix])))
     out$records_per_stomach <- round(out$n_records / out$n_stomachs, 2)
+    if (.dv_is_estimated(prep)) {
+      out$n_sources <- out$n_taxa
+      out$n_records <- out$n_taxa <- out$records_per_stomach <- NA_real_
+    }
     if (!is.null(prep$spec$n_pooled) && prep$spec$n_pooled %in% names(d)) {
       ps <- .dv_pool_sizes(d[ix, , drop = FALSE], prep$spec)
       out$n_individuals <- as.integer(sum(ps))
@@ -144,6 +167,7 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     res <- data.frame(d[0, gcols, drop = FALSE], n_stomachs = integer(0),
                       n_records = integer(0), n_taxa = integer(0),
                       records_per_stomach = numeric(0), check.names = FALSE)
+    if (.dv_is_estimated(prep)) res$n_sources <- integer(0)
     if (!is.null(wcol) && wcol %in% names(d)) {
       res$total_weight <- numeric(0); res$weight_coverage <- numeric(0)
     }
@@ -239,6 +263,7 @@ dv_diet_matrix <- function(prep, category = NULL, unit = NULL, rank = NULL,
                       include_na = TRUE) {
   stopifnot(inherits(prep, "dietview_prep"))
   currency <- match.arg(currency)
+  if (currency != "weight") .dv_refuse_estimated(prep, "Occurrence matrices")
   d <- prep$data
   if (is.null(unit)) unit <- prep$spec$stomach
   if (!unit %in% names(d)) stop("`unit` column not found: ", unit, call. = FALSE)

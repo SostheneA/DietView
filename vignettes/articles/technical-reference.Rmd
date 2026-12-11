@@ -415,8 +415,10 @@ Any survey works once it is shaped to one-row-per-prey-record and mapped with
 custom `ranks` or `colors`; add covariates (periods, length classes made with
 `cut()`); use GBIF for non-marine prey. See
 [Beyond stomachs](other-data.html) for DNA metabarcoding, scats and other
-compositional data. Stable isotopes and fatty acids, which estimate source
-contributions rather than identify prey, are out of scope.
+compositional data. Stable isotopes and fatty acids estimate source
+contributions rather than identify prey: DietView does not fit the mixing
+models, but reads their estimated contributions with
+`weight_type = "estimated"` (no result built on prey presence).
 
 ## References
 

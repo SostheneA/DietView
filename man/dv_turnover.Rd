@@ -101,6 +101,12 @@ results with and without \code{min_fo}. No bootstrap interval is given
 (\code{ci = TRUE} only warns): a resample misses the rare links, so the
 dissimilarity of resampled networks is biased upward, and an interval
 would not correct for unequal effort between networks anyway.
+Sampling alone produces turnover: in simulations of two periods with the
+same true network (two predators, 25 prey), \code{beta_wn} was 0.15 with 50
+stomachs per predator and period, 0.07 with 200 and 0.01 with 1000.
+A \code{min_fo} threshold makes the links close to it come and go between
+samples (0.03 with 1000 stomachs and \code{min_fo = 5}). Read a turnover
+against what sampling alone gives at the same effort.
 
 These are descriptive measures of the networks as observed. A link not
 seen in a period is a link not detected, which is not the same as a link

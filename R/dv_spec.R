@@ -56,8 +56,8 @@
 #'       source is "present" would depend on an arbitrary threshold. Results
 #'       built on presence are therefore not computed (%FO, %records, IRI, %PSIRI, richness, accumulation,
 #'       turnover, Jaccard overlap, unweighted network metrics). Shares,
-#'       diversity, overlap and weighted network metrics remain. Checked like
-#'       `"proportion"`. Mixing models are not part of DietView, and their
+#'       diversity, overlap and weighted network metrics remain. Contributions
+#'       must be complete and sum to 1 per unit (tolerance 0.001). Mixing models are not part of DietView, and their
 #'       uncertainty is not carried over: keep it in extra columns;
 #'   }
 #'   With reads or proportions, `stomach` is still the sampling unit (a
@@ -118,6 +118,7 @@ dv_spec <- function(predator, stomach,
                                     "estimated"),
                     unit_label = "stomach", merge_note = NULL,
                     n_pooled = NULL, prey_size = NULL, prey_stage = NULL) {
+  if (!length(ranks) || anyNA(ranks) || any(!nzchar(ranks)) || anyDuplicated(ranks)) stop("Ranks must be unique nonempty column names.", call. = FALSE)
   for (a in c("prey_size", "prey_stage")) {
     v <- get(a)
     if (!is.null(v) && (!is.character(v) || length(v) != 1L || is.na(v) || !nzchar(v)))
@@ -217,6 +218,7 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
     spec$covariates <- setdiff(spec$covariates, cov_miss)
   }
 
+  if (!identical(spec$weight_type, "mass") && !spec$weight %in% cols) stop("The declared measure column is required for this weight_type.", call. = FALSE)
   # a declared weight or count column that is absent disables that view; it is
   # dropped from the spec so that no later step tries to read it
   for (opt in c("weight", "count")) {

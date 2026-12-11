@@ -31,23 +31,15 @@ called \code{"NA"} (default \code{FALSE}).}
 
 \item{min_stomachs}{Groups with fewer stomachs are dropped (default 1).}
 
-\item{ci}{Add bootstrap percentile intervals \code{lo}, \code{hi} (default \code{FALSE}).
-Stomachs are resampled within each group, or the units of \code{boot_unit}.}
-
-\item{n_boot, conf, seed}{Number of bootstrap replicates (default 999),
-interval level (0.95) and seed (none). The seed does not change the
-random stream of the session.}
-
-\item{boot_unit}{Optional column of a coarser unit to resample instead of
-stomachs (a set or haul), for a cluster bootstrap when stomachs of one set
-are not independent.}
+\item{ci, n_boot, conf, seed, boot_unit}{Kept for a common signature with the other
+metrics; \code{ci = TRUE} warns that no interval is given.}
 
 \item{plot}{If \code{TRUE}, also draw the curves (plotly), returned in the
 attribute \code{"plot"}.}
 }
 \value{
-A \link{dv_result}: the group columns, \code{metric}, \code{estimate} (\code{lo}, \code{hi}
-with \code{ci = TRUE}), \code{n_stomachs} and \code{coverage} (identification
+A \link{dv_result}: the group columns, \code{metric}, \code{estimate},
+\code{n_stomachs} and \code{coverage} (identification
 coverage at \code{rank}, not the sample coverage, which is the metric
 \code{coverage}). The curve is in the attribute \code{"curve"}: the group columns,
 \code{stomachs}, \code{expected_taxa}.
@@ -67,8 +59,10 @@ when none is seen in two), and the observed share of it, in \%.}
 in \%: the estimated share of the predator's prey occurrences that
 belong to taxa already seen.}
 \item{\code{slope_end}}{new taxa expected from one more stomach at the end of
-the curve. A slope under 0.05 is a common rule for a curve that has
-levelled off (Bizzarro et al. 2007).}
+the curve. Bizzarro et al. (2007) took a curve as levelled off when
+a line fitted through its last four points had a slope of 0.05 or
+less; \code{slope_end} measures the same gain over the last stomach of the
+exact curve, and the same threshold is commonly applied to it.}
 }
 }
 \examples{
@@ -86,6 +80,9 @@ acc[acc$metric \%in\% c("n_taxa", "chao2", "slope_end"), ]
 head(attr(acc, "curve"))
 }
 \references{
+Chao A. (1987) Estimating the population size for capture-recapture data
+with unequal catchability. Biometrics 43: 783-791.
+
 Colwell R.K., Mao C.X. & Chang J. (2004) Interpolating, extrapolating, and
 comparing incidence-based species accumulation curves. Ecology 85:
 2717-2727.

@@ -137,8 +137,8 @@ dv_script <- function(prep, predator = NULL,
   }
   L <- c(L, "",
     "## 5. Multi-rank tree and sunburst",
-    sprintf("tree <- dv_build_tree(prep$data, prep$ranks, weight_col = %s, count_col = %s)",
-            wt, cnt),
+    sprintf("tree <- dv_build_tree(prep$data, prep$ranks, weight_col = %s, count_col = %s, weight_type = %s)",
+            wt, cnt, dq(spec$weight_type %||% "mass")),
     sprintf("dv_sunburst(tree, mode = %s, colors = pal, title = %s)",
             dq(mode), dq(predator %||% "All predators")))
   if (length(facet)) {
@@ -159,7 +159,7 @@ dv_script <- function(prep, predator = NULL,
         "                   title, n, format(min_stomachs)))")
       else "panel <- function(d, title)",
       sprintf("  dv_sunburst(d, mode = %s, ranks = prep$ranks, weight_col = %s,", dq(mode), wt),
-      sprintf("              count_col = %s, colors = pal, title = title)", cnt),
+      sprintf("              count_col = %s, colors = pal, title = title, weight_type = %s)", cnt, dq(spec$weight_type %||% "mass")),
       if (few) "}")
     if (length(facet) == 1L) {
       L <- c(L,

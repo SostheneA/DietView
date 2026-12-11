@@ -33,6 +33,14 @@ obtained; they are printed in a header and can be read with
 \code{\link[=dv_provenance]{dv_provenance()}}.
 }
 \details{
+The intervals are percentile bootstrap intervals: the stomachs (or the
+\code{boot_unit}) are resampled within each group and the metric recomputed.
+They describe sampling variation between stomachs, not the bias of an
+estimator. In simulations with known diets, 95\% intervals covered the
+true value in about 90-95\% of samples of 150 stomachs, less for the
+dominant and the rarest prey and for indices that are biased in small
+samples (Shannon, Schoener); they are a guide, not an exact test.
+
 A \code{dv_result} is a data.frame: it can be filtered, merged, written to CSV
 or passed to ggplot2 as it is.
 }

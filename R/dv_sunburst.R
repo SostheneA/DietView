@@ -87,6 +87,7 @@ dv_sunburst <- function(x,
     )
   }
 
+  if (identical(attr(tree, "weight_type"), "estimated") && mode != "weight") stop("Estimated contributions require mode = 'weight'.", call. = FALSE)
   pp <- .dv_sb_prep(tree, mode, colors)
 
   plotly::layout(

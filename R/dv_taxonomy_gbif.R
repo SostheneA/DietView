@@ -149,7 +149,7 @@ dv_taxonomy_gbif <- function(keys,
   by_key <- function(k) {
     ck <- paste0("gid:", k)
     hit <- cache_get(ck)
-    if (!is.null(hit)) return(c(hit$v, list(status = "ok", t = hit$t)))
+    if (!is.null(hit) && all(ranks %in% names(hit$v$lineage))) return(c(hit$v, list(status = "ok", t = hit$t)))
     r <- .dv_gbif_try(sprintf("%s/species/%s", .DV_GBIF_API, k), retries)
     if (isTRUE(r$failed)) return(list(status = "failed"))
     if (isTRUE(r$not_found) || is.null(r$value$key)) return(list(status = "unknown"))
@@ -177,7 +177,7 @@ dv_taxonomy_gbif <- function(keys,
                                   ":", tolower(kingdom %||% ""))
   by_name <- function(nm) {
     hit <- cache_get(name_key(nm))
-    if (!is.null(hit)) return(c(hit$v, list(status = "ok", t = hit$t)))
+    if (!is.null(hit) && (is.null(hit$v$lineage) || all(ranks %in% names(hit$v$lineage)))) return(c(hit$v, list(status = "ok", t = hit$t)))
     q <- paste0("name=", utils::URLencode(nm, reserved = TRUE), "&verbose=true",
                 if (!fuzzy) "&strict=true",
                 if (!is.null(kingdom)) paste0("&kingdom=", utils::URLencode(kingdom, reserved = TRUE)))
@@ -233,7 +233,7 @@ dv_taxonomy_gbif <- function(keys,
   }
 
   # ---- resolve -----------------------------------------------------------------
-  id_in   <- suppressWarnings(as.integer(as.character(keys$prey_id)))
+  id_in   <- .dv_valid_aphia(keys$prey_id)
   raw_name <- trimws(as.character(keys$prey_name))
   name_in  <- .dv_query_name(raw_name)
   has_name <- !is.na(name_in)

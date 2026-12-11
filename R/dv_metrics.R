@@ -68,6 +68,11 @@ dv_build_tree <- function(df, ranks,
   weight_type <- match.arg(weight_type, c("mass", "reads", "rra", "proportion", "volume",
                                           "estimated"))
   df <- as.data.frame(df)
+  if (anyDuplicated(ranks) || !all(ranks %in% names(df))) stop("Invalid or duplicated ranks.", call. = FALSE)
+  for (col in intersect(c(weight_col, count_col), names(df))) {
+    v <- .dv_as_num(df[[col]])
+    if (any(v < 0 | is.infinite(v), na.rm = TRUE)) stop("Tree measures must be nonnegative and finite.", call. = FALSE)
+  }
   if (is.null(rank_labels)) rank_labels <- .dv_titlecase(ranks)
   n <- nrow(df)
   if (n == 0) {
@@ -190,6 +195,10 @@ dv_rank_table <- function(tree, rank) {
   if (nrow(tree)) rank <- .dv_match_rank(rank, unique(as.character(tree$rank)))
   sub <- tree[tree$rank == rank,
               c("label", "value_item", "value_occ", "pct_occ", "value_w", "pct_w")]
+  if (identical(attr(tree, "weight_type"), "estimated")) {
+    sub$value_item <- sub$value_occ <- sub$pct_occ <- rep(NA_real_, nrow(sub))
+    return(sub[order(-sub$pct_w), , drop = FALSE])
+  }
   sub[order(-sub$pct_occ), , drop = FALSE]
 }
 

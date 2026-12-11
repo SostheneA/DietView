@@ -100,6 +100,8 @@ dv_taxonomy_worms <- function(keys,
   }
   keys <- as.data.frame(keys, stringsAsFactors = FALSE)
   n <- nrow(keys)
+  if (is.null(keys$prey_id)) keys$prey_id <- rep(NA_integer_, n)
+  if (is.null(keys$prey_name)) keys$prey_name <- rep(NA_character_, n)
   # rep(..., n) so that an empty `keys` gives an empty result, not an error
   for (r in ranks) keys[[r]] <- rep(NA_character_, n)
   keys$aphia_used   <- rep(NA_integer_, n)
@@ -290,7 +292,7 @@ dv_taxonomy_worms <- function(keys,
   }
 
   # ---- resolve: records, their lineages, then names, then those lineages -----
-  aphia_in <- suppressWarnings(as.integer(keys$prey_id))
+  aphia_in <- .dv_valid_aphia(keys$prey_id)
   raw_name <- trimws(as.character(keys$prey_name))
   name_in  <- .dv_query_name(raw_name)
   has_name <- !is.na(name_in)

@@ -145,7 +145,7 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
   est$n_stomachs <- as.integer(ns[est$.net])
   if (!is.null(by)) names(est)[names(est) == ".net"] <- by else est$.net <- NULL
   L <- links_of(d0)
-  nodes <- if (is.null(L)) NULL else rbind(
+  nodes <- if (is.null(L) || !nrow(L)) NULL else rbind(
     stats::aggregate(list(degree = L$taxon), list(.net = L$.net, node = L$predator), length),
     stats::aggregate(list(degree = L$predator), list(.net = L$.net, node = L$taxon), length))
   if (!is.null(nodes)) {
@@ -156,7 +156,8 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
   }
   res <- .dv_result(est, method = "Structure of the predator-prey network",
                     reference = "Bersier et al. 2002; Dormann et al. 2009",
-                    denominator = paste0("links = predator x prey at rank with %FO > ", min_fo,
+                    denominator = paste0("links = predator x prey at rank with %FO ",
+                                         if (min_fo > 0) paste(">=", min_fo) else "> 0",
                                          "; weights: ", .dv_currency_label(prep, currency), " (", weighting, ")"),
                     rank = rank, currency = .dv_currency_label(prep, currency),
                     filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
@@ -340,6 +341,13 @@ dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL,
 #' diet left out is reported as `diet_matched`. Prey absent from the diet
 #' get a diet share of 0.
 #'
+#' A group that ate none of the prey of the table gets `NA` for every index
+#' (its diet shares over the table are undefined), not -1: absence from the
+#' stomachs is not shown to be avoidance. A prey eaten but recorded with
+#' availability 0 makes Chesson's alpha `NA` for that group. Bootstrap
+#' intervals resample the stomachs only: they carry no uncertainty of the
+#' availability table.
+#'
 #' @inheritParams dv_composition
 #' @param availability A data.frame with a column named as `rank` (the prey
 #'   taxon), a column `available` (abundance, biomass or proportion), and
@@ -348,13 +356,6 @@ dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL,
 #'   Infinite or negative values are refused.
 #' @param currency Diet share: `"weight"`, `"number"` or `"records"`.
 #'   Default: weight if present, otherwise counts, otherwise records.
-#' A group that ate none of the prey of the table gets `NA` for every index
-#' (its diet shares over the table are undefined), not -1: absence from the
-#' stomachs is not shown to be avoidance. A prey eaten but recorded with
-#' availability 0 makes Chesson's alpha `NA` for that group. Bootstrap
-#' intervals resample the stomachs only: they carry no uncertainty of the
-#' availability table.
-#'
 #' @return A [dv_result]: the group columns, `prey`, `metric`, `estimate`
 #'   (`lo`, `hi`), `r`, `p`, `n_stomachs`, `diet_matched` (the % of the diet
 #'   in `currency` that belongs to prey of the availability table).

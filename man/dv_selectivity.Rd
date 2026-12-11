@@ -33,13 +33,7 @@ Infinite or negative values are refused.}
 class...).}
 
 \item{currency}{Diet share: \code{"weight"}, \code{"number"} or \code{"records"}.
-Default: weight if present, otherwise counts, otherwise records.
-A group that ate none of the prey of the table gets \code{NA} for every index
-(its diet shares over the table are undefined), not -1: absence from the
-stomachs is not shown to be avoidance. A prey eaten but recorded with
-availability 0 makes Chesson's alpha \code{NA} for that group. Bootstrap
-intervals resample the stomachs only: they carry no uncertainty of the
-availability table.}
+Default: weight if present, otherwise counts, otherwise records.}
 
 \item{min_stomachs}{Groups with fewer stomachs are dropped (default 1).}
 
@@ -87,6 +81,13 @@ at the same rank. Only the prey present in the availability table are
 compared, and both \code{r} and \code{p} are rescaled to them; the share of the
 diet left out is reported as \code{diet_matched}. Prey absent from the diet
 get a diet share of 0.
+
+A group that ate none of the prey of the table gets \code{NA} for every index
+(its diet shares over the table are undefined), not -1: absence from the
+stomachs is not shown to be avoidance. A prey eaten but recorded with
+availability 0 makes Chesson's alpha \code{NA} for that group. Bootstrap
+intervals resample the stomachs only: they carry no uncertainty of the
+availability table.
 }
 \examples{
 phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]

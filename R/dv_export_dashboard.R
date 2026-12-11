@@ -113,7 +113,9 @@ dv_export_dashboard <- function(prep, output,
   if (missing(output)) stop("Name the output file: `output = \"my_dashboard.html\"`.",
                             call. = FALSE)
   currency <- match.arg(currency)
+  if (.dv_is_estimated(prep) && missing(bands)) bands <- "weight"
   bands <- match.arg(bands, c("occurrence", "weight", "count"), several.ok = TRUE)
+  if (any(bands != "weight")) .dv_refuse_estimated(prep, "Occurrence/count dashboard bands")
   na_strata <- match.arg(na_strata)
   .dv_check_min_stomachs(min_stomachs)
   photo_source <- match.arg(photo_source, c("none", "inaturalist", "wikipedia"),

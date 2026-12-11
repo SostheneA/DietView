@@ -1,5 +1,52 @@
 # DietView (development version)
 
+## Additional pre-release hardening (11 December)
+
+* Composition denominators are local to each analytical group; bootstrap IDs
+  must be nonmissing and intervals use finite replicates.
+* DNA zero-read rows are not detections; samples without positive reads are
+  explicitly excluded. Estimated contributions must be complete and sum to
+  one per sampling unit. Occurrence-based indicators and views are disabled
+  for estimated data; the exported dashboard supports quantitative bands.
+* Wide-table conversion preserves numeric factor labels; mixed lineage
+  formats are parsed row by row. Taxonomic identifiers and missing ancestry,
+  invalid numeric inputs, and empty networks receive stricter handling.
+* Regression tests cover these cases; estimated examples use valid closed
+  compositions rather than partial mixtures.
+
+## Independent audit before 0.2.0 (11 December)
+
+Every metric was rerun on simulated diets with a known truth (composition,
+diversity, overlap, network weights, selectivity, prey size, accumulation,
+turnover). Estimates converge on the truth; the changes below follow from
+what the simulations showed.
+
+* `dv_diversity()`: `inv_simpson` and `levins` are removed. Both were
+  `1 / sum p^2`, the same value as `hill_2`, which is kept (documented as
+  the inverse Simpson index and Levins' B). `levins_std` is unchanged.
+* `dv_accumulation()` no longer gives bootstrap intervals (`ci = TRUE` only
+  warns, as in `dv_turnover()`): with 60 prey taxa in the simulations, the
+  intervals of `n_taxa` and `chao2` covered the true richness in 0 to 3% of
+  samples. Chao (1987) is cited for Chao2, and the Bizzarro et al. (2007)
+  criterion is described as it was defined.
+* `dv_foodweb()`: with `weight_type = "estimated"`, `pct_fo` and
+  `pct_records` are `NA`. `dv_size_diet()` refuses the records and number
+  currencies for estimated data and labels its axis with the quantity
+  declared (volume, reads, RRA, proportions, estimated contributions)
+  instead of always "weight".
+* `dv_network_metrics()`: the denominator reads "%FO >= min_fo", as the
+  filter does.
+* Documentation: the bootstrap intervals are described as percentile
+  intervals with their simulated coverage (`?dv_result`); the small-sample
+  bias of Schoener's index (`?dv_overlap`), of the diversity indices
+  (`?dv_diversity`) and of turnover (`?dv_turnover`) is quantified; %FO of
+  pooled samples counts samples; the selectivity notes are back in the
+  details of `?dv_selectivity` (they had slipped under `currency`); Jaccard
+  (1912) is cited.
+* README and articles: mixing-model contributions are no longer called out
+  of scope; they are read with `weight_type = "estimated"`. The README no
+  longer says that DietView does not compute selectivity.
+
 ## Recentering (10 December)
 
 DietView stays a descriptive framework: ecological indicators computed from
