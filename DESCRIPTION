@@ -53,6 +53,7 @@ Imports:
     utils
 Suggests:
     bipartite,
+    dietr,
     QFASA,
     DT,
     knitr,

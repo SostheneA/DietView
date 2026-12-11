@@ -136,7 +136,7 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
     cnt <- !est$metric %in% c("generality_w", "vulnerability_w")
     est$lo[cnt] <- NA_real_; est$hi[cnt] <- NA_real_
   }
-  if (.dv_is_estimated(prep))   # every link exists in a mixing model: weighted metrics only
+  if (.dv_is_estimated(prep))   # links of a mixing model come from the fit: weighted metrics only
     est <- est[est$metric %in% c("n_predators", "n_prey", "generality_w", "vulnerability_w"), ,
                drop = FALSE]
   ns <- if (is.null(by)) c(all = length(unique(d0[[prep$spec$stomach]]))) else
@@ -157,7 +157,7 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
   res <- .dv_result(est, method = "Structure of the predator-prey network",
                     reference = "Bersier et al. 2002; Dormann et al. 2009",
                     denominator = paste0("links = predator x prey at rank with %FO > ", min_fo,
-                                         "; weights: ", currency),
+                                         "; weights: ", .dv_currency_label(prep, currency), " (", weighting, ")"),
                     rank = rank, currency = .dv_currency_label(prep, currency),
                     filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
                                 if (min_stomachs > 1) paste("predators with >=", min_stomachs,
@@ -495,7 +495,7 @@ dv_selectivity <- function(prep, availability, rank = "family", by = NULL, curre
             "availability table (see `diet_matched`).", call. = FALSE)
   .dv_result(est, method = "Prey selectivity (Ivlev, Jacobs, Chesson, Strauss)",
              reference = "Ivlev 1961; Jacobs 1974; Chesson 1978; Strauss 1979",
-             denominator = paste("diet shares by", currency, "and availability, both over the prey of the availability table"),
+             denominator = paste("diet shares by", .dv_currency_label(prep, currency), "and availability, both over the prey of the availability table"),
              rank = rank, currency = .dv_currency_label(prep, currency),
              filters = if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs"),
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval (diet only), %d replicates, unit: %s",

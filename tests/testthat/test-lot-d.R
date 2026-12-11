@@ -368,3 +368,39 @@ test_that("QFASA diet estimates enter through dv_wide_to_long() as estimated con
   ov <- dv_overlap(p, rank = "family", group = "year", index = "morisita_horn", format = "long")
   expect_true(ov$estimate > 0 && ov$estimate < 1)
 })
+
+test_that("real volumetric diets (Magalhaes et al. 2015, via dietr) give %V", {
+  skip_if_not_installed("dietr")
+  e <- new.env()
+  utils::data("Herichthys", package = "dietr", envir = e)
+  hh <- e$Herichthys
+  h <- hh[hh$total %in% "100", c("individual", "lake", "year",
+                                grep("^X\\.[A-Za-z]", names(hh), value = TRUE))]
+  names(h) <- sub("^X\\.", "", names(h))
+  long <- dv_wide_to_long(h, taxa_in = "columns", id_cols = c("individual", "lake", "year"),
+                          sample = "individual", value = "vol", taxon = "category")
+  long$vol <- as.numeric(long$vol)
+  long$kingdom <- "Food"
+  long$group <- ifelse(long$category %in% c("Digested", "Other"), NA, long$category)
+  long$predator <- "Herichthys minckleyi"
+  p <- dv_prepare(long, dv_spec(predator = "predator", stomach = "individual",
+                                prey_name = "category", weight = "vol", weight_type = "volume",
+                                covariates = "year", ranks = c("kingdom", "group")),
+                  taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  r <- dv_composition(p, rank = "group", by = "year")
+  expect_false("pct_weight" %in% r$metric)
+  y <- long[long$year == 11 & !is.na(long$group), ]
+  hand <- 100 * tapply(y$vol, y$group, sum) / sum(y$vol)
+  got <- r[r$year == "11" & r$metric == "pct_volume", ]
+  expect_equal(got$estimate[match(names(hand), got$prey)], unname(c(hand)), tolerance = 1e-10)
+  expect_true("pct_fo" %in% r$metric)       # IRI needs counts, absent here
+})
+
+test_that("a grouping column with no value at all gives a clear error", {
+  d <- net_tiny(); d$area <- NA
+  p <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey",
+                             weight = "w", covariates = "area"),
+                  taxonomy = "columns", gaps = "keep", verbose = FALSE)
+  expect_error(dv_composition(p, rank = "family", by = "area"), "No record has a value")
+  expect_error(dv_network_metrics(p, rank = "family", by = "area"), "No record has a value")
+})

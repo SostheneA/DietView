@@ -51,9 +51,10 @@
 #'       by a stable-isotope or fatty-acid mixing model (one row per consumer,
 #'       or per group, and source, with its contribution in \[0, 1\];
 #'       `stomach` is then the consumer or group). They are estimates, not
-#'       prey observed in a gut: a mixing model gives every source a
-#'       contribution above 0, so results built on presence mean nothing and
-#'       are not computed (%FO, %records, IRI, %PSIRI, richness, accumulation,
+#'       prey observed in a gut. Mixing models (MixSIAR, QFASA) give every
+#'       source a contribution above 0, down to 1e-11 or less, so whether a
+#'       source is "present" would depend on an arbitrary threshold. Results
+#'       built on presence are therefore not computed (%FO, %records, IRI, %PSIRI, richness, accumulation,
 #'       turnover, Jaccard overlap, unweighted network metrics). Shares,
 #'       diversity, overlap and weighted network metrics remain. Checked like
 #'       `"proportion"`. Mixing models are not part of DietView, and their

@@ -93,6 +93,9 @@
                          call. = FALSE)
   keep <- unique(c(groups, prep$spec$stomach, prep$spec$n_pooled, extra,
                    intersect(names(d), c(prep$spec$covariates))))
+  if (!any(ok))
+    stop("No record has a value in ", paste0("`", groups, "`", collapse = " and "),
+         ": every record has NA or an empty value there.", call. = FALSE)
   d <- d[ok, keep, drop = FALSE]
   d$.key <- r$key; d$.lab <- r$lab
   d$.n <- if (!is.null(r$n)) r$n else NULL
@@ -265,8 +268,8 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   } else if (has_w && wtype == "volume") {
     est$metric[est$metric == "pct_weight"] <- "pct_volume"   # IRI on %V (Pinkas 1971)
   } else if (wtype == "estimated") {
-    # contributions estimated by a mixing model: every source is "present",
-    # so nothing built on presence is shown
+    # contributions estimated by a mixing model: presence is an artefact of
+    # the fit, so nothing built on presence is shown
     est <- est[!est$metric %in% c("pct_fo", "pct_records", "iri", "pct_iri", "pct_psiri"), ,
                drop = FALSE]
     est$metric[est$metric == "pct_weight"] <- "pct_estimated"
@@ -341,12 +344,14 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
 }
 
 # Internal: results built on presence mean nothing for contributions
-# estimated by a mixing model (every source is above 0).
+# estimated by a mixing model: every source gets a value above 0 (down to
+# 1e-11), so presence would depend on an arbitrary threshold.
 .dv_is_estimated <- function(prep) identical(prep$spec$weight_type, "estimated")
 .dv_refuse_estimated <- function(prep, what) {
   if (.dv_is_estimated(prep))
-    stop(what, " needs prey observed in guts. With weight_type = 'estimated', every ",
-         "source has a contribution above 0, so presence carries no information.",
+    stop(what, " needs prey observed in guts. With weight_type = 'estimated', every source ",
+         "gets a contribution above 0 (down to 1e-11 in QFASA; posterior means always above 0 in MixSIAR): whether ",
+         "a source is 'present' would depend on an arbitrary threshold, not on an observation.",
          call. = FALSE)
   invisible(TRUE)
 }
@@ -449,7 +454,7 @@ dv_diversity <- function(prep, rank = "family", currency = NULL, by = NULL,
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
   .dv_result(est, method = "Diet diversity and niche breadth",
              reference = "Hill 1973; Levins 1968; Hurlbert 1978",
-             denominator = paste("prey shares pooled over each group's stomachs, by", currency),
+             denominator = paste("prey shares pooled over each group's stomachs, by", .dv_currency_label(prep, currency)),
              rank = rank, currency = .dv_currency_label(prep, currency),
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
                          if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),

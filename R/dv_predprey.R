@@ -377,7 +377,7 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   ref <- switch(index, schoener = "Schoener 1970", pianka = "Pianka 1973",
                 morisita_horn = "Horn 1966", jaccard = "Jaccard 1912")
   .dv_result(out, method = paste("Diet overlap:", index),
-             reference = ref, denominator = paste("prey shares by", currency,
+             reference = ref, denominator = paste("prey shares by", .dv_currency_label(prep, currency),
                                                   "identified at rank in each group"),
              rank = rank, currency = .dv_currency_label(prep, currency),
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
