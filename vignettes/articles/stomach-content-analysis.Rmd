@@ -1,7 +1,17 @@
 ---
 title: "Case study 01 — Stomach Content Analysis"
 output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Case study 01 — Stomach Content Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
+
+<div class="dv-case-intro">
+<p class="dv-case-kicker">Case study 01 · Direct observations</p>
+<p>SGSL visual exploration and ICES quantitative analysis</p>
+<p><a href="stomach-content-case-studies.html">← All scientific case studies</a></p>
+</div>
 
 *Understanding predator–prey relationships in marine ecosystems*
 

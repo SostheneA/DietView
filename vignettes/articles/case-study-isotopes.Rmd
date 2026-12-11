@@ -1,11 +1,23 @@
 ---
 title: "Case study 04 — Stable isotope analysis"
 output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Case study 04 — Stable isotope analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
+
+<div class="dv-case-intro">
+<p class="dv-case-kicker">Case study 04 · Estimated contributions</p>
+<p>Wolf diets from the published MixSIAR example output</p>
+<p><a href="stomach-content-case-studies.html">← All scientific case studies</a></p>
+</div>
 
 *Explore model-estimated dietary contributions without refitting the model*
 
 [All case studies](stomach-content-case-studies.html)
+
+[Open the interactive dashboard](../case-study-dashboards/isotopes.html)
 
 ## Source and scope
 
@@ -46,7 +58,7 @@ dv_overlap(p,rank="source",group="region",currency="weight",index="schoener")
 dv_diversity(p,rank="source",by="region",currency="weight")
 ```
 
-```{r intervals}
+```{r intervals, fig.alt="Regional posterior mean contributions and marginal credible intervals."}
 ix <- seq_len(nrow(d))
 plot(ix,100*d$mean,ylim=c(0,100),xaxt="n",xlab="",ylab="Estimated contribution (%)")
 axis(1,ix,paste(d$region,d$source,sep=": "),las=2,cex.axis=.55)

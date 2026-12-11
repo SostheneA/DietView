@@ -27,14 +27,34 @@ home:
 
 navbar:
   structure:
-    left:  [reference, articles, news]
+    left:  [get_started, articles, case_studies, reference, news]
     right: [search, other_version, github]
   components:
+    get_started:
+      text: Get Started
+      href: articles/getting-started.html
+    case_studies:
+      text: Case Studies
+      menu:
+      - text: All scientific case studies
+        href: articles/stomach-content-case-studies.html
+      - text: "01 — Stomach Content Analysis"
+        href: articles/stomach-content-analysis.html
+      - text: "02 — Morphological Prey Remains"
+        href: articles/case-study-hardparts-real.html
+      - text: "03 — DNA Metabarcoding"
+        href: articles/case-study-dna-seals.html
+      - text: "04 — Stable Isotope Analysis"
+        href: articles/case-study-isotopes.html
+      - text: "05 — Fatty Acid Analysis"
+        href: articles/case-study-fatty-acids.html
+      - text: "06 — Multi-method Diet Analysis"
+        href: articles/case-study-redfish-methods.html
     other_version:
       text: "Stable version"
       href: https://sosthenea.github.io/DietView/
     articles:
-      text: Articles
+      text: Core Concepts
       menu:
       - text: "Get started"
       - text: Getting started with DietView
@@ -56,21 +76,6 @@ navbar:
       - text: Resolving prey taxonomy with WoRMS
         href: articles/taxonomy-worms.html
       - text: "-------"
-      - text: "Case studies"
-      - text: "All six scientific case studies"
-        href: articles/stomach-content-case-studies.html
-      - text: "01 — Stomach Content Analysis"
-        href: articles/stomach-content-analysis.html
-      - text: "02 — Morphological prey remains"
-        href: articles/case-study-hardparts-real.html
-      - text: "03 — DNA metabarcoding"
-        href: articles/case-study-dna-seals.html
-      - text: "04 — Stable isotope analysis"
-        href: articles/case-study-isotopes.html
-      - text: "05 — Fatty acid analysis"
-        href: articles/case-study-fatty-acids.html
-      - text: "06 — Multi-method diet analysis"
-        href: articles/case-study-redfish-methods.html
       - text: "Supplementary workflows"
       - text: "ASV / OTU simulated read counts"
         href: articles/case-study-asv-pipeline.html

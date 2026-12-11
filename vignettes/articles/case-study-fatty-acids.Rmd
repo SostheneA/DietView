@@ -1,11 +1,23 @@
 ---
 title: "Case study 05 — Fatty acid analysis"
 output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Case study 05 — Fatty acid analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
+
+<div class="dv-case-intro">
+<p class="dv-case-kicker">Case study 05 · Estimated contributions</p>
+<p>Balanced repeatability example from QFASA</p>
+<p><a href="stomach-content-case-studies.html">← All scientific case studies</a></p>
+</div>
 
 *Exploring QFASA-estimated dietary contributions*
 
 [All case studies](stomach-content-case-studies.html)
+
+[Open the interactive dashboard](../case-study-dashboards/fatty-acids.html)
 
 ## Source and scope
 
@@ -36,7 +48,7 @@ dv_summary(p,by="Year")
 
 ## Describe estimated contributions
 
-```{r results}
+```{r results, fig.alt="Stacked estimated source contributions by year in the QFASA example."}
 f <- dv_foodweb(p,rank="source",by="Year")
 head(f[c("Year","taxon","pct_weight")])
 dv_diversity(p,rank="source",currency="weight",by="Year")

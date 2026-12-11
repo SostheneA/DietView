@@ -1,6 +1,10 @@
 ---
 title: "Case study 01 — Independent numerical validation"
 output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Case study 01 — Independent numerical validation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
 
 [Case study overview](stomach-content-analysis.html)

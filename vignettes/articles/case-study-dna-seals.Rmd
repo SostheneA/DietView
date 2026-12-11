@@ -2,10 +2,16 @@
 title: "Case study 03 — Complete case study: harbour seal scat DNA metabarcoding (Salish Sea)"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Complete case study: harbour seal scat DNA metabarcoding (Salish Sea)}
+  %\VignetteIndexEntry{Case study 03 — Complete case study: harbour seal scat DNA metabarcoding (Salish Sea)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
+
+<div class="dv-case-intro">
+<p class="dv-case-kicker">Case study 03 · Molecular detections</p>
+<p>Published DNA fractions from Salish Sea seals</p>
+<p><a href="stomach-content-case-studies.html">← All scientific case studies</a></p>
+</div>
 
 [All case studies](stomach-content-case-studies.html)
 
@@ -13,6 +19,8 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8,
                       fig.height = 5, warning = TRUE, message = FALSE)
 ```
+
+[Open the interactive dashboard](../case-study-dashboards/dna.html)
 
 ## Question, source and sampling unit
 

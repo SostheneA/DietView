@@ -1,6 +1,10 @@
 ---
 title: "Case study 01B — Quantitative analysis of ICES stomach data"
 output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Case study 01B — Quantitative analysis of ICES stomach data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
 
 [Case study overview](stomach-content-analysis.html) · [SGSL visual workflow](cadi-explorer.html)
@@ -33,7 +37,7 @@ Occurrence counts distinct stomachs containing a taxon; mass and numerical
 shares describe the retained identified material. Compare coverage before
 interpreting a low percentage as biological evidence of absence.
 
-```{r composition}
+```{r composition, fig.alt="Stacked measured mass percentages of eight prey families for four predators."}
 c <- dv_composition(prep, rank="family", include_na=FALSE)
 head(c[c$metric %in% c("pct_fo","pct_weight","pct_number"), ])
 fw <- dv_foodweb(prep, rank="family", include_na=FALSE, format="matrix", currency="weight")

@@ -2,10 +2,16 @@
 title: "Case study 06 — Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence}
+  %\VignetteIndexEntry{Case study 06 — Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
+
+<div class="dv-case-intro">
+<p class="dv-case-kicker">Case study 06 · Paired observations</p>
+<p>Visual and COI examination of redfish stomachs</p>
+<p><a href="stomach-content-case-studies.html">← All scientific case studies</a></p>
+</div>
 
 [All case studies](stomach-content-case-studies.html)
 
