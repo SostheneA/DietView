@@ -161,6 +161,13 @@ reference:
   - dv_prey_size
   - dv_selectivity
 
+- title: 5d · Consumption
+  desc: >
+    Daily ration from stomach content mass and gastric evacuation, split
+    among the prey.
+  contents:
+  - dv_consumption
+
 - title: 1d · Results
   desc: >
     The metrics return a dv_result: a data.frame with the estimate, its

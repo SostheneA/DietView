@@ -64,7 +64,7 @@ test_that("the exported names are the final ones", {
                     "dv_filter_reads", "dv_merge_markers", "dv_composition",
                     "dv_diversity", "dv_accumulation", "dv_turnover",
                     "dv_rank_sensitivity", "dv_provenance", "dv_network_metrics",
-                    "dv_prey_size", "dv_selectivity") %in% ex))
+                    "dv_prey_size", "dv_selectivity", "dv_consumption") %in% ex))
   expect_false(any(c("dv_build_html", "dv_matrix", "dv_aggregate_threshold",
                      "dv_lineage_check", "dv_cache_clear", "dv_from_wide",
                      "dv_read_filter") %in% ex))
