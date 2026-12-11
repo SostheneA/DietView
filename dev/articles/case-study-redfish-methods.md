@@ -1,5 +1,12 @@
 # Case study 06 — Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence
 
+Case study 06 · Paired observations
+
+Visual and COI examination of redfish stomachs
+
+[← All scientific case
+studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
 [All case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
 

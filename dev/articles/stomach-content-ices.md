@@ -76,7 +76,8 @@ barplot(t(fw[, top, drop=FALSE]), beside=FALSE, las=2,
         args.legend=list(x="topright", cex=.65))
 ```
 
-![](stomach-content-ices_files/figure-html/composition-1.png)
+![Stacked measured mass percentages of eight prey families for four
+predators.](stomach-content-ices_files/figure-html/composition-1.png)
 
 The plot displays only the eight leading categories; omitted categories
 are not renormalized. Each entire identified diet totals 100% when mass

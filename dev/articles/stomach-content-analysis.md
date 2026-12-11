@@ -1,5 +1,12 @@
 # Case study 01 — Stomach Content Analysis
 
+Case study 01 · Direct observations
+
+SGSL visual exploration and ICES quantitative analysis
+
+[← All scientific case
+studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
 *Understanding predator–prey relationships in marine ecosystems*
 
 Stomach contents provide direct evidence of prey recovered from

@@ -1,9 +1,19 @@
 # Case study 05 — Fatty acid analysis
 
+Case study 05 · Estimated contributions
+
+Balanced repeatability example from QFASA
+
+[← All scientific case
+studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
 *Exploring QFASA-estimated dietary contributions*
 
 [All case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
+[Open the interactive
+dashboard](https://sosthenea.github.io/DietView/dev/case-study-dashboards/fatty-acids.md)
 
 ## Source and scope
 
@@ -106,7 +116,8 @@ barplot(t(mplot),legend.text=colnames(mplot),ylab="Estimated contribution (%)",
         args.legend=list(x="topright",cex=.6))
 ```
 
-![](case-study-fatty-acids_files/figure-html/results-1.png)
+![Stacked estimated source contributions by year in the QFASA
+example.](case-study-fatty-acids_files/figure-html/results-1.png)
 
 An interactive alternative is
 `dv_sunburst(dv_tree(p), mode = "weight")`.

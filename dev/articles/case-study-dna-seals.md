@@ -1,7 +1,17 @@
 # Case study 03 — Complete case study: harbour seal scat DNA metabarcoding (Salish Sea)
 
+Case study 03 · Molecular detections
+
+Published DNA fractions from Salish Sea seals
+
+[← All scientific case
+studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
 [All case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
+[Open the interactive
+dashboard](https://sosthenea.github.io/DietView/dev/case-study-dashboards/dna.md)
 
 ## Question, source and sampling unit
 

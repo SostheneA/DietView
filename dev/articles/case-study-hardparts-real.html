@@ -37,10 +37,10 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li class="nav-item"><a class="nav-link" href="../articles/getting-started.html">Get Started</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-core-concepts" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Core Concepts</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-core-concepts">
 <li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
     <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
@@ -53,14 +53,6 @@
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Case studies</h6></li>
-    <li><a class="dropdown-item" href="../articles/stomach-content-case-studies.html">All six scientific case studies</a></li>
-    <li><a class="dropdown-item" href="../articles/stomach-content-analysis.html">01 — Stomach Content Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-hardparts-real.html">02 — Morphological prey remains</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">03 — DNA metabarcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-isotopes.html">04 — Stable isotope analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-fatty-acids.html">05 — Fatty acid analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-redfish-methods.html">06 — Multi-method diet analysis</a></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
     <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU simulated read counts</a></li>
     <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Simulated morphological remains</a></li>
@@ -71,6 +63,19 @@
     <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
   </ul>
 </li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-case-studies" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Case Studies</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-case-studies">
+<li><a class="dropdown-item" href="../articles/stomach-content-case-studies.html">All scientific case studies</a></li>
+    <li><a class="dropdown-item" href="../articles/stomach-content-analysis.html">01 — Stomach Content Analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-hardparts-real.html">02 — Morphological Prey Remains</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">03 — DNA Metabarcoding</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-isotopes.html">04 — Stable Isotope Analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-fatty-acids.html">05 — Fatty Acid Analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-redfish-methods.html">06 — Multi-method Diet Analysis</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -100,9 +105,25 @@
 
     
     
+<div class="dv-case-intro">
+<p class="dv-case-kicker">
+Case study 02 · Direct observations
+</p>
+<p>
+Published Salish Sea seal scat identifications
+</p>
+<p>
+<a href="stomach-content-case-studies.html">← All scientific case
+studies</a>
+</p>
+</div>
 <p><em>Understanding predator diets through recovered prey
 remains</em></p>
 <p><a href="stomach-content-case-studies.html">All case studies</a></p>
+<p><a href="../case-study-dashboards/hardparts.html">Open the
+interactive dashboard</a>. The wedges show the share of deduplicated
+reported detections; the frequency of scats containing each category is
+calculated separately below.</p>
 <div class="section level2">
 <h2 id="scientific-question-and-source">Scientific question and source<a class="anchor" aria-label="anchor" href="#scientific-question-and-source"></a>
 </h2>
@@ -217,7 +238,7 @@ crosswalk.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">top</span><span class="op">$</span><span class="va">pct_fo</span><span class="op">)</span>,names.arg<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">top</span><span class="op">$</span><span class="va">taxon</span><span class="op">)</span>,horiz<span class="op">=</span><span class="cn">TRUE</span>,las<span class="op">=</span><span class="fl">1</span>,</span>
 <span>        xlab<span class="op">=</span><span class="st">"Scats with reported category (%)"</span>,cex.names<span class="op">=</span><span class="fl">.55</span><span class="op">)</span></span></code></pre></div>
-<p><img src="case-study-hardparts-real_files/figure-html/fo-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="case-study-hardparts-real_files/figure-html/fo-1.png" class="r-plt" alt="Horizontal bars of the ten most frequently reported prey categories in seal scats." width="700"></p>
 <p>Denominator: all represented scats with an ID, including those with
 no resolved label. The table is not a full sampling frame of all
 collected scats. A detection is not estimated mass or minimum number of

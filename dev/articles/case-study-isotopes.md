@@ -1,10 +1,20 @@
 # Case study 04 — Stable isotope analysis
 
+Case study 04 · Estimated contributions
+
+Wolf diets from the published MixSIAR example output
+
+[← All scientific case
+studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
 *Explore model-estimated dietary contributions without refitting the
 model*
 
 [All case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
+[Open the interactive
+dashboard](https://sosthenea.github.io/DietView/dev/case-study-dashboards/isotopes.md)
 
 ## Source and scope
 
@@ -129,7 +139,8 @@ axis(1,ix,paste(d$region,d$source,sep=": "),las=2,cex.axis=.55)
 arrows(ix,100*d$lower,ix,100*d$upper,angle=90,code=3,length=.04)
 ```
 
-![](case-study-isotopes_files/figure-html/intervals-1.png)
+![Regional posterior mean contributions and marginal credible
+intervals.](case-study-isotopes_files/figure-html/intervals-1.png)
 
 The intervals are the source model’s marginal credible intervals. They
 are not independent, and DietView does not propagate them through

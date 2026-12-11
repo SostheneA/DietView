@@ -1,9 +1,22 @@
 # Case study 02 — Morphological prey remains
 
+Case study 02 · Direct observations
+
+Published Salish Sea seal scat identifications
+
+[← All scientific case
+studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
 *Understanding predator diets through recovered prey remains*
 
 [All case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
+
+[Open the interactive
+dashboard](https://sosthenea.github.io/DietView/dev/case-study-dashboards/hardparts.md).
+The wedges show the share of deduplicated reported detections; the
+frequency of scats containing each category is calculated separately
+below.
 
 ## Scientific question and source
 
@@ -88,7 +101,8 @@ barplot(rev(top$pct_fo),names.arg=rev(top$taxon),horiz=TRUE,las=1,
         xlab="Scats with reported category (%)",cex.names=.55)
 ```
 
-![](case-study-hardparts-real_files/figure-html/fo-1.png)
+![Horizontal bars of the ten most frequently reported prey categories in
+seal scats.](case-study-hardparts-real_files/figure-html/fo-1.png)
 
 Denominator: all represented scats with an ID, including those with no
 resolved label. The table is not a full sampling frame of all collected

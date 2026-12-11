@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 | MixSIAR regional posterior means only</title>
+<style>
+      body{font-family:sans-serif;background:#f8f9fa;margin:0;padding:20px}
+      .dashboard-view{display:none;background:#fff;padding:30px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+      .dashboard-view.active{display:block}
+      .species-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-top:30px}
+      .species-card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;cursor:pointer;transition:.2s}
+      .species-card:hover,.species-card:focus{transform:translateY(-4px);box-shadow:0 8px 12px rgba(0,0,0,.15);border-color:#1f77b4}
+      .species-card:focus{outline:3px solid #1f77b4;outline-offset:2px}
+      .card-title{font-size:1.2rem;font-weight:bold;color:#2c3e50;border-bottom:2px solid #aec7e8;padding-bottom:8px;margin:0 0 12px}
+      .card-stat{font-size:.9rem;color:#333;margin:8px 0}
+      .species-desc{font-size:.82rem;color:#555;font-style:italic;margin:-4px 0 12px}
+      .card-body{display:flex;gap:15px;align-items:flex-start;justify-content:space-between}
+      .card-stats{flex:1 1 auto;min-width:0}
+      .species-photo{width:130px;max-height:130px;object-fit:cover;border-radius:6px;border:1px solid #ddd;flex:0 0 auto}
+      .photo-box{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 130px}
+      .photo-credit{display:block;width:130px;font-size:.65rem;color:#777;line-height:1.2;margin-top:3px;text-align:right}
+      .photo-credit a{color:#777}
+      .desc-credit{display:block;font-size:.65rem;font-style:normal;color:#999;margin-top:2px}
+      .card-latin{margin:-6px 0 6px;color:#555;font-size:.85rem}
+      .diet-band{margin-bottom:25px}
+      .dv-few{color:#777;font-style:italic;padding:20px 0}
+      .dv-sb{width:100%;height:400px}
+      .btn-back{padding:10px 20px;background:#1f77b4;color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:bold;margin-bottom:20px}
+      .controls{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:15px 0}
+      .controls input,.controls select{padding:10px;border-radius:5px;border:1px solid #ccc;font-size:1rem}
+</style>
+<script src="lib/plotlyjs/plotly-latest.min.js"></script>
+</head>
+<body>
+<div id="view_home" class="dashboard-view active">
+  <h1>04 | MixSIAR regional posterior means only</h1>
+  <p>Select a card, or use Enter, to explore the recorded composition of each predator: diet contributions estimated upstream (not observed prey). White wedges show material not identified at a given rank; gray wedges indicate gaps in the reference lineage. Both remain in the totals.</p>
+  <div class="controls">
+    <input type="text" id="searchBox" placeholder="Search species..." aria-label="Search species" onkeyup="filterCards()" style="width:300px;"/>
+    <select id="sortBox" onchange="sortCards()" aria-label="Sort cards">
+      <option value="default">Sort: Default</option>
+      <option value="az">Sort: A-Z</option>
+      <option value="za">Sort: Z-A</option>
+    </select>
+  </div>
+  <div id="cards_container" class="species-grid">
+    <div class="species-card" data-order="0" style="border:2px solid #1f77b4;background:#f0f8ff;" role="button" tabindex="0" onclick="showTab(&#39;view_global&#39;)" onkeydown="cardKey(event,&#39;view_global&#39;)">
+      <h3 class="card-title">🌐 Global</h3>
+      <p class="card-stat">
+        <b>Total stomachs: </b>
+        3
+      </p>
+    </div>
+    <div class="species-card" data-order="1" role="button" tabindex="0" onclick="showTab(&#39;view_p1_Wolf_Region_1&#39;)" onkeydown="cardKey(event,&#39;view_p1_Wolf_Region_1&#39;)">
+      <h3 class="card-title">Wolf Region 1</h3>
+      <div class="card-body">
+        <div class="card-stats">
+          <p class="card-stat">
+            <b>Total stomachs: </b>
+            1
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="species-card" data-order="2" role="button" tabindex="0" onclick="showTab(&#39;view_p2_Wolf_Region_2&#39;)" onkeydown="cardKey(event,&#39;view_p2_Wolf_Region_2&#39;)">
+      <h3 class="card-title">Wolf Region 2</h3>
+      <div class="card-body">
+        <div class="card-stats">
+          <p class="card-stat">
+            <b>Total stomachs: </b>
+            1
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="species-card" data-order="3" role="button" tabindex="0" onclick="showTab(&#39;view_p3_Wolf_Region_3&#39;)" onkeydown="cardKey(event,&#39;view_p3_Wolf_Region_3&#39;)">
+      <h3 class="card-title">Wolf Region 3</h3>
+      <div class="card-body">
+        <div class="card-stats">
+          <p class="card-stat">
+            <b>Total stomachs: </b>
+            1
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="view_global" class="dashboard-view">
+  <button class="btn-back" onclick="showTab(&#39;view_home&#39;)">⬅ Home</button>
+  <h2 style="text-align:center;">Global</h2>
+  <h4 style="text-align:center;color:#555;">Total stomachs: 3</h4>
+  <div class="diet-band" style="border-top:4px solid #d62728;margin-top:35px;padding-top:10px;">
+    <h2 style="text-align:center;color:#d62728;">Estimated contribution (mixing model, not observed prey)</h2>
+    <div id="dvsb1" class="dv-sb"></div>
+  </div>
+</div>
+<div id="view_p1_Wolf_Region_1" class="dashboard-view">
+  <button class="btn-back" onclick="showTab(&#39;view_home&#39;)">⬅ Home</button>
+  <h2 style="text-align:center;">Wolf Region 1</h2>
+  <h4 style="text-align:center;color:#555;">Total stomachs: 1</h4>
+  <div class="diet-band" style="border-top:4px solid #d62728;margin-top:35px;padding-top:10px;">
+    <h2 style="text-align:center;color:#d62728;">Estimated contribution (mixing model, not observed prey)</h2>
+    <div id="dvsb2" class="dv-sb"></div>
+  </div>
+</div>
+<div id="view_p2_Wolf_Region_2" class="dashboard-view">
+  <button class="btn-back" onclick="showTab(&#39;view_home&#39;)">⬅ Home</button>
+  <h2 style="text-align:center;">Wolf Region 2</h2>
+  <h4 style="text-align:center;color:#555;">Total stomachs: 1</h4>
+  <div class="diet-band" style="border-top:4px solid #d62728;margin-top:35px;padding-top:10px;">
+    <h2 style="text-align:center;color:#d62728;">Estimated contribution (mixing model, not observed prey)</h2>
+    <div id="dvsb3" class="dv-sb"></div>
+  </div>
+</div>
+<div id="view_p3_Wolf_Region_3" class="dashboard-view">
+  <button class="btn-back" onclick="showTab(&#39;view_home&#39;)">⬅ Home</button>
+  <h2 style="text-align:center;">Wolf Region 3</h2>
+  <h4 style="text-align:center;color:#555;">Total stomachs: 1</h4>
+  <div class="diet-band" style="border-top:4px solid #d62728;margin-top:35px;padding-top:10px;">
+    <h2 style="text-align:center;color:#d62728;">Estimated contribution (mixing model, not observed prey)</h2>
+    <div id="dvsb4" class="dv-sb"></div>
+  </div>
+</div>
+<script type="application/json" id="dv-data">{"nodes":{"id":["Deer","Marine Mammals","Salmon"],"label":["Deer","Marine Mammals","Salmon"],"parent":[-1,-1,-1],"rank":["Source","Source","Source"],"taxon":["Deer","Marine Mammals","Salmon"],"text":["Deer","Marine Mammals","Salmon"],"color":["#1f77b4","#aec7e8","#ff7f0e"]},"bands":{"weight":{"value":"Summed estimated contributions","digits":2,"share":"Share of the estimated contributions at this rank"}},"subsets":[{"n":[0,1,2],"o":[null,null,null],"w":[1.735,0.537,0.728],"i":null},{"n":[0,1,2],"o":[null,null,null],"w":[0.689,0.128,0.183],"i":null},{"n":[0,1,2],"o":[null,null,null],"w":[0.56,0.179,0.261],"i":null},{"n":[0,1,2],"o":[null,null,null],"w":[0.486,0.23,0.284],"i":null}],"views":{"view_global":[{"d":"dvsb1","s":0,"b":"weight","t":"Aggregated"}],"view_p1_Wolf_Region_1":[{"d":"dvsb2","s":1,"b":"weight","t":"Aggregated"}],"view_p2_Wolf_Region_2":[{"d":"dvsb3","s":2,"b":"weight","t":"Aggregated"}],"view_p3_Wolf_Region_3":[{"d":"dvsb4","s":3,"b":"weight","t":"Aggregated"}]}}</script>
+<script>
+      var DV = JSON.parse(document.getElementById('dv-data').textContent);
+      var DV_DONE = {};
+      function dvTrace(p){
+        var N = DV.nodes, S = DV.subsets[p.s], B = DV.bands[p.b];
+        var val = p.b === 'weight' ? S.w : (p.b === 'count' ? S.i : S.o);
+        var isParent = {}, rankSum = {};
+        S.n.forEach(function(k, j){
+          if (N.parent[k] >= 0) isParent[N.parent[k]] = true;
+          rankSum[N.rank[k]] = (rankSum[N.rank[k]] || 0) + val[j];
+        });
+        var t = {type:'sunburst', ids:[], labels:[], parents:[], values:[], text:[], hovertext:[],
+                 branchvalues:'remainder', sort:false, rotation:90, textinfo:'text',
+                 hovertemplate:'%{hovertext}<extra></extra>',
+                 marker:{colors:[], line:{color:'#8C8C8C', width:0.5}}};
+        S.n.forEach(function(k, j){
+          var v = val[j], den = rankSum[N.rank[k]];
+          t.ids.push(N.id[k]); t.labels.push(N.label[k]); t.text.push(N.text[k]);
+          t.parents.push(N.parent[k] < 0 ? '' : N.id[N.parent[k]]);
+          t.values.push(isParent[k] ? 0 : v); t.marker.colors.push(N.color[k]);
+          var h = '<b>Rank:</b> ' + N.rank[k] + '<br><b>Taxon:</b> ' + N.taxon[k] +
+                  '<br><b>' + B.value + ':</b> ' + (B.digits != null ? v.toFixed(B.digits) : v);
+          if (B.share != null)
+            h += '<br><b>' + B.share + ':</b> ' + (den > 0 ? (100 * v / den).toFixed(1) + '%' : 'n/a');
+          t.hovertext.push(h);
+        });
+        return t;
+      }
+      function dvRender(id){
+        if (DV_DONE[id] || !DV.views[id]) return;
+        DV_DONE[id] = true;
+        DV.views[id].forEach(function(p){
+          Plotly.newPlot(p.d, [dvTrace(p)],
+            {title:{text:p.t, font:{size:14}}, margin:{t:p.t ? 50 : 20, l:10, r:10, b:10}},
+            {responsive:true, displaylogo:false});
+        });
+      }
+      function showTab(id){
+        document.querySelectorAll('.dashboard-view').forEach(function(v){v.classList.remove('active');});
+        document.getElementById(id).classList.add('active');
+        dvRender(id);
+        window.dispatchEvent(new Event('resize')); window.scrollTo(0,0);
+      }
+      function cardKey(e, id){
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); showTab(id); }
+      }
+      function filterCards(){var f=document.getElementById('searchBox').value.toUpperCase();
+        document.querySelectorAll('#cards_container .species-card').forEach(function(c){
+          var t=c.querySelector('.card-title');c.style.display=(t&&t.textContent.toUpperCase().indexOf(f)>-1)?'':'none';});}
+      function sortCards(){var box=document.getElementById('cards_container');
+        var cards=Array.from(box.getElementsByClassName('species-card'));
+        var v=document.getElementById('sortBox').value;
+        var g=cards.find(function(c){return c.getAttribute('data-order')==='0';});
+        var s=cards.filter(function(c){return c.getAttribute('data-order')!=='0';});
+        if(v==='az'||v==='za'){s.sort(function(a,b){var ta=a.querySelector('.card-title').textContent.trim(),
+          tb=b.querySelector('.card-title').textContent.trim();return v==='az'?ta.localeCompare(tb):tb.localeCompare(ta);});}
+        else{s.sort(function(a,b){return parseInt(a.getAttribute('data-order'))-parseInt(b.getAttribute('data-order'));});}
+        box.innerHTML='';if(g)box.appendChild(g);s.forEach(function(c){box.appendChild(c);});}
+</script>
+</body>
+</html>
