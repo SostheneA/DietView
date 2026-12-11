@@ -2,6 +2,14 @@
 
 ## DietView 0.1.0
 
+### Maintenance fixes
+
+- Guard direct tree measures, rank declarations and WoRMS identifiers.
+- Reconcile unambiguous incomplete ancestry in analytical categories.
+- Handle food-web requests with no identifiable prey.
+
+### Original release
+
 First release. DietView describes predator diets from stomach-content
 records, one row per prey record.
 

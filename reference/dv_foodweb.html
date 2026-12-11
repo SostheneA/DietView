@@ -138,7 +138,10 @@ of occurrence, over stomachs with records; it does not sum to 100),
 <code>pct_records</code> the share of its prey records, <code>pct_number</code> the share of its
 prey individuals (needs <code>count</code> in the spec) and <code>pct_weight</code> the share of
 its prey weight (needs <code>weight</code>). The last three sum to 100 within a
-predator.</p>
+predator. Weight and count shares use measured values only: missing
+measurements contribute zero to sums, not evidence of biological absence.
+Consult <code><a href="dv_summary.html">dv_summary()</a></code> for measurement coverage. An empty long result
+indicates no identified prey; a matrix request then reports an error.</p>
 <p>Prey not identified at <code>rank</code> form an explicit <code>"NA"</code> prey with
 <code>include_na = TRUE</code> (default), so the shares stay shares of everything the
 predator ate. With <code>include_na = FALSE</code> they are dropped before the shares
