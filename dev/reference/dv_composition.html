@@ -221,7 +221,13 @@ group's records identified at <code>rank</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>%N, %W and %records are shares of the prey identified at <code>rank</code>, as in the
+    <p>With molecular data (<code>dv_spec(weight_type = "reads"</code>, <code>"rra"</code> or
+<code>"proportion")</code>), the <code>weight</code> column holds reads, relative read abundance
+or proportions, not prey mass: the share is reported as <code>pct_reads</code>
+(pooled share of reads), <code>pct_rra</code> (mean RRA over samples) or
+<code>pct_proportion</code>, never as <code>pct_weight</code>, and IRI, %IRI and %PSIRI, which
+are built on %W, are left out.</p>
+<p>%N, %W and %records are shares of the prey identified at <code>rank</code>, as in the
 rest of DietView: they add up to 100. %FO is over all the group's stomachs
 with food, including those whose prey are not identified at <code>rank</code>;
 <code>coverage</code> gives the percentage of the group's records identified at

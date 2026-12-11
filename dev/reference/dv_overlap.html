@@ -140,7 +140,10 @@ a <a href="dv_result.html">dv_result</a> with the stomachs and coverage of both 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>Bootstrap percentile intervals (<code>format = "long"</code> only). The
-stomachs of each group are resampled, so both diets vary.</p></dd>
+stomachs of each group are resampled, so both diets vary. Jaccard counts
+presences only: a resample misses rare prey, so its interval tends to sit
+a little low (on the sGSL data, 7 of 780 pairs had the estimate above the
+interval); prefer the share-based indices when intervals matter.</p></dd>
 
 
 <dt id="arg-n-boot-conf-seed-boot-unit">n_boot, conf, seed, boot_unit<a class="anchor" aria-label="anchor" href="#arg-n-boot-conf-seed-boot-unit"></a></dt>

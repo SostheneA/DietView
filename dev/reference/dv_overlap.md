@@ -77,7 +77,11 @@ dv_overlap(
 - ci:
 
   Bootstrap percentile intervals (`format = "long"` only). The stomachs
-  of each group are resampled, so both diets vary.
+  of each group are resampled, so both diets vary. Jaccard counts
+  presences only: a resample misses rare prey, so its interval tends to
+  sit a little low (on the sGSL data, 7 of 780 pairs had the estimate
+  above the interval); prefer the share-based indices when intervals
+  matter.
 
 - n_boot, conf, seed, boot_unit:
 

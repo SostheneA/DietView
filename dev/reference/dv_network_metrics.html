@@ -20,9 +20,11 @@ and of predators per prey.
 
 generality_w, vulnerability_w
 the same, weighted by the
-shares of the links (Bersier et al. 2002): the effective number of prey
-of a predator is exp(H) of its diet shares, averaged over predators
-weighted by their total; likewise for the predators of a prey.
+links (Bersier et al. 2002): the effective number of prey of a
+predator is exp(H) of its link weights, averaged over predators
+weighted by their total weight; likewise for the predators of a prey.
+With the default weighting = &quot;diet&quot;, every predator weighs the same
+in generality_w (see weighting).
 
 
 Node-level degrees are in the attribute &quot;nodes&quot;."><meta property="og:description" content="Describes the predator-prey network of each level of by (or of the whole
@@ -46,9 +48,11 @@ and of predators per prey.
 
 generality_w, vulnerability_w
 the same, weighted by the
-shares of the links (Bersier et al. 2002): the effective number of prey
-of a predator is exp(H) of its diet shares, averaged over predators
-weighted by their total; likewise for the predators of a prey.
+links (Bersier et al. 2002): the effective number of prey of a
+predator is exp(H) of its link weights, averaged over predators
+weighted by their total weight; likewise for the predators of a prey.
+With the default weighting = &quot;diet&quot;, every predator weighs the same
+in generality_w (see weighting).
 
 
 Node-level degrees are in the attribute &quot;nodes&quot;."><meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png"><meta name="robots" content="noindex"></head><body>
@@ -133,9 +137,11 @@ and of predators per prey.</p></dd>
 
 <dt><code>generality_w</code>, <code>vulnerability_w</code></dt>
 <dd><p>the same, weighted by the
-shares of the links (Bersier et al. 2002): the effective number of prey
-of a predator is <code>exp(H)</code> of its diet shares, averaged over predators
-weighted by their total; likewise for the predators of a prey.</p></dd>
+links (Bersier et al. 2002): the effective number of prey of a
+predator is <code>exp(H)</code> of its link weights, averaged over predators
+weighted by their total weight; likewise for the predators of a prey.
+With the default <code>weighting = "diet"</code>, every predator weighs the same
+in <code>generality_w</code> (see <code>weighting</code>).</p></dd>
 
 
 </dl><p>Node-level degrees are in the attribute <code>"nodes"</code>.</p>
@@ -155,7 +161,8 @@ weighted by their total; likewise for the predators of a prey.</p></dd>
 <span>  n_boot <span class="op">=</span> <span class="fl">999</span>,</span>
 <span>  conf <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  boot_unit <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  boot_unit <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  weighting <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"diet"</span>, <span class="st">"pooled"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -211,6 +218,18 @@ random stream of the session.</p></dd>
 stomachs (a set or haul), for a cluster bootstrap when stomachs of one set
 are not independent.</p></dd>
 
+
+<dt id="arg-weighting">weighting<a class="anchor" aria-label="anchor" href="#arg-weighting"></a></dt>
+<dd><p>How the links are weighted for <code>generality_w</code> and
+<code>vulnerability_w</code>:</p><ul><li><p><code>"diet"</code> (default): each link is the prey's share of the
+predator's diet, so every predator's links sum to 1. A predator's
+weight does not depend on how many of its stomachs were sampled.</p></li>
+<li><p><code>"pooled"</code>: each link is the currency summed over all stomachs
+(the web of <code><a href="https://rdrr.io/pkg/bipartite/man/networklevel.html" class="external-link">bipartite::networklevel()</a></code> built from raw totals). A
+predator with 1,000 stomachs then weighs 20 times more than one with
+50: the weights mix diet and sampling effort.</p></li>
+</ul></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -263,8 +282,8 @@ two networks.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5  2004-2006    link_density   5.1790      11532</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6  2004-2006      generality  16.3300      11532</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7  2004-2006   vulnerability   7.5830      11532</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  2004-2006    generality_w   9.1160      11532</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  2004-2006 vulnerability_w   3.8370      11532</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  2004-2006    generality_w   4.3900      11532</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  2004-2006 vulnerability_w  12.2500      11532</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10 2018-2019     n_predators  35.0000       4091</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11 2018-2019          n_prey 109.0000       4091</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12 2018-2019         n_links 602.0000       4091</span>
@@ -272,8 +291,8 @@ two networks.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14 2018-2019    link_density   4.1810       4091</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15 2018-2019      generality  17.2000       4091</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16 2018-2019   vulnerability   5.5230       4091</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17 2018-2019    generality_w   6.5000       4091</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18 2018-2019 vulnerability_w   4.0160       4091</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 2018-2019    generality_w   6.2420       4091</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18 2018-2019 vulnerability_w   8.8800       4091</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -76,6 +76,21 @@
 <code><a href="../reference/dv_turnover.html">dv_turnover()</a></code> states that a link not seen is a link not detected, not a link that no longer exists.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="scientific-hardening-december-final-development-version">Scientific hardening (10 December, final)<a class="anchor" aria-label="anchor" href="#scientific-hardening-december-final-development-version"></a></h3>
+<p>An external read-only audit of <code>fbf7989</code> raised seven points; each was checked by running R, and these were confirmed and fixed:</p>
+<ul><li>
+<code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>: the partition of <code>beta_wn</code> now follows Fruend (2021) by default (<code>partition = "commondenom"</code>): rewiring and species turnover share the denominator of <code>beta_wn</code>, add up to it and are both in [0, 1]. The former split (<code>partition = "poisot"</code>) remains available; its <code>beta_os</code> overstates rewiring (sGSL periods, family level: 0.53 of 0.68, against 0.37 with the common denominator). Both agree with <code><a href="https://rdrr.io/pkg/bipartite/man/betalinkr.html" class="external-link">bipartite::betalinkr()</a></code> to 1e-10. (The audit’s negative <code>beta_st</code> cannot occur with this binary Sorensen form, but the scale problem is real.) Predators and prey are now distinct nodes, so a name that is a predator in one network and a prey in the other is not a shared species. Networks with no link left after <code>min_fo</code> no longer crash. <code>ci = TRUE</code> gives no interval and says why: resampled networks miss rare links, and the interval of <code>beta_wn</code> lay above the estimate on the sGSL data.</li>
+<li>
+<code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code>: a group that ate none of the prey of the availability table got Ivlev and Jacobs of -1 (false avoidance); its indices are now <code>NA</code>, with a warning. <code>available = 0</code> (absent) and <code>NA</code> (unknown, left out) are distinguished; infinite values are refused; groups without availability are reported; a prey eaten but recorded as absent makes Chesson’s alpha <code>NA</code>. Intervals are stated to cover the diet only.</li>
+<li>Molecular data: with <code>weight_type = "reads"</code>, <code>"rra"</code> or <code>"proportion"</code>, <code><a href="../reference/dv_composition.html">dv_composition()</a></code> reports <code>pct_reads</code>, <code>pct_rra</code> or <code>pct_proportion</code>, never <code>pct_weight</code>, and leaves out IRI, %IRI and %PSIRI. The provenance of every metric names reads or RRA as such, and <code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code> warns.</li>
+<li>
+<code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: new <code>weighting = "diet"</code> (default), where each predator’s links are its diet shares, so a predator sampled 1,000 times weighs no more than one sampled 50 times; <code>weighting = "pooled"</code> keeps the summed totals (the bipartite web of raw sums).</li>
+<li>
+<code><a href="../reference/dv_prey_size.html">dv_prey_size()</a></code>: new <code>pct_measured</code> (share of the group’s food records that are measured); infinite sizes are left out with a warning; the help documents <code>rank</code> (default <code>NULL</code>), the unit requirement and that each record counts once.</li>
+<li>
+<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code>: the help says that Jaccard intervals tend to sit low.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="final-checks-before-freezing-dev-december-development-version">Final checks before freezing dev (10 December)<a class="anchor" aria-label="anchor" href="#final-checks-before-freezing-dev-december-development-version"></a></h3>
 <p>Every metric was run on the ten datasets of the stress tests (tuna, harp seal, larval fish, dottyback 18S and COI, shrimp 12S and COI, Arctic spiders, Salish Sea seals, DAPSTOM, sGSL, ICES), with checks of their invariants: shares that add up to 100, indices within their bounds, <code>beta_os + beta_st = beta_wn</code>, Chesson’s alpha adding up to 1. Fixes:</p>
 <ul><li>

@@ -24,10 +24,11 @@ al. 2002; Dormann et al. 2009):
 
 - `generality_w`, `vulnerability_w`:
 
-  the same, weighted by the shares of the links (Bersier et al. 2002):
-  the effective number of prey of a predator is `exp(H)` of its diet
-  shares, averaged over predators weighted by their total; likewise for
-  the predators of a prey.
+  the same, weighted by the links (Bersier et al. 2002): the effective
+  number of prey of a predator is `exp(H)` of its link weights, averaged
+  over predators weighted by their total weight; likewise for the
+  predators of a prey. With the default `weighting = "diet"`, every
+  predator weighs the same in `generality_w` (see `weighting`).
 
 Node-level degrees are in the attribute `"nodes"`.
 
@@ -46,7 +47,8 @@ dv_network_metrics(
   n_boot = 999,
   conf = 0.95,
   seed = NULL,
-  boot_unit = NULL
+  boot_unit = NULL,
+  weighting = c("diet", "pooled")
 )
 ```
 
@@ -101,6 +103,21 @@ dv_network_metrics(
   Optional column of a coarser unit to resample instead of stomachs (a
   set or haul), for a cluster bootstrap when stomachs of one set are not
   independent.
+
+- weighting:
+
+  How the links are weighted for `generality_w` and `vulnerability_w`:
+
+  - `"diet"` (default): each link is the prey's share of the predator's
+    diet, so every predator's links sum to 1. A predator's weight does
+    not depend on how many of its stomachs were sampled.
+
+  - `"pooled"`: each link is the currency summed over all stomachs (the
+    web of
+    [`bipartite::networklevel()`](https://rdrr.io/pkg/bipartite/man/networklevel.html)
+    built from raw totals). A predator with 1,000 stomachs then weighs
+    20 times more than one with 50: the weights mix diet and sampling
+    effort.
 
 ## Value
 
@@ -159,8 +176,8 @@ dv_network_metrics(prep, rank = "family", by = "period", min_stomachs = 30)
 #> 5  2004-2006    link_density   5.1790      11532
 #> 6  2004-2006      generality  16.3300      11532
 #> 7  2004-2006   vulnerability   7.5830      11532
-#> 8  2004-2006    generality_w   9.1160      11532
-#> 9  2004-2006 vulnerability_w   3.8370      11532
+#> 8  2004-2006    generality_w   4.3900      11532
+#> 9  2004-2006 vulnerability_w  12.2500      11532
 #> 10 2018-2019     n_predators  35.0000       4091
 #> 11 2018-2019          n_prey 109.0000       4091
 #> 12 2018-2019         n_links 602.0000       4091
@@ -168,6 +185,6 @@ dv_network_metrics(prep, rank = "family", by = "period", min_stomachs = 30)
 #> 14 2018-2019    link_density   4.1810       4091
 #> 15 2018-2019      generality  17.2000       4091
 #> 16 2018-2019   vulnerability   5.5230       4091
-#> 17 2018-2019    generality_w   6.5000       4091
-#> 18 2018-2019 vulnerability_w   4.0160       4091
+#> 17 2018-2019    generality_w   6.2420       4091
+#> 18 2018-2019 vulnerability_w   8.8800       4091
 ```

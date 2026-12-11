@@ -51,7 +51,9 @@ dv_selectivity(
 
   A data.frame with a column named as `rank` (the prey taxon), a column
   `available` (abundance, biomass or proportion), and the `by` columns
-  if availability differs between levels.
+  if availability differs between levels. `0` means the prey is known to
+  be absent; `NA` means unknown, and the row is left out. Infinite or
+  negative values are refused.
 
 - rank:
 
@@ -65,7 +67,13 @@ dv_selectivity(
 - currency:
 
   Diet share: `"weight"`, `"number"` or `"records"`. Default: weight if
-  present, otherwise counts, otherwise records.
+  present, otherwise counts, otherwise records. A group that ate none of
+  the prey of the table gets `NA` for every index (its diet shares over
+  the table are undefined), not -1: absence from the stomachs is not
+  shown to be avoidance. A prey eaten but recorded with availability 0
+  makes Chesson's alpha `NA` for that group. Bootstrap intervals
+  resample the stomachs only: they carry no uncertainty of the
+  availability table.
 
 - min_stomachs:
 

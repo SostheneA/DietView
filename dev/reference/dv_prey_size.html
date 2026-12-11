@@ -4,7 +4,13 @@ predator (and each level of by), dv_prey_size() describes the prey
 measured (dv_spec(prey_size = )) against the size of the predator that
 ate them (predator_size):
 n_measured
-prey with a size and a predator size.
+records with a prey size and a predator size. Each
+record counts once, whatever the number of prey it stands for (a
+record of 10 shrimps of mean length 2 cm is one value, 2 cm).
+
+pct_measured
+the percentage of the group's food records that
+are measured: what part of the diet the statistics describe.
 
 prey_mean, prey_min, prey_q10, prey_q25, prey_q50,
 prey_q75, prey_q90, prey_max
@@ -19,7 +25,7 @@ rank correlation between predator and prey size, as
 a description of the trend (no model is fitted).
 
 
-Each measured prey counts once, whatever its count. The points are in the
+Each measured record counts once, whatever its count. The points are in the
 attribute &quot;points&quot;, so that any model of the relationship (log-log,
 quantile regression...) can be fitted to them outside DietView.
 n_stomachs counts the stomachs with at least one measured prey."><meta property="og:description" content="How large are the prey a predator eats, relative to the predator? For each
@@ -27,7 +33,13 @@ predator (and each level of by), dv_prey_size() describes the prey
 measured (dv_spec(prey_size = )) against the size of the predator that
 ate them (predator_size):
 n_measured
-prey with a size and a predator size.
+records with a prey size and a predator size. Each
+record counts once, whatever the number of prey it stands for (a
+record of 10 shrimps of mean length 2 cm is one value, 2 cm).
+
+pct_measured
+the percentage of the group's food records that
+are measured: what part of the diet the statistics describe.
 
 prey_mean, prey_min, prey_q10, prey_q25, prey_q50,
 prey_q75, prey_q90, prey_max
@@ -42,7 +54,7 @@ rank correlation between predator and prey size, as
 a description of the trend (no model is fitted).
 
 
-Each measured prey counts once, whatever its count. The points are in the
+Each measured record counts once, whatever its count. The points are in the
 attribute &quot;points&quot;, so that any model of the relationship (log-log,
 quantile regression...) can be fitted to them outside DietView.
 n_stomachs counts the stomachs with at least one measured prey."><meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png"><meta name="robots" content="noindex"></head><body>
@@ -111,7 +123,13 @@ n_stomachs counts the stomachs with at least one measured prey."><meta property=
 predator (and each level of <code>by</code>), <code>dv_prey_size()</code> describes the prey
 measured (<code>dv_spec(prey_size = )</code>) against the size of the predator that
 ate them (<code>predator_size</code>):</p><dl><dt><code>n_measured</code></dt>
-<dd><p>prey with a size and a predator size.</p></dd>
+<dd><p>records with a prey size and a predator size. Each
+record counts once, whatever the number of prey it stands for (a
+record of 10 shrimps of mean length 2 cm is one value, 2 cm).</p></dd>
+
+<dt><code>pct_measured</code></dt>
+<dd><p>the percentage of the group's food records that
+are measured: what part of the diet the statistics describe.</p></dd>
 
 <dt><code>prey_mean</code>, <code>prey_min</code>, <code>prey_q10</code>, <code>prey_q25</code>, <code>prey_q50</code>,
 <code>prey_q75</code>, <code>prey_q90</code>, <code>prey_max</code></dt>
@@ -126,7 +144,7 @@ prey-to-predator size ratio (same units for both).</p></dd>
 a description of the trend (no model is fitted).</p></dd>
 
 
-</dl><p>Each measured prey counts once, whatever its count. The points are in the
+</dl><p>Each measured record counts once, whatever its count. The points are in the
 attribute <code>"points"</code>, so that any model of the relationship (log-log,
 quantile regression...) can be fitted to them outside DietView.
 <code>n_stomachs</code> counts the stomachs with at least one measured prey.</p>
@@ -159,11 +177,16 @@ quantile regression...) can be fitted to them outside DietView.
 
 
 <dt id="arg-predator-size">predator_size<a class="anchor" aria-label="anchor" href="#arg-predator-size"></a></dt>
-<dd><p>Column with the predator size (length, mass...).</p></dd>
+<dd><p>Column with the predator size (length, mass...).
+DietView cannot check units: give prey and predator sizes in the same
+unit and dimension (two lengths in cm, not a length against a mass), or
+the ratios mean nothing.</p></dd>
 
 
 <dt id="arg-rank">rank<a class="anchor" aria-label="anchor" href="#arg-rank"></a></dt>
-<dd><p>Taxonomic rank of the prey (default <code>"family"</code>).</p></dd>
+<dd><p>Optional rank at which prey are named in <code>attr(, "points")</code>
+(default <code>NULL</code>: the finest name available). The statistics do not
+depend on it.</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
@@ -238,163 +261,175 @@ Ecology Progress Series 208: 229-248.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   currency: size | denominator: measured prey with a predator size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   filters: groups with &gt;= 10 measured prey</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ref: descriptive statistics; see Scharf et al. 2000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             predator_common     metric  estimate n_stomachs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                    Angler n_measured  14.00000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    Angler  prey_mean  17.84000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                    Angler   prey_min   8.00000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                    Angler   prey_q10   8.51000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                    Angler   prey_q25  13.08000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                    Angler   prey_q50  17.00000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                    Angler   prey_q75  19.75000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                    Angler   prey_q90  30.55000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                    Angler   prey_max  33.30000         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10                   Angler  ratio_q25   0.28090         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11                   Angler  ratio_q50   0.34900         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12                   Angler  ratio_q75   0.38510         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13                   Angler   spearman   0.54370         11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14             Atlantic cod n_measured 824.00000        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15             Atlantic cod  prey_mean   5.94700        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16             Atlantic cod   prey_min   0.50000        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17             Atlantic cod   prey_q10   1.50000        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18             Atlantic cod   prey_q25   2.80000        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19             Atlantic cod   prey_q50   3.90000        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20             Atlantic cod   prey_q75   8.90000        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21             Atlantic cod   prey_q90  12.57000        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22             Atlantic cod   prey_max  38.00000        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23             Atlantic cod  ratio_q25   0.06818        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24             Atlantic cod  ratio_q50   0.12200        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25             Atlantic cod  ratio_q75   0.20430        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26             Atlantic cod   spearman   0.49450        372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27  Atlantic horse mackerel n_measured  52.00000         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28  Atlantic horse mackerel  prey_mean   2.82500         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29  Atlantic horse mackerel   prey_min   0.30000         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30  Atlantic horse mackerel   prey_q10   1.11000         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31  Atlantic horse mackerel   prey_q25   1.55000         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32  Atlantic horse mackerel   prey_q50   2.50000         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33  Atlantic horse mackerel   prey_q75   4.02500         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34  Atlantic horse mackerel   prey_q90   4.99000         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35  Atlantic horse mackerel   prey_max   7.30000         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36  Atlantic horse mackerel  ratio_q25   0.08616         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37  Atlantic horse mackerel  ratio_q50   0.12820         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38  Atlantic horse mackerel  ratio_q75   0.18240         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39  Atlantic horse mackerel   spearman   0.36250         26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40        Atlantic mackerel n_measured 330.00000        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41        Atlantic mackerel  prey_mean   7.90200        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42        Atlantic mackerel   prey_min   0.01300        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43        Atlantic mackerel   prey_q10   5.50000        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44        Atlantic mackerel   prey_q25   6.80000        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45        Atlantic mackerel   prey_q50   8.45000        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46        Atlantic mackerel   prey_q75   9.20000        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47        Atlantic mackerel   prey_q90   9.90000        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48        Atlantic mackerel   prey_max  11.00000        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49        Atlantic mackerel  ratio_q25   0.19660        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50        Atlantic mackerel  ratio_q50   0.22820        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51        Atlantic mackerel  ratio_q75   0.24920        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52        Atlantic mackerel   spearman   0.36990        119</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53                    Brill n_measured  32.00000         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54                    Brill  prey_mean   7.52500         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55                    Brill   prey_min   1.70000         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56                    Brill   prey_q10   2.42000         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57                    Brill   prey_q25   4.75000         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 58                    Brill   prey_q50   8.00000         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59                    Brill   prey_q75   9.85000         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 60                    Brill   prey_q90  12.58000         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 61                    Brill   prey_max  16.00000         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 62                    Brill  ratio_q25   0.15190         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 63                    Brill  ratio_q50   0.20900         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 64                    Brill  ratio_q75   0.28870         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 65                    Brill   spearman   0.18900         18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 66            European hake n_measured  70.00000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 67            European hake  prey_mean  11.96000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 68            European hake   prey_min   1.20000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 69            European hake   prey_q10   7.00000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 70            European hake   prey_q25   8.00000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 71            European hake   prey_q50  11.50000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 72            European hake   prey_q75  14.00000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 73            European hake   prey_q90  18.40000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 74            European hake   prey_max  25.20000         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 75            European hake  ratio_q25   0.16470         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 76            European hake  ratio_q50   0.29030         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 77            European hake  ratio_q75   0.34900         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 78            European hake   spearman   0.26740         44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 79          European plaice n_measured  14.00000         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 80          European plaice  prey_mean   3.00000         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 81          European plaice   prey_min   0.10000         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 82          European plaice   prey_q10   0.46000         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 83          European plaice   prey_q25   0.70000         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 84          European plaice   prey_q50   2.00000         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 85          European plaice   prey_q75   3.47500         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 86          European plaice   prey_q90   7.75000         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 87          European plaice   prey_max  10.30000         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 88          European plaice  ratio_q25   0.02651         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 89          European plaice  ratio_q50   0.06376         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 90          European plaice  ratio_q75   0.14970         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 91          European plaice   spearman   0.44710         13</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 92                  Pollack n_measured  10.00000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 93                  Pollack  prey_mean  14.48000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 94                  Pollack   prey_min   3.00000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 95                  Pollack   prey_q10   6.60000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 96                  Pollack   prey_q25  10.30000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 97                  Pollack   prey_q50  16.00000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 98                  Pollack   prey_q75  17.77000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 99                  Pollack   prey_q90  20.67000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 100                 Pollack   prey_max  24.00000          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 101                 Pollack  ratio_q25   0.17710          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 102                 Pollack  ratio_q50   0.24710          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 103                 Pollack  ratio_q75   0.26930          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 104                 Pollack   spearman   0.37630          6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 105            Thorny skate n_measured  35.00000         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 106            Thorny skate  prey_mean   4.56300         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 107            Thorny skate   prey_min   0.20000         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 108            Thorny skate   prey_q10   2.00000         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 109            Thorny skate   prey_q25   2.10000         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 110            Thorny skate   prey_q50   3.00000         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 111            Thorny skate   prey_q75   3.60000         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 112            Thorny skate   prey_q90   8.90000         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 113            Thorny skate   prey_max  23.00000         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 114            Thorny skate  ratio_q25   0.05436         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 115            Thorny skate  ratio_q50   0.07021         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 116            Thorny skate  ratio_q75   0.10600         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 117            Thorny skate   spearman   0.13990         19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 118             Tub gurnard n_measured  90.00000         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 119             Tub gurnard  prey_mean   5.64100         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 120             Tub gurnard   prey_min   0.40000         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 121             Tub gurnard   prey_q10   1.20000         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 122             Tub gurnard   prey_q25   2.00000         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 123             Tub gurnard   prey_q50   4.00000         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 124             Tub gurnard   prey_q75   9.00000         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 125             Tub gurnard   prey_q90  11.46000         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 126             Tub gurnard   prey_max  20.00000         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 127             Tub gurnard  ratio_q25   0.06467         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 128             Tub gurnard  ratio_q50   0.13250         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 129             Tub gurnard  ratio_q75   0.26970         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 130             Tub gurnard   spearman   0.40520         54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 131                  Turbot n_measured  34.00000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 132                  Turbot  prey_mean  10.67000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 133                  Turbot   prey_min   2.10000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 134                  Turbot   prey_q10   5.27000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 135                  Turbot   prey_q25   6.70000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 136                  Turbot   prey_q50   9.45000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 137                  Turbot   prey_q75  14.30000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 138                  Turbot   prey_q90  16.94000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 139                  Turbot   prey_max  24.60000         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 140                  Turbot  ratio_q25   0.21610         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 141                  Turbot  ratio_q50   0.26460         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 142                  Turbot  ratio_q75   0.40360         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 143                  Turbot   spearman   0.65830         23</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 144                 Whiting n_measured 279.00000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 145                 Whiting  prey_mean   5.87000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 146                 Whiting   prey_min   0.30000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 147                 Whiting   prey_q10   1.40000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 148                 Whiting   prey_q25   2.60000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 149                 Whiting   prey_q50   4.70000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 150                 Whiting   prey_q75   7.65000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 151                 Whiting   prey_q90  11.10000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 152                 Whiting   prey_max  84.00000        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 153                 Whiting  ratio_q25   0.10680        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 154                 Whiting  ratio_q50   0.20130        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 155                 Whiting  ratio_q75   0.30280        169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 156                 Whiting   spearman   0.37300        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             predator_common       metric  estimate n_stomachs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                    Angler   n_measured  14.00000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                    Angler pct_measured  35.90000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                    Angler    prey_mean  17.84000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                    Angler     prey_min   8.00000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                    Angler     prey_q10   8.51000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                    Angler     prey_q25  13.08000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                    Angler     prey_q50  17.00000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                    Angler     prey_q75  19.75000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                    Angler     prey_q90  30.55000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                   Angler     prey_max  33.30000         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11                   Angler    ratio_q25   0.28090         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12                   Angler    ratio_q50   0.34900         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13                   Angler    ratio_q75   0.38510         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14                   Angler     spearman   0.54370         11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15             Atlantic cod   n_measured 824.00000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16             Atlantic cod pct_measured  34.49000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17             Atlantic cod    prey_mean   5.94700        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18             Atlantic cod     prey_min   0.50000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19             Atlantic cod     prey_q10   1.50000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20             Atlantic cod     prey_q25   2.80000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21             Atlantic cod     prey_q50   3.90000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22             Atlantic cod     prey_q75   8.90000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23             Atlantic cod     prey_q90  12.57000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24             Atlantic cod     prey_max  38.00000        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25             Atlantic cod    ratio_q25   0.06818        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26             Atlantic cod    ratio_q50   0.12200        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27             Atlantic cod    ratio_q75   0.20430        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28             Atlantic cod     spearman   0.49450        372</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29  Atlantic horse mackerel   n_measured  52.00000         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30  Atlantic horse mackerel pct_measured  20.47000         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31  Atlantic horse mackerel    prey_mean   2.82500         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32  Atlantic horse mackerel     prey_min   0.30000         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33  Atlantic horse mackerel     prey_q10   1.11000         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34  Atlantic horse mackerel     prey_q25   1.55000         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35  Atlantic horse mackerel     prey_q50   2.50000         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36  Atlantic horse mackerel     prey_q75   4.02500         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37  Atlantic horse mackerel     prey_q90   4.99000         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38  Atlantic horse mackerel     prey_max   7.30000         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39  Atlantic horse mackerel    ratio_q25   0.08616         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40  Atlantic horse mackerel    ratio_q50   0.12820         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41  Atlantic horse mackerel    ratio_q75   0.18240         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42  Atlantic horse mackerel     spearman   0.36250         26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43        Atlantic mackerel   n_measured 330.00000        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44        Atlantic mackerel pct_measured  13.62000        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45        Atlantic mackerel    prey_mean   7.90200        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46        Atlantic mackerel     prey_min   0.01300        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47        Atlantic mackerel     prey_q10   5.50000        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48        Atlantic mackerel     prey_q25   6.80000        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49        Atlantic mackerel     prey_q50   8.45000        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50        Atlantic mackerel     prey_q75   9.20000        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51        Atlantic mackerel     prey_q90   9.90000        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52        Atlantic mackerel     prey_max  11.00000        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53        Atlantic mackerel    ratio_q25   0.19660        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54        Atlantic mackerel    ratio_q50   0.22820        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55        Atlantic mackerel    ratio_q75   0.24920        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56        Atlantic mackerel     spearman   0.36990        119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57                    Brill   n_measured  32.00000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58                    Brill pct_measured  62.75000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59                    Brill    prey_mean   7.52500         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60                    Brill     prey_min   1.70000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61                    Brill     prey_q10   2.42000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62                    Brill     prey_q25   4.75000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63                    Brill     prey_q50   8.00000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64                    Brill     prey_q75   9.85000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65                    Brill     prey_q90  12.58000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66                    Brill     prey_max  16.00000         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67                    Brill    ratio_q25   0.15190         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68                    Brill    ratio_q50   0.20900         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69                    Brill    ratio_q75   0.28870         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70                    Brill     spearman   0.18900         18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71            European hake   n_measured  70.00000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72            European hake pct_measured  45.16000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 73            European hake    prey_mean  11.96000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 74            European hake     prey_min   1.20000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 75            European hake     prey_q10   7.00000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 76            European hake     prey_q25   8.00000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 77            European hake     prey_q50  11.50000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 78            European hake     prey_q75  14.00000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 79            European hake     prey_q90  18.40000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 80            European hake     prey_max  25.20000         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 81            European hake    ratio_q25   0.16470         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 82            European hake    ratio_q50   0.29030         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 83            European hake    ratio_q75   0.34900         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 84            European hake     spearman   0.26740         44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 85          European plaice   n_measured  14.00000         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 86          European plaice pct_measured   0.72130         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 87          European plaice    prey_mean   3.00000         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 88          European plaice     prey_min   0.10000         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 89          European plaice     prey_q10   0.46000         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 90          European plaice     prey_q25   0.70000         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 91          European plaice     prey_q50   2.00000         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 92          European plaice     prey_q75   3.47500         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 93          European plaice     prey_q90   7.75000         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 94          European plaice     prey_max  10.30000         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 95          European plaice    ratio_q25   0.02651         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 96          European plaice    ratio_q50   0.06376         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 97          European plaice    ratio_q75   0.14970         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 98          European plaice     spearman   0.44710         13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 99                  Pollack   n_measured  10.00000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 100                 Pollack pct_measured  55.56000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 101                 Pollack    prey_mean  14.48000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 102                 Pollack     prey_min   3.00000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 103                 Pollack     prey_q10   6.60000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 104                 Pollack     prey_q25  10.30000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 105                 Pollack     prey_q50  16.00000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 106                 Pollack     prey_q75  17.77000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 107                 Pollack     prey_q90  20.67000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 108                 Pollack     prey_max  24.00000          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 109                 Pollack    ratio_q25   0.17710          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 110                 Pollack    ratio_q50   0.24710          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 111                 Pollack    ratio_q75   0.26930          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 112                 Pollack     spearman   0.37630          6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 113            Thorny skate   n_measured  35.00000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 114            Thorny skate pct_measured  19.02000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 115            Thorny skate    prey_mean   4.56300         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 116            Thorny skate     prey_min   0.20000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 117            Thorny skate     prey_q10   2.00000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 118            Thorny skate     prey_q25   2.10000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 119            Thorny skate     prey_q50   3.00000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 120            Thorny skate     prey_q75   3.60000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 121            Thorny skate     prey_q90   8.90000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 122            Thorny skate     prey_max  23.00000         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 123            Thorny skate    ratio_q25   0.05436         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 124            Thorny skate    ratio_q50   0.07021         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 125            Thorny skate    ratio_q75   0.10600         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 126            Thorny skate     spearman   0.13990         19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 127             Tub gurnard   n_measured  90.00000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 128             Tub gurnard pct_measured  48.13000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 129             Tub gurnard    prey_mean   5.64100         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 130             Tub gurnard     prey_min   0.40000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 131             Tub gurnard     prey_q10   1.20000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 132             Tub gurnard     prey_q25   2.00000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 133             Tub gurnard     prey_q50   4.00000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 134             Tub gurnard     prey_q75   9.00000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 135             Tub gurnard     prey_q90  11.46000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 136             Tub gurnard     prey_max  20.00000         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 137             Tub gurnard    ratio_q25   0.06467         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 138             Tub gurnard    ratio_q50   0.13250         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 139             Tub gurnard    ratio_q75   0.26970         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 140             Tub gurnard     spearman   0.40520         54</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 141                  Turbot   n_measured  34.00000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 142                  Turbot pct_measured  36.17000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 143                  Turbot    prey_mean  10.67000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 144                  Turbot     prey_min   2.10000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 145                  Turbot     prey_q10   5.27000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 146                  Turbot     prey_q25   6.70000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 147                  Turbot     prey_q50   9.45000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 148                  Turbot     prey_q75  14.30000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 149                  Turbot     prey_q90  16.94000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 150                  Turbot     prey_max  24.60000         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 151                  Turbot    ratio_q25   0.21610         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 152                  Turbot    ratio_q50   0.26460         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 153                  Turbot    ratio_q75   0.40360         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 154                  Turbot     spearman   0.65830         23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 155                 Whiting   n_measured 279.00000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 156                 Whiting pct_measured  16.15000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 157                 Whiting    prey_mean   5.87000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 158                 Whiting     prey_min   0.30000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 159                 Whiting     prey_q10   1.40000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 160                 Whiting     prey_q25   2.60000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 161                 Whiting     prey_q50   4.70000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 162                 Whiting     prey_q75   7.65000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 163                 Whiting     prey_q90  11.10000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 164                 Whiting     prey_max  84.00000        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 165                 Whiting    ratio_q25   0.10680        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 166                 Whiting    ratio_q50   0.20130        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 167                 Whiting    ratio_q75   0.30280        169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 168                 Whiting     spearman   0.37300        169</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -108,6 +108,13 @@ identified at `rank`).
 
 ## Details
 
+With molecular data (`dv_spec(weight_type = "reads"`, `"rra"` or
+`"proportion")`), the `weight` column holds reads, relative read
+abundance or proportions, not prey mass: the share is reported as
+`pct_reads` (pooled share of reads), `pct_rra` (mean RRA over samples)
+or `pct_proportion`, never as `pct_weight`, and IRI, %IRI and %PSIRI,
+which are built on %W, are left out.
+
 %N, %W and %records are shares of the prey identified at `rank`, as in
 the rest of DietView: they add up to 100. %FO is over all the group's
 stomachs with food, including those whose prey are not identified at

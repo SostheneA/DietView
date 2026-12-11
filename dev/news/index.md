@@ -28,6 +28,54 @@ biological parameters from outside the data.
   states that a link not seen is a link not detected, not a link that no
   longer exists.
 
+### Scientific hardening (10 December, final)
+
+An external read-only audit of `fbf7989` raised seven points; each was
+checked by running R, and these were confirmed and fixed:
+
+- [`dv_turnover()`](https://sosthenea.github.io/DietView/dev/reference/dv_turnover.md):
+  the partition of `beta_wn` now follows Fruend (2021) by default
+  (`partition = "commondenom"`): rewiring and species turnover share the
+  denominator of `beta_wn`, add up to it and are both in \[0, 1\]. The
+  former split (`partition = "poisot"`) remains available; its `beta_os`
+  overstates rewiring (sGSL periods, family level: 0.53 of 0.68, against
+  0.37 with the common denominator). Both agree with
+  [`bipartite::betalinkr()`](https://rdrr.io/pkg/bipartite/man/betalinkr.html)
+  to 1e-10. (The audit’s negative `beta_st` cannot occur with this
+  binary Sorensen form, but the scale problem is real.) Predators and
+  prey are now distinct nodes, so a name that is a predator in one
+  network and a prey in the other is not a shared species. Networks with
+  no link left after `min_fo` no longer crash. `ci = TRUE` gives no
+  interval and says why: resampled networks miss rare links, and the
+  interval of `beta_wn` lay above the estimate on the sGSL data.
+- [`dv_selectivity()`](https://sosthenea.github.io/DietView/dev/reference/dv_selectivity.md):
+  a group that ate none of the prey of the availability table got Ivlev
+  and Jacobs of -1 (false avoidance); its indices are now `NA`, with a
+  warning. `available = 0` (absent) and `NA` (unknown, left out) are
+  distinguished; infinite values are refused; groups without
+  availability are reported; a prey eaten but recorded as absent makes
+  Chesson’s alpha `NA`. Intervals are stated to cover the diet only.
+- Molecular data: with `weight_type = "reads"`, `"rra"` or
+  `"proportion"`,
+  [`dv_composition()`](https://sosthenea.github.io/DietView/dev/reference/dv_composition.md)
+  reports `pct_reads`, `pct_rra` or `pct_proportion`, never
+  `pct_weight`, and leaves out IRI, %IRI and %PSIRI. The provenance of
+  every metric names reads or RRA as such, and
+  [`dv_selectivity()`](https://sosthenea.github.io/DietView/dev/reference/dv_selectivity.md)
+  warns.
+- [`dv_network_metrics()`](https://sosthenea.github.io/DietView/dev/reference/dv_network_metrics.md):
+  new `weighting = "diet"` (default), where each predator’s links are
+  its diet shares, so a predator sampled 1,000 times weighs no more than
+  one sampled 50 times; `weighting = "pooled"` keeps the summed totals
+  (the bipartite web of raw sums).
+- [`dv_prey_size()`](https://sosthenea.github.io/DietView/dev/reference/dv_prey_size.md):
+  new `pct_measured` (share of the group’s food records that are
+  measured); infinite sizes are left out with a warning; the help
+  documents `rank` (default `NULL`), the unit requirement and that each
+  record counts once.
+- [`dv_overlap()`](https://sosthenea.github.io/DietView/dev/reference/dv_overlap.md):
+  the help says that Jaccard intervals tend to sit low.
+
 ### Final checks before freezing dev (10 December)
 
 Every metric was run on the ten datasets of the stress tests (tuna, harp

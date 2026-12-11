@@ -3,32 +3,46 @@
 Do predators eat the same prey from one period (or area, season...) to
 the next? `dv_turnover()` builds one predator-prey network per level of
 `by` (a link when a predator's stomachs hold the prey, at `rank`) and
-compares the networks two by two with the decomposition of Poisot et al.
-(2012):
+compares the networks two by two (Poisot et al. 2012), with the additive
+partition of Fruend (2021) by default:
 
 - `beta_s`:
 
-  turnover of the species (predators and prey) themselves.
+  turnover of the species themselves (Sorensen), predators and prey
+  counted as separate nodes.
 
 - `beta_wn`:
 
   dissimilarity of the whole networks: the share of links that are not
-  common to both, `(b + c) / (2a + b + c)`.
+  common to both, `(b + c) / (2a + b + c)`, with `a` shared links and
+  `b`, `c` the links of one network only.
 
 - `beta_os`:
 
-  dissimilarity of the links among the species present in both networks:
-  *rewiring*, the same predators and prey linked differently.
+  the part of `beta_wn` due to *rewiring*: links that differ although
+  both their predator and their prey are present in both networks.
 
 - `beta_st`:
 
-  `beta_wn - beta_os`: the part due to species that appear or disappear.
+  the part due to *species turnover*: links that differ because their
+  predator or their prey is absent from the other network.
 
-with the counts of links in each network, shared, lost, gained, and
-rewired. The table of every link and its fate is in the attribute
-`"links"`: `shared`, or `lost`/`gained` because a predator or prey is
-absent from the other network (`species turnover`) or while both are
-present (`rewiring`).
+With `partition = "commondenom"` (default), both parts share the
+denominator of `beta_wn`: `beta_os + beta_st = beta_wn`, and both are
+between 0 and 1. With `partition = "poisot"`, `beta_os` is the
+dissimilarity of the sub-networks of shared species and
+`beta_st = beta_wn - beta_os`, as in the betalink package. Its `beta_os`
+is computed over a smaller denominator than `beta_wn`, so it overstates
+the share of the change due to rewiring (Fruend 2021): on the sGSL
+periods at family level, 0.53 of a `beta_wn` of 0.68 with `"poisot"`,
+against 0.37 with `"commondenom"`. Both partitions agree with
+[`bipartite::betalinkr()`](https://rdrr.io/pkg/bipartite/man/betalinkr.html).
+A name that is a predator in one network and a prey in the other is not
+a shared species: predators and prey are distinct nodes. with the counts
+of links in each network, shared, lost, gained, and rewired. The table
+of every link and its fate is in the attribute `"links"`: `shared`, or
+`lost`/`gained` because a predator or prey is absent from the other
+network (`species turnover`) or while both are present (`rewiring`).
 
 ## Usage
 
@@ -45,7 +59,8 @@ dv_turnover(
   n_boot = 999,
   conf = 0.95,
   seed = NULL,
-  boot_unit = NULL
+  boot_unit = NULL,
+  partition = c("commondenom", "poisot")
 )
 ```
 
@@ -101,6 +116,11 @@ dv_turnover(
   set or haul), for a cluster bootstrap when stomachs of one set are not
   independent.
 
+- partition:
+
+  `"commondenom"` (default, Fruend 2021) or `"poisot"` (Poisot et al.
+  2012); see Details.
+
 ## Value
 
 A
@@ -114,9 +134,11 @@ A link is a presence in the stomachs, so rare prey make links as easily
 as main prey: `min_fo` keeps only the links seen in at least that
 percentage of the predator's stomachs. Networks sampled with fewer
 stomachs have fewer links, which inflates the dissimilarity: compare
-networks of similar effort, keep `min_stomachs` high, and use
-`ci = TRUE` to see how much of the turnover the sampling alone can
-produce.
+networks of similar effort, keep `min_stomachs` high, and compare the
+results with and without `min_fo`. No bootstrap interval is given
+(`ci = TRUE` only warns): a resample misses the rare links, so the
+dissimilarity of resampled networks is biased upward, and an interval
+would not correct for unequal effort between networks anyway.
 
 These are descriptive measures of the networks as observed. A link not
 seen in a period is a link not detected, which is not the same as a link
@@ -128,6 +150,10 @@ the observed stomachs.
 Poisot T., Canard E., Mouillot D., Mouquet N. & Gravel D. (2012) The
 dissimilarity of species interaction networks. Ecology Letters 15:
 1353-1361.
+
+Fruend J. (2021) Dissimilarity of species interaction networks: how to
+partition rewiring and species turnover components. Ecosphere 12:
+e03653.
 
 ## See also
 
@@ -152,12 +178,12 @@ tu
 #> <dv_result> Turnover of predator-prey links (beta diversity of interactions)
 #>   rank: family | currency: presence | denominator: links = predator x prey at rank with %FO > 0
 #>   filters: records not identified at rank left out; predators with >= 30 stomachs per level
-#>   ref: Poisot et al. 2012
+#>   ref: Poisot et al. 2012; partition of Fruend 2021
 #>      level_a   level_b        metric estimate n_stomachs_a n_stomachs_b
 #> 1  2004-2006 2018-2019        beta_s   0.3483        11532         4091
 #> 2  2004-2006 2018-2019       beta_wn   0.6917        11532         4091
-#> 3  2004-2006 2018-2019       beta_os   0.5201        11532         4091
-#> 4  2004-2006 2018-2019       beta_st   0.1716        11532         4091
+#> 3  2004-2006 2018-2019       beta_os   0.3341        11532         4091
+#> 4  2004-2006 2018-2019       beta_st   0.3575        11532         4091
 #> 5  2004-2006 2018-2019     n_links_a 637.0000        11532         4091
 #> 6  2004-2006 2018-2019     n_links_b 602.0000        11532         4091
 #> 7  2004-2006 2018-2019  links_shared 191.0000        11532         4091
