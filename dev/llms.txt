@@ -507,8 +507,6 @@ two markers into one diet per sample.
 
 - [`dv_filter_reads()`](https://sosthenea.github.io/DietView/dev/reference/dv_filter_reads.md)
   : Clean sequence reads before summarizing a DNA diet
-- [`dv_merge_markers()`](https://sosthenea.github.io/DietView/dev/reference/dv_merge_markers.md)
-  : Merge the reads of several DNA markers into one diet per sample
 - [`dv_compare_methods()`](https://sosthenea.github.io/DietView/dev/reference/dv_compare_methods.md)
   : Compare two diet methods applied to the same sampling units
 
@@ -547,14 +545,6 @@ the predator, and which prey are eaten more than their availability.
   : Prey size against predator size
 - [`dv_selectivity()`](https://sosthenea.github.io/DietView/dev/reference/dv_selectivity.md)
   : Prey selectivity: diet against what is available
-
-## 5d · Consumption
-
-Daily ration from stomach content mass and gastric evacuation, split
-among the prey.
-
-- [`dv_consumption()`](https://sosthenea.github.io/DietView/dev/reference/dv_consumption.md)
-  : Daily food consumption from stomach contents
 
 ## 1d · Results
 

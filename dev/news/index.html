@@ -62,15 +62,25 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="dietview-development-version">DietView (development version)<a class="anchor" aria-label="anchor" href="#dietview-development-version"></a></h2>
 <div class="section level3">
-<h3 id="lot-e-consumption-development-version">Lot E: consumption<a class="anchor" aria-label="anchor" href="#lot-e-consumption-development-version"></a></h3>
-<ul><li>New <code><a href="../reference/dv_consumption.html">dv_consumption()</a></code>: daily ration from stomach content mass and an hourly evacuation rate, with the models of Eggers (1977) and Elliott &amp; Persson (1978). The rate is one number or a function of the per-stomach table (temperature, predator size…). Empty stomachs count with content 0, and a warning is given when there are none, since dropping them overestimates the ration. Pooled samples are divided by the number of stomachs they hold. The ration is split among the prey at <code>rank</code>, with the unidentified content as its own row so that the prey rations add up to the total; <code>relative_ration</code> gives it as % of body mass per day.</li>
+<h3 id="recentering-december-development-version">Recentering (10 December)<a class="anchor" aria-label="anchor" href="#recentering-december-development-version"></a></h3>
+<p>DietView stays a descriptive framework: ecological indicators computed from the stomachs, with their uncertainty, and no model that needs biological parameters from outside the data.</p>
+<ul><li>
+<code>dv_consumption()</code> (daily ration from evacuation models) is removed from the API before any release: it needs an evacuation model and assumptions on feeding that DietView cannot check.</li>
+<li>
+<code>dv_merge_markers()</code> is removed: merging DNA markers needs choices on amplification and detection biases that belong upstream. Give DietView a table already harmonised by the metabarcoding analysis.</li>
+<li>
+<code><a href="../reference/dv_prey_size.html">dv_prey_size()</a></code> is descriptive only: mean, minimum, quantiles (10, 25, 50, 75, 90 %) and maximum of prey size, quartiles of the prey-to-predator ratio, and the Spearman correlation. The log-log slope and the slope of the 90th percentile are gone; the points are in <code>attr(, "points")</code> for any model fitted outside DietView. New <code>plot = TRUE</code>.</li>
+<li>
+<code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code> states that the indices compare two observed distributions, need availability data supplied by the user, and must be checked for spatial, temporal, taxonomic and quantitative comparability.</li>
+<li>
+<code><a href="../reference/dv_turnover.html">dv_turnover()</a></code> states that a link not seen is a link not detected, not a link that no longer exists.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="lot-d-network-structure-prey-size-and-selectivity-development-version">Lot D: network structure, prey size and selectivity<a class="anchor" aria-label="anchor" href="#lot-d-network-structure-prey-size-and-selectivity-development-version"></a></h3>
 <ul><li>New <code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: size, connectance, link density, generality and vulnerability of the predator-prey network, plain and weighted by the diet shares (Bersier et al. 2002), per level of <code>by</code>, with node degrees in <code>attr(, "nodes")</code>. <code>min_fo</code> keeps only the links above a %FO. On the sGSL data at family level: 637 links and connectance 0.19 in 2004-2006, 602 and 0.16 in 2018-2019 (with fewer stomachs).</li>
 <li>
 <code><a href="../reference/dv_spec.html">dv_spec()</a></code> gains <code>prey_size</code> (size of each prey item) and <code>prey_stage</code> (life stage), both checked by <code><a href="../reference/dv_validate.html">dv_validate()</a></code> and written by <code>dv_script()</code>.</li>
-<li>New <code><a href="../reference/dv_prey_size.html">dv_prey_size()</a></code>: quantiles of prey size, median prey-to-predator size ratio, log-log slope, Spearman correlation and the slope of the 90th percentile (Scharf et al. 2000), per predator and <code>by</code> group, with the points in <code>attr(, "points")</code>. Groups with fewer than <code>min_measured</code> (10) measured prey are left out.</li>
+<li>New <code><a href="../reference/dv_prey_size.html">dv_prey_size()</a></code>: prey size against predator size, per predator and <code>by</code> group (made descriptive only by the recentering above).</li>
 <li>
 <code>dv_composition(by_stage = TRUE)</code> splits each prey taxon by life stage; the denominators do not change.</li>
 <li>New <code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code>: Ivlev, Jacobs, Chesson (Manly’s alpha) and Strauss indices from a table of prey availability, on the prey of that table, with <code>diet_matched</code>, the share of the diet it covers (a warning below 80%).</li>
@@ -120,7 +130,8 @@
 <code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code> no longer drops records under one “read” when the column holds shares or percentages: the default then keeps every non-zero record, and <code>min_reads</code>/<code>min_sample_reads</code> are an error (use <code>min_rra</code>). With a percentage table, the old default removed 87% of the records.</li>
 <li>
 <code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> warns when the taxon key repeats (a table stacking stomach and sediment samples under the same column names), reports the samples left with no record in the attributes <code>empty_samples</code> and <code>missing_samples</code>, and with <code>collapse_by</code> keeps the columns that hold one value per group (the rank columns) instead of dropping them.</li>
-<li>New <code><a href="../reference/dv_merge_markers.html">dv_merge_markers()</a></code>: merges two or more DNA markers into one diet per sample, as the mean (or largest) per-marker relative read abundance, and writes a <code>merge_note</code>.</li>
+<li>
+<code>dv_merge_markers()</code>, added here, was removed again by the recentering.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="diet-data-beyond-stomach-contents-development-version">Diet data beyond stomach contents<a class="anchor" aria-label="anchor" href="#diet-data-beyond-stomach-contents-development-version"></a></h3>
