@@ -1,6 +1,6 @@
 # Build gsl_redfish_dna, gsl_redfish_sca and gsl_redfish_lineage (data/*.rda):
 # the same 185 beaked redfish stomachs (Sebastes spp.) from the estuary and
-# northern Gulf of St. Lawrence, examined twice -- visually (prey mass, g) and
+# northern Gulf of St. Lawrence, examined twice: visually (prey mass, g) and
 # by COI DNA metabarcoding (sequence reads).
 #
 # Source (CC0 1.0): Brown-Vuillemin, S., Bernatchez, L., Normandeau, E.,

@@ -1,8 +1,8 @@
 ---
-title: "Case study 05 — Fatty acid analysis"
+title: "Case study 05: fatty acid analysis"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Case study 05 — Fatty acid analysis}
+  %\VignetteIndexEntry{Case study 05: fatty acid analysis}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

@@ -24,14 +24,14 @@ of DNA metabarcoding along with SCA improves the taxonomical resolution of visua
 
 that both techniques provide useful complementary information that are best used together to gain a maximum level of
 
-information on the predatorâ€™s diet.
+information on the predator's diet.
 
 
 \## Description of the Data
 
 Redfish diet composition data were analysed as a function of redfish size using three classes in centimeters:
 
-small (< 20 cm), medium (20â€“30 cm) and large redfish (â‰¥ 30 cm), for both visual and molecular methods.
+small (< 20 cm), medium (20-30 cm) and large redfish (30 cm and over), for both visual and molecular methods.
 
 Excel tab 1 (Metabarcoding\_SequenceRead): For metabarcoding, matched reads with equal quality scores for more than one species were assigned to a higher taxonomic level
 

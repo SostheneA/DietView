@@ -34,7 +34,7 @@ never picks \code{"gbif"}: ask for it explicitly.}
 
 \item{fuzzy}{For \code{taxonomy = "worms"} or \code{"gbif"}: when the exact name
 fails, try fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching;
-default \code{TRUE}). Fuzzy hits are flagged, never silent - review them with
+default \code{TRUE}). Fuzzy hits are flagged, never silent: review them with
 \code{\link[=dv_taxonomy_report]{dv_taxonomy_report()}}.}
 
 \item{marine_only}{For \code{taxonomy = "worms"}: restrict name matching to
@@ -113,7 +113,7 @@ frozen checklist, see \code{\link[=dv_taxonomy_gbif]{dv_taxonomy_gbif()}});
 \item \code{"auto"}    - use columns if present, else \code{lineage} if given, else WoRMS.
 }
 Ranks that cannot be resolved are kept as \code{NA} and later shown as an explicit
-unidentified category below the deepest identified rank -- never dropped.
+unidentified category below the deepest identified rank; it is never dropped.
 }
 \details{
 With \code{taxonomy = "worms"} or \code{"gbif"}, each record is keyed by its AphiaID

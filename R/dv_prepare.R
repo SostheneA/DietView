@@ -13,7 +13,7 @@
 #'   \item `"auto"`    - use columns if present, else `lineage` if given, else WoRMS.
 #' }
 #' Ranks that cannot be resolved are kept as `NA` and later shown as an explicit
-#' unidentified category below the deepest identified rank -- never dropped.
+#' unidentified category below the deepest identified rank; it is never dropped.
 #'
 #' With `taxonomy = "worms"` or `"gbif"`, each record is keyed by its AphiaID
 #' (or GBIF taxon key) when it has one and by its own prey name otherwise, so records without an AphiaID never
@@ -66,7 +66,7 @@
 #'   (`prey_id` or `prey_name`, matching your spec) plus one column per rank.
 #' @param fuzzy For `taxonomy = "worms"` or `"gbif"`: when the exact name
 #'   fails, try fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching;
-#'   default `TRUE`). Fuzzy hits are flagged, never silent - review them with
+#'   default `TRUE`). Fuzzy hits are flagged, never silent: review them with
 #'   [dv_taxonomy_report()].
 #' @param kingdom For `taxonomy = "gbif"`: an optional kingdom hint, e.g.
 #'   `"Animalia"`. See [dv_taxonomy_gbif()].

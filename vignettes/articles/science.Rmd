@@ -11,7 +11,9 @@ vignette: >
 
 DietView is a descriptive framework for predator diet data. It does not estimate
 consumption rates or fit mixing models. Measurements from different acquisition
-methods are not interchangeable. See [reporting by data type](reporting-by-data-type.html).
+methods are not interchangeable. See [reporting by data type](reporting-by-data-type.html). The definitions,
+assumptions and known biases of each metric are in
+[diet metrics and their uncertainty](diet-metrics.html).
 
 ## Reproducibility and validation
 

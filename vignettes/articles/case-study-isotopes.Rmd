@@ -1,8 +1,8 @@
 ---
-title: "Case study 04 — Stable isotope analysis"
+title: "Case study 04: stable isotope analysis"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Case study 04 — Stable isotope analysis}
+  %\VignetteIndexEntry{Case study 04: stable isotope analysis}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

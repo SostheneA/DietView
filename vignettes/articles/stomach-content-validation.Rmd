@@ -1,8 +1,8 @@
 ---
-title: "Case study 01 — Independent numerical validation"
+title: "Case study 01: independent numerical validation"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Case study 01 — Independent numerical validation}
+  %\VignetteIndexEntry{Case study 01: independent numerical validation}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

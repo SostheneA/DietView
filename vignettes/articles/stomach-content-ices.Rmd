@@ -1,8 +1,8 @@
 ---
-title: "Case study 01B — Quantitative analysis of ICES stomach data"
+title: "Case study 01B: quantitative analysis of ICES stomach data"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Case study 01B — Quantitative analysis of ICES stomach data}
+  %\VignetteIndexEntry{Case study 01B: quantitative analysis of ICES stomach data}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

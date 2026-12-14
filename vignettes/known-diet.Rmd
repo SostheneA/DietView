@@ -118,8 +118,8 @@ assumption, and can be reported as such.
 ## References
 
 Baker, R., Buckland, A., & Sheaves, M. (2014). Fish gut content analysis:
-robust measures of diet composition. *Fish and Fisheries*, 15, 170–177.
+robust measures of diet composition. *Fish and Fisheries*, 15, 170-177.
 
 Buckland, A., Baker, R., Loneragan, N., & Sheaves, M. (2017). Standardising fish
 stomach content analysis: the importance of prey condition. *Fisheries Research*,
-196, 126–140.
+196, 126-140.

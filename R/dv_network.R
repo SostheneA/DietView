@@ -449,7 +449,7 @@ dv_selectivity <- function(prep, availability, rank = "family", by = NULL, curre
       matched <- if (tot > 0) 100 * sum(r) / tot else NA_real_
       if (sum(p) <= 0 || sum(r) <= 0) {
         # no diet among the prey of the table (or nothing available): the
-        # shares, hence every index, are undefined -- not avoidance
+        # shares, hence every index, are undefined, not avoidance
         r <- r * NA; pp <- p * NA
         m <- list(ivlev = r, jacobs = r, chesson = r, strauss = r)
       } else {

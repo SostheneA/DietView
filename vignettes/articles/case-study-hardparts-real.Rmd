@@ -1,8 +1,8 @@
 ---
-title: "Case study 02 — Morphological prey remains"
+title: "Case study 02: morphological prey remains"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Case study 02 — Morphological prey remains}
+  %\VignetteIndexEntry{Case study 02: morphological prey remains}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

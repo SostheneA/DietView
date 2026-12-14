@@ -71,10 +71,23 @@ original data unchanged. The package provides:
 - **within-rank importance** in records (or individuals) and in
   weight, where every taxonomic rank sums to 100 % and unidentified
   prey is an explicit **NA** category rather than a dropped row;
+- **diet metrics with their uncertainty**: %FO, %N, %W, IRI and %PSIRI
+  (`dv_composition()`), diet breadth (`dv_diversity()`), sample adequacy
+  (`dv_accumulation()`), the structure and turnover of predator-prey
+  networks (`dv_network_metrics()`, `dv_turnover()`), selectivity against
+  an availability table you supply (`dv_selectivity()`) and prey size
+  (`dv_prey_size()`), with bootstrap intervals on request (except
+  `dv_accumulation()`) and a record
+  of how it was computed;
 - **predator-prey relationships**: the predator x prey food web at any
   rank in four currencies (`dv_foodweb()`), diet overlap between
-  predators or strata with Schoener's or Pianka's index (`dv_overlap()`),
-  and diet by predator size class (`dv_size_diet()`);
+  predators or strata with Schoener's, Pianka's, Morisita-Horn's or
+  Jaccard's index (`dv_overlap()`), and diet by predator size class
+  (`dv_size_diet()`);
+- **one data contract**: the quantity of each record is declared once
+  (mass, volume, reads, RRA, proportions, or contributions estimated by a
+  mixing model), each metric is computed only where it is meaningful for
+  it, and a missing weight is never read as 0;
 - **covariate stratification** by any user-declared columns (period,
   year, size class, length bins, region, …), plus helpers to derive
   periods and length bins;
@@ -184,14 +197,15 @@ each vignette.
 | 7 | [Beyond stomachs](https://sosthenea.github.io/DietView/dev/articles/other-data.html) | diets from scat DNA (harbour seals), RRA, ASV tables, prey remains, GBIF |
 | 8 | [Predator-prey relationships](https://sosthenea.github.io/DietView/dev/articles/predator-prey.html) | food web, diet overlap, diet by size class |
 | 9 | [A known diet](https://sosthenea.github.io/DietView/dev/articles/known-diet.html) | a simulated survey: what keeping or dropping unidentified prey does |
+| 10 | [Diet metrics and their uncertainty](https://sosthenea.github.io/DietView/dev/articles/diet-metrics.html) | %FO, %N, %W, IRI, %PSIRI, diversity, sample adequacy, overlap, networks, turnover, selectivity, with bootstrap intervals and what each kind of data allows |
 
 ### Outputs
 
 |  | Article | What it covers |
 |----|----|----|
-| 10 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/dev/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
+| 11 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/dev/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
 
-> ### 📘 Technical reference: the package companion
+> ### Technical reference: the package companion
 >
 > The full narrative of **what DietView contains and why**: design
 > principles, architecture, data structures, and every function with its
@@ -260,7 +274,7 @@ spec <- dv_spec(
   covariates     = c("region", "year", "quarter")
 )
 
-# 3. attach taxonomy -- offline via a lineage table ...
+# 3. attach taxonomy: offline via a lineage table ...
 prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
                    verbose = FALSE)
 
@@ -304,7 +318,7 @@ for the rendered walk-through.
 ## The explicit-NA philosophy
 
 Where identification stops, or WoRMS has no finer rank, DietView keeps
-the deeper rank columns as `NA` and shows them as an explicit **“NA”**
+the deeper rank columns as `NA` and shows them as an explicit **"NA"**
 category (white in the sunburst). Two consequences follow:
 
 - within-rank percentages still sum to **100 %**, so nothing is quietly

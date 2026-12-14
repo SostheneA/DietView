@@ -1,8 +1,8 @@
 ---
-title: "Case study 06 — Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence"
+title: "Case study 06: two methods on the same stomachs, beaked redfish of the northern Gulf of St. Lawrence"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Case study 06 — Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence}
+  %\VignetteIndexEntry{Case study 06: two methods on the same stomachs, beaked redfish of the northern Gulf of St. Lawrence}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

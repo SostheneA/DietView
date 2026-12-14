@@ -15,7 +15,7 @@ template:
     code_font: {google: "Source Code Pro"}
 
 home:
-  title: DietView — From diet data to predator–prey insights
+  title: "DietView: describe and compare predator diets"
   description: >
     Open-source R framework for reproducible, resolution-aware predator diet analysis,
     visualization and comparison across compatible data types.
@@ -41,17 +41,17 @@ navbar:
       menu:
       - text: All scientific case studies
         href: articles/stomach-content-case-studies.html
-      - text: "01 — Stomach Content Analysis"
+      - text: "01. Stomach content analysis"
         href: articles/stomach-content-analysis.html
-      - text: "02 — Morphological Prey Remains"
+      - text: "02. Morphological prey remains"
         href: articles/case-study-hardparts-real.html
-      - text: "03 — DNA Metabarcoding"
+      - text: "03. DNA metabarcoding"
         href: articles/case-study-dna-seals.html
-      - text: "04 — Stable Isotope Analysis"
+      - text: "04. Stable isotope analysis"
         href: articles/case-study-isotopes.html
-      - text: "05 — Fatty Acid Analysis"
+      - text: "05. Fatty acid analysis"
         href: articles/case-study-fatty-acids.html
-      - text: "06 — Multi-method Diet Analysis"
+      - text: "06. Two methods on the same stomachs"
         href: articles/case-study-redfish-methods.html
     other_version:
       text: "Stable version"
@@ -72,6 +72,8 @@ navbar:
       - text: "Predator diets"
       - text: "Predator-prey relationships: food web, overlap, size"
         href: articles/predator-prey.html
+      - text: "Diet metrics and their uncertainty"
+        href: articles/diet-metrics.html
       - text: The digestion identification bias
         href: articles/digestion.html
       - text: "A known diet: what keeping or dropping unidentified prey does"
