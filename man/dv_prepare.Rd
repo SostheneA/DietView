@@ -60,7 +60,9 @@ actually used) and \code{taxonomy_log}. When \code{taxonomy = "worms"},
 \code{retrieved} (time of the run), \code{source} (\code{"WoRMS"}) and \code{worrms_version};
 otherwise it is \code{NULL}. Its ID column is \code{aphia_used}.
 The attribute \code{lineage_gaps} is a named integer vector: the number of
-records whose rank was filled as a lineage gap, per rank.
+records whose rank was filled as a lineage gap, per rank, and
+\code{lineage_completed} the number of missing ancestors filled from the other
+records of the same taxon, per rank.
 }
 \description{
 Validates the long table with \code{\link[=dv_validate]{dv_validate()}} and attaches the taxonomic

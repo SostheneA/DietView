@@ -47,7 +47,17 @@ dv_spec <- function(predator, stomach,
                     ranks = c("kingdom", "phylum", "class", "order",
                               "family", "genus", "species"),
                     predator_latin = NULL) {
-  if (!length(ranks) || anyNA(ranks) || any(!nzchar(ranks)) || anyDuplicated(ranks)) stop("Ranks must be unique nonempty column names.", call. = FALSE)
+  if (!is.character(ranks) || !length(ranks) || anyNA(ranks) || !all(nzchar(trimws(ranks))))
+    stop("`ranks` must be a character vector of rank column names.", call. = FALSE)
+  if (anyDuplicated(tolower(trimws(ranks))))
+    stop("`ranks` must be unique: duplicated name(s) ", paste(unique(ranks[duplicated(tolower(trimws(ranks)))]),
+         collapse = ", "), "; each rank is one column.", call. = FALSE)
+  # the role columns must be distinct: one column cannot be the stomach and the predator
+  roles <- c(predator = predator, stomach = stomach, prey_name = prey_name, prey_id = prey_id,
+             weight = weight, count = count, digestion = digestion)
+  if (anyDuplicated(roles))
+    stop("One column has two roles in the spec: ", paste(unique(roles[duplicated(roles)]),
+         collapse = ", "), ".", call. = FALSE)
   if (is.null(prey_name) && is.null(prey_id)) {
     stop("Provide at least one of `prey_name` or `prey_id`.", call. = FALSE)
   }
@@ -114,6 +124,11 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
   if (!any(c(spec$prey_id, spec$prey_name) %in% cols))
     stop("Neither the prey_id nor the prey_name column is in the data.", call. = FALSE)
   # A missing unit ID would silently disappear in a unit-by-taxon matrix.
+  # a record without a predator belongs to no diet: every summary would drop it
+  pr <- data[[spec$predator]]
+  if (anyNA(pr) || any(!nzchar(trimws(as.character(pr)))))
+    stop(sum(is.na(pr) | !nzchar(trimws(as.character(pr)))), " record(s) have no predator in `",
+         spec$predator, "`. Fill it in, or remove those records.", call. = FALSE)
   ids <- data[[spec$stomach]]
   if (anyNA(ids) || any(!nzchar(trimws(as.character(ids)))))
     stop("Sampling-unit column `", spec$stomach,

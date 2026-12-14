@@ -2,9 +2,33 @@
 
 ## Maintenance fixes
 
-* Guard direct tree measures, rank declarations and WoRMS identifiers.
-* Reconcile unambiguous incomplete ancestry in analytical categories.
-* Handle food-web requests with no identifiable prey.
+Found by the independent audits of December 2026; the same fixes are in the
+development version.
+
+* A missing weight or count is "not measured", not 0: in `dv_foodweb()`,
+  `dv_overlap()` and `dv_size_diet()` the shares are shares of the measured
+  records, and a prey never weighed (or counted) in a group gets `NA`.
+  `dv_build_tree()` gives `pct_w = NA` to a node none of whose records has a
+  weight.
+* A taxon keeps one lineage: `dv_prepare()` fills a missing ancestor from the
+  other records of the same taxon when they agree (Gadidae with an unknown
+  phylum was a second Gadidae), and a label is qualified as a homonym only
+  when its lineages contradict each other.
+* `dv_foodweb()` and `dv_overlap()` default to counts or records when the
+  data have no weight, instead of stopping; a table with no identified prey
+  returns no row (the matrix stops with a message).
+* Refused with a clear message: records without a predator (they were left
+  out of every summary), duplicated ranks, one column with two roles,
+  negative or infinite weights or counts in `dv_build_tree()`, a `by`
+  column of `dv_resolution()` named like an output column, an invalid
+  `max_dist` in `dv_check_lineage()`.
+* An AphiaID stored as a factor or as text is read by its label (it was
+  sent to WoRMS as the factor's level code); a key table without a name or
+  id column is accepted.
+* Strata (sunburst facets, dashboard bands, the reproduction script) follow
+  the natural order of their levels: factor levels, numbers 1, 2, 10.
+* The help of `ices_diet` says that only the 4,231 stomachs with food (of
+  8,886 in the ICES export) are shipped.
 
 ## Original release
 

@@ -182,8 +182,8 @@ dv_sunburst <- function(x,
   crossed <- length(facet_col) >= 2L
   if (crossed) {
     inner <- facet_col[1]; outer <- facet_col[2]
-    ol <- sort(unique(.dv_fill_na(as.character(records[[outer]]))))
-    il <- sort(unique(.dv_fill_na(as.character(records[[inner]]))))
+    ol <- .dv_strata_levels(records[[outer]], TRUE)
+    il <- .dv_strata_levels(records[[inner]], TRUE)
     cells <- list()
     for (r in seq_along(ol)) for (c in seq_along(il)) {
       cells[[length(cells) + 1L]] <- list(
@@ -195,7 +195,7 @@ dv_sunburst <- function(x,
     n_row <- length(ol); n_col <- length(il)
   } else {
     lv   <- .dv_fill_na(as.character(records[[facet_col]]))
-    levs <- sort(unique(lv))
+    levs <- .dv_strata_levels(records[[facet_col]], TRUE)
     n_col <- ceiling(sqrt(length(levs)))
     n_row <- ceiling(length(levs) / n_col)
     cells <- lapply(seq_along(levs), function(i) list(

@@ -44,7 +44,9 @@ test_that("Polychaeta (no order) holds the polychaete families without an order"
 test_that("every rank still sums to 100", {
   tree <- dv_tree(P$label)
   expect_true(all(abs(tapply(tree$pct_occ, tree$rank, sum) - 100) < 1e-8))
-  expect_true(all(abs(tapply(tree$pct_w, tree$rank, sum) - 100) < 1e-8))
+  # pct_w is NA for a node with no weighed record: the weighed nodes sum to 100
+  expect_true(all(abs(tapply(tree$pct_w, tree$rank, sum, na.rm = TRUE) - 100) < 1e-8))
+  expect_true(all(tree$value_w[is.na(tree$pct_w)] == 0))
 })
 
 test_that("gaps = 'keep' reproduces the tree without gap labels", {

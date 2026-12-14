@@ -26,7 +26,8 @@
 
 # A taxon label is not a unique taxonomic identifier: identical genus/family
 # names can be found below distinct ancestors. Keep short labels where they are
-# unambiguous, but qualify true homonyms when exporting analytical categories.
+# unambiguous, but qualify true homonyms (lineages that contradict each other,
+# not lineages that are only incomplete) when exporting analytical categories.
 .dv_taxon_paths <- function(data, ranks) {
   if (!nrow(data)) return(character())
   parts <- lapply(data[, ranks, drop = FALSE], function(x) {
@@ -41,28 +42,21 @@
   if (!length(labels)) return(labels)
   valid <- !is.na(labels) & nzchar(labels) & labels != "NA"
   if (!any(valid)) return(labels)
-  # Missing ancestry is not evidence that a taxon is a different taxon.
-  # Reconcile only labels whose known ancestry is unambiguous at every rank.
-  data[ranks] <- lapply(data[ranks], as.character)
-  for (ix in split(which(valid), labels[valid])) {
-    if (length(ix) < 2L) next
-    known <- lapply(ranks, function(r) {
-      v <- as.character(data[[r]][ix])
-      unique(v[!is.na(v) & nzchar(v) & v != "NA" & !.dv_is_gap(v)])
-    })
-    if (any(lengths(known) > 1L)) next
-    for (j in seq_along(ranks)) {
-      if (length(known[[j]]) != 1L) next
-      r <- ranks[j]
-      v <- data[[r]][ix]
-      missing <- is.na(v) | !nzchar(v) | v == "NA" | .dv_is_gap(v)
-      data[[r]][ix[missing]] <- known[[j]]
-    }
-  }
   path <- .dv_taxon_paths(data, ranks)
   unique_pairs <- unique(data.frame(label = labels[valid], path = path[valid],
-                                   stringsAsFactors = FALSE))
-  homonyms <- unique(unique_pairs$label[duplicated(unique_pairs$label)])
+                                    stringsAsFactors = FALSE))
+  cand <- unique(unique_pairs$label[duplicated(unique_pairs$label)])
+  # a label is a homonym only when two of its lineages contradict each other
+  # at a rank known in both; a lineage that is only incomplete (an ancestor
+  # missing, or a lineage gap) is the same taxon, not a second one
+  anc <- lapply(data[, ranks, drop = FALSE], function(x) {
+    x <- as.character(x); x[is.na(x) | x == "" | x == "NA" | .dv_is_gap(x)] <- NA; x
+  })
+  conflict <- vapply(cand, function(l) {
+    ix <- which(valid & labels == l)
+    any(vapply(anc, function(v) length(unique(stats::na.omit(v[ix]))) > 1L, logical(1)))
+  }, logical(1))
+  homonyms <- cand[conflict]
   hit <- valid & labels %in% homonyms
   labels[hit] <- paste0(labels[hit], " [", path[hit], "]")
   labels

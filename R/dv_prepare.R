@@ -62,7 +62,9 @@
 #'   `retrieved` (time of the run), `source` (`"WoRMS"`) and `worrms_version`;
 #'   otherwise it is `NULL`. Its ID column is `aphia_used`.
 #'   The attribute `lineage_gaps` is a named integer vector: the number of
-#'   records whose rank was filled as a lineage gap, per rank.
+#'   records whose rank was filled as a lineage gap, per rank, and
+#'   `lineage_completed` the number of missing ancestors filled from the other
+#'   records of the same taxon, per rank.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -206,6 +208,16 @@ dv_prepare <- function(data, spec,
     data[[r]] <- v
   }
 
+  # one taxon, one lineage: a record whose ancestor is missing takes it from
+  # the other records of the same taxon, when they all agree on it
+  lc <- .dv_complete_lineage(data, ranks)
+  data <- lc$data
+  if (verbose && sum(lc$filled) > 0) {
+    nz <- lc$filled[lc$filled > 0]
+    message("Completed ", sum(lc$filled), " missing ancestor(s) from the other records of the ",
+            "same taxon: ", paste0(names(nz), "=", nz, collapse = ", "), ".")
+  }
+
   n_gap <- stats::setNames(integer(length(ranks)), ranks)
   if (gaps == "label") {
     data <- .dv_fill_gaps(data, ranks)
@@ -222,7 +234,43 @@ dv_prepare <- function(data, spec,
               taxonomy_source = taxonomy, taxonomy_log = tax_log)
   class(out) <- "dietview_prep"
   attr(out, "lineage_gaps") <- n_gap
+  attr(out, "lineage_completed") <- lc$filled
   out
+}
+
+# Internal: a taxon keeps one lineage. When a record names a taxon at rank j
+# but lacks an ancestor at a coarser rank i, and every other record of that
+# taxon that has rank i agrees on one value, the missing ancestor is filled
+# with it. A taxon whose records disagree (a homonym, or an error to check
+# with dv_check_lineage()) is left as it is. Without this, "Gadidae" under
+# Chordata and "Gadidae" with an unknown phylum would be two taxa in every
+# table and figure. Returns list(data, filled = cells filled per rank).
+.dv_complete_lineage <- function(data, ranks) {
+  K <- length(ranks)
+  filled <- stats::setNames(integer(K), ranks)
+  if (K < 2L || !nrow(data)) return(list(data = data, filled = filled))
+  for (j in K:2) {
+    lab <- as.character(data[[ranks[j]]])
+    has <- !is.na(lab) & lab != ""
+    if (!any(has)) next
+    for (i in seq_len(j - 1L)) {
+      anc <- as.character(data[[ranks[i]]])
+      known <- !is.na(anc) & anc != ""
+      miss <- has & !known
+      if (!any(miss)) next
+      both <- has & known
+      if (!any(both)) next
+      vals <- tapply(anc[both], lab[both], function(z) { u <- unique(z); if (length(u) == 1L) u else NA_character_ })
+      fill <- vals[lab[miss]]
+      ok <- !is.na(fill)
+      if (any(ok)) {
+        anc[which(miss)[ok]] <- fill[ok]
+        data[[ranks[i]]] <- anc
+        filled[i] <- filled[i] + sum(ok)
+      }
+    }
+  }
+  list(data = data, filled = filled)
 }
 
 # Internal: fill each empty rank that has an identified rank below it with

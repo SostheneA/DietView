@@ -14,7 +14,9 @@
 #'   `prep$spec$predator` or `c("predator_common", "year")`.
 #' @return A data.frame with the `by` columns, `finest_rank` (a factor, coarse
 #'   to fine, then "Unresolved"), `n_records`, `p_records`, `weight` and
-#'   `p_weight` (shares within each group; `p_weight` is `NA` without weight).
+#'   `p_weight` (shares within each group; `p_weight` is a share of the
+#'   measured weight, a record without a weight adding nothing, and `NA`
+#'   without weight).
 #' @seealso [dv_digestion_diagnostic()], the same split by digestion stage.
 #' @examples
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -33,6 +35,10 @@ dv_resolution <- function(prep, by = NULL) {
   miss <- setdiff(by, names(d))
   if (length(miss))
     stop("`by` column not found: ", paste(miss, collapse = ", "), call. = FALSE)
+  reserved <- c("finest_rank", "n_records", "weight", "w", "p_records", "p_weight")
+  if (any(by %in% reserved))
+    stop("`by` cannot be one of the output columns (", paste(reserved, collapse = ", "), ").",
+         call. = FALSE)
   .dv_resolution_table(d, prep$ranks, prep$spec$weight, by)
 }
 

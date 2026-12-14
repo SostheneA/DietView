@@ -58,10 +58,10 @@ of occurrence, over stomachs with records; it does not sum to 100),
 \code{pct_records} the share of its prey records, \code{pct_number} the share of its
 prey individuals (needs \code{count} in the spec) and \code{pct_weight} the share of
 its prey weight (needs \code{weight}). The last three sum to 100 within a
-predator. Weight and count shares use measured values only: missing
-measurements contribute zero to sums, not evidence of biological absence.
-Consult \code{\link[=dv_summary]{dv_summary()}} for measurement coverage. An empty long result
-indicates no identified prey; a matrix request then reports an error.
+predator. A missing weight or count is "not measured", not 0: shares are
+shares of the measured records, and a prey never weighed (or counted) in a
+group gets \code{NA}. A long table with no row means that no prey is identified
+at \code{rank}; the matrix then stops with a message.
 
 Prey not identified at \code{rank} form an explicit \code{"NA"} prey with
 \code{include_na = TRUE} (default), so the shares stay shares of everything the

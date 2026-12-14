@@ -33,7 +33,10 @@
   k <- key[keep]; t <- lab[keep]; s <- sid[keep]
   cell <- paste(k, t, sep = "\t")
   first <- !duplicated(cell)
-  sum0 <- function(v) { v <- v[keep]; tapply(ifelse(is.na(v), 0, v), cell, sum) }
+  # missing values are not zeros: the sum of the measured records, NA when
+  # none of a cell's records was measured
+  sum0 <- function(v) { v <- v[keep]
+    tapply(v, cell, function(z) if (all(is.na(z))) NA_real_ else sum(z, na.rm = TRUE)) }
   out <- data.frame(
     .key       = k[first],
     taxon      = t[first],
@@ -54,13 +57,20 @@
 
 # Internal: shares within each group (in %)
 .dv_pp_shares <- function(tb) {
-  tot <- function(v) stats::ave(v, tb$.key, FUN = sum)
-  pct <- function(v) { s <- tot(v); ifelse(s > 0, 100 * v / s, NA_real_) }
+  tot <- function(v) stats::ave(v, tb$.key, FUN = function(z) sum(z, na.rm = TRUE))
+  pct <- function(v) { s <- tot(v); ifelse(!is.na(v) & s > 0, 100 * v / s, NA_real_) }
   tb$pct_fo      <- 100 * tb$n_stomachs / tb$n_total
   tb$pct_records <- pct(tb$n_records)
   tb$pct_number  <- if (attr(tb, "has")[["number"]]) pct(tb$number) else rep(NA_real_, nrow(tb))
   tb$pct_weight  <- if (attr(tb, "has")[["weight"]]) pct(tb$weight) else rep(NA_real_, nrow(tb))
   tb
+}
+
+# Internal: the default currency: weight if the spec has it, otherwise counts,
+# otherwise records (data without weights no longer stop on the default).
+.dv_default_currency <- function(prep) {
+  has <- function(x) !is.null(x) && x %in% names(prep$data)
+  if (has(prep$spec$weight)) "weight" else if (has(prep$spec$count)) "number" else "records"
 }
 
 .dv_pp_currency <- function(currency, tb, allow_fo = TRUE) {
@@ -88,10 +98,10 @@
 #' `pct_records` the share of its prey records, `pct_number` the share of its
 #' prey individuals (needs `count` in the spec) and `pct_weight` the share of
 #' its prey weight (needs `weight`). The last three sum to 100 within a
-#' predator. Weight and count shares use measured values only: missing
-#' measurements contribute zero to sums, not evidence of biological absence.
-#' Consult [dv_summary()] for measurement coverage. An empty long result
-#' indicates no identified prey; a matrix request then reports an error.
+#' predator. A missing weight or count is "not measured", not 0: shares are
+#' shares of the measured records, and a prey never weighed (or counted) in a
+#' group gets `NA`. A long table with no row means that no prey is identified
+#' at `rank`; the matrix then stops with a message.
 #'
 #' Prey not identified at `rank` form an explicit `"NA"` prey with
 #' `include_na = TRUE` (default), so the shares stay shares of everything the
@@ -139,11 +149,14 @@
 dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
                        format = c("long", "matrix"),
                        currency = c("weight", "records", "number", "fo")) {
-  format <- match.arg(format); currency <- match.arg(currency)
+  format <- match.arg(format)
+  currency <- if (missing(currency)) .dv_default_currency(prep) else match.arg(currency)
   pcol <- prep$spec$predator
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, c(pcol, by), include_na))
   if (format == "matrix") {
-    if (!nrow(tb)) stop("No prey identified at this rank.", call. = FALSE)
+    if (!nrow(tb))
+      stop("No prey identified at rank '", attr(tb, "rank"), "': there is no matrix to build.",
+           call. = FALSE)
     col <- .dv_pp_currency(currency, tb)
     rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
     m <- tapply(tb[[col]], list(rows, tb$taxon), sum)
@@ -238,7 +251,8 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
                        currency = c("weight", "records", "number"),
                        index = c("schoener", "pianka"),
                        include_na = FALSE, min_stomachs = 1) {
-  currency <- match.arg(currency); index <- match.arg(index)
+  currency <- if (missing(currency)) .dv_default_currency(prep) else match.arg(currency)
+  index <- match.arg(index)
   if (is.null(group)) group <- prep$spec$predator
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, group, include_na))
   col <- .dv_pp_currency(currency, tb)
@@ -257,7 +271,9 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   }
   m[is.na(m)] <- 0
   g <- rownames(m); k <- length(g)
-  if (k < 2L) stop("Fewer than two groups to compare.", call. = FALSE)
+  if (k < 2L)
+    stop("Fewer than two groups have prey identified at rank '", attr(tb, "rank"), "' in ",
+         currency, ": there is no pair to compare.", call. = FALSE)
   o <- matrix(1, k, k, dimnames = list(g, g))
   for (a in seq_len(k - 1L)) for (b in (a + 1L):k) {
     pa <- m[a, ]; pb <- m[b, ]

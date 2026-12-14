@@ -139,9 +139,17 @@ dv_script <- function(prep, predator = NULL,
       if (na_strata == "show")
         "## 6. One panel per covariate level (missing values get their own \"NA\" panel)"
       else "## 6. One panel per covariate level (records with a missing value are left out)",
+      "## levels in their natural order: factor levels, numbers (1, 2, 10), then text",
+      "strata_of <- function(x) {",
+      "  v <- as.character(x); miss <- is.na(v) | v %in% c(\"\", \"NA\")",
+      "  lev <- if (is.factor(x)) levels(droplevels(x[!miss])) else {",
+      "    u <- unique(v[!miss]); n <- suppressWarnings(as.numeric(u))",
+      "    if (length(u) && !anyNA(n)) u[order(n)] else sort(u)",
+      "  }",
       if (na_strata == "show")
-        "strata_of <- function(x) { x <- as.character(x); x[is.na(x) | x %in% c(\"\", \"NA\")] <- \"NA\"; x }"
-      else "strata_of <- function(x) { x <- as.character(x); x[x %in% c(\"\", \"NA\")] <- NA; x }",
+        "  v[miss] <- \"NA\"; factor(v, levels = c(lev, if (any(miss)) \"NA\"))"
+      else "  v[miss] <- NA; factor(v, levels = lev)",
+      "}",
       if (few) c(
         sprintf("min_stomachs <- %s", format(min_stomachs)),
         "## a panel with fewer stomachs is not drawn",

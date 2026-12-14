@@ -21,6 +21,11 @@
 #' Deciding what to keep is part of any analysis; the article "Case study: a
 #' complete analysis of public ICES stomach data" walks through it.
 #'
+#' The ICES export describes 8,886 stomachs; the 4,231 that hold at least
+#' one record are in `ices_diet`. The other 4,655 (the stomachs flagged empty
+#' among them) are not shipped: the share of empty stomachs cannot be computed
+#' from this table, and every %FO is a share of the stomachs with food.
+#'
 #' Two kinds of correction were made when the data were built
 #' (`data-raw/ices_data.R` in the package sources): rows that only mark an
 #' empty stomach in the ICES export (no prey, weight, count or digestion) were

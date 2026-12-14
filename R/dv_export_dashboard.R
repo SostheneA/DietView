@@ -198,10 +198,8 @@ dv_export_dashboard <- function(prep, output,
     v[miss] <- if (na_strata == "show") "NA" else NA_character_
     v
   }
-  levs <- function(recs, cv) {
-    v <- sort(unique(cov_val(recs[[cv]])))
-    v[!is.na(v)]
-  }
+  # levels in their natural order (factor levels, numbers, dates), "NA" last
+  levs <- function(recs, cv) .dv_strata_levels(recs[[cv]], na_strata == "show")
   rng <- function(x) {
     x <- stats::na.omit(x); if (!length(x)) return("N/A")
     paste0(round(min(x), 1), " - ", round(max(x), 1))
@@ -265,11 +263,8 @@ dv_export_dashboard <- function(prep, output,
     onclick = sprintf("showTab('%s')", view),
     onkeydown = sprintf("cardKey(event,'%s')", view))
 
+  # dv_validate() refuses records without a predator
   preds <- sort(unique(as.character(d[[pcol]])))
-  n_na_pred <- sum(is.na(d[[pcol]]))
-  if (n_na_pred)
-    warning(n_na_pred, " record(s) have no predator; they appear only in the ",
-            "Global view.", call. = FALSE)
   cards <- list(); tabs <- list()
 
   # Global
