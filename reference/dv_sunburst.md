@@ -35,7 +35,7 @@ dv_sunburst(
 
   A `dietview_tree`, or a data.frame of records (then supply `ranks` and
   `weight_col`/`count_col`). Lineage gaps (a rank absent from the
-  reference taxonomy – WoRMS or a user-supplied lineage – above an
+  reference taxonomy (WoRMS or a user-supplied lineage) above an
   identified taxon) are labeled `"<ancestor> (no <rank>)"` by
   [`dv_prepare()`](https://sosthenea.github.io/DietView/reference/dv_prepare.md);
   a data.frame passed here directly is used as is, so such gaps appear

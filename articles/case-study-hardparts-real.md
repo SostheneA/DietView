@@ -1,4 +1,4 @@
-# Case study 02 — Morphological prey remains
+# Case study 02: morphological prey remains
 
 Case study 02 · Direct observations
 

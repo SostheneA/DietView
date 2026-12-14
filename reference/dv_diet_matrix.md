@@ -1,6 +1,6 @@
 # Build a sampling-unit by prey-category matrix
 
-Reshapes the records into a unit x category matrix - the standard input
+Reshapes the records into a unit x category matrix, the standard input
 to multivariate diet analysis (ordination, PERMANOVA, compositional
 regression). Rows are the sampling unit (stomachs by default, or any
 coarser unit such as a trawl set), columns are prey categories, and

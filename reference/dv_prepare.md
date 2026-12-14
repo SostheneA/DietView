@@ -17,8 +17,8 @@ can come from:
   WoRMS.
 
 Ranks that cannot be resolved are kept as `NA` and later shown as an
-explicit unidentified category below the deepest identified rank – never
-dropped.
+explicit unidentified category below the deepest identified rank; it is
+never dropped.
 
 ## Usage
 

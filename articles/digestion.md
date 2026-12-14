@@ -214,4 +214,4 @@ description moves when unidentified material is kept or dropped.
 
 Buckland, A., Baker, R., Loneragan, N., & Sheaves, M. (2017).
 Standardising fish stomach content analysis: the importance of prey
-condition. *Fisheries Research*, 196, 126–140.
+condition. *Fisheries Research*, 196, 126-140.

@@ -4,7 +4,7 @@
 
 - [Rebuilding the CADI diet explorer with
   DietView](https://sosthenea.github.io/DietView/articles/cadi-explorer.md):
-- [Case study 02 — Morphological prey
+- [Case study 02: morphological prey
   remains](https://sosthenea.github.io/DietView/articles/case-study-hardparts-real.md):
 - [Case study: a complete analysis of public ICES stomach
   data](https://sosthenea.github.io/DietView/articles/case-study-ices.md):
@@ -20,8 +20,8 @@
   changes](https://sosthenea.github.io/DietView/articles/known-diet.md):
 - [Predator-prey relationships: food web, overlap and
   size](https://sosthenea.github.io/DietView/articles/predator-prey.md):
-- [Case study 01 — Stomach Content
-  Analysis](https://sosthenea.github.io/DietView/articles/stomach-content-analysis.md):
+- [Case study 01: stomach content
+  analysis](https://sosthenea.github.io/DietView/articles/stomach-content-analysis.md):
 - [Scientific case
   studies](https://sosthenea.github.io/DietView/articles/stomach-content-case-studies.md):
 - [Resolving prey taxonomy with

@@ -124,7 +124,7 @@ as such.
 |----|----|----|
 | 9 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
 
-> ### 📘 Technical reference: the package companion
+> ### Technical reference: the package companion
 >
 > The full narrative of **what DietView contains and why**: design
 > principles, architecture, data structures, and every function with its
@@ -188,7 +188,7 @@ spec <- dv_spec(
   covariates     = c("region", "year", "quarter")
 )
 
-# 3. attach taxonomy -- offline via a lineage table ...
+# 3. attach taxonomy: offline via a lineage table ...
 prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
                    verbose = FALSE)
 

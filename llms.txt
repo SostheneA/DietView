@@ -124,7 +124,7 @@ as such.
 |----|----|----|
 | 9 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
 
-> ### 📘 Technical reference: the package companion
+> ### Technical reference: the package companion
 >
 > The full narrative of **what DietView contains and why**: design
 > principles, architecture, data structures, and every function with its
@@ -188,7 +188,7 @@ spec <- dv_spec(
   covariates     = c("region", "year", "quarter")
 )
 
-# 3. attach taxonomy -- offline via a lineage table ...
+# 3. attach taxonomy: offline via a lineage table ...
 prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
                    verbose = FALSE)
 
@@ -450,7 +450,7 @@ analysis.
 
 - [Rebuilding the CADI diet explorer with
   DietView](https://sosthenea.github.io/DietView/articles/cadi-explorer.md):
-- [Case study 02 — Morphological prey
+- [Case study 02: morphological prey
   remains](https://sosthenea.github.io/DietView/articles/case-study-hardparts-real.md):
 - [Case study: a complete analysis of public ICES stomach
   data](https://sosthenea.github.io/DietView/articles/case-study-ices.md):
@@ -466,8 +466,8 @@ analysis.
   changes](https://sosthenea.github.io/DietView/articles/known-diet.md):
 - [Predator-prey relationships: food web, overlap and
   size](https://sosthenea.github.io/DietView/articles/predator-prey.md):
-- [Case study 01 — Stomach Content
-  Analysis](https://sosthenea.github.io/DietView/articles/stomach-content-analysis.md):
+- [Case study 01: stomach content
+  analysis](https://sosthenea.github.io/DietView/articles/stomach-content-analysis.md):
 - [Scientific case
   studies](https://sosthenea.github.io/DietView/articles/stomach-content-case-studies.md):
 - [Resolving prey taxonomy with
