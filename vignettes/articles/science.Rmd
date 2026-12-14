@@ -1,0 +1,32 @@
+---
+title: "Science, validation and citation"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Science, validation and citation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Scientific scope
+
+DietView is a descriptive framework for predator diet data. It does not estimate
+consumption rates or fit mixing models. Measurements from different acquisition
+methods are not interchangeable. See [reporting by data type](reporting-by-data-type.html).
+
+## Reproducibility and validation
+
+The [ICES benchmark](stomach-content-validation.html) compares selected
+indicators with independent base R calculations. Other [case studies](stomach-content-case-studies.html)
+contain additional numerical checks, citations, data provenance and limitations.
+Agreement checks arithmetic, not biological accuracy or the adequacy of a sampling design.
+
+## Publications and citation
+
+Use the [package citation](../authors.html#citation), or run:
+
+```{r citation}
+citation("DietView")
+```
+
+Cite the original dataset and method papers listed in each case study, as well
+as the version of DietView used.

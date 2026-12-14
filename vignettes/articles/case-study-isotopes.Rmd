@@ -13,7 +13,7 @@ vignette: >
 <p><a href="stomach-content-case-studies.html">← All scientific case studies</a></p>
 </div>
 
-*Explore model-estimated dietary contributions without refitting the model*
+*Using published mixing-model estimates in DietView*
 
 [All case studies](stomach-content-case-studies.html)
 

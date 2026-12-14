@@ -13,7 +13,7 @@ vignette: >
 <p><a href="stomach-content-case-studies.html">← All scientific case studies</a></p>
 </div>
 
-*Exploring QFASA-estimated dietary contributions*
+*Comparing diet proportions estimated with QFASA*
 
 [All case studies](stomach-content-case-studies.html)
 

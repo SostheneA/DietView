@@ -105,7 +105,7 @@ any recorded level.
 
 ## Drawing it
 
-```{r plot, fig.alt = "Stacked bars, one per digestion level: the share of records whose finest identification is each rank, from kingdom to species, and the records whose digestion was not recorded."}
+```{r plot}
 w_plot <- w[rowSums(w) > 0, ]            # no record stops at kingdom
 cols <- c(grDevices::hcl.colors(nrow(w_plot) - 1, "Blues 3", rev = TRUE), "grey85")
 barplot(w_plot, col = cols, xlim = c(0, 7.8), legend.text = TRUE,

@@ -11,8 +11,8 @@ vignette: >
 
 ## Scope
 
-This benchmark validates selected numerical indicators against base R
-calculations, on real ICES records. It is not an independent biological
+Here we check selected DietView indicators against independent base R
+calculations using ICES records. It is not an independent biological
 validation of sampling or taxonomic assignments. We select records with
 complete family labels, positive measured mass and unique family ancestry
 to isolate the arithmetic rather than taxonomic harmonization.
