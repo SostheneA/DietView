@@ -1,45 +1,52 @@
 # Scientific case studies
 
-DietView scientific workflows
+Choose the example closest to your data. Each case shows how to prepare
+the records, run an analysis and interpret the results.
 
-**Examples of predator diet analysis**
+## [Stomach contents](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md)
 
-Choose an example that matches your data. Each article shows how to
-prepare the records, run the analysis and interpret the results.
+Southern Gulf of St. Lawrence and ICES
 
-[01Direct observations**Stomach Content Analysis**SGSL visual
-exploration and ICES quantitative analysisRead the case study
-→](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md)
-[02Direct observations**Morphological Prey Remains**Published Salish Sea
-seal scat identificationsRead the case study
-→](https://sosthenea.github.io/DietView/dev/articles/case-study-hardparts-real.md)
-[03Molecular detections**DNA Metabarcoding**Published DNA fractions from
-Salish Sea sealsRead the case study
-→](https://sosthenea.github.io/DietView/dev/articles/case-study-dna-seals.md)
-[04Estimated contributions**Stable Isotope Analysis**Wolf diets from the
-published MixSIAR example outputRead the case study
-→](https://sosthenea.github.io/DietView/dev/articles/case-study-isotopes.md)
-[05Estimated contributions**Fatty Acid Analysis**Balanced repeatability
-example from QFASARead the case study
-→](https://sosthenea.github.io/DietView/dev/articles/case-study-fatty-acids.md)
-[06Paired observations**Multi-method Diet Analysis**Visual and COI
-examination of redfish stomachsRead the case study
-→](https://sosthenea.github.io/DietView/dev/articles/case-study-redfish-methods.md)
+Summarise prey composition, diversity and overlap from stomach records.
 
-## Learn the foundations
+## [Prey remains](https://sosthenea.github.io/DietView/dev/articles/case-study-hardparts-real.md)
 
-[Get
-started](https://sosthenea.github.io/DietView/dev/articles/getting-started.md)
-· [Data
-model](https://sosthenea.github.io/DietView/dev/articles/data-model.md)
-· [Technical
-reference](https://sosthenea.github.io/DietView/dev/articles/technical-reference.md)
+Salish Sea harbour seals
 
-Observed records, DNA detections and estimated contributions have
-different meanings. Numerical agreement does not establish biological
-accuracy.
+Calculate how often identified prey remains occur in scats.
 
-[ASV/OTU
-exercise](https://sosthenea.github.io/DietView/dev/articles/case-study-asv-pipeline.md)
-· [Simulated hard-parts
-exercise](https://sosthenea.github.io/DietView/dev/articles/case-study-morphological-remains.md)
+## [DNA metabarcoding](https://sosthenea.github.io/DietView/dev/articles/case-study-dna-seals.md)
+
+Salish Sea harbour seals
+
+Summarise assigned prey DNA using detections and relative read
+abundance.
+
+## [Stable isotopes](https://sosthenea.github.io/DietView/dev/articles/case-study-isotopes.md)
+
+Published MixSIAR example
+
+Compare estimated dietary contributions among regions.
+
+## [Fatty acids](https://sosthenea.github.io/DietView/dev/articles/case-study-fatty-acids.md)
+
+QFASA example
+
+Describe source proportions estimated from fatty-acid signatures.
+
+## [Visual and DNA methods](https://sosthenea.github.io/DietView/dev/articles/case-study-redfish-methods.md)
+
+Gulf of St. Lawrence redfish
+
+Compare visual examination and COI results from the same stomachs.
+
+## Related exercises and guidance
+
+- [Choose measures by data
+  type](https://sosthenea.github.io/DietView/dev/articles/reporting-by-data-type.md)
+- [Work through an ASV/OTU
+  table](https://sosthenea.github.io/DietView/dev/articles/case-study-asv-pipeline.md)
+- [Practise with simulated prey
+  remains](https://sosthenea.github.io/DietView/dev/articles/case-study-morphological-remains.md)
+- [Compare results with the ICES numerical
+  benchmark](https://sosthenea.github.io/DietView/dev/articles/stomach-content-validation.md)
