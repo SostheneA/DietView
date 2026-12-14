@@ -108,7 +108,9 @@ actually used) and `taxonomy_log`. When `taxonomy = "worms"`,
 `retrieved` (time of the run), `source` (`"WoRMS"`) and
 `worrms_version`; otherwise it is `NULL`. Its ID column is `aphia_used`.
 The attribute `lineage_gaps` is a named integer vector: the number of
-records whose rank was filled as a lineage gap, per rank.
+records whose rank was filled as a lineage gap, per rank, and
+`lineage_completed` the number of missing ancestors filled from the
+other records of the same taxon, per rank.
 
 ## Details
 

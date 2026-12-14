@@ -115,7 +115,7 @@ dv_rank_table(tree, "Class")
 #> 33 4.566570e-06
 #> 42 4.566570e-06
 #> 45 1.164475e-02
-#> 47 0.000000e+00
+#> 47           NA
 #> 49 6.758524e-04
 # %N from prey_count; records without a count are left out, with a warning
 tree_n <- suppressWarnings(dv_tree(prep, currency = "numbers"))

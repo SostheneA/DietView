@@ -32,8 +32,9 @@ dv_resolution(prep, by = NULL)
 
 A data.frame with the `by` columns, `finest_rank` (a factor, coarse to
 fine, then "Unresolved"), `n_records`, `p_records`, `weight` and
-`p_weight` (shares within each group; `p_weight` is `NA` without
-weight).
+`p_weight` (shares within each group; `p_weight` is a share of the
+measured weight, a record without a weight adding nothing, and `NA`
+without weight).
 
 ## See also
 

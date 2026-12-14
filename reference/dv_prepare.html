@@ -169,7 +169,9 @@ actually used) and <code>taxonomy_log</code>. When <code>taxonomy = "worms"</cod
 <code>retrieved</code> (time of the run), <code>source</code> (<code>"WoRMS"</code>) and <code>worrms_version</code>;
 otherwise it is <code>NULL</code>. Its ID column is <code>aphia_used</code>.
 The attribute <code>lineage_gaps</code> is a named integer vector: the number of
-records whose rank was filled as a lineage gap, per rank.</p>
+records whose rank was filled as a lineage gap, per rank, and
+<code>lineage_completed</code> the number of missing ancestors filled from the other
+records of the same taxon, per rank.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

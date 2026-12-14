@@ -73,12 +73,11 @@ Four currencies are given side by side, each with its own denominator:
 100), `pct_records` the share of its prey records, `pct_number` the
 share of its prey individuals (needs `count` in the spec) and
 `pct_weight` the share of its prey weight (needs `weight`). The last
-three sum to 100 within a predator. Weight and count shares use measured
-values only: missing measurements contribute zero to sums, not evidence
-of biological absence. Consult
-[`dv_summary()`](https://sosthenea.github.io/DietView/reference/dv_summary.md)
-for measurement coverage. An empty long result indicates no identified
-prey; a matrix request then reports an error.
+three sum to 100 within a predator. A missing weight or count is "not
+measured", not 0: shares are shares of the measured records, and a prey
+never weighed (or counted) in a group gets `NA`. A long table with no
+row means that no prey is identified at `rank`; the matrix then stops
+with a message.
 
 Prey not identified at `rank` form an explicit `"NA"` prey with
 `include_na = TRUE` (default), so the shares stay shares of everything

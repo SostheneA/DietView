@@ -60,9 +60,15 @@
 <h2 class="pkg-version" data-toc-text="0.1.0" id="dietview-010">DietView 0.1.0<a class="anchor" aria-label="anchor" href="#dietview-010"></a></h2>
 <div class="section level3">
 <h3 id="maintenance-fixes-0-1-0">Maintenance fixes<a class="anchor" aria-label="anchor" href="#maintenance-fixes-0-1-0"></a></h3>
-<ul><li>Guard direct tree measures, rank declarations and WoRMS identifiers.</li>
-<li>Reconcile unambiguous incomplete ancestry in analytical categories.</li>
-<li>Handle food-web requests with no identifiable prey.</li>
+<p>Found by the independent audits of December 2026; the same fixes are in the development version.</p>
+<ul><li>A missing weight or count is “not measured”, not 0: in <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>, <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> the shares are shares of the measured records, and a prey never weighed (or counted) in a group gets <code>NA</code>. <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> gives <code>pct_w = NA</code> to a node none of whose records has a weight.</li>
+<li>A taxon keeps one lineage: <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> fills a missing ancestor from the other records of the same taxon when they agree (Gadidae with an unknown phylum was a second Gadidae), and a label is qualified as a homonym only when its lineages contradict each other.</li>
+<li>
+<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> and <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> default to counts or records when the data have no weight, instead of stopping; a table with no identified prey returns no row (the matrix stops with a message).</li>
+<li>Refused with a clear message: records without a predator (they were left out of every summary), duplicated ranks, one column with two roles, negative or infinite weights or counts in <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code>, a <code>by</code> column of <code><a href="../reference/dv_resolution.html">dv_resolution()</a></code> named like an output column, an invalid <code>max_dist</code> in <code><a href="../reference/dv_check_lineage.html">dv_check_lineage()</a></code>.</li>
+<li>An AphiaID stored as a factor or as text is read by its label (it was sent to WoRMS as the factor’s level code); a key table without a name or id column is accepted.</li>
+<li>Strata (sunburst facets, dashboard bands, the reproduction script) follow the natural order of their levels: factor levels, numbers 1, 2, 10.</li>
+<li>The help of <code>ices_diet</code> says that only the 4,231 stomachs with food (of 8,886 in the ICES export) are shipped.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="original-release-0-1-0">Original release<a class="anchor" aria-label="anchor" href="#original-release-0-1-0"></a></h3>
