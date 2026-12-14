@@ -126,7 +126,7 @@ labeled as such.
 |----|----|----|
 | 9 | [Self-contained dashboard and Shiny app](https://sosthenea.github.io/DietView/articles/dashboard.html) | bands, strata, crossed rows, predator cards, one file to ship; the interactive explorer |
 
-> ### 📘 Technical reference: the package companion
+> ### Technical reference: the package companion
 >
 > The full narrative of **what DietView contains and why**: design
 > principles, architecture, data structures, and every function with its
@@ -187,7 +187,7 @@ spec <- dv_spec(
   covariates     = c("region", "year", "quarter")
 )
 
-# 3. attach taxonomy -- offline via a lineage table ...
+# 3. attach taxonomy: offline via a lineage table ...
 prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
                    verbose = FALSE)
 
@@ -231,7 +231,7 @@ for the rendered walk-through.
 ## The explicit-NA philosophy
 
 Where identification stops, or WoRMS has no finer rank, DietView keeps
-the deeper rank columns as `NA` and shows them as an explicit **“NA”**
+the deeper rank columns as `NA` and shows them as an explicit **"NA"**
 category (white in the sunburst). Two consequences follow:
 
 - within-rank percentages still sum to **100 %**, so nothing is quietly

@@ -5,7 +5,7 @@ redistributed by Max Lindmark in `stomachr` (`inst/extdata/`). They are
 **byte-for-byte identical** to the source files at the Git versions checked
 on 2026-11-16.
 
-- Original provider: ICES, Copenhagen — https://stomachdata.ices.dk/inventory
+- Original provider: ICES, Copenhagen (https://stomachdata.ices.dk/inventory)
 - Intermediate distribution: https://github.com/maxlindmark/stomachr
 - Acquisition script in stomachr: `data-raw/build_example_data.R`
 - Acquisition parameters: `year = 2020:2024`, `ecoregion = "Greater North Sea"`

@@ -37,9 +37,9 @@ navbar:
       menu:
       - text: All scientific case studies
         href: articles/stomach-content-case-studies.html
-      - text: "01 — Stomach Content Analysis"
+      - text: "01. Stomach content analysis"
         href: articles/stomach-content-analysis.html
-      - text: "02 — Morphological Prey Remains"
+      - text: "02. Morphological prey remains"
         href: articles/case-study-hardparts-real.html
     other_version:
       text: "Development version"

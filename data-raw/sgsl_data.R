@@ -1,5 +1,5 @@
 # ==============================================================================
-# data-raw/sgsl_data.R -- build sgsl_diet and sgsl_lineage
+# data-raw/sgsl_data.R: build sgsl_diet and sgsl_lineage
 # ------------------------------------------------------------------------------
 # Source: stomach contents of the September bottom-trawl survey of the southern
 # Gulf of St. Lawrence (DFO, Gulf Region), 2004-2006 and 2018-2019, as compiled

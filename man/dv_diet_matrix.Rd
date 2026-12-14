@@ -43,7 +43,7 @@ record without a weight adds nothing), and the attribute
 that have a measured weight.
 }
 \description{
-Reshapes the records into a unit x category matrix - the standard input to
+Reshapes the records into a unit x category matrix, the standard input to
 multivariate diet analysis (ordination, PERMANOVA, compositional regression).
 Rows are the sampling unit (stomachs by default, or any coarser unit such as
 a trawl set), columns are prey categories, and cells carry the chosen

@@ -75,7 +75,7 @@ prey; see \code{\link[=dv_taxonomy_worms]{dv_taxonomy_worms()}});
 \item \code{"auto"}    - use columns if present, else \code{lineage} if given, else WoRMS.
 }
 Ranks that cannot be resolved are kept as \code{NA} and later shown as an explicit
-unidentified category below the deepest identified rank -- never dropped.
+unidentified category below the deepest identified rank; it is never dropped.
 }
 \details{
 With \code{taxonomy = "worms"}, each record is keyed by its AphiaID when it has

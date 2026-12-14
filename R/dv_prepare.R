@@ -10,7 +10,7 @@
 #'   \item `"auto"`    - use columns if present, else `lineage` if given, else WoRMS.
 #' }
 #' Ranks that cannot be resolved are kept as `NA` and later shown as an explicit
-#' unidentified category below the deepest identified rank -- never dropped.
+#' unidentified category below the deepest identified rank; it is never dropped.
 #'
 #' With `taxonomy = "worms"`, each record is keyed by its AphiaID when it has
 #' one and by its own prey name otherwise, so records without an AphiaID never
