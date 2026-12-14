@@ -31,6 +31,8 @@
   uncertainty](https://sosthenea.github.io/DietView/dev/articles/diet-metrics.md):
 - [Identification depth and
   digestion](https://sosthenea.github.io/DietView/dev/articles/digestion.md):
+- [Explore
+  diets](https://sosthenea.github.io/DietView/dev/articles/explore-diets.md):
 - [Getting started with
   DietView](https://sosthenea.github.io/DietView/dev/articles/getting-started.md):
 - [A known diet: what keeping unidentified prey
