@@ -1,9 +1,7 @@
-Development version
+## Predator diet analysis in R
 
-## Describe and compare predator diets
-
-An R package for summarising prey composition, comparing diets and
-reporting how precisely prey were identified.
+Use DietView to summarise what predators eat, compare diets and see how
+often prey could be identified to species, genus or another rank.
 
 [Get
 started](https://sosthenea.github.io/DietView/dev/articles/getting-started.md)
@@ -14,7 +12,7 @@ studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-
 
     pak::pak("SostheneA/DietView@DietView_dev")
 
-## Choose a workflow for your data
+## Work with your data
 
 Work with stomach contents, prey remains, assigned DNA reads or diet
 proportions estimated by a mixing model. The case studies show which
@@ -61,7 +59,7 @@ isotopes](https://sosthenea.github.io/DietView/dev/case-study-dashboards/isotope
 · [Fatty
 acids](https://sosthenea.github.io/DietView/dev/case-study-dashboards/fatty-acids.md)
 
-## Learn and cite DietView
+## Training and citation
 
 Work through the [hands-on training
 course](https://sosthenea.github.io/DietView-training-2026/), check the

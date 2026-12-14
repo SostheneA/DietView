@@ -75,3 +75,21 @@ a.dv-case-card:hover,a.dv-case-card:focus-visible { border-color:#238b83; outlin
 .dv-study h2 { font-size: 1.15rem; margin: 0 0 .4rem; padding: 0; border: 0; }
 .dv-study p:last-child { margin-bottom: 0; }
 @media (max-width: 640px) { .dv-study-list { grid-template-columns: 1fr; } }
+
+
+/* Editorial layout using the site’s existing pkgdown typography. */
+.dv-ocean-strip {
+  aspect-ratio: 3 / 1;
+  background: #092e3c url("portal/dietview-ocean.webp") center right / cover;
+  border-radius: .35rem;
+}
+.dv-welcome { background: none; border: 0; padding: 1.4rem 0 .25rem; }
+.dv-navlinks { align-items: center; gap: .6rem 1rem; }
+.dv-plain-link { text-underline-offset: .17em; }
+.dv-study-list { grid-template-columns: minmax(0,1fr); gap: 0; }
+.dv-study { border: 0; border-top: 1px solid var(--bs-border-color); border-radius: 0; padding: .85rem 0; }
+.dv-study:last-child { border-bottom: 1px solid var(--bs-border-color); }
+.dv-study h2 { font-size: 1.1rem; }
+@media (max-width: 640px) {
+  .dv-ocean-strip { aspect-ratio: 2 / 1; }
+}
