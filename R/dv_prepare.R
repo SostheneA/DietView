@@ -36,6 +36,28 @@
 #' duplicated key is an error), and prey keys absent from the table are reported
 #' with a warning before their records are treated as fully unidentified.
 #'
+#' One taxon keeps one lineage: when a record names a taxon (say the family
+#' Gadidae) but lacks one of its ancestors (the phylum), and every other
+#' record of that taxon that has this rank agrees on one value, the missing
+#' ancestor is filled with it, so the taxon is not split into two in tables
+#' and figures. A taxon whose records disagree (a true homonym, or an error to
+#' check with [dv_check_lineage()]) is left as it is. The number of cells
+#' filled per rank is stored in the attribute `lineage_completed`.
+#'
+#' @section Zeros and missing values:
+#' A missing weight or count (`NA`) means "not measured", never 0: every
+#' share in weight or number is a share of the measured records, and a prey
+#' never measured in a group gets `NA`, not 0 (see [dv_composition()]).
+#' With `weight_type = "reads"`, `"rra"` or `"proportion"`, a value of 0 is a
+#' taxon that was not detected in the sample: those rows are removed before
+#' anything is computed (`prep$zero_removed` counts them), so they do not
+#' count as detections in %FO, links or overlaps, and a sample left with no
+#' detection is set aside in `prep$empty` (`reason = "no detection"`). With
+#' `weight_type = "estimated"`, zeros are kept (a source the model rejected),
+#' a missing contribution or a consumer whose contributions are all 0 is an
+#' error, and a consumer whose contributions sum to less than 0.99 gets a
+#' warning.
+#'
 #' @param data A data.frame (the long diet table).
 #' @param spec A `dietview_spec` from [dv_spec()].
 #' @param taxonomy One of "auto", "columns", "worms", "gbif", "table". `"auto"`
@@ -78,21 +100,25 @@
 #'   "Nematoda", "Hirudinella")... Each value is matched, without regard to
 #'   case, against the prey name and every rank column once the taxonomy is
 #'   attached, so a whole class or phylum can be named. The removed records are
-#'   counted in `prep$excluded`; a stomach left with nothing is tracked separately from observed empty stomachs
-#'   (`prep$empty`, with `reason = "only excluded items"`). Exclusion comes before
+#'   counted in `prep$excluded`; a stomach left with nothing is kept apart from
+#'   the stomachs observed empty (`prep$empty`, with
+#'   `reason = "only excluded items"`; see [dv_summary()]). Exclusion comes before
 #'   the reads are turned into RRA.
 #' @param verbose Print progress and the validation summary.
 #' @return An object of class `dietview_prep`: a list with `data`, `spec` (minus
 #'   any dropped covariates), `ranks`, `taxonomy_source` (the taxonomy path
 #'   actually used), `taxonomy_log`, `empty` (the empty stomachs, or
-#'   `NULL`) and `excluded` (the records removed by `exclude`, per matched value,
-#'   or `NULL`). When `taxonomy = "worms"` or `"gbif"`,
+#'   `NULL`), `excluded` (the records removed by `exclude`, per matched value,
+#'   or `NULL`) and `zero_removed` (the rows with reads or proportions of 0
+#'   removed as non-detections). When `taxonomy = "worms"` or `"gbif"`,
 #'   `taxonomy_log` is the per-prey provenance table, with the attributes
 #'   `retrieved` (time of the run), `source` (`"WoRMS"` or `"GBIF Backbone"`)
 #'   and, for WoRMS, `worrms_version`; otherwise it is `NULL`. Its ID column is
 #'   `aphia_used` for WoRMS and `gbif_key` for GBIF.
 #'   The attribute `lineage_gaps` is a named integer vector: the number of
-#'   records whose rank was filled as a lineage gap, per rank.
+#'   records whose rank was filled as a lineage gap, per rank, and
+#'   `lineage_completed` the number of missing ancestors filled from the other
+#'   records of the same taxon, per rank.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -129,6 +155,7 @@ dv_prepare <- function(data, spec,
                        kingdom = NULL,
                        empty = NULL,
                        exclude = NULL) {
+  # the first eleven arguments keep their 0.1.0 positions
   taxonomy <- match.arg(taxonomy)
   gaps <- match.arg(gaps)
   em <- .dv_split_empty(as.data.frame(data), spec, empty)
@@ -257,14 +284,22 @@ dv_prepare <- function(data, spec,
     data[[r]] <- v
   }
 
+  # one taxon, one lineage: a record whose ancestor is missing takes it from
+  # the other records of the same taxon, when they all agree on it
+  lc <- .dv_complete_lineage(data, ranks)
+  data <- lc$data
+  if (verbose && sum(lc$filled) > 0) {
+    nz <- lc$filled[lc$filled > 0]
+    message("Completed ", sum(lc$filled), " missing ancestor(s) from the other records of the ",
+            "same taxon: ", paste0(names(nz), "=", nz, collapse = ", "), ".")
+  }
+
   n_gap <- stats::setNames(integer(length(ranks)), ranks)
   if (!is.null(exclude)) {
     ex <- .dv_apply_exclude(data, spec, ranks, exclude)
     data <- ex$data
-    if (!is.null(ex$emptied)) {
-      em$empty <- rbind(if (!is.null(em$empty)) cbind(em$empty, reason = "empty"),
-                        cbind(ex$emptied, reason = "only excluded items"))
-    }
+    if (!is.null(ex$emptied))
+      em$empty <- .dv_append_empty(em$empty, ex$emptied, "only excluded items")
     if (verbose)
       message(sum(ex$log$n_records), " record(s) excluded (",
               paste0(ex$log$matched, " = ", ex$log$n_records, collapse = ", "), ")",
@@ -284,12 +319,30 @@ dv_prepare <- function(data, spec,
     }
   }
 
-  if (spec$weight_type %in% c("reads", "rra") && !is.null(spec$weight)) {
-    v <- .dv_as_num(data[[spec$weight]])
-    keep <- !is.na(v) & v > 0
-    lost <- setdiff(unique(data[[spec$stomach]]), unique(data[[spec$stomach]][keep]))
-    if (length(lost)) warning(length(lost), " sample(s) have no reads (positive values) and were excluded; not biological absences.", call. = FALSE)
-    data <- data[keep, , drop = FALSE]
+  # reads and proportions: a value of 0 is a taxon not detected in the
+  # sample, not a prey record; a sample left with nothing had no detection
+  n_zero <- 0L
+  if ((spec$weight_type %||% "mass") %in% c("reads", "rra", "proportion") &&
+      !is.null(spec$weight)) {
+    wv <- .dv_as_num(data[[spec$weight]])
+    zero <- !is.na(wv) & wv == 0
+    if (any(zero)) {
+      st <- as.character(data[[spec$stomach]])
+      gone <- setdiff(unique(st[zero]), unique(st[!zero]))
+      if (length(gone)) {
+        keep_cols <- intersect(c(spec$predator, spec$stomach, spec$covariates), names(data))
+        e <- data[st %in% gone, keep_cols, drop = FALSE]
+        e <- e[!duplicated(as.character(e[[spec$stomach]])), , drop = FALSE]
+        em$empty <- .dv_append_empty(em$empty, e, "no detection")
+      }
+      n_zero <- sum(zero)
+      data <- data[!zero, , drop = FALSE]; rownames(data) <- NULL
+      if (verbose)
+        message(n_zero, " record(s) with ", spec$weight, " = 0 removed: a taxon not detected ",
+                "is not a prey record", if (length(gone))
+                  paste0("; ", length(gone), " ", .dv_unit(spec, 2L),
+                         " with no detection are counted as empty"), ".")
+    }
   }
   if (identical(spec$weight_type, "rra") && !is.null(spec$weight)) {
     ra <- .dv_add_rra(data, spec)
@@ -303,13 +356,50 @@ dv_prepare <- function(data, spec,
   out <- list(data = data, spec = spec, ranks = ranks,
               taxonomy_source = taxonomy, taxonomy_log = tax_log,
               empty = em$empty,
-              excluded = if (!is.null(exclude)) ex$log)
+              excluded = if (!is.null(exclude)) ex$log,
+              zero_removed = n_zero)
   if (verbose && !is.null(em$empty))
     message(nrow(em$empty), " empty ", .dv_unit(spec, if (nrow(em$empty) == 1) 1L else 2L),
             " set aside: they count in dv_summary(), not in the diet shares.")
   class(out) <- "dietview_prep"
   attr(out, "lineage_gaps") <- n_gap
+  attr(out, "lineage_completed") <- lc$filled
   out
+}
+
+# Internal: a taxon keeps one lineage. When a record names a taxon at rank j
+# but lacks an ancestor at a coarser rank i, and every other record of that
+# taxon that has rank i agrees on one value, the missing ancestor is filled
+# with it. A taxon whose records disagree (a homonym, or an error to check
+# with dv_check_lineage()) is left as it is. Without this, "Gadidae" under
+# Chordata and "Gadidae" with an unknown phylum would be two taxa in every
+# table and figure. Returns list(data, filled = cells filled per rank).
+.dv_complete_lineage <- function(data, ranks) {
+  K <- length(ranks)
+  filled <- stats::setNames(integer(K), ranks)
+  if (K < 2L || !nrow(data)) return(list(data = data, filled = filled))
+  for (j in K:2) {
+    lab <- as.character(data[[ranks[j]]])
+    has <- !is.na(lab) & lab != ""
+    if (!any(has)) next
+    for (i in seq_len(j - 1L)) {
+      anc <- as.character(data[[ranks[i]]])
+      known <- !is.na(anc) & anc != ""
+      miss <- has & !known
+      if (!any(miss)) next
+      both <- has & known
+      if (!any(both)) next
+      vals <- tapply(anc[both], lab[both], function(z) { u <- unique(z); if (length(u) == 1L) u else NA_character_ })
+      fill <- vals[lab[miss]]
+      ok <- !is.na(fill)
+      if (any(ok)) {
+        anc[which(miss)[ok]] <- fill[ok]
+        data[[ranks[i]]] <- anc
+        filled[i] <- filled[i] + sum(ok)
+      }
+    }
+  }
+  list(data = data, filled = filled)
 }
 
 # Internal: fill each empty rank that has an identified rank below it with
@@ -380,26 +470,61 @@ print.dietview_prep <- function(x, ...) {
   invisible(x)
 }
 
+# Internal: append rows to the table of empty units, with their reason.
+.dv_append_empty <- function(empty, rows, reason) {
+  if (is.null(rows) || !nrow(rows)) return(empty)
+  rows$reason <- reason
+  if (is.null(empty)) return(rows)
+  if (!"reason" %in% names(empty)) empty$reason <- "empty"
+  cols <- union(names(empty), names(rows))
+  for (cl in setdiff(cols, names(empty))) empty[[cl]] <- NA
+  for (cl in setdiff(cols, names(rows))) rows[[cl]] <- NA
+  out <- rbind(empty[cols], rows[cols]); rownames(out) <- NULL
+  out
+}
+
 # Internal: user-supplied proportions are taken as they are. Values outside
 # [0, 1] are an error; samples summing to more than 1 (beyond rounding,
-# 0.001) get a warning (they
-# cannot be proportions of one diet). Nothing is rescaled.
+# 0.001) get a warning (they cannot be proportions of one diet). Nothing is
+# rescaled. Estimated contributions are the output of a model: a missing
+# value, or a consumer whose contributions are all 0, is an error, and a
+# consumer whose contributions sum to less than 0.99 gets a warning (a
+# source left out of the table).
 .dv_check_proportion <- function(data, spec) {
   v <- .dv_as_num(data[[spec$weight]])
+  est <- identical(spec$weight_type, "estimated")
   bad <- !is.na(v) & (v < 0 | v > 1)
   if (any(bad))
     stop(sum(bad), " value(s) of `", spec$weight, "` are outside [0, 1]: ",
          "weight_type = '", spec$weight_type, "' expects proportions, not reads or percentages.",
          call. = FALSE)
-  if (identical(spec$weight_type, "estimated") && anyNA(v)) stop("Estimated contributions cannot be missing.", call. = FALSE)
-  v[is.na(v)] <- 0
-  tot <- tapply(v, as.character(data[[spec$stomach]]), sum)
-  if (identical(spec$weight_type, "estimated") && any(abs(tot - 1) > 0.001)) stop("Estimated contributions must sum to 1 per sampling unit.", call. = FALSE)
+  sid <- as.character(data[[spec$stomach]])
+  if (anyNA(v)) {
+    if (est)
+      stop(sum(is.na(v)), " estimated contribution(s) are missing (NA) in `", spec$weight,
+           "`. A mixing model gives every source a value: check the export.", call. = FALSE)
+    warning(sum(is.na(v)), " proportion(s) are missing (NA); they are treated as not ",
+            "measured.", call. = FALSE)
+  }
+  tot <- tapply(ifelse(is.na(v), 0, v), sid, sum)
   over <- names(tot)[tot > 1.001]          # tolerance for rounded proportions
   if (length(over))
     warning(length(over), " sample(s) have proportions summing to more than 1 (e.g. ",
             paste(utils::head(over, 3), collapse = ", "), "); they are kept as given.",
             call. = FALSE)
+  if (est) {
+    nil <- names(tot)[tot == 0]
+    if (length(nil))
+      stop(length(nil), " consumer(s) have estimated contributions that are all 0 (e.g. ",
+           paste(utils::head(nil, 3), collapse = ", "), "): a diet must sum to 1.",
+           call. = FALSE)
+    under <- names(tot)[tot < 0.99]
+    if (length(under))
+      warning(length(under), " consumer(s) have estimated contributions summing to less ",
+              "than 0.99 (e.g. ", paste(utils::head(under, 3), collapse = ", "),
+              "): a source may be missing from the table. The shares are of the ",
+              "sources given.", call. = FALSE)
+  }
   invisible(TRUE)
 }
 
@@ -408,9 +533,9 @@ print.dietview_prep <- function(x, ...) {
 # `weight_raw`. Samples whose reads sum to 0 contribute nothing, with a warning.
 .dv_add_rra <- function(data, spec) {
   raw <- spec$weight
-  v <- .dv_as_num(data[[raw]]); v[is.na(v)] <- 0
+  v <- .dv_as_num(data[[raw]])
   sid <- as.character(data[[spec$stomach]])
-  tot <- stats::ave(v, sid, FUN = sum)
+  tot <- stats::ave(ifelse(is.na(v), 0, v), sid, FUN = sum)
   zero <- unique(sid[tot == 0])
   if (length(zero))
     warning(length(zero), " sample(s) have no reads (e.g. ",
@@ -418,7 +543,8 @@ print.dietview_prep <- function(x, ...) {
             "); they contribute nothing to the relative read abundance.", call. = FALSE)
   new <- "rra"
   while (new %in% names(data)) new <- paste0(new, "_")
-  data[[new]] <- ifelse(tot > 0, v / tot, 0)
+  # a record without a read count stays NA (not measured), not 0
+  data[[new]] <- ifelse(tot > 0, v / tot, NA_real_)
   spec$weight_raw <- raw
   spec$weight <- new
   list(data = data, spec = spec)

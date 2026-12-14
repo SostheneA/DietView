@@ -164,3 +164,22 @@ test_that("one exact accepted alternative is taken; several are a homonym", {
   expect_equal(out$n_candidates, c(2L, 2L))
   expect_true(is.na(out$kingdom[2]))        # a kingdom alone is no match
 })
+
+test_that("a cache written for some ranks serves a later call with more ranks", {
+  local_gbif()
+  dir <- withr::local_tempdir()
+  keys <- data.frame(prey_id = NA, prey_name = "Gadus morhua")
+  a <- dv_taxonomy_gbif(keys, ranks = c("family"), cache_dir = dir, verbose = FALSE)
+  expect_equal(a$family, "Gadidae")
+  b <- dv_taxonomy_gbif(keys, ranks = c("phylum", "family", "genus"), cache_dir = dir,
+                        verbose = FALSE)
+  expect_equal(c(b$phylum, b$family, b$genus), c("Chordata", "Gadidae", "Gadus"))
+})
+
+test_that("a GBIF key stored as a factor or as text is read by its label", {
+  local_gbif()
+  keys <- data.frame(prey_id = factor("8084280"), prey_name = NA_character_)
+  out <- dv_taxonomy_gbif(keys, ranks = c("family", "genus"), cache_dir = NULL, verbose = FALSE)
+  expect_equal(out$gbif_key, 8084280L)
+  expect_equal(out$family, "Gadidae")
+})

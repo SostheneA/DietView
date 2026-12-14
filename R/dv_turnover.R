@@ -25,17 +25,20 @@
 # (never negative for this binary Sorensen form, but beta_os is not on the
 # scale of beta_wn).
 .dv_beta_pair <- function(la, lb, partition = "commondenom") {
-  if (!nrow(la) && !nrow(lb)) return(c(beta_s=NA_real_, beta_wn=NA_real_, beta_os=NA_real_, beta_st=NA_real_, n_links_a=0, n_links_b=0, links_shared=0, links_lost=0, links_gained=0, links_rewired=0))
-  ka <- paste(la$predator, la$prey, sep = "\t"); kb <- paste(lb$predator, lb$prey, sep = "\t")
-  ka <- unique(ka); kb <- unique(kb)
+  # paste() and paste0() recycle a prefix over a zero-length vector into one
+  # string ("P:"), which would make an empty network hold a node: build every
+  # key with this helper, which keeps an empty input empty
+  key <- function(...) { a <- list(...); if (any(lengths(a) == 0L)) character(0) else do.call(paste0, a) }
+  ka <- unique(key(la$predator, "\t", la$prey)); kb <- unique(key(lb$predator, "\t", lb$prey))
   a <- length(intersect(ka, kb)); b <- length(setdiff(ka, kb)); c <- length(setdiff(kb, ka))
   den <- 2 * a + b + c
-  nodes <- function(l) unique(c(paste0("P:", l$predator), paste0("R:", l$prey)))
+  nodes <- function(l) unique(c(key("P:", l$predator), key("R:", l$prey)))
   sp_a <- nodes(la); sp_b <- nodes(lb)
   sh <- intersect(sp_a, sp_b)
   ss <- length(sh); s_den <- 2 * ss + length(setdiff(sp_a, sp_b)) + length(setdiff(sp_b, sp_a))
-  among <- function(l) paste0("P:", l$predator) %in% sh & paste0("R:", l$prey) %in% sh
-  os_a <- unique(ka[among(la)]); os_b <- unique(kb[among(lb)])
+  among <- function(l) key("P:", l$predator) %in% sh & key("R:", l$prey) %in% sh
+  os_a <- unique(key(la$predator, "\t", la$prey)[among(la)])
+  os_b <- unique(key(lb$predator, "\t", lb$prey)[among(lb)])
   b_os <- length(setdiff(os_a, kb)); c_os <- length(setdiff(os_b, ka))
   wn <- if (den == 0) NA_real_ else (b + c) / den
   if (partition == "commondenom") {
@@ -84,8 +87,9 @@
 #' `"commondenom"`. Both partitions agree with `bipartite::betalinkr()`.
 #' A name that is a predator in one network and a prey in the other is not a
 #' shared species: predators and prey are distinct nodes.
-#' with the counts of links in each network, shared, lost, gained, and
-#' rewired. The table of every link and its fate is in the attribute
+#'
+#' The result also gives, for each pair, the counts of links in each network
+#' (`n_links_a`, `n_links_b`) and of links shared, lost, gained and rewired. The table of every link and its fate is in the attribute
 #' `"links"`: `shared`, or `lost`/`gained` because a predator or prey is
 #' absent from the other network (`species turnover`) or while both are
 #' present (`rewiring`).
@@ -114,8 +118,8 @@
 #' @inheritParams dv_composition
 #' @param by Column whose levels define the networks (period, area...).
 #' @param pairs `"consecutive"` (default: each level against the next, in the
-#'   order of the factor levels or sorted), `"all"` pairs, or `"first"` (each
-#'   level against the first).
+#'   order of the factor levels, of the numbers, or alphabetical), `"all"`
+#'   pairs, or `"first"` (each level against the first).
 #' @param min_fo Minimum %FO for a link (default 0: any occurrence).
 #' @param partition `"commondenom"` (default, Fruend 2021) or `"poisot"`
 #'   (Poisot et al. 2012); see Details.
@@ -160,7 +164,7 @@ dv_turnover <- function(prep, by, rank = "family", pairs = c("consecutive", "all
   nt <- tapply(as.character(d0[[prep$spec$stomach]]), d0$.key, function(z) length(unique(z)))
   d0 <- d0[d0$.key %in% names(nt)[nt >= min_stomachs], , drop = FALSE]
   lv_all <- d0[[by]]
-  levels_ <- if (is.factor(lv_all)) levels(droplevels(lv_all)) else as.character(sort(unique(lv_all)))
+  levels_ <- .dv_level_order(lv_all)
   if (length(levels_) < 2L) stop("`by` has fewer than two levels with data.", call. = FALSE)
   pr <- switch(pairs,
     consecutive = cbind(levels_[-length(levels_)], levels_[-1]),
@@ -216,7 +220,8 @@ dv_turnover <- function(prep, by, rank = "family", pairs = c("consecutive", "all
   res <- .dv_result(est, method = "Turnover of predator-prey links (beta diversity of interactions)",
                     reference = if (partition == "commondenom") "Poisot et al. 2012; partition of Fruend 2021"
                                 else "Poisot et al. 2012",
-                    denominator = paste("links = predator x prey at rank with %FO >", min_fo),
+                    denominator = paste("links = predator x prey at rank with %FO",
+                                        if (min_fo > 0) paste(">=", min_fo) else "> 0"),
                     rank = rank, currency = "presence",
                     filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",
                                 if (min_stomachs > 1) paste("predators with >=", min_stomachs,

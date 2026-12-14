@@ -6,7 +6,7 @@ size_prep <- function(weight_type = "mass") {
                   w = c(2, 1, 3, 1, 1, 1, 4, 2, 2, 2, 1, 3) / 10,
                   pred = "P", size = rep(c("small", "large"), each = 6),
                   stringsAsFactors = FALSE)
-  if (weight_type == "estimated") d$w <- d$w / ave(d$w, d$st, FUN = sum)
+  if (weight_type %in% c("estimated", "proportion")) d$w <- d$w / ave(d$w, d$st, FUN = sum)
   d$kingdom <- "Animalia"; d$phylum <- "X"; d$class <- NA; d$order <- NA
   d$genus <- NA; d$species <- NA
   dv_prepare(d, dv_spec(predator = "pred", stomach = "st", prey_name = "family",

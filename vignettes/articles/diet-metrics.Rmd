@@ -1,0 +1,228 @@
+---
+title: "Diet metrics and their uncertainty"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diet metrics and their uncertainty}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+```
+
+The sunburst shows what a predator ate. A diet study then reports numbers:
+the standard composition indices, diet breadth, whether enough stomachs were
+examined, how two diets overlap, how the predator-prey network is built and
+how it changes, which prey are eaten more than they are available, and how
+large the prey are. This article runs each DietView metric once, on five
+commercial fish of the southern Gulf of St. Lawrence, and says what each
+number means and what it does not.
+
+| Question | Function |
+|---|---|
+| What is the diet made of? (%FO, %N, %W, IRI, %PSIRI) | `dv_composition()` |
+| How broad is the diet? | `dv_diversity()` |
+| Were enough stomachs examined? | `dv_accumulation()` |
+| Do two diets overlap? | `dv_overlap(format = "long")` |
+| How is the predator-prey network built? | `dv_network_metrics()` |
+| Did the links change between periods? | `dv_turnover()` |
+| Does a result hold at another rank? | `dv_rank_sensitivity()` |
+| Which prey are eaten more than available? | `dv_selectivity()` |
+| How large are the prey against the predator? | `dv_prey_size()` |
+
+DietView describes; it does not fit models that need biological parameters
+from outside the data (consumption rates, evacuation models, mixing
+models).
+
+## The data
+
+```{r setup}
+library(DietView)
+
+phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
+dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
+dat <- dat[dat$predator_common %in% c("Atlantic cod", "American plaice", "White hake",
+                                      "Yellowtail flounder", "Winter flounder"), ]
+spec <- dv_spec(predator = "predator_common", stomach = "stomach_id",
+                prey_id = "prey_aphia_id", prey_name = "prey_name",
+                weight = "prey_weight_g", count = "prey_count",
+                covariates = c("period", "size_class"))
+prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
+                   verbose = FALSE)
+prep
+```
+
+## Every metric returns a `dv_result`
+
+Each metric returns a data.frame with one row per group and metric: the
+group columns, `metric`, `estimate`, the interval `lo`, `hi` when
+`ci = TRUE`, `n_stomachs` (the stomachs behind the estimate) and `coverage`
+(the percentage of the group's records identified at the rank used). A
+header says how it was computed; `dv_provenance()` returns the same record
+as a list, to paste into a methods section.
+
+The intervals are percentile bootstrap intervals: the stomachs are
+resampled within each group (or the sets, hauls or stations named by
+`boot_unit`, when the stomachs of one set are not independent). They
+describe sampling variation between stomachs. In simulations with known
+diets, 95% intervals covered the true value in about 90 to 95% of samples
+of 150 stomachs, less for the dominant and the rarest prey: read them as a
+guide, not as an exact test.
+
+## Composition
+
+```{r composition}
+comp <- dv_composition(prep, rank = "family", by = "period")
+comp[comp$predator_common == "Atlantic cod" & comp$metric == "pct_psiri" &
+       comp$estimate > 5, ]
+dv_provenance(comp)$denominator
+```
+
+`pct_fo` is the share of the group's stomachs holding the prey; `pct_number`,
+`pct_weight` and `pct_records` are shares of the prey identified at the rank
+and add up to 100; `iri` and `pct_iri` follow Pinkas et al. (1971); and
+`pct_psiri`, the prey-specific index of relative importance of Brown et al.
+(2012), averages the prey's share within each stomach. Its sum over prey is
+the percentage of stomachs with prey identified at the rank.
+
+With intervals, for one predator to keep the example fast:
+
+```{r composition-ci}
+cod <- dv_prepare(dat[dat$predator_common == "Atlantic cod", ], spec,
+                  taxonomy = "table", lineage = sgsl_lineage, verbose = FALSE)
+ci <- dv_composition(cod, rank = "class", by = "period", ci = TRUE,
+                     n_boot = 199, seed = 1)
+ci[ci$metric == "pct_weight" & ci$estimate > 5,
+   c("period", "prey", "estimate", "lo", "hi", "n_stomachs")]
+```
+
+**Missing values are not zeros.** A record without a weight (or a count) was
+not measured: %W and %N are shares of the measured records, a prey never
+weighed in a group gets `NA`, and the provenance says how many records were
+not measured. Read %W with that coverage in mind.
+
+## Diet breadth
+
+```{r diversity}
+div <- dv_diversity(prep, rank = "family", by = "period")
+div[div$metric %in% c("richness", "hill_1", "hill_2", "levins_std"), ]
+```
+
+`hill_2` is the inverse Simpson index and Levins' niche breadth B;
+`levins_std` is its standardised form, from 0 (one prey) to 1 (all prey
+equal). Richness and the other indices computed from pooled shares grow
+with the number of stomachs: compare groups of similar size. In simulations
+the Hill numbers were about 5% low with 50 stomachs and 1 to 2% low with
+200. Richness gets no bootstrap interval, because a resample misses the rare
+prey; Chao2 in `dv_accumulation()` is the estimate to use.
+
+## Were enough stomachs examined?
+
+```{r accumulation}
+acc <- dv_accumulation(prep, rank = "family")
+acc[acc$metric %in% c("n_taxa", "chao2", "completeness", "coverage", "slope_end"), ]
+```
+
+The exact rarefaction curve is in `attr(acc, "curve")`. `coverage` is the
+sample coverage for incidence data (Chao & Jost 2012); `slope_end` is the
+number of new taxa expected from one more stomach, often compared with 0.05
+(Bizzarro et al. 2007). Chao2 is a lower bound of the richness: with many
+rare prey it stays below the true number until the sample is large.
+
+## Diet overlap
+
+```{r overlap}
+ov <- dv_overlap(prep, rank = "family", index = "schoener", format = "long")
+ov[order(-ov$estimate), ][1:5, ]
+```
+
+Schoener's index is biased low in small samples, because sampling noise
+adds differences between the two diets: with 100 stomachs per group it was
+0.04 below the true overlap in simulations. Pianka's and Morisita-Horn's
+indices were nearly unbiased. Values above 0.6 are often read as a
+biologically meaningful overlap (Wallace 1981); report the rank and the
+coverage with the index.
+
+## Network structure and turnover
+
+```{r network}
+net <- dv_network_metrics(prep, rank = "family", by = "period")
+net[net$metric %in% c("n_links", "connectance", "generality_w", "vulnerability_w"), ]
+```
+
+```{r turnover}
+tv <- dv_turnover(prep, by = "period", rank = "family")
+tv
+head(attr(tv, "links"))
+```
+
+A link is a presence in the stomachs, so the number of links grows with the
+number of stomachs, and sampling alone produces turnover: in simulations of
+two periods with the same true network, `beta_wn` was 0.15 with 50 stomachs
+per predator and period, 0.07 with 200 and 0.01 with 1000. Read a turnover
+against what sampling alone gives at the same effort, and compare the
+results with and without `min_fo`.
+
+## Does it hold at another rank?
+
+```{r rank-sensitivity}
+rs <- dv_rank_sensitivity(prep, dv_diversity, ranks = c("class", "order", "family"))
+rs[rs$metric == "hill_1" & rs$predator_common == "Atlantic cod", ]
+```
+
+## Selectivity
+
+Selectivity needs the availability of each prey, measured independently in
+the same place and season (a trawl, grab or plankton survey). The table
+below is invented, for the example only.
+
+```{r selectivity}
+avail <- data.frame(class = c("Malacostraca", "Teleostei", "Polychaeta", "Bivalvia"),
+                    available = c(40, 20, 30, 10))
+sel <- dv_selectivity(cod, avail, rank = "class")
+sel[sel$metric %in% c("chesson", "jacobs"), c("prey", "metric", "estimate", "diet_matched")]
+```
+
+`diet_matched` is the share of the diet that belongs to prey of the
+availability table: the indices say nothing about the rest.
+
+## What each kind of data allows
+
+The quantity of each record is declared once, with `dv_spec(weight_type = )`,
+and each metric is computed only where it is meaningful for it:
+
+| `weight_type` | Shares | %FO, records, IRI, %PSIRI | Richness, accumulation, turnover, Jaccard |
+|---|---|---|---|
+| `"mass"` (default) | %W | yes | yes |
+| `"volume"` | %V | yes (IRI on %V) | yes |
+| `"reads"`, `"rra"`, `"proportion"` | pooled reads, mean RRA, proportions | %FO and records; no IRI or %PSIRI | yes |
+| `"estimated"` (mixing model) | estimated contributions | no | no |
+
+With reads and proportions, a value of 0 is a taxon not detected: those
+rows are removed by `dv_prepare()` before anything is computed, so they
+never count as detections. Contributions estimated by a mixing model are
+above 0 for every source, so nothing that rests on presence is computed from
+them, and their uncertainty stays in the model's output.
+
+## References
+
+Bizzarro, J. J., Robinson, H. J., Rinewalt, C. S., & Ebert, D. A. (2007).
+Comparative feeding ecology of four sympatric skate species off central
+California, USA. *Environmental Biology of Fishes*, 80, 197-220.
+
+Brown, S. C., Bizzarro, J. J., Cailliet, G. M., & Ebert, D. A. (2012).
+Breaking with tradition: redefining measures for diet description with a
+case study of the Aleutian skate. *Environmental Biology of Fishes*, 95,
+3-20.
+
+Chao, A., & Jost, L. (2012). Coverage-based rarefaction and extrapolation:
+standardizing samples by completeness rather than size. *Ecology*, 93,
+2533-2547.
+
+Pinkas, L., Oliphant, M. S., & Iverson, I. L. K. (1971). Food habits of
+albacore, bluefin tuna and bonito in California waters. California
+Department of Fish and Game, *Fish Bulletin* 152.
+
+Wallace, R. K. (1981). An assessment of diet-overlap indexes. *Transactions
+of the American Fisheries Society*, 110, 72-76.

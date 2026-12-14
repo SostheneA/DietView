@@ -15,7 +15,9 @@ dv_resolution(prep, by = NULL)
 \value{
 A data.frame with the \code{by} columns, \code{finest_rank} (a factor, coarse
 to fine, then "Unresolved"), \code{n_records}, \code{p_records}, \code{weight} and
-\code{p_weight} (shares within each group; \code{p_weight} is \code{NA} without weight).
+\code{p_weight} (shares within each group; \code{p_weight} is a share of the
+measured weight, a record without a weight adding nothing, and \code{NA}
+without weight).
 }
 \description{
 For each record, the finest rank at which the prey was identified (Kingdom,

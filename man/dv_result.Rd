@@ -8,16 +8,19 @@
 \usage{
 \method{print}{dv_result}(x, ...)
 
-dv_provenance(x)
+dv_provenance(x, format = c("list", "table"))
 }
 \arguments{
 \item{x}{A \code{dv_result}.}
 
 \item{...}{Passed to the data.frame print method.}
+
+\item{format}{\code{"list"} (default) or \code{"table"}: a two-column data.frame
+(\code{field}, \code{value}), for a file written next to the results.}
 }
 \value{
 \code{print()} returns \code{x} invisibly; \code{dv_provenance()} returns a named
-list.
+list, or a data.frame with \code{format = "table"}.
 }
 \description{
 The metrics of DietView return a \code{dv_result}: a data.frame with one row per
@@ -42,5 +45,8 @@ dominant and the rarest prey and for indices that are biased in small
 samples (Shannon, Schoener); they are a guide, not an exact test.
 
 A \code{dv_result} is a data.frame: it can be filtered, merged, written to CSV
-or passed to ggplot2 as it is.
+or passed to ggplot2 as it is. A CSV file keeps the columns, not the
+attributes: write the provenance next to it with
+\code{write.csv(dv_provenance(r, "table"), "r_provenance.csv")}, or keep the
+whole object with \code{saveRDS(r, "r.rds")}.
 }

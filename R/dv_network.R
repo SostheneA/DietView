@@ -105,7 +105,7 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
   eff <- function(v) { v <- v[v > 0]; if (!length(v)) return(NA_real_); p <- v / sum(v); exp(-sum(p * log(p))) }
   core <- function(d) {
     L <- links_of(d)
-    nets <- if (is.null(by)) "all" else sort(unique(as.character(d[[by]])))
+    nets <- if (is.null(by)) "all" else .dv_level_order(d[[by]])
     do.call(rbind, lapply(nets, function(nn) {
       l <- if (is.null(L)) NULL else L[L$.net == nn, , drop = FALSE]
       P <- length(unique(l$predator)); R <- length(unique(l$taxon)); K <- nrow(l)
@@ -145,7 +145,13 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
   est$n_stomachs <- as.integer(ns[est$.net])
   if (!is.null(by)) names(est)[names(est) == ".net"] <- by else est$.net <- NULL
   L <- links_of(d0)
-  nodes <- if (is.null(L) || !nrow(L)) NULL else rbind(
+  if (is.null(L) || !nrow(L)) {
+    warning("No predator-prey link is left (nothing identified at rank '", rank, "'",
+            if (min_fo > 0) paste0(", or no link with %FO >= ", min_fo), "): the network is empty.",
+            call. = FALSE)
+    L <- NULL
+  }
+  nodes <- if (is.null(L)) NULL else rbind(
     stats::aggregate(list(degree = L$taxon), list(.net = L$.net, node = L$predator), length),
     stats::aggregate(list(degree = L$predator), list(.net = L$.net, node = L$taxon), length))
   if (!is.null(nodes)) {

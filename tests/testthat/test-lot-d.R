@@ -353,19 +353,21 @@ test_that("QFASA diet estimates enter through dv_wide_to_long() as estimated con
                           taxon = "prey_name")
   expect_equal(nrow(long), nrow(w) * length(prey))          # every source > 0
   long$predator <- "seal"; long$year <- paste0("Y", long$Year)
-  long$kingdom <- "Animalia"; long$phylum <- "Chordata"; long$class <- "Teleostei"
-  long$order <- NA; long$family <- long$prey_name; long$genus <- NA; long$species <- NA
+  # the sources of a mixing model are prey groups chosen by the analyst (here
+  # common names, squid among fish), not taxa: one rank, "source"
+  long$source <- long$prey_name
   p <- dv_prepare(long, dv_spec(predator = "predator", stomach = "diet_id", prey_name = "prey_name",
-                                weight = "p", weight_type = "estimated", covariates = "year"),
+                                weight = "p", weight_type = "estimated", covariates = "year",
+                                ranks = "source"),
                   taxonomy = "columns", gaps = "keep", verbose = FALSE)
-  r <- dv_composition(p, rank = "family", by = "year")
+  r <- dv_composition(p, rank = "source", by = "year")
   expect_setequal(unique(r$metric), "pct_estimated")
   # pooled share = mean contribution over the seals of a year (each diet sums to 1)
   y1 <- w[w$Year == 1, prey]
   expect_equal(r$estimate[r$year == "Y1" & r$prey == "capelin"], 100 * mean(y1$capelin),
                tolerance = 1e-8)
-  expect_error(dv_accumulation(p, rank = "family"), "observed in guts")
-  ov <- dv_overlap(p, rank = "family", group = "year", index = "morisita_horn", format = "long")
+  expect_error(dv_accumulation(p, rank = "source"), "observed in guts")
+  ov <- dv_overlap(p, rank = "source", group = "year", index = "morisita_horn", format = "long")
   expect_true(ov$estimate > 0 && ov$estimate < 1)
 })
 

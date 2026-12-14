@@ -118,6 +118,12 @@ removed;
 is below \code{min_rra} are removed (e.g. \code{0.01} for the common 1 \%
 threshold).
 }
+\code{min_reads} and \code{min_rra} apply to each record (row). When one taxon has
+several rows in a sample (several ASVs of one species), each row is tested
+on its own reads: to apply the threshold to the taxon, sum its rows first
+with \code{\link[=dv_wide_to_long]{dv_wide_to_long()}}\verb{(collapse_by = )}. A missing read count is read as
+0, so the record is removed at the \code{min_reads} step.
+
 Exclusion and blank correction come before the thresholds, so the sample
 depth and the per-sample shares are those of the prey reads, not of a
 total inflated by host DNA or contaminants. Samples left without any record

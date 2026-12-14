@@ -128,7 +128,10 @@ dv_script <- function(prep, predator = NULL,
   L <- c(L, "",
     "## 3. Colors: one flat color per taxon, from the pooled tree of all predators,",
     "## so a taxon keeps its color in every view (unidentified material is white)",
-    "pal <- dv_palette(dv_build_tree(prep$data, prep$ranks)$label)")
+    "pal <- dv_palette(dv_build_tree(prep$data, prep$ranks)$label)",
+    "## what the weight column measures (mass, volume, reads, RRA, proportions,",
+    "## estimated contributions): it sets the labels and the views allowed",
+    "wtype <- if (is.null(spec$weight_type)) \"mass\" else spec$weight_type")
   if (!is.null(predator)) {
     L <- c(L, "",
       "## 4. Predator",
@@ -137,8 +140,9 @@ dv_script <- function(prep, predator = NULL,
   }
   L <- c(L, "",
     "## 5. Multi-rank tree and sunburst",
-    sprintf("tree <- dv_build_tree(prep$data, prep$ranks, weight_col = %s, count_col = %s, weight_type = %s)",
-            wt, cnt, dq(spec$weight_type %||% "mass")),
+    sprintf("tree <- dv_build_tree(prep$data, prep$ranks, weight_col = %s, count_col = %s,",
+            wt, cnt),
+    "                      weight_type = wtype)",
     sprintf("dv_sunburst(tree, mode = %s, colors = pal, title = %s)",
             dq(mode), dq(predator %||% "All predators")))
   if (length(facet)) {
@@ -146,9 +150,17 @@ dv_script <- function(prep, predator = NULL,
       if (na_strata == "show")
         "## 6. One panel per covariate level (missing values get their own \"NA\" panel)"
       else "## 6. One panel per covariate level (records with a missing value are left out)",
+      "## levels in their natural order: factor levels, numbers (1, 2, 10), then text",
+      "strata_of <- function(x) {",
+      "  v <- as.character(x); miss <- is.na(v) | v %in% c(\"\", \"NA\")",
+      "  lev <- if (is.factor(x)) levels(droplevels(x[!miss])) else {",
+      "    u <- unique(v[!miss]); n <- suppressWarnings(as.numeric(u))",
+      "    if (length(u) && !anyNA(n)) u[order(n)] else sort(u)",
+      "  }",
       if (na_strata == "show")
-        "strata_of <- function(x) { x <- as.character(x); x[is.na(x) | x %in% c(\"\", \"NA\")] <- \"NA\"; x }"
-      else "strata_of <- function(x) { x <- as.character(x); x[x %in% c(\"\", \"NA\")] <- NA; x }",
+        "  v[miss] <- \"NA\"; factor(v, levels = c(lev, if (any(miss)) \"NA\"))"
+      else "  v[miss] <- NA; factor(v, levels = lev)",
+      "}",
       if (few) c(
         sprintf("min_stomachs <- %s", format(min_stomachs)),
         "## a panel with fewer stomachs is not drawn",
@@ -159,7 +171,7 @@ dv_script <- function(prep, predator = NULL,
         "                   title, n, format(min_stomachs)))")
       else "panel <- function(d, title)",
       sprintf("  dv_sunburst(d, mode = %s, ranks = prep$ranks, weight_col = %s,", dq(mode), wt),
-      sprintf("              count_col = %s, colors = pal, title = title, weight_type = %s)", cnt, dq(spec$weight_type %||% "mass")),
+      sprintf("              count_col = %s, colors = pal, title = title, weight_type = wtype)", cnt),
       if (few) "}")
     if (length(facet) == 1L) {
       L <- c(L,

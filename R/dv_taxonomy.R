@@ -100,6 +100,7 @@ dv_taxonomy_worms <- function(keys,
   }
   keys <- as.data.frame(keys, stringsAsFactors = FALSE)
   n <- nrow(keys)
+  # a key column that is absent is a key that is not known
   if (is.null(keys$prey_id)) keys$prey_id <- rep(NA_integer_, n)
   if (is.null(keys$prey_name)) keys$prey_name <- rep(NA_character_, n)
   # rep(..., n) so that an empty `keys` gives an empty result, not an error
@@ -292,6 +293,7 @@ dv_taxonomy_worms <- function(keys,
   }
 
   # ---- resolve: records, their lineages, then names, then those lineages -----
+  # factors are read by their labels; non-positive or fractional ids are dropped
   aphia_in <- .dv_valid_aphia(keys$prey_id)
   raw_name <- trimws(as.character(keys$prey_name))
   name_in  <- .dv_query_name(raw_name)

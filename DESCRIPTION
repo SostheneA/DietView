@@ -9,34 +9,42 @@ Authors@R: c(
            role = "cph",
            comment = "Represented by the Minister of the Department of Fisheries and Oceans"),
     person("CADI Gulf Center", role = "ctb"))
-Description: Analyses and draws predator diets from a long table of
-    stomach-content records, one row per prey record, keeping track of how
-    deep each prey was identified and of every analytical choice. Prey are
-    placed in a taxonomic hierarchy either by querying the World Register of
-    Marine Species ('WoRMS'; WoRMS Editorial Board <doi:10.14284/170>)
-    through 'worrms', or the GBIF Backbone Taxonomy for terrestrial and
-    freshwater prey, with a per-prey log of how each name was matched, or by
-    joining a lineage table supplied by the user. Wide sample-by-taxon tables
-    and lineage strings from DNA metabarcoding pipelines can be reshaped into
-    the same format, with sequence reads summarized as relative read
-    abundance; example data include the DNA metabarcoding diet of Salish Sea
-    harbour seals (Thomas et al. 2022 <doi:10.1038/s41597-022-01152-5>).
-    Reads can be cleaned of host DNA, contaminants and low-abundance records
-    with a logged filter, and two methods applied to the same stomachs or
-    scats compared unit by unit, with the visual and DNA diets of the same
-    redfish stomachs as example data (Brown-Vuillemin et al. 2025
-    <doi:10.1002/edn3.70045>). Records identified only to a
-    coarse rank are kept and shown as an explicit unidentified category below
-    that rank, so every ring of the resulting sunburst accounts for all the
-    material examined. Diet is summarized as shares of prey records, numbers
-    and weight at every rank, alongside the classical frequency of occurrence.
-    Predator-prey relationships are described by the predator by prey food
-    web at any rank, diet overlap between predators or strata (Schoener and
-    Pianka indices) and diet by predator size class. Further functions
-    describe how identification depth changes with digestion state,
-    aggregate rare prey to a stated stomach-frequency threshold and
-    export stomach-by-prey matrices for multivariate diet analysis. Results can be explored in a 'shiny' application,
-    drawn as 'plotly' figures or written to a single self-contained HTML file.
+Description: Describes predator diets from a long table of diet records,
+    one row per prey record in a stomach, scat, pellet or sample, keeping
+    track of how deep each prey was identified and of every analytical
+    choice. Prey are placed in a taxonomic hierarchy either by querying the
+    World Register of Marine Species ('WoRMS'; WoRMS Editorial Board
+    <doi:10.14284/170>) through 'worrms', or the GBIF Backbone Taxonomy for
+    terrestrial and freshwater prey, with a per-prey log of how each name was
+    matched, or by joining a lineage table supplied by the user. The
+    quantity of each record is declared once: prey mass, volume, sequence
+    reads or relative read abundance from DNA metabarcoding, proportions,
+    or diet contributions estimated upstream by an isotope or fatty-acid
+    mixing model; each result is computed only where it is meaningful for
+    that quantity. Wide sample-by-taxon tables and lineage strings from
+    metabarcoding pipelines can be reshaped into the same format, reads
+    cleaned with a logged filter, and two methods applied to the same
+    stomachs or scats compared unit by unit; example data include the DNA
+    diet of Salish Sea harbour seals (Thomas et al. 2022
+    <doi:10.1038/s41597-022-01152-5>) and the visual and DNA diets of the
+    same redfish stomachs (Brown-Vuillemin et al. 2025
+    <doi:10.1002/edn3.70045>). Records identified only to a coarse rank are
+    kept as an explicit unidentified category below that rank, so every
+    ring of the resulting sunburst accounts for all the material examined.
+    Diet composition is reported as frequency of occurrence, shares of
+    numbers, weight and records, the index of relative importance (Pinkas
+    et al. 1971) and the prey-specific index of relative importance (Brown
+    et al. 2012), with bootstrap intervals.
+    Further descriptive measures cover diet diversity and niche breadth,
+    sample adequacy (rarefaction, Chao2, sample coverage), diet overlap
+    (Schoener, Pianka, Morisita-Horn, Jaccard), the structure and turnover
+    of predator-prey networks, prey selectivity against a user-supplied
+    availability table, prey size against predator size, diet by predator
+    size class, identification depth by digestion state and stomach-by-prey
+    matrices for multivariate analysis. No model needing outside biological
+    parameters is fitted. Results can be explored in a 'shiny'
+    application, drawn as 'plotly' figures or written to a single
+    self-contained HTML file.
 License: MIT + file LICENSE
 URL: https://github.com/SostheneA/DietView,
     https://sosthenea.github.io/DietView/

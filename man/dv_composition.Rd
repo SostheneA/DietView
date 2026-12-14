@@ -50,8 +50,10 @@ unchanged.}
 \value{
 A \link{dv_result}: the group columns, \code{prey}, \code{metric}, \code{estimate}
 (in \%, or the raw IRI), \code{lo}, \code{hi} with \code{ci = TRUE}, \code{n_stomachs} (the
-group's stomachs), \code{n_with_prey} and \code{coverage} (the percentage of the
-group's records identified at \code{rank}).
+group's stomachs), \code{n_with_prey} (the stomachs holding the prey; \code{NA}
+for estimated contributions, which are not observed presences) and
+\code{coverage} (the percentage of the group's records identified at
+\code{rank}).
 }
 \description{
 The standard composition indices of a diet, for each predator (and each
@@ -70,9 +72,9 @@ spec has both counts and weights.}
 al. 2012): the mean, over the group's stomachs, of the prey's share
 within each stomach, \verb{(\%N_ij + \%W_ij) / 2}, among the stomach's prey
 identified at \code{rank}. With only counts or only weights the available
-share is used; with neither, the share of records. Its sum over prey is
+share is used; with neither, it is not given. Its sum over prey is
 the percentage of stomachs with at least one prey identified at
-\code{rank} (100 with \code{include_na = TRUE}).}
+\code{rank} (100 with \code{include_na = TRUE}) when every prey is measured.}
 }
 }
 \details{
@@ -88,7 +90,15 @@ is \%V (\code{pct_volume}) and IRI is the volumetric IRI of Pinkas et al.
 IRI and \%PSIRI rest on prey presence, which a mixing model does not give.
 
 \%N, \%W and \%records are shares of the prey identified at \code{rank}, as in the
-rest of DietView: they add up to 100. \%FO is over all the group's stomachs
+rest of DietView: they add up to 100. A missing count or weight is "not
+measured", not 0: \%N and \%W are shares of the measured records, a prey
+never counted (or weighed) in a group gets \code{NA}, and the provenance and a
+warning say how many records were not measured. \%PSIRI (Brown et al.
+2012) needs counts or weights: it is not given when the spec has neither.
+Within a stomach it uses the measures known for every identified prey of
+that stomach (both, or the one that is complete); a stomach where neither
+is complete adds nothing to it. If nothing is identified at \code{rank} in the
+groups asked for, the function stops with a message. \%FO is over all the group's stomachs
 with food, including those whose prey are not identified at \code{rank};
 \code{coverage} gives the percentage of the group's records identified at
 \code{rank}. With \code{include_na = TRUE} the unidentified records become one prey

@@ -54,9 +54,12 @@ invisible(file.copy(list.files(file.path(work, "predators"), full.names = TRUE),
 # the photos of the predators on the site only (the cache may hold more, and
 # the .json sidecars are build caches)
 man <- jsonlite::read_json(file.path(work, "manifest.json"))
-photos <- unlist(lapply(man$predators, `[[`, "photo"))
-if (length(photos)) invisible(file.copy(file.path(work, "images", basename(photos)),
-                    file.path(site_dir, "data", "images")))
+photos <- as.character(unlist(lapply(man$predators, `[[`, "photo")))
+# without any photo (first build with --no-photos and an empty cache) there is
+# nothing to copy; basename(NULL) would stop the build
+if (length(photos))
+  invisible(file.copy(file.path(work, "images", basename(photos)),
+                      file.path(site_dir, "data", "images")))
 ok <- all(file.exists(file.path(site_dir, c("index.html", "data/manifest.json", "data/foodweb.json"))))
 message(if (ok) ">> SUCCESS." else ">> WARNING: some outputs are missing.")
 message("   Check the browser engine against R:")

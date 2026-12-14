@@ -50,13 +50,13 @@ test_that("%PSIRI and the shares add up to 100 when unidentified records are kep
     expect_equal(sum(r$estimate[r$metric == m]), 100, info = m)
 })
 
-test_that("composition without counts or weights falls back on records", {
+test_that("composition without counts or weights gives %FO and %records, not %PSIRI", {
   d <- tiny(); d$n <- NULL; d$w <- NULL
   p <- dv_prepare(d, dv_spec(predator = "predator", stomach = "st", prey_name = "prey"),
                   taxonomy = "columns", gaps = "keep", verbose = FALSE)
   r <- dv_composition(p, rank = "family", include_na = TRUE)
-  expect_setequal(unique(r$metric), c("pct_fo", "pct_records", "pct_psiri"))
-  expect_equal(sum(r$estimate[r$metric == "pct_psiri"]), 100)
+  # %PSIRI (Brown et al. 2012) is built on %N and %W: not given from records
+  expect_setequal(unique(r$metric), c("pct_fo", "pct_records"))
 })
 
 test_that("bootstrap intervals hold the estimate, are reproducible and keep a prey at 0", {

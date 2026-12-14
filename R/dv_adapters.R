@@ -36,14 +36,19 @@
 #' @param ranks Ranks to create, coarse to fine (default the seven flagship
 #'   ranks). For positional strings they must follow the order of the fields.
 #' @param sep Field separator (default `";"`).
-#' @param format `"auto"` (default), `"prefixed"` or `"positional"`.
+#' @param format `"auto"` (default: each string is read as prefixed when most
+#'   of its fields carry a rank code, otherwise as positional, so tables
+#'   pooled from two pipelines can be parsed together), `"prefixed"` or
+#'   `"positional"`.
 #' @param taxon If not `NULL` (default `"prey_name"`), a column with the
-#'   deepest identified name is added (or overwritten), ready for
+#'   deepest identified name is added (or replaced, with a warning), ready for
 #'   `dv_spec(prey_name = )`.
 #' @param placeholders Lower-case values treated as "not identified".
 #' @param ... Deprecated argument name `name_col`, still accepted with a
 #'   warning; use `taxon`.
-#' @return `data` with one column per rank (and `taxon`).
+#' @return `data` with one column per rank (and `taxon`). Columns of `data`
+#'   with those names are replaced, with a warning; the lineage column itself
+#'   is never overwritten (an error).
 #' @seealso [dv_wide_to_long()] to reshape a sample-by-taxon table first.
 #' @examples
 #' x <- data.frame(asv = c("a1", "a2", "a3"), taxonomy = c(
@@ -74,12 +79,25 @@ dv_parse_lineage <- function(data, col,
   format <- match.arg(format)
   data <- as.data.frame(data, stringsAsFactors = FALSE)
   if (!col %in% names(data)) stop("Column `", col, "` is not in `data`.", call. = FALSE)
+  if (anyDuplicated(ranks)) stop("`ranks` has duplicated names.", call. = FALSE)
+  # the lineage string is the source: it must not be overwritten by the result
+  if (col %in% c(ranks, taxon))
+    stop("`", col, "` would be overwritten by the parsed ranks or by `taxon`: ",
+         "rename the lineage column, or give another `taxon`.", call. = FALSE)
+  over <- intersect(c(ranks, taxon), names(data))
+  if (length(over))
+    warning("Existing column(s) replaced by the parsed lineage: ",
+            paste(over, collapse = ", "), ".", call. = FALSE)
   s <- as.character(data[[col]])
   fields <- lapply(strsplit(ifelse(is.na(s), "", s), sep, fixed = TRUE), trimws)
 
   code_re <- "^([A-Za-z]+)(__|:)(.*)$"
-  formats <- if (format == "auto") vapply(fields, function(f)
-    if (any(grepl(code_re, f))) "prefixed" else "positional", character(1))
+  # with format = "auto", each string is read in its own format: a table
+  # pooled from two pipelines can mix "k__Animalia;p__Chordata" and
+  # "Animalia;Chordata"
+  formats <- if (format == "auto")
+    vapply(fields, function(f) if (length(f) > 0 && mean(grepl(code_re, f)) >= 0.5)
+      "prefixed" else "positional", character(1))
   else rep(format, length(fields))
   codes <- c(d = "domain", domain = "domain", k = "kingdom", kingdom = "kingdom",
              p = "phylum", phylum = "phylum", c = "class", class = "class",
@@ -99,10 +117,10 @@ dv_parse_lineage <- function(data, col,
   out <- matrix(NA_character_, n, length(ranks), dimnames = list(NULL, ranks))
   for (i in seq_len(n)) {
     f <- fields[[i]]
-    format <- formats[i]
-    f <- f[nzchar(f) | format == "positional"]
+    fmt <- formats[i]
+    f <- f[nzchar(f) | fmt == "positional"]
     if (!length(f)) next
-    if (format == "prefixed") {
+    if (fmt == "prefixed") {
       m <- regmatches(f, regexec(code_re, f))
       for (x in m) {
         if (length(x) < 4) next
@@ -147,7 +165,10 @@ dv_parse_lineage <- function(data, col,
 #' [dv_prepare()].
 #'
 #' Records with a zero or missing value are dropped (`drop_zero = TRUE`), as
-#' a prey absent from a sample is not a prey record. With `collapse_by`, the
+#' a prey absent from a sample is not a prey record. Values stored as text or
+#' factors are read by their labels; negative or infinite values are an
+#' error, and so are duplicated column names and output names (`sample`,
+#' `taxon`, `value`) that would overwrite an input column. With `collapse_by`, the
 #' values of the rows that share a sample and the same `collapse_by` columns
 #' (e.g. several ASVs assigned to the same species) are summed into one
 #' record, so that shares of prey records and %FO count a taxon once per
@@ -215,9 +236,10 @@ dv_wide_to_long <- function(x, taxa_in = c("rows", "columns"), id_cols,
   if (!is.null(old$taxon)) taxon <- old$taxon
   taxa_in <- match.arg(taxa_in)
   x <- as.data.frame(x, stringsAsFactors = FALSE, check.names = FALSE)
-  if (anyDuplicated(names(x)) || anyDuplicated(id_cols)) stop("Input and id column names must be unique.", call. = FALSE)
-  new_cols <- c(if (taxa_in == "rows") sample else taxon, value)
-  if (anyDuplicated(new_cols) || any(new_cols %in% id_cols)) stop("Output column names collide with id columns.", call. = FALSE)
+  dupn <- unique(names(x)[duplicated(names(x))])
+  if (length(dupn))
+    stop("`x` has duplicated column names: ", paste(utils::head(dupn, 5), collapse = ", "),
+         ". Give every column a unique name first.", call. = FALSE)
   miss <- setdiff(id_cols, names(x))
   if (length(miss)) stop("`id_cols` not in `x`: ", paste(miss, collapse = ", "), call. = FALSE)
   if (taxa_in == "columns" && !sample %in% id_cols)
@@ -225,8 +247,16 @@ dv_wide_to_long <- function(x, taxa_in = c("rows", "columns"), id_cols,
          "`) must be one of `id_cols`.", call. = FALSE)
   val_cols <- setdiff(names(x), id_cols)
   if (!length(val_cols)) stop("No count columns left once `id_cols` are set aside.", call. = FALSE)
+  # the output columns must not overwrite an input column
+  out_cols <- c(if (taxa_in == "rows") sample else taxon, value)
+  clash <- intersect(out_cols, if (taxa_in == "rows") id_cols else setdiff(id_cols, sample))
+  if (anyDuplicated(out_cols) || length(clash))
+    stop("The output column name(s) ", paste0("`", unique(c(out_cols[duplicated(out_cols)], clash)),
+         "`", collapse = ", "), " collide with input columns: choose other `sample`, ",
+         "`taxon` or `value` names.", call. = FALSE)
+  # factors are read by their labels, not their internal codes
   bad <- val_cols[!vapply(x[val_cols], function(v)
-    is.numeric(v) || all(is.na(suppressWarnings(as.numeric(as.character(v)))) == is.na(v)), logical(1))]
+    is.numeric(v) || all(is.na(.dv_as_num(v)) == is.na(v)), logical(1))]
   if (length(bad))
     stop("These columns are not counts (add them to `id_cols`?): ",
          paste(utils::head(bad, 5), collapse = ", "), call. = FALSE)
@@ -244,7 +274,11 @@ dv_wide_to_long <- function(x, taxa_in = c("rows", "columns"), id_cols,
   # samples with no record at all: every value 0 (an empty sample) or missing
   # (not analysed). They vanish from a long table, so they are reported.
   vals <- if (taxa_in == "rows") x[val_cols] else x[val_cols]
-  num <- as.data.frame(lapply(vals, function(v) suppressWarnings(as.numeric(as.character(v)))))
+  num <- as.data.frame(lapply(vals, .dv_as_num))
+  if (any(vapply(num, function(v) any(v < 0, na.rm = TRUE), logical(1))))
+    stop("`x` holds negative values: reads and counts cannot be negative.", call. = FALSE)
+  if (any(vapply(num, function(v) any(is.infinite(v)), logical(1))))
+    stop("`x` holds infinite values.", call. = FALSE)
   if (taxa_in == "rows") {
     all_na <- vapply(num, function(v) all(is.na(v)), logical(1))
     all_0  <- vapply(num, function(v) !all(is.na(v)) && all(is.na(v) | v == 0), logical(1))
@@ -265,7 +299,7 @@ dv_wide_to_long <- function(x, taxa_in = c("rows", "columns"), id_cols,
   long <- do.call(rbind, lapply(val_cols, function(v) {
     d <- x[, id_cols, drop = FALSE]
     d[[key_name]] <- v
-    d[[value]] <- suppressWarnings(as.numeric(as.character(x[[v]])))
+    d[[value]] <- .dv_as_num(x[[v]])
     d
   }))
   if (drop_zero) long <- long[!is.na(long[[value]]) & long[[value]] != 0, , drop = FALSE]

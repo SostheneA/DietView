@@ -43,11 +43,19 @@
 # absent). Returns one row per group x taxon with the stomachs, records,
 # counts, weights, the group totals and the summed within-stomach shares used
 # by %PSIRI.
+#
+# Units are local to their group: a stomach whose records fall in two groups
+# (a covariate that varies within it) counts once in each group's total.
+# Missing values are not zeros: the count or weight of a group x taxon is the
+# sum of its measured records, and NA when none of them was measured.
+# %PSIRI uses, in each stomach, the measures known for every identified prey
+# of that stomach (count, weight, or the mean of both); a stomach where no
+# measure is complete adds nothing (`psiri_skipped` counts them per group).
 .dv_agg <- function(d, stomach, has_n, has_w) {
   key <- d$.key; lab <- d$.lab
   gl <- unique(key); g <- match(key, gl); G <- length(gl)
-  unit <- paste(g, as.character(d[[stomach]]), sep = "\r")
-  s <- match(unit, unique(unit))
+  gs <- paste(key, as.character(d[[stomach]]), sep = "\r\r")
+  s <- match(gs, unique(gs))
   first_s <- !duplicated(s)
   n_total <- tabulate(g[first_s], G)
   id <- !is.na(lab)
@@ -60,25 +68,44 @@
   pair <- as.numeric(ci) * (max(si) + 1) + si     # one number per cell x stomach
   n_with <- tabulate(pos[!duplicated(pair)], length(cells))
   n_rec <- tabulate(pos, length(cells))
-  sumv <- function(v) as.numeric(rowsum(ifelse(is.na(v[id]), 0, v[id]), pos, reorder = TRUE))
+  sumv <- function(v) {
+    vi <- v[id]; k <- !is.na(vi)
+    tot <- as.numeric(rowsum(ifelse(k, vi, 0), pos, reorder = TRUE))
+    tot[tabulate(pos[k], length(cells)) == 0L] <- NA_real_
+    tot
+  }
   num <- if (has_n) sumv(d$.n) else rep(NA_real_, length(cells))
   wt  <- if (has_w) sumv(d$.w) else rep(NA_real_, length(cells))
-  # within-stomach shares among the identified prey
-  ab <- list()
-  if (has_n) ab$n <- ifelse(is.na(d$.n[id]), 0, d$.n[id])
-  if (has_w) ab$w <- ifelse(is.na(d$.w[id]), 0, d$.w[id])
-  if (!length(ab)) ab$rec <- rep(1, sum(id))
-  share <- Reduce(`+`, lapply(ab, function(a) {
-    tot <- rowsum(a, si, reorder = FALSE)
-    tt <- as.numeric(tot[match(si, as.integer(rownames(tot)))])
-    ifelse(tt > 0, a / tt, 0)
-  })) / length(ab)
-  psh <- as.numeric(rowsum(share, pos, reorder = TRUE))
   gi <- (cells - 1L) %/% Tn + 1L; ti <- (cells - 1L) %% Tn + 1L
+  # within-stomach shares among the identified prey, for %PSIRI
+  ab <- list()
+  if (has_n) ab$n <- d$.n[id]
+  if (has_w) ab$w <- d$.w[id]
+  if (length(ab)) {
+    shares <- lapply(ab, function(a) {
+      known <- !is.na(a); a0 <- ifelse(known, a, 0)
+      tot <- rowsum(a0, si, reorder = FALSE)
+      all_known <- rowsum(as.numeric(!known), si, reorder = FALSE) == 0
+      ix <- match(si, as.integer(rownames(tot)))
+      tt <- as.numeric(tot[ix]); ok <- as.logical(all_known[ix]) & tt > 0
+      ifelse(ok, a0 / tt, NA_real_)
+    })
+    M <- do.call(cbind, shares)
+    share <- rowMeans(M, na.rm = TRUE); share[is.nan(share)] <- NA_real_
+    psh <- as.numeric(rowsum(ifelse(is.na(share), 0, share), pos, reorder = TRUE))
+    # stomachs with identified prey but no complete measure
+    u_bad <- tapply(is.na(share), si, all)
+    u_grp <- g[id][match(as.integer(names(u_bad)), si)]
+    skipped <- tabulate(u_grp[u_bad], G)
+    usable <- tabulate(u_grp[!u_bad], G)
+  } else {
+    psh <- rep(NA_real_, length(cells)); skipped <- integer(G); usable <- integer(G)
+  }
   # identification coverage of each group (records)
   cov <- tabulate(g[id], G) / tabulate(g, G)
   data.frame(.key = gl[gi], taxon = tl[ti], n_stomachs = n_with, n_records = n_rec,
              number = num, weight = wt, n_total = n_total[gi], psiri_sum = psh,
+             psiri_skipped = skipped[gi], psiri_usable = usable[gi],
              coverage = round(100 * cov[gi], 1), stringsAsFactors = FALSE)
 }
 
@@ -119,18 +146,26 @@
 # Internal: composition table from .dv_agg() output.
 .dv_composition_from_agg <- function(a, groups, has_n, has_w) {
   if (is.null(a) || !nrow(a)) return(NULL)
-  pct <- function(v) { tot <- stats::ave(v, a$.key, FUN = sum); ifelse(tot > 0, 100 * v / tot, NA_real_) }
+  # shares of the measured material: a taxon never measured stays NA
+  pct <- function(v) {
+    tot <- stats::ave(v, a$.key, FUN = function(z) sum(z, na.rm = TRUE))
+    ifelse(!is.na(v) & tot > 0, 100 * v / tot, NA_real_)
+  }
   a$pct_fo <- 100 * a$n_stomachs / a$n_total
   a$pct_records <- pct(a$n_records)
   if (has_n) a$pct_number <- pct(a$number)
   if (has_w) a$pct_weight <- pct(a$weight)
-  a$pct_psiri <- 100 * a$psiri_sum / a$n_total
+  # %PSIRI (Brown et al. 2012) needs counts or weights; with records only it
+  # would be another index, so it is not given
+  if (has_n || has_w)
+    a$pct_psiri <- ifelse(a$psiri_usable > 0, 100 * a$psiri_sum / a$n_total, NA_real_)
   if (has_n && has_w) {
     a$iri <- (a$pct_number + a$pct_weight) * a$pct_fo
-    a$pct_iri <- 100 * a$iri / stats::ave(a$iri, a$.key, FUN = sum)
+    a$pct_iri <- pct(a$iri)
   }
   metrics <- c("pct_fo", if (has_n) "pct_number", if (has_w) "pct_weight",
-               "pct_records", if (has_n && has_w) c("iri", "pct_iri"), "pct_psiri")
+               "pct_records", if (has_n && has_w) c("iri", "pct_iri"),
+               if (has_n || has_w) "pct_psiri")
   long <- data.frame(.key = rep(a$.key, length(metrics)), prey = rep(a$taxon, length(metrics)),
                      metric = rep(metrics, each = nrow(a)),
                      estimate = unlist(lapply(metrics, function(m) a[[m]]), use.names = FALSE),
@@ -164,9 +199,9 @@
 #'     al. 2012): the mean, over the group's stomachs, of the prey's share
 #'     within each stomach, `(%N_ij + %W_ij) / 2`, among the stomach's prey
 #'     identified at `rank`. With only counts or only weights the available
-#'     share is used; with neither, the share of records. Its sum over prey is
+#'     share is used; with neither, it is not given. Its sum over prey is
 #'     the percentage of stomachs with at least one prey identified at
-#'     `rank` (100 with `include_na = TRUE`).}
+#'     `rank` (100 with `include_na = TRUE`) when every prey is measured.}
 #' }
 #'
 #' With molecular data (`dv_spec(weight_type = "reads"`, `"rra"` or
@@ -181,7 +216,15 @@
 #' IRI and %PSIRI rest on prey presence, which a mixing model does not give.
 #'
 #' %N, %W and %records are shares of the prey identified at `rank`, as in the
-#' rest of DietView: they add up to 100. %FO is over all the group's stomachs
+#' rest of DietView: they add up to 100. A missing count or weight is "not
+#' measured", not 0: %N and %W are shares of the measured records, a prey
+#' never counted (or weighed) in a group gets `NA`, and the provenance and a
+#' warning say how many records were not measured. %PSIRI (Brown et al.
+#' 2012) needs counts or weights: it is not given when the spec has neither.
+#' Within a stomach it uses the measures known for every identified prey of
+#' that stomach (both, or the one that is complete); a stomach where neither
+#' is complete adds nothing to it. If nothing is identified at `rank` in the
+#' groups asked for, the function stops with a message. %FO is over all the group's stomachs
 #' with food, including those whose prey are not identified at `rank`;
 #' `coverage` gives the percentage of the group's records identified at
 #' `rank`. With `include_na = TRUE` the unidentified records become one prey
@@ -210,8 +253,10 @@
 #'   unchanged.
 #' @return A [dv_result]: the group columns, `prey`, `metric`, `estimate`
 #'   (in %, or the raw IRI), `lo`, `hi` with `ci = TRUE`, `n_stomachs` (the
-#'   group's stomachs), `n_with_prey` and `coverage` (the percentage of the
-#'   group's records identified at `rank`).
+#'   group's stomachs), `n_with_prey` (the stomachs holding the prey; `NA`
+#'   for estimated contributions, which are not observed presences) and
+#'   `coverage` (the percentage of the group's records identified at
+#'   `rank`).
 #' @references
 #' Pinkas L., Oliphant M.S. & Iverson I.L.K. (1971) Food habits of albacore,
 #'   bluefin tuna and bonito in California waters. California Department of
@@ -258,11 +303,11 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   has_n <- !is.null(d0$.n); has_w <- !is.null(d0$.w)
   core <- function(d) .dv_composition_from_agg(.dv_agg(d, prep$spec$stomach, has_n, has_w),
                                                groups, has_n, has_w)
-  if (!any(!is.na(d0$.lab))) stop("No prey identified at this rank. Try include_na = TRUE.", call. = FALSE)
   est <- if (isTRUE(ci))
     .dv_boot(d0, core, prep$spec$stomach, groups, n_boot, conf, seed, boot_unit,
              keys = c(".key", "prey", "metric"), fill = 0)
   else core(d0)
+  .dv_need_rows(est, rank, include_na)
   wtype <- prep$spec$weight_type %||% "mass"
   if (has_w && wtype %in% c("reads", "rra", "proportion")) {
     # reads, RRA or proportions are not prey mass: name the share for what it
@@ -274,12 +319,13 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   } else if (wtype == "estimated") {
     # contributions estimated by a mixing model: presence is an artefact of
     # the fit, so nothing built on presence is shown
-    est <- est[!est$metric %in% c("pct_fo", "pct_records", "iri", "pct_iri", "pct_psiri"), ,
-               drop = FALSE]
     est <- est[est$metric == "pct_weight", , drop = FALSE]
     est$metric[est$metric == "pct_weight"] <- "pct_estimated"
-    est$n_with_prey <- NA_integer_
+    est$n_with_prey <- NA_integer_     # presence is not observed
   }
+  notes <- if (wtype == "estimated") NULL
+           else .dv_measure_notes(d0, .dv_agg(d0, prep$spec$stomach, has_n, has_w),
+                                  has_n, has_w, wtype, prep$spec)
   est <- .dv_expand_key(est, groups)
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
   est <- est[order(do.call(paste, c(est[groups], sep = "\r")), est$metric, -est$estimate), ,
@@ -297,10 +343,59 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
                                        "other shares: prey identified at rank"),
              rank = rank, currency = if (wtype == "mass") "all" else .dv_currency_label(prep, "weight"),
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out of the shares",
-                         if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs")),
+                         if (min_stomachs > 1) paste("groups with >=", min_stomachs, "stomachs"),
+                         notes),
              ci = if (isTRUE(ci)) sprintf("%g%% bootstrap percentile interval, %d replicates, unit: %s",
                                           100 * conf, n_boot, boot_unit %||% .dv_unit(prep$spec, 1L)),
              seed = seed)
+}
+
+# Internal: a metric with nothing identified at `rank` has nothing to report.
+.dv_need_rows <- function(est, rank, include_na) {
+  if (is.null(est) || !nrow(est))
+    stop("No record is identified at rank '", rank, "' in the groups asked for: there is ",
+         "nothing to compute. Use a coarser rank", if (!isTRUE(include_na))
+           ", or include_na = TRUE to keep the unidentified material as one prey", ".",
+         call. = FALSE)
+  invisible(TRUE)
+}
+
+# Internal: how complete the counts and weights are among the identified
+# records. Missing values are not zeros: shares are of the measured material,
+# and a prey never measured in a group has NA. Returns the provenance notes,
+# with a warning when something is missing.
+.dv_measure_notes <- function(d, a, has_n, has_w, wtype, spec) {
+  if (is.null(a)) return(NULL)
+  id <- !is.na(d$.lab); out <- NULL; msg <- NULL
+  wname <- switch(wtype, mass = "weight", volume = "volume", reads = "read count",
+                  rra = "read count", proportion = "proportion", "weight")
+  for (m in c(if (has_n) "n", if (has_w) "w")) {
+    v <- d[[paste0(".", m)]][id]
+    miss <- sum(is.na(v))
+    if (!miss) next
+    what <- if (m == "n") "count" else wname
+    col <- if (m == "n") "number" else "weight"
+    never <- sum(is.na(a[[col]]))
+    out <- c(out, sprintf("%s missing on %d of %d identified records (%.1f%%): shares are of the measured records%s",
+                          what, miss, length(v), 100 * miss / length(v),
+                          if (never) sprintf("; %d group x prey never measured are NA", never) else ""))
+    msg <- c(msg, sprintf("%d identified record(s) have no %s: the %s shares are shares of the measured records%s",
+                          miss, what, what,
+                          if (never) sprintf(", and %d prey never measured in a group get NA", never) else ""))
+  }
+  if ((has_n || has_w) && !wtype %in% c("reads", "rra", "proportion")) {
+    sk <- sum(tapply(a$psiri_skipped, a$.key, `[`, 1))
+    if (sk) {
+      out <- c(out, sprintf("%d %s without a complete count or weight add nothing to %%PSIRI",
+                            sk, .dv_unit(spec, if (sk == 1) 1L else 2L)))
+      one <- sk == 1
+      msg <- c(msg, sprintf("%d %s %s no complete, non-zero count or weight over %s identified prey: %s nothing to %%PSIRI",
+                            sk, .dv_unit(spec, if (one) 1L else 2L), if (one) "has" else "have",
+                            if (one) "its" else "their", if (one) "it adds" else "they add"))
+    }
+  }
+  if (length(msg)) warning(paste(msg, collapse = "; "), ".", call. = FALSE)
+  out
 }
 
 # Internal: the rows of prep$data kept by .dv_with_keys() (records with a
@@ -329,8 +424,9 @@ dv_composition <- function(prep, rank = "family", by = NULL, include_na = FALSE,
   if (is.null(currency)) return(if (has_w) "weight" else if (has_n) "number" else "records")
   currency <- match.arg(currency, c("weight", "number", "records", "fo"))
   if (currency %in% c("records", "fo", "number") && identical(prep$spec$weight_type, "estimated"))
-    stop("currency = '", currency, "' rests on prey presence; with weight_type = 'estimated' ",
-         "use 'weight' (the estimated contributions).", call. = FALSE)
+    stop("currency = '", currency, "' needs prey observed in guts (records, counts or ",
+         "presence); with weight_type = 'estimated' use 'weight' (the estimated ",
+         "contributions).", call. = FALSE)
   if (currency == "weight" && !has_w) stop("currency = 'weight' needs `weight` in the spec.",
                                            call. = FALSE)
   if (currency == "number" && !has_n) stop("currency = 'number' needs `count` in the spec.",
@@ -462,6 +558,7 @@ dv_diversity <- function(prep, rank = "family", currency = NULL, by = NULL,
   else core(d0)
   if (isTRUE(ci)) est[est$metric == "richness", c("lo", "hi")] <- NA_real_
   if (.dv_is_estimated(prep)) est <- est[est$metric != "richness", , drop = FALSE]
+  est <- est[order(est$.key), , drop = FALSE]
   est <- .dv_expand_key(est, groups)
   est <- est[est$n_stomachs >= min_stomachs, , drop = FALSE]
   .dv_result(est, method = "Diet diversity and niche breadth",

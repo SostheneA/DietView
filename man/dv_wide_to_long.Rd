@@ -71,7 +71,10 @@ covariates) so the result goes straight into \code{\link[=dv_spec]{dv_spec()}} a
 }
 \details{
 Records with a zero or missing value are dropped (\code{drop_zero = TRUE}), as
-a prey absent from a sample is not a prey record. With \code{collapse_by}, the
+a prey absent from a sample is not a prey record. Values stored as text or
+factors are read by their labels; negative or infinite values are an
+error, and so are duplicated column names and output names (\code{sample},
+\code{taxon}, \code{value}) that would overwrite an input column. With \code{collapse_by}, the
 values of the rows that share a sample and the same \code{collapse_by} columns
 (e.g. several ASVs assigned to the same species) are summed into one
 record, so that shares of prey records and \%FO count a taxon once per

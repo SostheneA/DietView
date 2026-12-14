@@ -26,7 +26,8 @@
 
 # A taxon label is not a unique taxonomic identifier: identical genus/family
 # names can be found below distinct ancestors. Keep short labels where they are
-# unambiguous, but qualify true homonyms when exporting analytical categories.
+# unambiguous, but qualify true homonyms (lineages that contradict each other,
+# not lineages that are only incomplete) when exporting analytical categories.
 .dv_taxon_paths <- function(data, ranks) {
   if (!nrow(data)) return(character())
   parts <- lapply(data[, ranks, drop = FALSE], function(x) {
@@ -41,28 +42,21 @@
   if (!length(labels)) return(labels)
   valid <- !is.na(labels) & nzchar(labels) & labels != "NA"
   if (!any(valid)) return(labels)
-  # Missing ancestry is not evidence that a taxon is a different taxon.
-  # Reconcile only labels whose known ancestry is unambiguous at every rank.
-  data[ranks] <- lapply(data[ranks], as.character)
-  for (ix in split(which(valid), labels[valid])) {
-    if (length(ix) < 2L) next
-    known <- lapply(ranks, function(r) {
-      v <- as.character(data[[r]][ix])
-      unique(v[!is.na(v) & nzchar(v) & v != "NA" & !.dv_is_gap(v)])
-    })
-    if (any(lengths(known) > 1L)) next
-    for (j in seq_along(ranks)) {
-      if (length(known[[j]]) != 1L) next
-      r <- ranks[j]
-      v <- data[[r]][ix]
-      missing <- is.na(v) | !nzchar(v) | v == "NA" | .dv_is_gap(v)
-      data[[r]][ix[missing]] <- known[[j]]
-    }
-  }
   path <- .dv_taxon_paths(data, ranks)
   unique_pairs <- unique(data.frame(label = labels[valid], path = path[valid],
-                                   stringsAsFactors = FALSE))
-  homonyms <- unique(unique_pairs$label[duplicated(unique_pairs$label)])
+                                    stringsAsFactors = FALSE))
+  cand <- unique(unique_pairs$label[duplicated(unique_pairs$label)])
+  # a label is a homonym only when two of its lineages contradict each other
+  # at a rank known in both; a lineage that is only incomplete (an ancestor
+  # missing, or a lineage gap) is the same taxon, not a second one
+  anc <- lapply(data[, ranks, drop = FALSE], function(x) {
+    x <- as.character(x); x[is.na(x) | x == "" | x == "NA" | .dv_is_gap(x)] <- NA; x
+  })
+  conflict <- vapply(cand, function(l) {
+    ix <- which(valid & labels == l)
+    any(vapply(anc, function(v) length(unique(stats::na.omit(v[ix]))) > 1L, logical(1)))
+  }, logical(1))
+  homonyms <- cand[conflict]
   hit <- valid & labels %in% homonyms
   labels[hit] <- paste0(labels[hit], " [", path[hit], "]")
   labels
@@ -99,11 +93,14 @@
 #'   DietView are shares of what was measured: a record without a weight
 #'   adds nothing to the weight views, so read them together with the
 #'   coverage. `n_stomachs` counts the stomachs with prey records. When the
-#'   empty stomachs were set aside with `dv_prepare(empty = )`, additional columns are
-#'   added: `n_empty` and `pct_empty`, the percentage of all stomachs of the
-#'   group that were observed empty (including excluded-only units in the denominator);
-#'   `n_excluded_only` counts units with only excluded items. For estimated contributions, record counts and
-#'   observed taxon richness are undefined; `n_sources` counts modeled sources.
+#'   empty stomachs were set aside with `dv_prepare(empty = )`, `n_empty`
+#'   counts them and `pct_empty` gives their percentage of all the group's
+#'   units. Units that held only items removed by `dv_prepare(exclude = )`
+#'   are counted apart in `n_excluded_only`, and (DNA data) samples with no
+#'   taxon detected in `n_no_detection`: they are in the denominator of
+#'   `pct_empty`, not in `n_empty`. With estimated contributions, record
+#'   counts and taxon richness are undefined (`NA`); `n_sources` counts the
+#'   sources of the model.
 #' @examples
 #' # the standard set-up: public ICES data, non-food items and nematodes dropped
 #' phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
@@ -147,10 +144,6 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     out$n_records  <- length(ix)
     out$n_taxa     <- length(unique(stats::na.omit(leaf[ix])))
     out$records_per_stomach <- round(out$n_records / out$n_stomachs, 2)
-    if (.dv_is_estimated(prep)) {
-      out$n_sources <- out$n_taxa
-      out$n_records <- out$n_taxa <- out$records_per_stomach <- NA_real_
-    }
     if (!is.null(prep$spec$n_pooled) && prep$spec$n_pooled %in% names(d)) {
       ps <- .dv_pool_sizes(d[ix, , drop = FALSE], prep$spec)
       out$n_individuals <- as.integer(sum(ps))
@@ -162,18 +155,22 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     }
     if (!is.null(ccol) && ccol %in% names(d))
       out$count_coverage <- round(100 * mean(!is.na(.dv_as_num(d[[ccol]][ix]))), 1)
+    # estimated contributions: rows are sources of a model, not prey records
+    if (.dv_is_estimated(prep)) {
+      out$n_sources <- out$n_taxa
+      out$n_records <- out$n_taxa <- out$records_per_stomach <- NA_real_
+    }
     out
   })
   if (!length(rows)) {
     res <- data.frame(d[0, gcols, drop = FALSE], n_stomachs = integer(0),
                       n_records = integer(0), n_taxa = integer(0),
                       records_per_stomach = numeric(0), check.names = FALSE)
-    if (.dv_is_estimated(prep)) res$n_sources <- integer(0)
     if (!is.null(wcol) && wcol %in% names(d)) {
       res$total_weight <- numeric(0); res$weight_coverage <- numeric(0)
     }
     if (!is.null(ccol) && ccol %in% names(d)) res$count_coverage <- numeric(0)
-    return(.dv_add_empty(res, prep, gcols))
+    return(.dv_add_empty(res, prep, gcols))     # data made of empty stomachs only
   }
   res <- do.call(rbind, rows)
   res <- .dv_add_empty(res, prep, gcols)
@@ -187,12 +184,13 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
 # gets a row with n_stomachs = 0.
 .dv_add_empty <- function(res, prep, gcols) {
   e <- prep$empty
-  if (is.null(e)) return(res)
+  if (is.null(e) || !nrow(e)) return(res)
   if (!all(gcols %in% names(e))) return(res)
   key_r <- do.call(paste, c(res[gcols], sep = "\r"))
   key_e <- do.call(paste, c(e[gcols], sep = "\r"))
-  excl <- if ("reason" %in% names(e)) e$reason %in% "only excluded items" else rep(FALSE, nrow(e))
-  ne <- table(key_e[!excl]); nx <- table(key_e[excl])
+  # why a unit holds no food: empty when examined, emptied by `exclude`, or
+  # (DNA) no taxon detected. Only the first is an observed empty stomach.
+  reason <- if ("reason" %in% names(e)) e$reason else rep("empty", nrow(e))
   extra <- setdiff(unique(key_e), key_r)
   if (length(extra)) {
     add <- e[match(extra, key_e), gcols, drop = FALSE]
@@ -201,9 +199,13 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
     res <- rbind(res, cbind(add, fill))
     key_r <- c(key_r, extra)
   }
-  res$n_empty <- as.integer(ne[key_r]); res$n_empty[is.na(res$n_empty)] <- 0L
-  res$n_excluded_only <- as.integer(nx[key_r]); res$n_excluded_only[is.na(res$n_excluded_only)] <- 0L
-  res$pct_empty <- round(100 * res$n_empty / (res$n_stomachs + res$n_empty + res$n_excluded_only), 1)
+  count <- function(rs) { v <- as.integer(table(key_e[reason == rs])[key_r]); v[is.na(v)] <- 0L; v }
+  res$n_empty <- count("empty")
+  if (any(reason == "only excluded items")) res$n_excluded_only <- count("only excluded items")
+  if (any(reason == "no detection")) res$n_no_detection <- count("no detection")
+  all_units <- res$n_stomachs + res$n_empty + (res$n_excluded_only %||% 0L) +
+    (res$n_no_detection %||% 0L)
+  res$pct_empty <- round(100 * res$n_empty / all_units, 1)
   res
 }
 
@@ -228,8 +230,10 @@ dv_summary <- function(prep, by = NULL, rank = NULL) {
 #'   case-insensitive): columns are
 #'   then the taxa at that rank, plus the unidentified column (`"NA"`) when
 #'   `include_na = TRUE`.
-#' @param currency `"weight"` (summed mass), `"occurrence"` (record counts), or
-#'   `"fo"` (presence/absence, one per unit).
+#' @param currency `"weight"` (summed mass, or the quantity of
+#'   `weight_type`), `"occurrence"` (record counts), or `"fo"`
+#'   (presence/absence, one per unit). With `weight_type = "estimated"`, only
+#'   `"weight"` is allowed.
 #' @param include_na Keep an explicit unidentified column.
 #' @return A numeric matrix with `unit` row names and category column names.
 #'   With `currency = "weight"`, cells are sums of the measured weights (a
@@ -266,7 +270,8 @@ dv_diet_matrix <- function(prep, category = NULL, unit = NULL, rank = NULL,
                       include_na = TRUE) {
   stopifnot(inherits(prep, "dietview_prep"))
   currency <- match.arg(currency)
-  if (currency != "weight") .dv_refuse_estimated(prep, "Occurrence matrices")
+  if (currency != "weight")
+    .dv_refuse_estimated(prep, paste0("dv_diet_matrix(currency = '", currency, "')"))
   d <- prep$data
   if (is.null(unit)) unit <- prep$spec$stomach
   if (!unit %in% names(d)) stop("`unit` column not found: ", unit, call. = FALSE)

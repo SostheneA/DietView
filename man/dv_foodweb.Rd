@@ -61,13 +61,15 @@ prey individuals (needs \code{count} in the spec) and \code{pct_weight} the shar
 its prey weight (needs \code{weight}). The last three sum to 100 within a
 predator. \code{pct_weight} is a share in the unit of \code{weight}: volume, reads,
 RRA or proportions when \code{weight_type} says so (see \code{\link[=dv_spec]{dv_spec()}}). With
-\code{weight_type = "estimated"}, \code{pct_fo} and \code{pct_records} are \code{NA}: every
-source has an estimated contribution above 0, so presence means nothing.
+\code{weight_type = "estimated"}, only the contributions are given (\code{weight},
+\code{pct_weight}); the columns of observed prey (\code{n_stomachs}, \code{n_records},
+\code{number}, \code{pct_fo}, \code{pct_records}, \code{pct_number}) are \code{NA}: every source
+has an estimated contribution above 0, so presence means nothing.
 
-Weight and count shares use measured values only: missing measurements
-contribute zero to sums, not evidence of biological absence. Consult
-\code{\link[=dv_summary]{dv_summary()}} for measurement coverage. An empty long result indicates
-no identified prey; a matrix request then reports an error.
+A missing weight or count is "not measured", not 0: shares are shares of
+the measured records, and a prey never weighed (or counted) in a group
+gets \code{NA}. A long table with no row means that no prey is identified at
+\code{rank}; the matrix then stops with a message.
 
 Unlike the metrics added in 0.2.0, \code{include_na} is \code{TRUE} by default here,
 as in DietView 0.1.0.

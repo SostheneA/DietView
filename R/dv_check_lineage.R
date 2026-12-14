@@ -37,6 +37,8 @@
 #' chk[, c("check", "rank", "label", "variant")]
 #' @export
 dv_check_lineage <- function(x, ranks = NULL, max_dist = 2L) {
+  if (!is.numeric(max_dist) || length(max_dist) != 1L || !is.finite(max_dist) || max_dist < 1)
+    stop("`max_dist` must be one number >= 1.", call. = FALSE)
   if (inherits(x, "dietview_prep")) {
     if (is.null(ranks)) ranks <- x$ranks
     d <- x$data

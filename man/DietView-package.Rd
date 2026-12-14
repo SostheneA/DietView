@@ -7,28 +7,29 @@
 \title{DietView: reproducible, resolution-aware analysis of predator stomach-content data}
 \description{
 DietView takes a long table of diet records (one row per prey record in a
-stomach, scat or sample; visual identifications, DNA barcodes or
-metabarcoding reads), harmonizes the prey names against WoRMS or GBIF (or a
-lineage table you supply), and shows the whole diet at every rank, for
-example as an interactive multi-rank sunburst. Sequence reads are cleaned
-in a logged order with \code{\link[=dv_filter_reads]{dv_filter_reads()}}, and two methods applied to the
-same units are compared with \code{\link[=dv_compare_methods]{dv_compare_methods()}}.
-Every record reaches every rank: a record identified only to a coarse rank is
-kept as an explicit unidentified category below that rank, so each ring
-accounts for all the material examined and a parent equals the sum of its
-children. Diet is summarized as shares of prey records (or numbers) and of
-weight at every rank, alongside the classical frequency of occurrence. Any
-declared covariate (period, year, size class, length bins, region, ...) can
-stratify the views, and \code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}} describes how
-identification depth changes with digestion state. Predator-prey links are
-summarized by \code{\link[=dv_foodweb]{dv_foodweb()}} (who eats whom), \code{\link[=dv_overlap]{dv_overlap()}} (diet
-overlap) and \code{\link[=dv_size_diet]{dv_size_diet()}} (diet by predator size).
+stomach, scat, pellet or sample: visual identifications, DNA barcodes or
+metabarcoding reads, volumes, or contributions estimated upstream by a
+mixing model), harmonizes the prey names against WoRMS or GBIF (or a
+lineage table you supply), and shows the whole diet at every rank. The
+quantity of each record is declared once with \code{dv_spec(weight_type = )},
+and every result is computed only where it is meaningful for it.
+Every record reaches every rank: a record identified only to a coarse rank
+is kept as an explicit unidentified category below that rank, so each ring
+of a sunburst accounts for all the material examined.
 }
 \details{
-Main entry points: \code{\link[=dv_spec]{dv_spec()}}, \code{\link[=dv_prepare]{dv_prepare()}}, \code{\link[=dv_filter_reads]{dv_filter_reads()}},
-\code{\link[=dv_tree]{dv_tree()}}, \code{\link[=dv_build_tree]{dv_build_tree()}}, \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_resolution]{dv_resolution()}},
-\code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}}, \code{\link[=dv_foodweb]{dv_foodweb()}}, \code{\link[=dv_compare_methods]{dv_compare_methods()}},
-\code{\link[=dv_export_dashboard]{dv_export_dashboard()}}, \code{\link[=run_dietview]{run_dietview()}}.
+Descriptive metrics return a \link{dv_result} with its provenance and, on
+request, bootstrap intervals: \code{\link[=dv_composition]{dv_composition()}} (\%FO, \%N, \%W, IRI,
+\%PSIRI), \code{\link[=dv_diversity]{dv_diversity()}}, \code{\link[=dv_accumulation]{dv_accumulation()}}, \code{\link[=dv_overlap]{dv_overlap()}},
+\code{\link[=dv_network_metrics]{dv_network_metrics()}}, \code{\link[=dv_turnover]{dv_turnover()}}, \code{\link[=dv_selectivity]{dv_selectivity()}} and
+\code{\link[=dv_prey_size]{dv_prey_size()}}. Predator-prey tables come from \code{\link[=dv_foodweb]{dv_foodweb()}} and
+\code{\link[=dv_size_diet]{dv_size_diet()}}; \code{\link[=dv_resolution]{dv_resolution()}} and \code{\link[=dv_digestion_diagnostic]{dv_digestion_diagnostic()}}
+describe identification depth; \code{\link[=dv_filter_reads]{dv_filter_reads()}} and
+\code{\link[=dv_compare_methods]{dv_compare_methods()}} handle DNA data. DietView fits no model that needs
+biological parameters from outside the data.
+
+Main entry points: \code{\link[=dv_spec]{dv_spec()}}, \code{\link[=dv_prepare]{dv_prepare()}}, \code{\link[=dv_composition]{dv_composition()}},
+\code{\link[=dv_tree]{dv_tree()}}, \code{\link[=dv_sunburst]{dv_sunburst()}}, \code{\link[=dv_export_dashboard]{dv_export_dashboard()}}, \code{\link[=run_dietview]{run_dietview()}}.
 }
 \seealso{
 Useful links:

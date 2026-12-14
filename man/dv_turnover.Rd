@@ -28,8 +28,8 @@ dv_turnover(
 \item{rank}{Taxonomic rank of the prey (default \code{"family"}).}
 
 \item{pairs}{\code{"consecutive"} (default: each level against the next, in the
-order of the factor levels or sorted), \code{"all"} pairs, or \code{"first"} (each
-level against the first).}
+order of the factor levels, of the numbers, or alphabetical), \code{"all"}
+pairs, or \code{"first"} (each level against the first).}
 
 \item{min_fo}{Minimum \%FO for a link (default 0: any occurrence).}
 
@@ -85,13 +85,14 @@ level, 0.53 of a \code{beta_wn} of 0.68 with \code{"poisot"}, against 0.37 with
 \code{"commondenom"}. Both partitions agree with \code{bipartite::betalinkr()}.
 A name that is a predator in one network and a prey in the other is not a
 shared species: predators and prey are distinct nodes.
-with the counts of links in each network, shared, lost, gained, and
-rewired. The table of every link and its fate is in the attribute
+}
+\details{
+The result also gives, for each pair, the counts of links in each network
+(\code{n_links_a}, \code{n_links_b}) and of links shared, lost, gained and rewired. The table of every link and its fate is in the attribute
 \code{"links"}: \code{shared}, or \code{lost}/\code{gained} because a predator or prey is
 absent from the other network (\verb{species turnover}) or while both are
 present (\code{rewiring}).
-}
-\details{
+
 A link is a presence in the stomachs, so rare prey make links as easily
 as main prey: \code{min_fo} keeps only the links seen in at least that
 percentage of the predator's stomachs. Networks sampled with fewer

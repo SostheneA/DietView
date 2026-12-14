@@ -86,7 +86,8 @@ test_that("the standard set-up prepares 22 predators and closed trees", {
   tree <- dv_tree(prep)
   pct <- tapply(tree$pct_occ, tree$rank, sum)
   expect_true(all(abs(pct - 100) < 1e-6))
-  w <- tapply(tree$pct_w, tree$rank, sum)
+  # a node with no weighed record has pct_w NA (not 0); the others sum to 100
+  w <- tapply(tree$pct_w, tree$rank, sum, na.rm = TRUE)
   expect_true(all(abs(w - 100) < 1e-6))
   expect_true(all(tapply(tree$value_occ, tree$rank, sum) == nrow(prep$data)))
 })

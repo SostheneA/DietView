@@ -92,8 +92,8 @@ dv_aggregate_rare_prey <- function(prep, threshold,
                                    min_predators = 1L,
                                    other_label = NULL) {
   stopifnot(inherits(prep, "dietview_prep"))
-  .dv_refuse_estimated(prep, "dv_aggregate_rare_prey()")
   scope <- match.arg(scope)
+  .dv_refuse_estimated(prep, "dv_aggregate_rare_prey() (a threshold in stomachs)")
   if (!is.numeric(threshold) || length(threshold) != 1L || is.na(threshold) ||
       !is.finite(threshold) || threshold < 1)
     stop("`threshold` must be a single finite number >= 1.", call. = FALSE)

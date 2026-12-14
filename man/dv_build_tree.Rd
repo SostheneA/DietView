@@ -25,10 +25,11 @@ dv_build_tree(
 \item{rank_labels}{Optional display labels for the ranks.}
 
 \item{weight_type}{What \code{weight_col} measures (\code{"mass"}, \code{"reads"},
-\code{"rra"}, \code{"proportion"}, \code{"volume"}, or \code{"estimated"}; see \code{\link[=dv_spec]{dv_spec()}}).
-For estimated contributions, occurrence and item fields are NA; otherwise
-it changes the labels of the weight views
-and is stored as the attribute \code{weight_type}.}
+\code{"rra"}, \code{"proportion"}, \code{"volume"} or \code{"estimated"}; see \code{\link[=dv_spec]{dv_spec()}}).
+It changes the labels of the weight views and is stored as the attribute
+\code{weight_type}. With \code{"estimated"}, \code{value_item}, \code{value_occ} and
+\code{pct_occ} are \code{NA}: every consumer has a row for every source, so a count
+or share of rows says nothing of the diet.}
 }
 \value{
 A \code{dietview_tree} data.frame: \verb{id, label, parent, rank, value_item, value_occ, value_w, pct_occ, pct_w}, with the attributes \code{currency}
@@ -45,7 +46,7 @@ the node.
 \item \code{value_occ}: number of prey records assigned to the node, or, when
 \code{count_col} is given, the summed number of individuals (records with an
 empty count then contribute 0).
-\item \code{value_w}: summed weight.
+\item \code{value_w}: summed weight (a record without a weight adds nothing).
 }
 
 Aggregation is done at the finest rank and rolled up, so a parent's value
@@ -54,8 +55,9 @@ taxon or under the unidentified (\code{"NA"}) node, so the denominator is the sa
 at every rank: all records (or individuals) and all weight. The columns
 \code{pct_occ} (share of prey records, or numerical share \%N with \code{count_col}) and
 \code{pct_w} (weight share \%W) therefore sum to 100\% within each rank, the
-unidentified node included. Within each parent, unidentified nodes are placed
-last.
+unidentified node included. \code{pct_w} is a share of the measured weight: a
+node none of whose records has a weight gets \code{NA}, not 0. Within each
+parent, unidentified nodes are placed last.
 
 To build the tree from a prepared dataset with the columns of its spec, use
 \code{\link[=dv_tree]{dv_tree()}}.

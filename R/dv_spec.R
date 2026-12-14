@@ -118,12 +118,22 @@ dv_spec <- function(predator, stomach,
                                     "estimated"),
                     unit_label = "stomach", merge_note = NULL,
                     n_pooled = NULL, prey_size = NULL, prey_stage = NULL) {
-  if (!length(ranks) || anyNA(ranks) || any(!nzchar(ranks)) || anyDuplicated(ranks)) stop("Ranks must be unique nonempty column names.", call. = FALSE)
   for (a in c("prey_size", "prey_stage")) {
     v <- get(a)
     if (!is.null(v) && (!is.character(v) || length(v) != 1L || is.na(v) || !nzchar(v)))
       stop("`", a, "` must name one column.", call. = FALSE)
   }
+  if (!is.character(ranks) || !length(ranks) || anyNA(ranks) || !all(nzchar(trimws(ranks))))
+    stop("`ranks` must be a character vector of rank column names.", call. = FALSE)
+  if (anyDuplicated(tolower(trimws(ranks))))
+    stop("`ranks` must be unique: duplicated name(s) ", paste(unique(ranks[duplicated(tolower(trimws(ranks)))]),
+         collapse = ", "), "; each rank is one column.", call. = FALSE)
+  # the role columns must be distinct: one column cannot be the stomach and the predator
+  roles <- c(predator = predator, stomach = stomach, prey_name = prey_name, prey_id = prey_id,
+             weight = weight, count = count, digestion = digestion)
+  if (anyDuplicated(roles))
+    stop("One column has two roles in the spec: ", paste(unique(roles[duplicated(roles)]),
+         collapse = ", "), ".", call. = FALSE)
   if (is.null(prey_name) && is.null(prey_id)) {
     stop("Provide at least one of `prey_name` or `prey_id`.", call. = FALSE)
   }
@@ -166,7 +176,10 @@ dv_spec <- function(predator, stomach,
 #' A missing weight or digestion column is not an error: it only disables the
 #' weight views or the digestion diagnostic, and is reported as a message. A
 #' weight or count column declared in the spec but absent from `data` is
-#' dropped from the returned spec, with a warning.
+#' dropped from the returned spec, with a warning, except when `weight_type`
+#' is not `"mass"`: reads, proportions, volumes and estimated contributions
+#' are the data themselves, so their absence is an error. Records without a
+#' predator are an error too.
 #'
 #' @param data A data.frame, one row per prey record.
 #' @param spec A `dietview_spec` from [dv_spec()].
@@ -209,6 +222,11 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
     stop("Sampling-unit column `", spec$stomach,
          "` contains missing or blank identifiers; assign a unique ID before preparation.",
          call. = FALSE)
+  # a record without a predator belongs to no diet: every metric would drop it
+  pr <- data[[spec$predator]]
+  if (anyNA(pr) || any(!nzchar(trimws(as.character(pr)))))
+    stop(sum(is.na(pr) | !nzchar(trimws(as.character(pr)))), " record(s) have no predator in `",
+         spec$predator, "`. Fill it in, or remove those records.", call. = FALSE)
 
   cov_miss <- setdiff(spec$covariates, cols)
   if (length(cov_miss)) {
@@ -218,9 +236,14 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
     spec$covariates <- setdiff(spec$covariates, cov_miss)
   }
 
-  if (!identical(spec$weight_type, "mass") && !spec$weight %in% cols) stop("The declared measure column is required for this weight_type.", call. = FALSE)
   # a declared weight or count column that is absent disables that view; it is
-  # dropped from the spec so that no later step tries to read it
+  # dropped from the spec so that no later step tries to read it. Reads,
+  # proportions, volumes and estimated contributions are the data themselves:
+  # without their column there is nothing to analyse.
+  wt <- spec$weight_type %||% "mass"
+  if (wt != "mass" && !is.null(spec$weight) && !spec$weight %in% cols)
+    stop("weight_type = '", wt, "' but the `weight` column `", spec$weight,
+         "` is not in the data.", call. = FALSE)
   for (opt in c("weight", "count")) {
     if (!is.null(spec[[opt]]) && !spec[[opt]] %in% cols) {
       warning("Declared ", opt, " column `", spec[[opt]], "` is absent from the ",
@@ -254,8 +277,8 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
     raw  <- data[[spec$weight]]
     w    <- suppressWarnings(as.numeric(as.character(raw)))
     junk <- !is.na(raw) & trimws(as.character(raw)) != "" & is.na(w)
-    if (any(junk)) warning(sum(junk), " weight value(s) are not numbers; they will ",
-                           "count as 0.", call. = FALSE)
+    if (any(junk)) warning(sum(junk), " weight value(s) are not numbers; they are ",
+                           "treated as not measured (NA).", call. = FALSE)
     if (any(w < 0, na.rm = TRUE))
       stop(sum(w < 0, na.rm = TRUE), " negative weight value(s).", call. = FALSE)
     if (any(is.infinite(w)))
@@ -271,8 +294,8 @@ dv_validate <- function(data, spec, strict_covariates = TRUE, quiet = FALSE) {
     cnt <- suppressWarnings(as.numeric(as.character(raw)))
     junk <- !is.na(raw) & nzchar(trimws(as.character(raw))) & is.na(cnt)
     if (any(junk))
-      warning(sum(junk), " count value(s) are not numbers; they will count as 0.",
-              call. = FALSE)
+      warning(sum(junk), " count value(s) are not numbers; they are treated as not ",
+              "counted (NA).", call. = FALSE)
     if (any(cnt < 0, na.rm = TRUE))
       stop(sum(cnt < 0, na.rm = TRUE), " negative count value(s).", call. = FALSE)
     if (any(is.infinite(cnt)))

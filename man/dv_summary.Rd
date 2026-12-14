@@ -29,11 +29,14 @@ count). Shares of weight or number in
 DietView are shares of what was measured: a record without a weight
 adds nothing to the weight views, so read them together with the
 coverage. \code{n_stomachs} counts the stomachs with prey records. When the
-empty stomachs were set aside with \code{dv_prepare(empty = )}, additional columns are
-added: \code{n_empty} and \code{pct_empty}, the percentage of all stomachs of the
-group that were observed empty (including excluded-only units in the denominator);
-\code{n_excluded_only} counts units with only excluded items. For estimated contributions, record counts and
-observed taxon richness are undefined; \code{n_sources} counts modeled sources.
+empty stomachs were set aside with \code{dv_prepare(empty = )}, \code{n_empty}
+counts them and \code{pct_empty} gives their percentage of all the group's
+units. Units that held only items removed by \code{dv_prepare(exclude = )}
+are counted apart in \code{n_excluded_only}, and (DNA data) samples with no
+taxon detected in \code{n_no_detection}: they are in the denominator of
+\code{pct_empty}, not in \code{n_empty}. With estimated contributions, record
+counts and taxon richness are undefined (\code{NA}); \code{n_sources} counts the
+sources of the model.
 }
 \description{
 A quick overview of sample structure, computed before any figure: how many

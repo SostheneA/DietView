@@ -79,12 +79,19 @@ test_that("weight_type = 'rra' gives the mean relative read abundance", {
                        weight_type = "rra"), "needs the `weight` column")
 })
 
-test_that("samples without reads are reported", {
+test_that("samples without reads are set aside as having no detection", {
   d <- data.frame(pred = "seal", sample = c("S1", "S2"), prey = "A",
                   reads = c(5, 0), phylum = "Chordata")
   spec <- dv_spec(predator = "pred", stomach = "sample", prey_name = "prey",
                   weight = "reads", weight_type = "rra", ranks = "phylum")
-  expect_warning(dv_prepare(d, spec, taxonomy = "columns", verbose = FALSE),
+  p <- dv_prepare(d, spec, taxonomy = "columns", verbose = FALSE)
+  expect_equal(p$zero_removed, 1L)
+  expect_equal(p$empty$sample, "S2")
+  expect_equal(p$empty$reason, "no detection")
+  # a sample whose reads are all missing is reported when the RRA is computed
+  d2 <- data.frame(pred = "seal", sample = c("S1", "S2"), prey = "A",
+                   reads = c(5, NA), phylum = "Chordata")
+  expect_warning(dv_prepare(d2, spec, taxonomy = "columns", verbose = FALSE),
                  "have no reads")
 })
 

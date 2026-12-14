@@ -256,3 +256,22 @@ test_that("dv_prepare() forwards marine_only to the WoRMS name matching", {
   run(marine_only = FALSE)
   expect_true(length(seen) > 0 && !any(seen))
 })
+
+test_that("an AphiaID stored as a factor is sent as its label, not its level code", {
+  skip_if_not_installed("worrms")
+  asked <- integer(0)
+  cls <- function(ranks, names) data.frame(rank = ranks, scientificname = names)
+  local_worms(
+    record = function(id, ...) { asked <<- c(asked, id)
+      data.frame(AphiaID = id, scientificname = "Pandalus borealis",
+                 status = "accepted", valid_AphiaID = id, valid_name = "Pandalus borealis") },
+    classification = function(id, ...) cls(c("Kingdom", "Family"), c("Animalia", "Pandalidae")),
+    names = function(name, ...) stop("(204) No Content"),
+    taxamatch = function(name, ...) stop("(204) No Content")
+  )
+  keys <- data.frame(prey_id = factor(c("107649", "107649")), prey_name = "Pandalus borealis")
+  out <- suppressMessages(dv_taxonomy_worms(keys, ranks = c("kingdom", "family"),
+                                            cache_dir = NULL, verbose = FALSE))
+  expect_true(all(asked == 107649))
+  expect_equal(unique(out$aphia_used), 107649L)
+})

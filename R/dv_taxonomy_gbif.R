@@ -123,15 +123,21 @@ dv_taxonomy_gbif <- function(keys,
     e <- cache[[key]]
     age <- .dv_cache_age(e, now)                      # NA: missing or malformed
     if (is.na(age) || (is.finite(cache_max_age) && age > cache_max_age)) return(NULL)
+    # an entry cached for other ranks does not hold the ranks asked for now:
+    # look it up again rather than leave those ranks empty
+    lin <- e$v$lineage
+    if (!is.null(lin) && !all(ranks %in% names(lin))) return(NULL)
     e
   }
   cache_set <- function(key, v) { cache[[key]] <<- list(v = v, t = now); dirty <<- TRUE }
   retries <- max(0L, as.integer(getOption("DietView.gbif_retries", 3L)))
 
-  # one taxon record -> lineage for the requested ranks
+  # one taxon record -> lineage for the requested ranks and every GBIF rank,
+  # so that a cached entry serves later calls with other ranks
   lineage_of <- function(x) {
-    out <- stats::setNames(rep(NA_character_, length(ranks)), ranks)
-    for (r in intersect(ranks, .DV_GBIF_RANKS)) {
+    all_r <- union(ranks, .DV_GBIF_RANKS)
+    out <- stats::setNames(rep(NA_character_, length(all_r)), all_r)
+    for (r in intersect(all_r, .DV_GBIF_RANKS)) {
       v <- x[[r]]
       if (!is.null(v) && length(v) == 1L && !is.na(v) && nzchar(v)) out[[r]] <- as.character(v)
     }
@@ -149,7 +155,7 @@ dv_taxonomy_gbif <- function(keys,
   by_key <- function(k) {
     ck <- paste0("gid:", k)
     hit <- cache_get(ck)
-    if (!is.null(hit) && all(ranks %in% names(hit$v$lineage))) return(c(hit$v, list(status = "ok", t = hit$t)))
+    if (!is.null(hit)) return(c(hit$v, list(status = "ok", t = hit$t)))
     r <- .dv_gbif_try(sprintf("%s/species/%s", .DV_GBIF_API, k), retries)
     if (isTRUE(r$failed)) return(list(status = "failed"))
     if (isTRUE(r$not_found) || is.null(r$value$key)) return(list(status = "unknown"))
@@ -177,7 +183,7 @@ dv_taxonomy_gbif <- function(keys,
                                   ":", tolower(kingdom %||% ""))
   by_name <- function(nm) {
     hit <- cache_get(name_key(nm))
-    if (!is.null(hit) && (is.null(hit$v$lineage) || all(ranks %in% names(hit$v$lineage)))) return(c(hit$v, list(status = "ok", t = hit$t)))
+    if (!is.null(hit)) return(c(hit$v, list(status = "ok", t = hit$t)))
     q <- paste0("name=", utils::URLencode(nm, reserved = TRUE), "&verbose=true",
                 if (!fuzzy) "&strict=true",
                 if (!is.null(kingdom)) paste0("&kingdom=", utils::URLencode(kingdom, reserved = TRUE)))
@@ -233,6 +239,7 @@ dv_taxonomy_gbif <- function(keys,
   }
 
   # ---- resolve -----------------------------------------------------------------
+  # factors are read by their labels; non-positive or fractional keys are dropped
   id_in   <- .dv_valid_aphia(keys$prey_id)
   raw_name <- trimws(as.character(keys$prey_name))
   name_in  <- .dv_query_name(raw_name)

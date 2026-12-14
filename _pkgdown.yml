@@ -17,11 +17,12 @@ template:
 home:
   title: DietView • reproducible, resolution-aware analysis of predator stomach-content data
   description: >
-    Reproducible, resolution-aware analysis of predator diets: a long table of
-    stomach-content records becomes interactive, hierarchical views, with prey identified only to coarse ranks kept as an
-    explicit unidentified category, record and weight currencies, covariate
-    stratification and a digestion diagnostic. Also for DNA metabarcoding and
-    other compositional diet data.
+    Reproducible, resolution-aware description of predator diets from stomach
+    contents, scats, DNA metabarcoding, volumes or mixing-model outputs: prey
+    identified only to coarse ranks kept as an explicit unidentified
+    category, the standard composition indices with bootstrap intervals,
+    diversity, overlap, networks, selectivity and prey size, interactive
+    hierarchical views and a self-contained dashboard.
   sidebar:
     structure: [links, license, community, citation, authors]
 
@@ -73,6 +74,8 @@ navbar:
         href: articles/digestion.html
       - text: "A known diet: what keeping or dropping unidentified prey does"
         href: articles/known-diet.html
+      - text: "Diet metrics and their uncertainty"
+        href: articles/diet-metrics.html
       - text: Resolving prey taxonomy with WoRMS
         href: articles/taxonomy-worms.html
       - text: "-------"
@@ -121,65 +124,22 @@ reference:
 
 - title: 1 · Declare and validate your data
   desc: >
-    Describe once how your columns map to DietView's roles. Nothing is
-    hard-coded; every other function reads this spec.
+    Describe once how your columns map to DietView's roles, including what
+    the quantity of each record is (`weight_type`: mass, volume, reads, RRA,
+    proportions or contributions estimated upstream). Nothing is hard-coded;
+    every other function reads this spec.
   contents:
   - dv_spec
   - dv_validate
-
-- title: 1b · Bring other data shapes
+- title: 2 · Bring other data shapes
   desc: >
-    Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains)
-    into the long format, and split pipeline lineage strings into rank columns.
+    Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey
+    remains, mixing-model outputs) into the long format, and split pipeline
+    lineage strings into rank columns.
   contents:
   - dv_wide_to_long
   - dv_parse_lineage
-
-- title: 1c · Clean reads and compare methods
-  desc: >
-    Remove host DNA, contaminants and low-abundance reads in a fixed, logged
-    order; then compare two methods applied to the same stomachs or scats
-    (visual examination and DNA, hard parts and DNA, two markers), or merge
-    two markers into one diet per sample.
-  contents:
-  - dv_filter_reads
-  - dv_compare_methods
-
-- title: 3b · Composition, diversity and sample adequacy
-  desc: >
-    The standard diet indices in one table, diet breadth, and whether enough
-    stomachs were examined. Each returns a dv_result, with bootstrap intervals
-    on request.
-  contents:
-  - dv_composition
-  - dv_diversity
-  - dv_accumulation
-
-- title: 5b · Reorganisation and robustness
-  desc: >
-    How predator-prey links change between periods or areas, and whether a
-    result holds at another taxonomic rank.
-  contents:
-  - dv_turnover
-  - dv_rank_sensitivity
-
-- title: 5c · Network structure, prey size and selectivity
-  desc: >
-    The shape of the predator-prey network, how large the prey are against
-    the predator, and which prey are eaten more than their availability.
-  contents:
-  - dv_network_metrics
-  - dv_prey_size
-  - dv_selectivity
-
-- title: 1d · Results
-  desc: >
-    The metrics return a dv_result: a data.frame with the estimate, its
-    interval, the stomachs behind it and a record of how it was computed.
-  contents:
-  - dv_result
-
-- title: 2 · Attach and harmonize taxonomy
+- title: 3 · Attach and harmonize taxonomy
   desc: >
     Resolve prey to the WoRMS classification (marine), the GBIF Backbone
     (all kingdoms), or join your own lineage table, keeping unresolved prey as
@@ -192,40 +152,65 @@ reference:
   - dv_taxonomy_report
   - dv_check_lineage
   - dv_clear_cache
-
-- title: 3 · Compute within-rank importance
+- title: 4 · Clean reads and compare methods
   desc: >
-    Aggregate records into a multi-rank tree where each rank sums to 100 percent,
-    unidentified records included, by prey records (or numbers) and by weight.
+    Remove host DNA, contaminants and low-abundance reads in a fixed, logged
+    order; then compare two methods applied to the same stomachs or scats.
   contents:
-  - dv_tree
-  - dv_build_tree
-  - dv_rank_table
-
-- title: 4 · Draw figures
-  desc: Render the multi-rank sunburst, one flat color per taxon.
-  contents:
-  - dv_sunburst
-  - dv_palette
-
-- title: 5 · Predator-prey relationships
+  - dv_filter_reads
+  - dv_compare_methods
+- title: 5 · Describe the sample
   desc: >
-    Who eats whom, how much two diets overlap, and how a diet changes as the
-    predator grows.
+    How many stomachs, records and taxa; how deep identification goes, by any
+    grouping and by digestion stage; rare prey aggregated to a stated
+    threshold; the stomach by prey matrix for multivariate analysis.
+  contents:
+  - dv_summary
+  - dv_resolution
+  - dv_digestion_diagnostic
+  - dv_aggregate_rare_prey
+  - dv_diet_matrix
+- title: 6 · Composition, diversity and sample adequacy
+  desc: >
+    The standard diet indices in one table, diet breadth, and whether enough
+    stomachs were examined. Each metric returns a dv_result, with its
+    provenance and bootstrap intervals on request.
+  contents:
+  - dv_composition
+  - dv_diversity
+  - dv_accumulation
+  - dv_result
+- title: 7 · Predator-prey relationships
+  desc: >
+    Who eats whom, how much two diets overlap, how a diet changes as the
+    predator grows, how large the prey are, and which prey are eaten more
+    than their availability.
   contents:
   - dv_foodweb
   - dv_overlap
   - dv_size_diet
-
-- title: 6 · Identification resolution and the digestion bias
+  - dv_prey_size
+  - dv_selectivity
+- title: 8 · Networks, turnover and robustness
   desc: >
-    The finest rank each record reaches, overall or by any grouping (predator,
-    method, year), and split by digestion stage.
+    The structure of the predator-prey network, how its links change between
+    periods or areas, and whether a result holds at another taxonomic rank.
   contents:
-  - dv_resolution
-  - dv_digestion_diagnostic
-
-- title: 7 · Share a dashboard or explore interactively
+  - dv_network_metrics
+  - dv_turnover
+  - dv_rank_sensitivity
+- title: 9 · Trees and figures
+  desc: >
+    The multi-rank tree where each rank sums to 100 percent, unidentified
+    records included, and the sunburst drawn from it, one flat color per
+    taxon.
+  contents:
+  - dv_tree
+  - dv_build_tree
+  - dv_rank_table
+  - dv_sunburst
+  - dv_palette
+- title: 10 · Share a dashboard or explore interactively
   desc: >
     A self-contained HTML dashboard to share, and a Shiny explorer that also
     writes an R script reproducing the view on screen.
@@ -233,17 +218,6 @@ reference:
   - dv_export_dashboard
   - dv_species_card_assets
   - run_dietview
-
-- title: 8 · Describe the sample, aggregate, export
-  desc: >
-    Describe the sample, aggregate rare prey upward
-    to a reproducible threshold, and export the stomach by prey matrix for
-    multivariate analysis.
-  contents:
-  - dv_summary
-  - dv_aggregate_rare_prey
-  - dv_diet_matrix
-
 footer:
   structure:
     left: developed_by

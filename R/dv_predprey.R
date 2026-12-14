@@ -34,7 +34,10 @@
   k <- key[keep]; t <- lab[keep]; s <- sid[keep]
   cell <- paste(k, t, sep = "\t")
   first <- !duplicated(cell)
-  sum0 <- function(v) { v <- v[keep]; tapply(ifelse(is.na(v), 0, v), cell, sum) }
+  # missing values are not zeros: the sum of the measured records, NA when
+  # none of a cell's records was measured
+  sum0 <- function(v) { v <- v[keep]
+    tapply(v, cell, function(z) if (all(is.na(z))) NA_real_ else sum(z, na.rm = TRUE)) }
   out <- data.frame(
     .key       = k[first],
     taxon      = t[first],
@@ -55,8 +58,8 @@
 
 # Internal: shares within each group (in %)
 .dv_pp_shares <- function(tb) {
-  tot <- function(v) stats::ave(v, tb$.key, FUN = sum)
-  pct <- function(v) { s <- tot(v); ifelse(s > 0, 100 * v / s, NA_real_) }
+  tot <- function(v) stats::ave(v, tb$.key, FUN = function(z) sum(z, na.rm = TRUE))
+  pct <- function(v) { s <- tot(v); ifelse(!is.na(v) & s > 0, 100 * v / s, NA_real_) }
   tb$pct_fo      <- 100 * tb$n_stomachs / tb$n_total
   tb$pct_records <- pct(tb$n_records)
   tb$pct_number  <- if (attr(tb, "has")[["number"]]) pct(tb$number) else rep(NA_real_, nrow(tb))
@@ -91,13 +94,15 @@
 #' its prey weight (needs `weight`). The last three sum to 100 within a
 #' predator. `pct_weight` is a share in the unit of `weight`: volume, reads,
 #' RRA or proportions when `weight_type` says so (see [dv_spec()]). With
-#' `weight_type = "estimated"`, `pct_fo` and `pct_records` are `NA`: every
-#' source has an estimated contribution above 0, so presence means nothing.
+#' `weight_type = "estimated"`, only the contributions are given (`weight`,
+#' `pct_weight`); the columns of observed prey (`n_stomachs`, `n_records`,
+#' `number`, `pct_fo`, `pct_records`, `pct_number`) are `NA`: every source
+#' has an estimated contribution above 0, so presence means nothing.
 #'
-#' Weight and count shares use measured values only: missing measurements
-#' contribute zero to sums, not evidence of biological absence. Consult
-#' [dv_summary()] for measurement coverage. An empty long result indicates
-#' no identified prey; a matrix request then reports an error.
+#' A missing weight or count is "not measured", not 0: shares are shares of
+#' the measured records, and a prey never weighed (or counted) in a group
+#' gets `NA`. A long table with no row means that no prey is identified at
+#' `rank`; the matrix then stops with a message.
 #'
 #' Unlike the metrics added in 0.2.0, `include_na` is `TRUE` by default here,
 #' as in DietView 0.1.0.
@@ -155,7 +160,9 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
   pcol <- prep$spec$predator
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, c(pcol, by), include_na))
   if (format == "matrix") {
-    if (!nrow(tb)) stop("No prey identified at this rank.", call. = FALSE)
+    if (!nrow(tb))
+      stop("No prey identified at rank '", attr(tb, "rank"), "': there is no matrix to build.",
+           call. = FALSE)
     col <- .dv_pp_currency(currency, tb)
     rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
     m <- tapply(tb[[col]], list(rows, tb$taxon), sum)
@@ -179,7 +186,11 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
                 "weight", "pct_fo", "pct_records", "pct_number", "pct_weight")]
   if (!attr(tb, "has")[["number"]]) out$number <- rep(NA_real_, nrow(out))
   if (!attr(tb, "has")[["weight"]]) out$weight <- rep(NA_real_, nrow(out))
-  if (.dv_is_estimated(prep)) for (nm in c("n_stomachs", "n_records", "number", "pct_fo", "pct_records", "pct_number")) out[[nm]] <- rep(NA_real_, nrow(out))
+  # estimated contributions: nothing observed in guts (stomachs, records,
+  # counts) is reported, only the contributions
+  if (.dv_is_estimated(prep))
+    for (nm in c("n_stomachs", "n_records", "number", "pct_fo", "pct_records", "pct_number"))
+      out[[nm]] <- rep(NA_real_, nrow(out))
   rownames(out) <- NULL
   attr(out, "rank") <- attr(tb, "rank")
   out
@@ -314,7 +325,9 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   }
   m[is.na(m)] <- 0
   g <- rownames(m); k <- length(g)
-  if (k < 2L) stop("Fewer than two groups to compare.", call. = FALSE)
+  if (k < 2L)
+    stop("Fewer than two groups have prey identified at rank '", attr(tb, "rank"), "' in ",
+         currency, ": there is no pair to compare.", call. = FALSE)
   o <- .dv_overlap_matrix(m, index)
   n_st <- tapply(tb$n_total, rows, `[`, 1)
   attr(o, "n_stomachs") <- n_st[g]
@@ -373,7 +386,9 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
                stringsAsFactors = FALSE)
   }
   est <- core(d0)
-  if (is.null(est)) stop("Fewer than two groups to compare.", call. = FALSE)
+  if (is.null(est))
+    stop("Fewer than two groups have prey identified at rank '", rank, "' in ", currency,
+         ": there is no pair to compare.", call. = FALSE)
   lost <- setdiff(keep_g, c(est$.a, est$.b))
   if (length(lost))
     warning(length(lost), " group(s) have no ", currency, " at this rank and are left out: ",
@@ -476,6 +491,7 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 dv_size_diet <- function(prep, size, rank = "class",
                          currency = c("weight", "records", "number"),
                          top = 8, include_na = TRUE, plot = TRUE, colors = NULL) {
+  # .dv_pick_currency() refuses records and counts for estimated contributions
   currency <- .dv_pick_currency(prep, match.arg(currency))
   if (missing(size) || !is.character(size) || length(size) != 1L)
     stop("Name the size column: `size = \"size_bin\"`.", call. = FALSE)

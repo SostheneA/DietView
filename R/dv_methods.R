@@ -55,6 +55,12 @@
 #'     is below `min_rra` are removed (e.g. `0.01` for the common 1 %
 #'     threshold).
 #' }
+#' `min_reads` and `min_rra` apply to each record (row). When one taxon has
+#' several rows in a sample (several ASVs of one species), each row is tested
+#' on its own reads: to apply the threshold to the taxon, sum its rows first
+#' with [dv_wide_to_long()]`(collapse_by = )`. A missing read count is read as
+#' 0, so the record is removed at the `min_reads` step.
+#'
 #' Exclusion and blank correction come before the thresholds, so the sample
 #' depth and the per-sample shares are those of the prey reads, not of a
 #' total inflated by host DNA or contaminants. Samples left without any record
@@ -441,9 +447,11 @@ dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
                                plot = FALSE, metric = c("fo", "share")) {
   if (!inherits(a, "dietview_prep") || !inherits(b, "dietview_prep"))
     stop("`a` and `b` must be dietview_prep objects from dv_prepare().", call. = FALSE)
+  currency <- match.arg(currency); metric <- match.arg(metric)
+  # detections are compared unit by unit: contributions estimated by a mixing
+  # model are not detections
   .dv_refuse_estimated(a, "dv_compare_methods()")
   .dv_refuse_estimated(b, "dv_compare_methods()")
-  currency <- match.arg(currency); metric <- match.arg(metric)
   if (!is.character(labels) || length(labels) != 2L || anyNA(labels) ||
       labels[1] == labels[2])
     stop("`labels` must be two different names.", call. = FALSE)
@@ -451,9 +459,10 @@ dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
     stop("plot = TRUE draws one comparison: subset the data to one stratum ",
          "instead of using `by`.", call. = FALSE)
   if (ci) {
-    if (!is.numeric(n_boot) || length(n_boot) != 1L || n_boot < 50)
-      stop("`n_boot` must be one number of at least 50.", call. = FALSE)
-    if (!is.numeric(conf) || length(conf) != 1L || conf <= 0 || conf >= 1)
+    if (!is.numeric(n_boot) || length(n_boot) != 1L || !is.finite(n_boot) ||
+        n_boot < 50 || n_boot != round(n_boot))
+      stop("`n_boot` must be one whole number of at least 50.", call. = FALSE)
+    if (!is.numeric(conf) || length(conf) != 1L || !is.finite(conf) || conf <= 0 || conf >= 1)
       stop("`conf` must be one number in (0, 1).", call. = FALSE)
   }
   ra <- .dv_match_rank(rank, a$ranks); rb <- .dv_match_rank(rank, b$ranks)
@@ -522,12 +531,12 @@ dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
   levs <- levs[!is.na(levs)]
   if (length(by)) {
     # strata in the order of the factor levels (size classes stay in size
-    # order), otherwise alphabetically
+    # order), numbers in numeric order, otherwise alphabetically
     parts <- do.call(rbind, strsplit(levs, "\r", fixed = TRUE))
     parts <- matrix(parts, nrow = length(levs))
     keys <- lapply(seq_along(by), function(i) {
       v <- a$data[[by[i]]]
-      lv <- if (is.factor(v)) levels(v) else sort(unique(as.character(v)))
+      lv <- if (is.factor(v)) levels(v) else .dv_level_order(v)
       match(parts[, i], lv)
     })
     levs <- levs[do.call(order, keys)]

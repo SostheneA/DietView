@@ -1,18 +1,20 @@
 # Smaller edge cases, and WoRMS cache management.
 
 test_that("predators whose names reduce to the same id get distinct dashboard tabs", {
-  df <- data.frame(pred = c("A-b", "A b", NA), stom = c("s1", "s2", "s3"),
-                   name = "x", phylum = c("P1", "P2", "P1"))
+  df <- data.frame(pred = c("A-b", "A b"), stom = c("s1", "s2"),
+                   name = "x", phylum = c("P1", "P2"))
   spec <- dv_spec(predator = "pred", stomach = "stom", prey_name = "name",
                   ranks = "phylum")
+  # a record without a predator belongs to no diet: refused at preparation
+  expect_error(dv_prepare(rbind(df, data.frame(pred = NA, stom = "s3", name = "x",
+                                               phylum = "P1")),
+                          spec, taxonomy = "columns", verbose = FALSE), "no predator")
   prep <- suppressMessages(suppressWarnings(
     dv_prepare(df, spec, taxonomy = "columns", verbose = FALSE)))
   out <- tempfile(fileext = ".html")
   on.exit(unlink(out), add = TRUE)
-  expect_warning(
-    dv_export_dashboard(prep, output = out, strata = character(0), bands = "count",
-                  self_contained = FALSE),
-    "1 record\\(s\\) have no predator")
+  dv_export_dashboard(prep, output = out, strata = character(0), bands = "count",
+                      self_contained = FALSE)
   html <- paste(readLines(out, warn = FALSE), collapse = "\n")
   # "A-b" and "A b" both reduce to "A_b"; the index keeps the two tabs apart
   for (id in c("view_p1_A_b", "view_p2_A_b")) {

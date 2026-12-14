@@ -60,6 +60,28 @@
   trimws(as.character(x))
 }
 
+# Order of the levels of a stratum (period, year, area): factor levels as
+# given; numbers, dates and times in their own order; text that is all
+# numbers ("1", "2", "10") in numeric order, not "1", "10", "2"; other text
+# alphabetically. Returned as character.
+.dv_level_order <- function(x) {
+  x <- x[!is.na(x)]
+  if (is.factor(x)) return(levels(droplevels(x)))
+  if (is.numeric(x) || inherits(x, c("Date", "POSIXt"))) return(as.character(sort(unique(x))))
+  u <- unique(as.character(x))
+  num <- suppressWarnings(as.numeric(u))
+  if (length(u) && !anyNA(num)) u[order(num)] else sort(u)
+}
+
+# Panels of a stratum: its levels in .dv_level_order(), then "NA" when some
+# values are missing (NA, "" or "NA") and `show_na` is TRUE.
+.dv_strata_levels <- function(x, show_na = FALSE) {
+  v <- as.character(x)
+  miss <- is.na(v) | v == "" | v == "NA"
+  c(.dv_level_order(if (is.factor(x)) droplevels(x[!miss]) else x[!miss]),
+    if (show_na && any(miss)) "NA")
+}
+
 # Numeric value of a column. Factors go through their labels, not their level
 # codes; values that are not numbers become NA.
 .dv_as_num <- function(x) {
@@ -260,8 +282,9 @@ dv_palette <- function(labels, palette = .DV_D3) {
 }
 
 # Internal: individual stomachs held by each sample (dv_spec(n_pooled = )),
-# named by sample id; 1 where the pool size is missing, the largest value where
-# it changes within a sample.
+# named by sample id; 1 where the pool size is missing. dv_validate() refuses
+# a value that changes within a sample; the maximum is only a safeguard for a
+# prep built by hand.
 .dv_pool_sizes <- function(data, spec) {
   sid <- as.character(data[[spec$stomach]])
   if (is.null(spec$n_pooled) || !spec$n_pooled %in% names(data))

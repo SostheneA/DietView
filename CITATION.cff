@@ -3,16 +3,19 @@ message: "If you use DietView, please cite it as below."
 title: "DietView: An R package for reproducible, resolution-aware analysis of predator stomach-content data"
 version: 0.1.0.9000
 abstract: >-
-  DietView turns a long table of diet records (stomach contents, scats, DNA
-  metabarcoding reads) into interactive, hierarchical views of predator diet.
-  It attaches a taxonomic lineage from the World Register of Marine Species or
-  the GBIF Backbone Taxonomy (with a log of how each prey was matched) or from
-  a user-supplied lineage table, reshapes wide sample-by-taxon tables and
-  lineage strings from metabarcoding pipelines, keeps prey identified only to a
-  coarse rank as an explicit unidentified category below that rank, summarizes
-  the diet by prey records, numbers, weight or relative read abundance at every
-  rank, reports identification depth by digestion state, and renders the result
-  as a Shiny app, a self-contained HTML dashboard or plotly figures.
+  DietView describes predator diets from a long table of diet records
+  (stomach contents, scats, pellets, DNA metabarcoding reads, volumes, or
+  contributions estimated upstream by a mixing model). It attaches a
+  taxonomic lineage from the World Register of Marine Species or the GBIF
+  Backbone Taxonomy (with a log of how each prey was matched) or from a
+  user-supplied lineage table, keeps prey identified only to a coarse rank as
+  an explicit unidentified category, and reports diet composition (%FO, %N,
+  %W, IRI, %PSIRI) with bootstrap intervals, diversity and niche breadth,
+  sample adequacy, diet overlap, the structure and turnover of predator-prey
+  networks, selectivity, prey size and identification depth by digestion
+  state. Each result is computed only where it is meaningful for the
+  declared quantity. Results are shown as a Shiny app, a self-contained HTML
+  dashboard or plotly figures.
 type: software
 authors:
   - given-names: "Sosthène A. V."

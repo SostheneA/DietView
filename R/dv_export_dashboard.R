@@ -113,9 +113,15 @@ dv_export_dashboard <- function(prep, output,
   if (missing(output)) stop("Name the output file: `output = \"my_dashboard.html\"`.",
                             call. = FALSE)
   currency <- match.arg(currency)
-  if (.dv_is_estimated(prep) && missing(bands)) bands <- "weight"
+  bands_given <- !missing(bands)
   bands <- match.arg(bands, c("occurrence", "weight", "count"), several.ok = TRUE)
-  if (any(bands != "weight")) .dv_refuse_estimated(prep, "Occurrence/count dashboard bands")
+  # estimated contributions: only the band of the contributions themselves
+  if (identical(prep$spec$weight_type, "estimated") && !identical(bands, "weight")) {
+    if (bands_given)
+      warning("With weight_type = 'estimated', only the weight band is drawn: the other ",
+              "bands count prey records, which a mixing model does not give.", call. = FALSE)
+    bands <- "weight"
+  }
   na_strata <- match.arg(na_strata)
   .dv_check_min_stomachs(min_stomachs)
   photo_source <- match.arg(photo_source, c("none", "inaturalist", "wikipedia"),
@@ -202,10 +208,8 @@ dv_export_dashboard <- function(prep, output,
     v[miss] <- if (na_strata == "show") "NA" else NA_character_
     v
   }
-  levs <- function(recs, cv) {
-    v <- sort(unique(cov_val(recs[[cv]])))
-    v[!is.na(v)]
-  }
+  # levels in their natural order (factor levels, numbers, dates), "NA" last
+  levs <- function(recs, cv) .dv_strata_levels(recs[[cv]], na_strata == "show")
   rng <- function(x) {
     x <- stats::na.omit(x); if (!length(x)) return("N/A")
     paste0(round(min(x), 1), " - ", round(max(x), 1))
@@ -269,11 +273,8 @@ dv_export_dashboard <- function(prep, output,
     onclick = sprintf("showTab('%s')", view),
     onkeydown = sprintf("cardKey(event,'%s')", view))
 
+  # dv_validate() refuses records without a predator
   preds <- sort(unique(as.character(d[[pcol]])))
-  n_na_pred <- sum(is.na(d[[pcol]]))
-  if (n_na_pred)
-    warning(n_na_pred, " record(s) have no predator; they appear only in the ",
-            "Global view.", call. = FALSE)
   cards <- list(); tabs <- list()
 
   # Global

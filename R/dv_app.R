@@ -66,7 +66,6 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
     stop("Install 'shiny' to run the app.", call. = FALSE)
   }
   stopifnot(inherits(prep, "dietview_prep"))
-  .dv_refuse_estimated(prep, "run_dietview(); use a weight-only exported dashboard")
   currency <- match.arg(currency)
   na_strata <- match.arg(na_strata)
   .dv_check_min_stomachs(min_stomachs)
@@ -93,6 +92,14 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
                    "Threshold: pooled" = "pooled",
                    "Threshold: pooled cross-predator" = "cross",
                    "Threshold: per predator" = "per_predator")
+  mode_choices <- stats::setNames(c("occurrence", "weight", "count"),
+                                  c(rec_lab, .dv_wlabels(spec$weight_type)$mode,
+                                    "Number of distinct prey items"))
+  # estimated contributions: no view built on records or on a stomach threshold
+  if (identical(spec$weight_type, "estimated")) {
+    mode_choices <- mode_choices[mode_choices == "weight"]
+    res_choices <- res_choices["Full hierarchy (no aggregation)"]
+  }
   has_dt <- requireNamespace("DT", quietly = TRUE)
   tbl_out <- function(id) if (has_dt) DT::DTOutput(id) else shiny::tableOutput(id)
 
@@ -101,11 +108,7 @@ run_dietview <- function(prep, currency = c("records", "numbers"),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         shiny::selectInput("predator", "Predator", choices = preds),
-        shiny::radioButtons("mode", "Size wedges by",
-                            stats::setNames(c("occurrence", "weight", "count"),
-                                            c(rec_lab,
-                                              .dv_wlabels(spec$weight_type)$mode,
-                                              "Number of distinct prey items"))),
+        shiny::radioButtons("mode", "Size wedges by", mode_choices),
         if (!is.null(spec$merge_note))
           shiny::helpText(shiny::strong("How the weights were obtained: "), spec$merge_note),
         shiny::selectInput("resolution", "Reporting resolution", choices = res_choices),

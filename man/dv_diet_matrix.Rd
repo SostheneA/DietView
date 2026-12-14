@@ -30,8 +30,10 @@ case-insensitive): columns are
 then the taxa at that rank, plus the unidentified column (\code{"NA"}) when
 \code{include_na = TRUE}.}
 
-\item{currency}{\code{"weight"} (summed mass), \code{"occurrence"} (record counts), or
-\code{"fo"} (presence/absence, one per unit).}
+\item{currency}{\code{"weight"} (summed mass, or the quantity of
+\code{weight_type}), \code{"occurrence"} (record counts), or \code{"fo"}
+(presence/absence, one per unit). With \code{weight_type = "estimated"}, only
+\code{"weight"} is allowed.}
 
 \item{include_na}{Keep an explicit unidentified column.}
 }

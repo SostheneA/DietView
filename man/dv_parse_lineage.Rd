@@ -26,10 +26,13 @@ ranks). For positional strings they must follow the order of the fields.}
 
 \item{sep}{Field separator (default \code{";"}).}
 
-\item{format}{\code{"auto"} (default), \code{"prefixed"} or \code{"positional"}.}
+\item{format}{\code{"auto"} (default: each string is read as prefixed when most
+of its fields carry a rank code, otherwise as positional, so tables
+pooled from two pipelines can be parsed together), \code{"prefixed"} or
+\code{"positional"}.}
 
 \item{taxon}{If not \code{NULL} (default \code{"prey_name"}), a column with the
-deepest identified name is added (or overwritten), ready for
+deepest identified name is added (or replaced, with a warning), ready for
 \code{dv_spec(prey_name = )}.}
 
 \item{placeholders}{Lower-case values treated as "not identified".}
@@ -38,7 +41,9 @@ deepest identified name is added (or overwritten), ready for
 warning; use \code{taxon}.}
 }
 \value{
-\code{data} with one column per rank (and \code{taxon}).
+\code{data} with one column per rank (and \code{taxon}). Columns of \code{data}
+with those names are replaced, with a warning; the lineage column itself
+is never overwritten (an error).
 }
 \description{
 Metabarcoding pipelines (QIIME 2, DADA2, mothur, SILVA, Greengenes, MIDORI,

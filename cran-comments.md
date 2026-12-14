@@ -1,3 +1,7 @@
+<!-- These are the comments of the 0.1.0 submission. Replace them with the
+results of the 0.2.0 checks (local, win-builder release and devel) when 0.2.0
+is submitted. -->
+
 ## Submission summary
 
 This is a new submission of DietView (version 0.1.0), a package for

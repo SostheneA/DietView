@@ -87,7 +87,6 @@ dv_sunburst <- function(x,
     )
   }
 
-  if (identical(attr(tree, "weight_type"), "estimated") && mode != "weight") stop("Estimated contributions require mode = 'weight'.", call. = FALSE)
   pp <- .dv_sb_prep(tree, mode, colors)
 
   plotly::layout(
@@ -120,6 +119,9 @@ dv_sunburst <- function(x,
 
 # ---- internal: color, size, and hover fields for one tree ----------------
 .dv_sb_prep <- function(tree, mode, colors = NULL) {
+  if (identical(attr(tree, "weight_type"), "estimated") && mode != "weight")
+    stop("mode = '", mode, "' sizes wedges by prey records; with estimated contributions ",
+         "use mode = \"weight\".", call. = FALSE)
   if (is.null(colors)) colors <- dv_palette(tree$label)
   # colors keyed by node id win over colors keyed by label
   col <- unname(colors[tree$id]); miss <- is.na(col)
@@ -184,8 +186,8 @@ dv_sunburst <- function(x,
   crossed <- length(facet_col) >= 2L
   if (crossed) {
     inner <- facet_col[1]; outer <- facet_col[2]
-    ol <- sort(unique(.dv_fill_na(as.character(records[[outer]]))))
-    il <- sort(unique(.dv_fill_na(as.character(records[[inner]]))))
+    ol <- .dv_strata_levels(records[[outer]], TRUE)
+    il <- .dv_strata_levels(records[[inner]], TRUE)
     cells <- list()
     for (r in seq_along(ol)) for (c in seq_along(il)) {
       cells[[length(cells) + 1L]] <- list(
@@ -197,7 +199,7 @@ dv_sunburst <- function(x,
     n_row <- length(ol); n_col <- length(il)
   } else {
     lv   <- .dv_fill_na(as.character(records[[facet_col]]))
-    levs <- sort(unique(lv))
+    levs <- .dv_strata_levels(records[[facet_col]], TRUE)
     n_col <- ceiling(sqrt(length(levs)))
     n_row <- ceiling(length(levs) / n_col)
     cells <- lapply(seq_along(levs), function(i) list(

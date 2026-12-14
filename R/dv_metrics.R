@@ -9,7 +9,7 @@
 #' \item `value_occ`: number of prey records assigned to the node, or, when
 #'   `count_col` is given, the summed number of individuals (records with an
 #'   empty count then contribute 0).
-#' \item `value_w`: summed weight.
+#' \item `value_w`: summed weight (a record without a weight adds nothing).
 #' }
 #'
 #' Aggregation is done at the finest rank and rolled up, so a parent's value
@@ -18,8 +18,9 @@
 #' at every rank: all records (or individuals) and all weight. The columns
 #' `pct_occ` (share of prey records, or numerical share %N with `count_col`) and
 #' `pct_w` (weight share %W) therefore sum to 100% within each rank, the
-#' unidentified node included. Within each parent, unidentified nodes are placed
-#' last.
+#' unidentified node included. `pct_w` is a share of the measured weight: a
+#' node none of whose records has a weight gets `NA`, not 0. Within each
+#' parent, unidentified nodes are placed last.
 #'
 #' To build the tree from a prepared dataset with the columns of its spec, use
 #' [dv_tree()].
@@ -37,10 +38,11 @@
 #' @param count_col Name of a count column (or `NULL`: each record counts once).
 #' @param rank_labels Optional display labels for the ranks.
 #' @param weight_type What `weight_col` measures (`"mass"`, `"reads"`,
-#'   `"rra"`, `"proportion"`, `"volume"`, or `"estimated"`; see [dv_spec()]).
-#'   For estimated contributions, occurrence and item fields are NA; otherwise
-#'   it changes the labels of the weight views
-#'   and is stored as the attribute `weight_type`.
+#'   `"rra"`, `"proportion"`, `"volume"` or `"estimated"`; see [dv_spec()]).
+#'   It changes the labels of the weight views and is stored as the attribute
+#'   `weight_type`. With `"estimated"`, `value_item`, `value_occ` and
+#'   `pct_occ` are `NA`: every consumer has a row for every source, so a count
+#'   or share of rows says nothing of the diet.
 #' @return A `dietview_tree` data.frame: `id, label, parent, rank, value_item,
 #'   value_occ, value_w, pct_occ, pct_w`, with the attributes `currency`
 #'   (`"records"`, or `"numbers"` when `count_col` is given) and `weight_type`.
@@ -70,11 +72,11 @@ dv_build_tree <- function(df, ranks,
   weight_type <- match.arg(weight_type, c("mass", "reads", "rra", "proportion", "volume",
                                           "estimated"))
   df <- as.data.frame(df)
-  if (anyDuplicated(ranks) || !all(ranks %in% names(df))) stop("Invalid or duplicated ranks.", call. = FALSE)
-  for (col in intersect(c(weight_col, count_col), names(df))) {
-    v <- .dv_as_num(df[[col]])
-    if (any(v < 0 | is.infinite(v), na.rm = TRUE)) stop("Tree measures must be nonnegative and finite.", call. = FALSE)
-  }
+  if (!length(ranks) || anyDuplicated(ranks))
+    stop("`ranks` must be unique rank column names.", call. = FALSE)
+  if (!all(ranks %in% names(df)))
+    stop("Rank column(s) not in the data: ", paste(setdiff(ranks, names(df)), collapse = ", "),
+         ".", call. = FALSE)
   if (is.null(rank_labels)) rank_labels <- .dv_titlecase(ranks)
   n <- nrow(df)
   if (n == 0) {
@@ -92,21 +94,32 @@ dv_build_tree <- function(df, ranks,
   }
 
   occ_unit <- if (is.null(count_col)) rep(1, n) else .dv_as_num(df[[count_col]])
+  if (any(occ_unit < 0 | is.infinite(occ_unit), na.rm = TRUE))
+    stop("The count column `", count_col, "` must be nonnegative and finite.", call. = FALSE)
   occ_unit[is.na(occ_unit)] <- 0
+  if (!is.null(weight_col)) {
+    wv <- .dv_as_num(df[[weight_col]])
+    if (any(wv < 0 | is.infinite(wv), na.rm = TRUE))
+      stop("The weight column `", weight_col, "` must be nonnegative and finite: shares ",
+           "of the weight would fall outside 0-100%.", call. = FALSE)
+  }
 
   w_val <- if (is.null(weight_col)) rep(0, n) else .dv_as_num(df[[weight_col]])
+  w_known <- if (is.null(weight_col)) rep(0, n) else as.numeric(!is.na(w_val))
   w_val[is.na(w_val)] <- 0
 
   d <- df[, ranks, drop = FALSE]
   for (r in ranks) d[[r]] <- .dv_fill_na(d[[r]])
   d$occ_unit <- occ_unit
   d$w_val <- w_val
+  d$w_known <- w_known
 
   leaves <- dplyr::summarise(
     dplyr::group_by(d, dplyr::across(dplyr::all_of(ranks))),
     value_item = 1,
     occ = sum(occ_unit),
     w = sum(w_val),
+    wn = sum(w_known),
     .groups = "drop"
   )
   leaves <- as.data.frame(leaves)
@@ -118,6 +131,7 @@ dv_build_tree <- function(df, ranks,
       value_item = sum(value_item),
       value_occ = sum(occ),
       value_w = sum(w),
+      value_wn = sum(wn),
       .groups = "drop"
     )
     g <- as.data.frame(g)
@@ -128,7 +142,7 @@ dv_build_tree <- function(df, ranks,
     g$label <- g[[cols_i[length(cols_i)]]]
     g$parent <- if (i == 1) "" else do.call(paste, c(parts[-length(parts)], sep = "|"))
     g$rank <- rank_labels[i]
-    g[, c("id", "label", "parent", "rank", "value_item", "value_occ", "value_w")]
+    g[, c("id", "label", "parent", "rank", "value_item", "value_occ", "value_w", "value_wn")]
   })
 
   tree <- as.data.frame(dplyr::bind_rows(lvl))
@@ -140,15 +154,17 @@ dv_build_tree <- function(df, ranks,
   denom_w <- rk_w[tree$rank]
 
   tree$pct_occ <- ifelse(denom_occ > 0, 100 * tree$value_occ / denom_occ, NA_real_)
-  tree$pct_w <- ifelse(denom_w > 0, 100 * tree$value_w / denom_w, NA_real_)
+  tree$pct_w <- ifelse(denom_w > 0 & tree$value_wn > 0, 100 * tree$value_w / denom_w, NA_real_)
+  tree$value_wn <- NULL
+  # estimated contributions: every consumer has a row for every source, so a
+  # share of rows says nothing about the diet
+  if (weight_type == "estimated")
+    for (nm in c("value_item", "value_occ", "pct_occ")) tree[[nm]] <- rep(NA_real_, nrow(tree))
 
   # reading order: rank, then parent, unidentified ("NA") last within a parent
   ord  <- order(match(tree$rank, rank_labels), tree$parent, tree$label == "NA", tree$label)
   tree <- tree[ord, , drop = FALSE]; rownames(tree) <- NULL
 
-  if (identical(weight_type, "estimated")) {
-    for (nm in c("value_item", "value_occ", "pct_occ")) tree[[nm]] <- rep(NA_real_, nrow(tree))
-  }
   class(tree) <- c("dietview_tree", "data.frame")
   attr(tree, "currency") <- if (is.null(count_col)) "records" else "numbers"
   attr(tree, "weight_type") <- weight_type
@@ -200,11 +216,8 @@ dv_rank_table <- function(tree, rank) {
   if (nrow(tree)) rank <- .dv_match_rank(rank, unique(as.character(tree$rank)))
   sub <- tree[tree$rank == rank,
               c("label", "value_item", "value_occ", "pct_occ", "value_w", "pct_w")]
-  if (identical(attr(tree, "weight_type"), "estimated")) {
-    sub$value_item <- sub$value_occ <- sub$pct_occ <- rep(NA_real_, nrow(sub))
-    return(sub[order(-sub$pct_w), , drop = FALSE])
-  }
-  sub[order(-sub$pct_occ), , drop = FALSE]
+  o <- if (nrow(sub) && all(is.na(sub$pct_occ))) -sub$pct_w else -sub$pct_occ
+  sub[order(o), , drop = FALSE]
 }
 
 #' Build the diet tree from a prepared dataset, using the columns in its spec

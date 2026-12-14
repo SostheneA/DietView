@@ -28,12 +28,17 @@
 #' samples (Shannon, Schoener); they are a guide, not an exact test.
 #'
 #' A `dv_result` is a data.frame: it can be filtered, merged, written to CSV
-#' or passed to ggplot2 as it is.
+#' or passed to ggplot2 as it is. A CSV file keeps the columns, not the
+#' attributes: write the provenance next to it with
+#' `write.csv(dv_provenance(r, "table"), "r_provenance.csv")`, or keep the
+#' whole object with `saveRDS(r, "r.rds")`.
 #'
 #' @param x A `dv_result`.
+#' @param format `"list"` (default) or `"table"`: a two-column data.frame
+#'   (`field`, `value`), for a file written next to the results.
 #' @param ... Passed to the data.frame print method.
 #' @return `print()` returns `x` invisibly; `dv_provenance()` returns a named
-#'   list.
+#'   list, or a data.frame with `format = "table"`.
 #' @name dv_result
 NULL
 
@@ -85,10 +90,16 @@ print.dv_result <- function(x, ...) {
 
 #' @rdname dv_result
 #' @export
-dv_provenance <- function(x) {
+dv_provenance <- function(x, format = c("list", "table")) {
+  format <- match.arg(format)
   keys <- c("method", "reference", "denominator", "rank", "currency", "filters",
             "ci", "seed", "version")
-  stats::setNames(lapply(keys, function(k) attr(x, k)), keys)
+  out <- stats::setNames(lapply(keys, function(k) attr(x, k)), keys)
+  if (format == "list") return(out)
+  data.frame(field = keys,
+             value = vapply(out, function(v) if (is.null(v)) NA_character_
+                            else paste(as.character(v), collapse = "; "), character(1)),
+             stringsAsFactors = FALSE, row.names = NULL)
 }
 
 #' @export
@@ -111,7 +122,10 @@ dv_provenance <- function(x) {
       stop("`boot_unit` column `", boot_unit, "` is not in the data.", call. = FALSE)
     as.character(d[[boot_unit]])
   }
-  if (anyNA(unit) || any(!nzchar(trimws(unit)))) stop("Resampling units must not be missing or blank.", call. = FALSE)
+  if (anyNA(unit) || any(!nzchar(trimws(unit))))
+    stop(sum(is.na(unit) | !nzchar(trimws(unit))), " record(s) have a missing or blank ",
+         "resampling unit `", boot_unit %||% stomach, "`: every record must belong to a ",
+         "unit, or it would be lost from every replicate.", call. = FALSE)
   gkey <- if (length(groups)) do.call(paste, c(lapply(d[groups], as.character), sep = "\r"))
           else rep("", nrow(d))
   spread <- tapply(gkey, unit, function(z) length(unique(z)))
@@ -132,17 +146,20 @@ dv_provenance <- function(x) {
 .dv_boot <- function(d, stat, stomach, groups = character(0), n_boot = 999,
                      conf = 0.95, seed = NULL, boot_unit = NULL,
                      keys = NULL, fill = NA_real_) {
-  if (!is.numeric(n_boot) || length(n_boot) != 1L || !is.finite(n_boot) || n_boot != floor(n_boot) || n_boot < 10)
-    stop("`n_boot` must be a number >= 10.", call. = FALSE)
+  if (!is.numeric(n_boot) || length(n_boot) != 1L || !is.finite(n_boot) ||
+      n_boot < 10 || n_boot != round(n_boot))
+    stop("`n_boot` must be a whole number >= 10.", call. = FALSE)
   if (!is.numeric(conf) || length(conf) != 1L || !is.finite(conf) || conf <= 0 || conf >= 1)
-    stop("`conf` must be in (0, 1).", call. = FALSE)
+    stop("`conf` must be a number in (0, 1).", call. = FALSE)
+  if (!is.null(seed) && (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed)))
+    stop("`seed` must be NULL or one number.", call. = FALSE)
   est <- stat(d)
+  if (is.null(est) || !nrow(est)) return(est)
   # `keys`: the columns that identify a row of the result (default: the
   # groups and the metric). `fill`: the value of a row absent from a replicate
   # (0 for a prey share: a prey missing from the draw has a share of 0).
   keycols <- keys %||% c(groups, "metric")
   key <- function(t) do.call(paste, c(lapply(t[keycols], as.character), sep = "\r"))
-  if (is.null(est) || !nrow(est)) stop("No estimable result for bootstrap.", call. = FALSE)
   k0 <- key(est)
   u <- .dv_boot_units(d, stomach, groups, boot_unit)
   rows_by_unit <- split(seq_len(nrow(d)), u$unit)
@@ -168,11 +185,14 @@ dv_provenance <- function(x) {
     db[[stomach]] <- paste(db[[stomach]], rep_id, sep = "#")
     if (!is.null(boot_unit)) db[[boot_unit]] <- paste(db[[boot_unit]], rep_id, sep = "#")
     sb <- stat(db)
-    if (is.null(sb) || !nrow(sb)) next
-    idx_match <- match(k0, key(sb))
-    v <- sb$estimate[idx_match]
-    v[is.na(idx_match)] <- fill
-    v[!is.finite(v)] <- NA_real_
+    if (is.null(sb) || !nrow(sb)) {           # nothing identified in this draw
+      draws[, b] <- fill
+      next
+    }
+    hit <- match(k0, key(sb))
+    v <- sb$estimate[hit]
+    v[is.na(hit)] <- fill
+    v[!is.finite(v)] <- NA_real_          # an undefined replicate is left out
     draws[, b] <- v
   }
   a <- (1 - conf) / 2
