@@ -1,4 +1,4 @@
-# Case study 06 — Two methods, the same stomachs: beaked redfish of the northern Gulf of St. Lawrence
+# Case study 06: two methods on the same stomachs, beaked redfish of the northern Gulf of St. Lawrence
 
 Case study 06 · Paired observations
 

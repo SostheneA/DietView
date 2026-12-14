@@ -1,4 +1,4 @@
-# Case study 01 — Independent numerical validation
+# Case study 01: independent numerical validation
 
 [Case study
 overview](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md)

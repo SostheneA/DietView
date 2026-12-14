@@ -75,7 +75,7 @@ meta
 #> 6     S6 Illustrative marine predator summer    B
 ```
 
-**Unit:** one sample (`S1`–`S6`). **Quantity:** DNA read count.
+**Unit:** one sample (`S1`-`S6`). **Quantity:** DNA read count.
 **Taxonomic source:** illustrative lineage labels, not verified WoRMS
 assignments. **Important prerequisite for real data:** quality-control
 reads, negative controls, remove non-target/host sequences, check
@@ -101,11 +101,11 @@ Read depths differ substantially. A pooled-read percentage gives a deep
 library more influence than a shallow one, whereas mean RRA gives each
 positive sample equal weight.
 
-## Convert ASVs into taxon–sample records
+## Convert ASVs into taxon-sample records
 
 ASV1 and ASV2 have the **same reported taxonomic assignment**. Here we
 aggregate their read counts **within sample** for a taxon-level summary,
-so that the taxon–sample record share is not inflated by multiple ASVs
+so that the taxon-sample record share is not inflated by multiple ASVs
 assigned to one named category. This does **not** imply that the
 original ASVs are biologically identical or interchangeable. Preserve
 the original ASV-level table for sequence-level questions and
@@ -272,7 +272,7 @@ dv_resolution(prep)
 #> 5  Unresolved         6 0.09980617 26.086957  1.663436
 ```
 
-`pct_occ` counts distinct taxon–sample rows after collapsing repeated
+`pct_occ` counts distinct taxon-sample rows after collapsing repeated
 ASVs. `pct_fo` is the proportion of positive sample IDs with a taxon
 detection; it is not a probability of feeding and need not sum to 100
 across taxa. `pct_w` is mean RRA. The explicit unidentified node matters
@@ -353,4 +353,4 @@ For samples with **no prey sequence retained**, keep a separate sample
 inventory; otherwise a long table cannot reveal their existence.
 
 **Further reading:** Deagle et al. (2019), *Molecular Ecology*
-28:391–406, <https://doi.org/10.1111/mec.14734>.
+28:391-406, <https://doi.org/10.1111/mec.14734>.

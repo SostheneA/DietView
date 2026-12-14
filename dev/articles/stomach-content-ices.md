@@ -1,4 +1,4 @@
-# Case study 01B — Quantitative analysis of ICES stomach data
+# Case study 01B: quantitative analysis of ICES stomach data
 
 [Case study
 overview](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md)

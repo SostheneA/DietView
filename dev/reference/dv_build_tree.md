@@ -82,8 +82,8 @@ To build the tree from a prepared dataset with the columns of its spec,
 use
 [`dv_tree()`](https://sosthenea.github.io/DietView/dev/reference/dv_tree.md).
 
-Lineage gaps (a rank absent from the reference taxonomy – WoRMS, GBIF or
-a user-supplied lineage – above an identified taxon) are labeled
+Lineage gaps (a rank absent from the reference taxonomy, WoRMS, GBIF or
+a user-supplied lineage, above an identified taxon) are labeled
 `"<ancestor> (no <rank>)"` by
 [`dv_prepare()`](https://sosthenea.github.io/DietView/dev/reference/dv_prepare.md);
 a data.frame passed here directly is used as is, so such gaps appear as

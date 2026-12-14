@@ -1,4 +1,4 @@
-# Case study 04 — Stable isotope analysis
+# Case study 04: stable isotope analysis
 
 Case study 04 · Estimated contributions
 

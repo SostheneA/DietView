@@ -21,7 +21,7 @@ reporting limitations.
 | Prey in dissected stomachs | [Real ICES stomach survey](https://sosthenea.github.io/DietView/dev/articles/case-study-ices.md) | Records, prey numbers, mass, %FO, digestion and hierarchical identification |
 | The same stomachs examined by eye and by DNA | [Real northern Gulf redfish](https://sosthenea.github.io/DietView/dev/articles/case-study-redfish-methods.md) | Read cleaning with a logged filter, sensitivity to the read threshold, paired detections and shares by method |
 | Real DNA detections in scats | [Real Salish Sea harbour seal DNA](https://sosthenea.github.io/DietView/dev/articles/case-study-dna-seals.md) | DNA detection, mean sample RRA, laboratory/seasonal strata and classification resolution |
-| Raw ASV/OTU by sample table | [ASV → taxon → RRA](https://sosthenea.github.io/DietView/dev/articles/case-study-asv-pipeline.md) | Reads per sequence, taxon assignments, pooled reads versus mean RRA; fully simulated |
+| Raw ASV/OTU by sample table | [ASV to taxon to RRA](https://sosthenea.github.io/DietView/dev/articles/case-study-asv-pipeline.md) | Reads per sequence, taxon assignments, pooled reads versus mean RRA; fully simulated |
 | Pellets, regurgitates, morphological scat remains | [Morphological remains](https://sosthenea.github.io/DietView/dev/articles/case-study-morphological-remains.md) | Recovered prey records, defensibly estimated individuals and sample detection; fully simulated |
 
 For the needs documented in published diet studies, and what DietView
@@ -121,5 +121,5 @@ hierarchy then only groups the sources, and is not a substitute for the
 original model and its uncertainty.
 
 **Further reading:** Deagle et al. (2019), *Molecular Ecology*
-28:391–406; Thomas et al. (2022), *Scientific Data* 9:68; ICES Stomach
+28:391-406; Thomas et al. (2022), *Scientific Data* 9:68; ICES Stomach
 Content Database.

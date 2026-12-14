@@ -1,4 +1,4 @@
-# Case study 05 — Fatty acid analysis
+# Case study 05: fatty acid analysis
 
 Case study 05 · Estimated contributions
 

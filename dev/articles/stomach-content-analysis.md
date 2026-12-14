@@ -1,4 +1,4 @@
-# Case study 01 — Stomach Content Analysis
+# Case study 01: stomach content analysis
 
 Case study 01 · Direct observations
 
@@ -7,7 +7,7 @@ SGSL visual exploration and ICES quantitative analysis
 [← All scientific case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
 
-*Understanding predator–prey relationships in marine ecosystems*
+*Two stomach-content datasets: one to explore, one to analyse*
 
 Stomach contents provide direct evidence of prey recovered from
 individual predators. A diet record is not necessarily one prey
@@ -19,8 +19,8 @@ different questions and must not be interchanged.
 
 | Dataset | Role | Sampling context |
 |----|----|----|
-| Southern Gulf of St. Lawrence (SGSL) | Visual exploration | September bottom-trawl survey; 2004–2006 and 2018–2019 |
-| ICES stomach database | Quantitative analysis | Public extract; North Sea, Skagerrak–Kattegat and Baltic Sea, 2020–2024 |
+| Southern Gulf of St. Lawrence (SGSL) | Visual exploration | September bottom-trawl survey; 2004-2006 and 2018-2019 |
+| ICES stomach database | Quantitative analysis | Public extract; North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024 |
 
 Both datasets and their frozen taxonomic lineages are distributed with
 DietView. See
@@ -32,7 +32,7 @@ not samples from one pooled population.
 
 ## Choose your path
 
-### Part A — Explore: Southern Gulf of St. Lawrence
+### Part A. Exploring the southern Gulf of St. Lawrence
 
 [Open the SGSL visual workflow and mini CADI
 explorer](https://sosthenea.github.io/DietView/dev/articles/cadi-explorer.md).
@@ -42,7 +42,7 @@ sunbursts, digestion, size classes and interactive dashboards. The
 article explains how to reproduce both the generic DietView dashboard
 and the CADI front end.
 
-### Part B — Analyse: ICES stomach data
+### Part B. Analysing the ICES stomach data
 
 [Open the quantitative
 workflow](https://sosthenea.github.io/DietView/dev/articles/stomach-content-ices.md).

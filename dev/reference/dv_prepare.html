@@ -10,7 +10,7 @@ frozen checklist, see dv_taxonomy_gbif());
 &quot;table&quot;   - join a lineage table you supply via lineage;
 &quot;auto&quot;    - use columns if present, else lineage if given, else WoRMS.
 Ranks that cannot be resolved are kept as NA and later shown as an explicit
-unidentified category below the deepest identified rank – never dropped."><meta property="og:description" content="Validates the long table with dv_validate() and attaches the taxonomic
+unidentified category below the deepest identified rank; it is never dropped."><meta property="og:description" content="Validates the long table with dv_validate() and attaches the taxonomic
 lineage for the declared ranks. The taxonomy can come from:
 &quot;columns&quot; - the rank columns are already in data;
 &quot;worms&quot;   - fetch the lineage from WoRMS by AphiaID/name (marine
@@ -21,7 +21,7 @@ frozen checklist, see dv_taxonomy_gbif());
 &quot;table&quot;   - join a lineage table you supply via lineage;
 &quot;auto&quot;    - use columns if present, else lineage if given, else WoRMS.
 Ranks that cannot be resolved are kept as NA and later shown as an explicit
-unidentified category below the deepest identified rank – never dropped."><meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png"><meta name="robots" content="noindex"></head><body>
+unidentified category below the deepest identified rank; it is never dropped."><meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -48,6 +48,7 @@ unidentified category below the deepest identified rank – never dropped."><met
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
@@ -64,12 +65,12 @@ unidentified category below the deepest identified rank – never dropped."><met
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-case-studies" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Case Studies</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-case-studies"><li><a class="dropdown-item" href="../articles/stomach-content-case-studies.html">All scientific case studies</a></li>
-    <li><a class="dropdown-item" href="../articles/stomach-content-analysis.html">01 — Stomach Content Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-hardparts-real.html">02 — Morphological Prey Remains</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">03 — DNA Metabarcoding</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-isotopes.html">04 — Stable Isotope Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-fatty-acids.html">05 — Fatty Acid Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-redfish-methods.html">06 — Multi-method Diet Analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/stomach-content-analysis.html">01. Stomach content analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-hardparts-real.html">02. Morphological prey remains</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-dna-seals.html">03. DNA metabarcoding</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-isotopes.html">04. Stable isotope analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-fatty-acids.html">05. Fatty acid analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/case-study-redfish-methods.html">06. Two methods on the same stomachs</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/training.html">Training</a></li>
@@ -102,7 +103,7 @@ frozen checklist, see <code><a href="dv_taxonomy_gbif.html">dv_taxonomy_gbif()</
 <li><p><code>"table"</code>   - join a lineage table you supply via <code>lineage</code>;</p></li>
 <li><p><code>"auto"</code>    - use columns if present, else <code>lineage</code> if given, else WoRMS.</p></li>
 </ul><p>Ranks that cannot be resolved are kept as <code>NA</code> and later shown as an explicit
-unidentified category below the deepest identified rank – never dropped.</p>
+unidentified category below the deepest identified rank; it is never dropped.</p>
     </div>
 
     <div class="section level2">
@@ -150,7 +151,7 @@ never picks <code>"gbif"</code>: ask for it explicitly.</p></dd>
 <dt id="arg-fuzzy">fuzzy<a class="anchor" aria-label="anchor" href="#arg-fuzzy"></a></dt>
 <dd><p>For <code>taxonomy = "worms"</code> or <code>"gbif"</code>: when the exact name
 fails, try fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching;
-default <code>TRUE</code>). Fuzzy hits are flagged, never silent - review them with
+default <code>TRUE</code>). Fuzzy hits are flagged, never silent: review them with
 <code><a href="dv_taxonomy_report.html">dv_taxonomy_report()</a></code>.</p></dd>
 
 

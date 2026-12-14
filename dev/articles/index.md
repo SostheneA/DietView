@@ -6,21 +6,20 @@
   DietView](https://sosthenea.github.io/DietView/dev/articles/cadi-explorer.md):
 - [Complete case study: from an ASV table to a DNA diet
   report](https://sosthenea.github.io/DietView/dev/articles/case-study-asv-pipeline.md):
-- [Case study 03 — Complete case study: harbour seal scat DNA
-  metabarcoding (Salish
+- [Case study 03: harbour seal scat DNA metabarcoding (Salish
   Sea)](https://sosthenea.github.io/DietView/dev/articles/case-study-dna-seals.md):
-- [Case study 05 — Fatty acid
+- [Case study 05: fatty acid
   analysis](https://sosthenea.github.io/DietView/dev/articles/case-study-fatty-acids.md):
-- [Case study 02 — Morphological prey
+- [Case study 02: morphological prey
   remains](https://sosthenea.github.io/DietView/dev/articles/case-study-hardparts-real.md):
 - [Case study: a complete analysis of public ICES stomach
   data](https://sosthenea.github.io/DietView/dev/articles/case-study-ices.md):
-- [Case study 04 — Stable isotope
+- [Case study 04: stable isotope
   analysis](https://sosthenea.github.io/DietView/dev/articles/case-study-isotopes.md):
 - [Complete case study: morphological prey remains in pellets or
   scats](https://sosthenea.github.io/DietView/dev/articles/case-study-morphological-remains.md):
-- [Case study 06 — Two methods, the same stomachs: beaked redfish of the
-  northern Gulf of St.
+- [Case study 06: two methods on the same stomachs, beaked redfish of
+  the northern Gulf of St.
   Lawrence](https://sosthenea.github.io/DietView/dev/articles/case-study-redfish-methods.md):
 - [Building a self-contained diet
   dashboard](https://sosthenea.github.io/DietView/dev/articles/dashboard.md):
@@ -44,13 +43,13 @@
   reporting](https://sosthenea.github.io/DietView/dev/articles/reporting-by-data-type.md):
 - [Science, validation and
   citation](https://sosthenea.github.io/DietView/dev/articles/science.md):
-- [Case study 01 — Stomach Content
-  Analysis](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md):
+- [Case study 01: stomach content
+  analysis](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md):
 - [Scientific case
   studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md):
-- [Case study 01B — Quantitative analysis of ICES stomach
+- [Case study 01B: quantitative analysis of ICES stomach
   data](https://sosthenea.github.io/DietView/dev/articles/stomach-content-ices.md):
-- [Case study 01 — Independent numerical
+- [Case study 01: independent numerical
   validation](https://sosthenea.github.io/DietView/dev/articles/stomach-content-validation.md):
 - [Resolving prey taxonomy with
   WoRMS](https://sosthenea.github.io/DietView/dev/articles/taxonomy-worms.md):

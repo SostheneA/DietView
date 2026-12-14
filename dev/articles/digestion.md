@@ -117,7 +117,10 @@ barplot(w_plot, col = cols, xlim = c(0, 7.8), legend.text = TRUE,
         xlab = "Digestion level", ylab = "% of records", cex.names = 0.75)
 ```
 
-![](digestion_files/figure-html/plot-1.png)
+![Stacked bars, one per digestion level: the share of records whose
+finest identification is each rank, from kingdom to species, and the
+records whose digestion was not
+recorded.](digestion_files/figure-html/plot-1.png)
 
 ## Predator by predator
 
@@ -211,4 +214,4 @@ description moves when unidentified material is kept or dropped.
 
 Buckland, A., Baker, R., Loneragan, N., & Sheaves, M. (2017).
 Standardising fish stomach content analysis: the importance of prey
-condition. *Fisheries Research*, 196, 126–140.
+condition. *Fisheries Research*, 196, 126-140.

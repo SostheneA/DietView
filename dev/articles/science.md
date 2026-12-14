@@ -7,6 +7,9 @@ estimate consumption rates or fit mixing models. Measurements from
 different acquisition methods are not interchangeable. See [reporting by
 data
 type](https://sosthenea.github.io/DietView/dev/articles/reporting-by-data-type.md).
+The definitions, assumptions and known biases of each metric are in
+[diet metrics and their
+uncertainty](https://sosthenea.github.io/DietView/dev/articles/diet-metrics.md).
 
 ## Reproducibility and validation
 

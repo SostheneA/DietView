@@ -22,8 +22,8 @@ can come from:
   WoRMS.
 
 Ranks that cannot be resolved are kept as `NA` and later shown as an
-explicit unidentified category below the deepest identified rank – never
-dropped.
+explicit unidentified category below the deepest identified rank; it is
+never dropped.
 
 ## Usage
 
@@ -71,7 +71,7 @@ dv_prepare(
 
   For `taxonomy = "worms"` or `"gbif"`: when the exact name fails, try
   fuzzy matching (WoRMS TAXAMATCH, or GBIF fuzzy matching; default
-  `TRUE`). Fuzzy hits are flagged, never silent - review them with
+  `TRUE`). Fuzzy hits are flagged, never silent: review them with
   [`dv_taxonomy_report()`](https://sosthenea.github.io/DietView/dev/reference/dv_taxonomy_report.md).
 
 - marine_only:

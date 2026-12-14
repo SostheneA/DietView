@@ -1,4 +1,4 @@
-# Case study 03 — Complete case study: harbour seal scat DNA metabarcoding (Salish Sea)
+# Case study 03: harbour seal scat DNA metabarcoding (Salish Sea)
 
 Case study 03 · Molecular detections
 
@@ -24,7 +24,7 @@ effects.
 
 We use the published `salish_seal_dna` data of Thomas et al. (2022):
 4,625 harbour seal (*Phoca vitulina*) scats from 52 Salish Sea
-haul-outs, 2012–2018. Each row is a prey assignment **within one scat**.
+haul-outs, 2012-2018. Each row is a prey assignment **within one scat**.
 This is a secondary analysis of the published taxon-level dataset,
 **not** a rerun of the raw-sequence pipeline. The released
 `diet_fraction` is an already calculated within-scat DNA fraction,
@@ -186,7 +186,7 @@ addressed.
 ## Calculate three different measures
 
 The three columns below measure **different** things. `pct_occ` is the
-share of *taxon–scat records*; it is not frequency of occurrence.
+share of *taxon-scat records*; it is not frequency of occurrence.
 `pct_w` is the sample-normalized **relative DNA read signal**. `pct_fo`
 is the proportion of represented scats in which a taxon was detected, at
 the requested rank.
@@ -368,7 +368,7 @@ detection patterns, not causal or population-level seasonal changes.
 
 **References:** Thomas et al. (2022), *Scientific Data* 9:68,
 <https://doi.org/10.1038/s41597-022-01152-5> (data CC0); Deagle et
-al. (2019), *Molecular Ecology* 28:391–406,
+al. (2019), *Molecular Ecology* 28:391-406,
 <https://doi.org/10.1111/mec.14734>.
 
 ## Independent numerical benchmark
