@@ -1,0 +1,21 @@
+---
+title: "Explore diets"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Explore diets}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Southern Gulf of St. Lawrence
+
+Explore the diets of five predators in the [CADI Explorer](../cadi-explorer/index.html) or the [DietView dashboard](../cadi-explorer-package/index.html).
+
+## Dashboards by data type
+
+- [Prey remains](../case-study-dashboards/hardparts.html)
+- [DNA metabarcoding](../case-study-dashboards/dna.html)
+- [Stable isotope estimates](../case-study-dashboards/isotopes.html)
+- [Fatty acid estimates](../case-study-dashboards/fatty-acids.html)
+
+The [case studies](stomach-content-case-studies.html) explain how the data were prepared and how to interpret the results.

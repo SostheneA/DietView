@@ -93,3 +93,19 @@ a.dv-case-card:hover,a.dv-case-card:focus-visible { border-color:#238b83; outlin
 @media (max-width: 640px) {
   .dv-ocean-strip { aspect-ratio: 2 / 1; }
 }
+
+/* Compact overview of the analysis, using the pkgdown theme. */
+.dv-analysis-strip {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.25rem 0; border-block: 1px solid var(--bs-border-color);
+}
+.dv-analysis-strip > div { padding: .9rem 1rem; min-width: 0; }
+.dv-analysis-strip > div:first-child { padding-left: 0; }
+.dv-analysis-strip > div + div { border-inline-start: 1px solid var(--bs-border-color); }
+.dv-analysis-strip dt { margin-bottom: .25rem; }
+.dv-analysis-strip dd { margin: 0; text-align: left; hyphens: manual; }
+@media (max-width: 650px) {
+  .dv-analysis-strip { grid-template-columns: 1fr; }
+  .dv-analysis-strip > div { padding: .65rem 0; }
+  .dv-analysis-strip > div + div { border-inline-start: 0; border-top: 1px solid var(--bs-border-color); }
+}

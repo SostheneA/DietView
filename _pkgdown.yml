@@ -15,7 +15,7 @@ template:
     code_font: {google: "Source Code Pro"}
 
 home:
-  title: "DietView: describe and compare predator diets"
+  title: DietView — From diet data to predator–prey insights
   description: >
     Open-source R framework for reproducible, resolution-aware predator diet analysis,
     visualization and comparison across compatible data types.
@@ -24,7 +24,7 @@ home:
 
 navbar:
   structure:
-    left:  [get_started, articles, case_studies, reference, training, science, news]
+    left:  [get_started, articles, case_studies, dashboards, reference, training, science, news]
     right: [search, other_version, github]
   components:
     training:
@@ -38,21 +38,10 @@ navbar:
       href: articles/getting-started.html
     case_studies:
       text: Case Studies
-      menu:
-      - text: All scientific case studies
-        href: articles/stomach-content-case-studies.html
-      - text: "01. Stomach content analysis"
-        href: articles/stomach-content-analysis.html
-      - text: "02. Morphological prey remains"
-        href: articles/case-study-hardparts-real.html
-      - text: "03. DNA metabarcoding"
-        href: articles/case-study-dna-seals.html
-      - text: "04. Stable isotope analysis"
-        href: articles/case-study-isotopes.html
-      - text: "05. Fatty acid analysis"
-        href: articles/case-study-fatty-acids.html
-      - text: "06. Two methods on the same stomachs"
-        href: articles/case-study-redfish-methods.html
+      href: articles/stomach-content-case-studies.html
+    dashboards:
+      text: Dashboards
+      href: articles/explore-diets.html
     other_version:
       text: "Stable version"
       href: https://sosthenea.github.io/DietView/
@@ -72,8 +61,6 @@ navbar:
       - text: "Predator diets"
       - text: "Predator-prey relationships: food web, overlap, size"
         href: articles/predator-prey.html
-      - text: "Diet metrics and their uncertainty"
-        href: articles/diet-metrics.html
       - text: The digestion identification bias
         href: articles/digestion.html
       - text: "A known diet: what keeping or dropping unidentified prey does"
