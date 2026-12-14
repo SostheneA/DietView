@@ -50,6 +50,7 @@ be varied."><meta property="og:image" content="https://sosthenea.github.io/DietV
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -235,7 +236,12 @@ removed;</p></li>
 <li><p><strong>min_rra</strong> - records whose share of their sample's remaining reads
 is below <code>min_rra</code> are removed (e.g. <code>0.01</code> for the common 1 %
 threshold).</p></li>
-</ol><p>Exclusion and blank correction come before the thresholds, so the sample
+</ol><p><code>min_reads</code> and <code>min_rra</code> apply to each record (row). When one taxon has
+several rows in a sample (several ASVs of one species), each row is tested
+on its own reads: to apply the threshold to the taxon, sum its rows first
+with <code><a href="dv_wide_to_long.html">dv_wide_to_long()</a></code><code>(collapse_by = )</code>. A missing read count is read as
+0, so the record is removed at the <code>min_reads</code> step.</p>
+<p>Exclusion and blank correction come before the thresholds, so the sample
 depth and the per-sample shares are those of the prey reads, not of a
 total inflated by host DNA or contaminants. Samples left without any record
 disappear from the table; they are listed in the log.</p>

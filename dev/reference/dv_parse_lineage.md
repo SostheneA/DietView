@@ -46,12 +46,15 @@ dv_parse_lineage(
 
 - format:
 
-  `"auto"` (default), `"prefixed"` or `"positional"`.
+  `"auto"` (default: each string is read as prefixed when most of its
+  fields carry a rank code, otherwise as positional, so tables pooled
+  from two pipelines can be parsed together), `"prefixed"` or
+  `"positional"`.
 
 - taxon:
 
   If not `NULL` (default `"prey_name"`), a column with the deepest
-  identified name is added (or overwritten), ready for
+  identified name is added (or replaced, with a warning), ready for
   `dv_spec(prey_name = )`.
 
 - placeholders:
@@ -65,7 +68,9 @@ dv_parse_lineage(
 
 ## Value
 
-`data` with one column per rank (and `taxon`).
+`data` with one column per rank (and `taxon`). Columns of `data` with
+those names are replaced, with a warning; the lineage column itself is
+never overwritten (an error).
 
 ## Details
 

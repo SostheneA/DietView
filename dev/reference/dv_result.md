@@ -19,7 +19,7 @@ obtained; they are printed in a header and can be read with
 # S3 method for class 'dv_result'
 print(x, ...)
 
-dv_provenance(x)
+dv_provenance(x, format = c("list", "table"))
 ```
 
 ## Arguments
@@ -32,10 +32,16 @@ dv_provenance(x)
 
   Passed to the data.frame print method.
 
+- format:
+
+  `"list"` (default) or `"table"`: a two-column data.frame (`field`,
+  `value`), for a file written next to the results.
+
 ## Value
 
 [`print()`](https://rdrr.io/r/base/print.html) returns `x` invisibly;
-`dv_provenance()` returns a named list.
+`dv_provenance()` returns a named list, or a data.frame with
+`format = "table"`.
 
 ## Details
 
@@ -48,4 +54,7 @@ dominant and the rarest prey and for indices that are biased in small
 samples (Shannon, Schoener); they are a guide, not an exact test.
 
 A `dv_result` is a data.frame: it can be filtered, merged, written to
-CSV or passed to ggplot2 as it is.
+CSV or passed to ggplot2 as it is. A CSV file keeps the columns, not the
+attributes: write the provenance next to it with
+`write.csv(dv_provenance(r, "table"), "r_provenance.csv")`, or keep the
+whole object with `saveRDS(r, "r.rds")`.

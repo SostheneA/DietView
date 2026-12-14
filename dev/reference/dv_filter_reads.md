@@ -153,6 +153,14 @@ The steps, in this order (each one only if asked):
     is below `min_rra` are removed (e.g. `0.01` for the common 1 %
     threshold).
 
+`min_reads` and `min_rra` apply to each record (row). When one taxon has
+several rows in a sample (several ASVs of one species), each row is
+tested on its own reads: to apply the threshold to the taxon, sum its
+rows first with
+[`dv_wide_to_long()`](https://sosthenea.github.io/DietView/dev/reference/dv_wide_to_long.md)`(collapse_by = )`.
+A missing read count is read as 0, so the record is removed at the
+`min_reads` step.
+
 Exclusion and blank correction come before the thresholds, so the sample
 depth and the per-sample shares are those of the prey reads, not of a
 total inflated by host DNA or contaminants. Samples left without any

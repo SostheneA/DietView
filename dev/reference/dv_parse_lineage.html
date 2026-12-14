@@ -38,6 +38,7 @@ WoRMS or GBIF."><meta property="og:image" content="https://sosthenea.github.io/D
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -123,12 +124,15 @@ ranks). For positional strings they must follow the order of the fields.</p></dd
 
 
 <dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
-<dd><p><code>"auto"</code> (default), <code>"prefixed"</code> or <code>"positional"</code>.</p></dd>
+<dd><p><code>"auto"</code> (default: each string is read as prefixed when most
+of its fields carry a rank code, otherwise as positional, so tables
+pooled from two pipelines can be parsed together), <code>"prefixed"</code> or
+<code>"positional"</code>.</p></dd>
 
 
 <dt id="arg-taxon">taxon<a class="anchor" aria-label="anchor" href="#arg-taxon"></a></dt>
 <dd><p>If not <code>NULL</code> (default <code>"prey_name"</code>), a column with the
-deepest identified name is added (or overwritten), ready for
+deepest identified name is added (or replaced, with a warning), ready for
 <code>dv_spec(prey_name = )</code>.</p></dd>
 
 
@@ -143,7 +147,9 @@ warning; use <code>taxon</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>data</code> with one column per rank (and <code>taxon</code>).</p>
+    <p><code>data</code> with one column per rank (and <code>taxon</code>). Columns of <code>data</code>
+with those names are replaced, with a warning; the lineage column itself
+is never overwritten (an error).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

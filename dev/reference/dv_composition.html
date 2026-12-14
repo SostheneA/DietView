@@ -21,9 +21,9 @@ prey-specific index of relative importance (Brown et
 al. 2012): the mean, over the group's stomachs, of the prey's share
 within each stomach, (%N_ij + %W_ij) / 2, among the stomach's prey
 identified at rank. With only counts or only weights the available
-share is used; with neither, the share of records. Its sum over prey is
+share is used; with neither, it is not given. Its sum over prey is
 the percentage of stomachs with at least one prey identified at
-rank (100 with include_na = TRUE).
+rank (100 with include_na = TRUE) when every prey is measured.
 
 
 
@@ -49,9 +49,9 @@ prey-specific index of relative importance (Brown et
 al. 2012): the mean, over the group's stomachs, of the prey's share
 within each stomach, (%N_ij + %W_ij) / 2, among the stomach's prey
 identified at rank. With only counts or only weights the available
-share is used; with neither, the share of records. Its sum over prey is
+share is used; with neither, it is not given. Its sum over prey is
 the percentage of stomachs with at least one prey identified at
-rank (100 with include_na = TRUE).
+rank (100 with include_na = TRUE) when every prey is measured.
 
 
 
@@ -84,6 +84,7 @@ rank (100 with include_na = TRUE).
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -145,9 +146,9 @@ spec has both counts and weights.</p></dd>
 al. 2012): the mean, over the group's stomachs, of the prey's share
 within each stomach, <code>(%N_ij + %W_ij) / 2</code>, among the stomach's prey
 identified at <code>rank</code>. With only counts or only weights the available
-share is used; with neither, the share of records. Its sum over prey is
+share is used; with neither, it is not given. Its sum over prey is
 the percentage of stomachs with at least one prey identified at
-<code>rank</code> (100 with <code>include_na = TRUE</code>).</p></dd>
+<code>rank</code> (100 with <code>include_na = TRUE</code>) when every prey is measured.</p></dd>
 
 
 </dl></div>
@@ -223,8 +224,10 @@ unchanged.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <a href="dv_result.html">dv_result</a>: the group columns, <code>prey</code>, <code>metric</code>, <code>estimate</code>
 (in %, or the raw IRI), <code>lo</code>, <code>hi</code> with <code>ci = TRUE</code>, <code>n_stomachs</code> (the
-group's stomachs), <code>n_with_prey</code> and <code>coverage</code> (the percentage of the
-group's records identified at <code>rank</code>).</p>
+group's stomachs), <code>n_with_prey</code> (the stomachs holding the prey; <code>NA</code>
+for estimated contributions, which are not observed presences) and
+<code>coverage</code> (the percentage of the group's records identified at
+<code>rank</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -239,7 +242,15 @@ is %V (<code>pct_volume</code>) and IRI is the volumetric IRI of Pinkas et al.
 <code>pct_estimated</code> (and %N if counts are given) is reported: %FO, %records,
 IRI and %PSIRI rest on prey presence, which a mixing model does not give.</p>
 <p>%N, %W and %records are shares of the prey identified at <code>rank</code>, as in the
-rest of DietView: they add up to 100. %FO is over all the group's stomachs
+rest of DietView: they add up to 100. A missing count or weight is "not
+measured", not 0: %N and %W are shares of the measured records, a prey
+never counted (or weighed) in a group gets <code>NA</code>, and the provenance and a
+warning say how many records were not measured. %PSIRI (Brown et al.
+2012) needs counts or weights: it is not given when the spec has neither.
+Within a stomach it uses the measures known for every identified prey of
+that stomach (both, or the one that is complete); a stomach where neither
+is complete adds nothing to it. If nothing is identified at <code>rank</code> in the
+groups asked for, the function stops with a message. %FO is over all the group's stomachs
 with food, including those whose prey are not identified at <code>rank</code>;
 <code>coverage</code> gives the percentage of the group's records identified at
 <code>rank</code>. With <code>include_na = TRUE</code> the unidentified records become one prey

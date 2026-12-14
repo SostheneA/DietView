@@ -44,12 +44,12 @@ p <- dv_prepare(d,sp,taxonomy="columns",verbose=FALSE)
 dv_summary(p,by="Year")
 ```
 
-    ##         predator Year n_stomachs n_records n_taxa records_per_stomach n_sources
-    ## 1 Seal (example)    1         50        NA     NA                  NA        11
-    ## 2 Seal (example)    2         50        NA     NA                  NA        11
-    ##   total_weight weight_coverage
-    ## 1           50             100
-    ## 2           50             100
+    ##         predator Year n_stomachs n_records n_taxa records_per_stomach
+    ## 1 Seal (example)    1         50        NA     NA                  NA
+    ## 2 Seal (example)    2         50        NA     NA                  NA
+    ##   total_weight weight_coverage n_sources
+    ## 1           50             100        11
+    ## 2           50             100        11
 
 ## Describe estimated contributions
 

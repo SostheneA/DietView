@@ -38,6 +38,7 @@ of the identifications; it is not a model of energy flow through a food web."><m
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -155,12 +156,14 @@ prey individuals (needs <code>count</code> in the spec) and <code>pct_weight</co
 its prey weight (needs <code>weight</code>). The last three sum to 100 within a
 predator. <code>pct_weight</code> is a share in the unit of <code>weight</code>: volume, reads,
 RRA or proportions when <code>weight_type</code> says so (see <code><a href="dv_spec.html">dv_spec()</a></code>). With
-<code>weight_type = "estimated"</code>, <code>pct_fo</code> and <code>pct_records</code> are <code>NA</code>: every
-source has an estimated contribution above 0, so presence means nothing.</p>
-<p>Weight and count shares use measured values only: missing measurements
-contribute zero to sums, not evidence of biological absence. Consult
-<code><a href="dv_summary.html">dv_summary()</a></code> for measurement coverage. An empty long result indicates
-no identified prey; a matrix request then reports an error.</p>
+<code>weight_type = "estimated"</code>, only the contributions are given (<code>weight</code>,
+<code>pct_weight</code>); the columns of observed prey (<code>n_stomachs</code>, <code>n_records</code>,
+<code>number</code>, <code>pct_fo</code>, <code>pct_records</code>, <code>pct_number</code>) are <code>NA</code>: every source
+has an estimated contribution above 0, so presence means nothing.</p>
+<p>A missing weight or count is "not measured", not 0: shares are shares of
+the measured records, and a prey never weighed (or counted) in a group
+gets <code>NA</code>. A long table with no row means that no prey is identified at
+<code>rank</code>; the matrix then stops with a message.</p>
 <p>Unlike the metrics added in 0.2.0, <code>include_na</code> is <code>TRUE</code> by default here,
 as in DietView 0.1.0.</p>
 <p>Prey not identified at <code>rank</code> form an explicit <code>"NA"</code> prey with

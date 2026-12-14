@@ -28,6 +28,7 @@
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -68,235 +69,135 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9000" id="dietview-0109000">DietView 0.1.0.9000<a class="anchor" aria-label="anchor" href="#dietview-0109000"></a></h2>
+<p>DietView describes predator diets from stomach contents, scats, pellets, DNA metabarcoding, volumes or the outputs of mixing models, one row per prey record. This version adds the standard diet metrics, each with its uncertainty and its provenance, and a single data contract shared by every function. It fits no model that needs biological parameters from outside the data.</p>
 <div class="section level3">
-<h3 id="audit-follow-up-0-1-0-9000">Audit follow-up<a class="anchor" aria-label="anchor" href="#audit-follow-up-0-1-0-9000"></a></h3>
-<ul><li>Reconcile unambiguous ancestry even with synthetic gap labels.</li>
-<li>Handle empty food-web results and distinguish observed empty samples from excluded-only units.</li>
-<li>Suppress occurrence fields in estimated trees and preserve historical positional arguments.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="additional-pre-release-hardening-december-0-1-0-9000">Additional pre-release hardening (11 December)<a class="anchor" aria-label="anchor" href="#additional-pre-release-hardening-december-0-1-0-9000"></a></h3>
-<ul><li>Composition denominators are local to each analytical group; bootstrap IDs must be nonmissing and intervals use finite replicates.</li>
-<li>DNA zero-read rows are not detections; samples without positive reads are explicitly excluded. Estimated contributions must be complete and sum to one per sampling unit. Occurrence-based indicators and views are disabled for estimated data; the exported dashboard supports quantitative bands.</li>
-<li>Wide-table conversion preserves numeric factor labels; mixed lineage formats are parsed row by row. Taxonomic identifiers and missing ancestry, invalid numeric inputs, and empty networks receive stricter handling.</li>
-<li>Regression tests cover these cases; estimated examples use valid closed compositions rather than partial mixtures.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="independent-audit-before-december-0-1-0-9000">Independent audit before 0.2.0 (11 December)<a class="anchor" aria-label="anchor" href="#independent-audit-before-december-0-1-0-9000"></a></h3>
-<p>Every metric was rerun on simulated diets with a known truth (composition, diversity, overlap, network weights, selectivity, prey size, accumulation, turnover). Estimates converge on the truth; the changes below follow from what the simulations showed.</p>
+<h3 id="diet-metrics-0-1-0-9000">Diet metrics<a class="anchor" aria-label="anchor" href="#diet-metrics-0-1-0-9000"></a></h3>
+<p>Every metric returns a <code>dv_result</code>: a data.frame with the group columns, <code>metric</code>, <code>estimate</code>, <code>n_stomachs</code> and <code>coverage</code>, percentile bootstrap intervals <code>lo</code>, <code>hi</code> on request (stomachs, or the sets of <code>boot_unit</code>, resampled within each group), and a record of how it was computed, printed as a header and returned by <code><a href="../reference/dv_result.html">dv_provenance()</a></code> (as a list, or as a table to write next to a CSV file).</p>
 <ul><li>
-<code><a href="../reference/dv_diversity.html">dv_diversity()</a></code>: <code>inv_simpson</code> and <code>levins</code> are removed. Both were <code>1 / sum p^2</code>, the same value as <code>hill_2</code>, which is kept (documented as the inverse Simpson index and Levins’ B). <code>levins_std</code> is unchanged.</li>
-<li>
-<code><a href="../reference/dv_accumulation.html">dv_accumulation()</a></code> no longer gives bootstrap intervals (<code>ci = TRUE</code> only warns, as in <code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>): with 60 prey taxa in the simulations, the intervals of <code>n_taxa</code> and <code>chao2</code> covered the true richness in 0 to 3% of samples. Chao (1987) is cited for Chao2, and the Bizzarro et al. (2007) criterion is described as it was defined.</li>
-<li>
-<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>: with <code>weight_type = "estimated"</code>, <code>pct_fo</code> and <code>pct_records</code> are <code>NA</code>. <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> refuses the records and number currencies for estimated data and labels its axis with the quantity declared (volume, reads, RRA, proportions, estimated contributions) instead of always “weight”.</li>
-<li>
-<code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: the denominator reads “%FO &gt;= min_fo”, as the filter does.</li>
-<li>Documentation: the bootstrap intervals are described as percentile intervals with their simulated coverage (<code><a href="../reference/dv_result.html">?dv_result</a></code>); the small-sample bias of Schoener’s index (<code><a href="../reference/dv_overlap.html">?dv_overlap</a></code>), of the diversity indices (<code><a href="../reference/dv_diversity.html">?dv_diversity</a></code>) and of turnover (<code><a href="../reference/dv_turnover.html">?dv_turnover</a></code>) is quantified; %FO of pooled samples counts samples; the selectivity notes are back in the details of <code><a href="../reference/dv_selectivity.html">?dv_selectivity</a></code> (they had slipped under <code>currency</code>); Jaccard
-<ol start="1912" style="list-style-type: decimal"><li>is cited.</li>
+<code><a href="../reference/dv_composition.html">dv_composition()</a></code>: %FO, %N, %W, %records, IRI and %IRI (Pinkas et al.
+<ol start="1971" style="list-style-type: decimal"><li>and %PSIRI (Brown et al. 2012), per predator, <code>by</code> group and prey; <code>by_stage = TRUE</code> splits each prey by life stage.</li>
 </ol></li>
-<li>README and articles: mixing-model contributions are no longer called out of scope; they are read with <code>weight_type = "estimated"</code>. The README no longer says that DietView does not compute selectivity.</li>
-</ul></div>
+<li>
+<code><a href="../reference/dv_diversity.html">dv_diversity()</a></code>: richness, Shannon, Simpson, Hill numbers of order 1 and 2 (<code>hill_2</code> is the inverse Simpson index and Levins’ B), Pielou evenness and the standardised Levins breadth.</li>
+<li>
+<code><a href="../reference/dv_accumulation.html">dv_accumulation()</a></code>: exact sample-based rarefaction, Chao2 and completeness, sample coverage for incidence data (Chao &amp; Jost 2012) and the slope at the end of the curve.</li>
+<li>
+<code>dv_overlap(format = "long")</code>: one row per pair of diets with intervals; Morisita-Horn and Jaccard join Schoener and Pianka.</li>
+<li>
+<code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: size, connectance, link density, generality and vulnerability of the predator-prey network, plain and weighted (Bersier et al. 2002); <code>weighting = "diet"</code> (default) gives every predator the same weight whatever its number of stomachs.</li>
+<li>
+<code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>: dissimilarity of the predator-prey links between periods or areas (Poisot et al. 2012), split into rewiring and species turnover with the common-denominator partition of Fruend (2021) by default, with every link and its fate.</li>
+<li>
+<code><a href="../reference/dv_rank_sensitivity.html">dv_rank_sensitivity()</a></code>: runs a metric at several ranks, to check that a result holds at a coarser rank where more material is identified.</li>
+<li>
+<code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code>: Ivlev, Jacobs, Chesson (Manly’s alpha) and Strauss indices against a table of prey availability supplied by the user, on the prey of that table, with <code>diet_matched</code>, the share of the diet it covers.</li>
+<li>
+<code><a href="../reference/dv_prey_size.html">dv_prey_size()</a></code>: prey size and the prey-to-predator size ratio, descriptive statistics only, with the points for any model fitted elsewhere.</li>
+</ul><p>No interval is given where the bootstrap is biased: counts of taxa or links (richness, the unweighted network metrics, <code><a href="../reference/dv_accumulation.html">dv_accumulation()</a></code>) and <code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>, because a resample misses the rare prey. The help of each metric gives the small-sample bias and the coverage of its intervals measured by simulation on diets of known composition.</p>
+</div>
 <div class="section level3">
-<h3 id="recentering-december-0-1-0-9000">Recentering (10 December)<a class="anchor" aria-label="anchor" href="#recentering-december-0-1-0-9000"></a></h3>
-<p>DietView stays a descriptive framework: ecological indicators computed from the stomachs, with their uncertainty, and no model that needs biological parameters from outside the data.</p>
+<h3 id="kinds-of-diet-data-0-1-0-9000">Kinds of diet data<a class="anchor" aria-label="anchor" href="#kinds-of-diet-data-0-1-0-9000"></a></h3>
+<p><code>dv_spec(weight_type = )</code> declares once what the quantity of each record is, and each result is computed only where it is meaningful for it:</p>
 <ul><li>
-<code>dv_consumption()</code> (daily ration from evacuation models) is removed from the API before any release: it needs an evacuation model and assumptions on feeding that DietView cannot check.</li>
+<code>"mass"</code> (default) and <code>"volume"</code> (%V; IRI in its volumetric form);</li>
 <li>
-<code>dv_merge_markers()</code> is removed: merging DNA markers needs choices on amplification and detection biases that belong upstream. Give DietView a table already harmonised by the metabarcoding analysis.</li>
+<code>"reads"</code> (pooled share of reads) and <code>"rra"</code> (relative read abundance per sample; Deagle et al. 2019); a read count of 0 is a taxon not detected, removed by <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code>, and a sample with no detection is set aside;</li>
 <li>
-<code><a href="../reference/dv_prey_size.html">dv_prey_size()</a></code> is descriptive only: mean, minimum, quantiles (10, 25, 50, 75, 90 %) and maximum of prey size, quartiles of the prey-to-predator ratio, and the Spearman correlation. The log-log slope and the slope of the 90th percentile are gone; the points are in <code>attr(, "points")</code> for any model fitted outside DietView. New <code>plot = TRUE</code>.</li>
+<code>"proportion"</code>: diet proportions made by the user, taken as they are, with <code>merge_note</code> to say how;</li>
 <li>
-<code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code> states that the indices compare two observed distributions, need availability data supplied by the user, and must be checked for spatial, temporal, taxonomic and quantitative comparability.</li>
+<code>"estimated"</code>: contributions estimated upstream by an isotope or fatty-acid mixing model (MixSIAR, QFASA). Nothing built on prey presence is computed from them (%FO, records, IRI, %PSIRI, richness, accumulation, turnover, Jaccard, occurrence matrices, method comparisons, threshold aggregation); trees, sunbursts, the dashboard and the app show the contributions only. The model’s uncertainty stays in its output.</li>
+</ul><p><code>unit_label</code> names the sampling unit (“scat”, “pellet”) in every message, figure and dashboard, and <code>n_pooled</code> declares samples that pool several stomachs (the pool stays the unit of %FO).</p>
+</div>
+<div class="section level3">
+<h3 id="data-contract-0-1-0-9000">Data contract<a class="anchor" aria-label="anchor" href="#data-contract-0-1-0-9000"></a></h3>
+<ul><li>A missing weight or count is “not measured”, never 0: shares are shares of the measured records, a prey never measured in a group is <code>NA</code>, and the results say how many records were not measured.</li>
+<li>A taxon keeps one lineage: a missing ancestor is filled from the other records of the same taxon when they agree, and a label is a homonym only when its lineages contradict each other.</li>
+<li>A stomach split over two groups (a covariate that varies within it) counts once in each group’s denominator.</li>
 <li>
-<code><a href="../reference/dv_turnover.html">dv_turnover()</a></code> states that a link not seen is a link not detected, not a link that no longer exists.</li>
+<code>dv_prepare(empty = )</code> sets aside empty stomachs and <code>exclude =</code> the items that are not food; <code><a href="../reference/dv_summary.html">dv_summary()</a></code> reports both, and the samples with no DNA detection, apart.</li>
+<li>Refused with a clear message: records without a predator, a declared quantity whose column is absent, duplicated ranks, one column with two roles, estimated contributions that are missing or all 0, negative or infinite weights, an empty or missing bootstrap unit, <code>n_boot</code>, <code>conf</code> or <code>seed</code> that are not single valid numbers.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="volume-and-estimated-contributions-december-0-1-0-9000">Volume and estimated contributions (11 December)<a class="anchor" aria-label="anchor" href="#volume-and-estimated-contributions-december-0-1-0-9000"></a></h3>
-<p>Two more kinds of diet data enter the way DNA did: through <code>weight_type</code>, with the results that make sense for each, and no new function.</p>
+<h3 id="other-data-shapes-and-dna-0-1-0-9000">Other data shapes and DNA<a class="anchor" aria-label="anchor" href="#other-data-shapes-and-dna-0-1-0-9000"></a></h3>
 <ul><li>
-<code>weight_type = "volume"</code>: prey volume (ml by displacement, or points). The share is %V (<code>pct_volume</code>), labelled “Volume” in trees, sunbursts and the dashboard, and IRI keeps its original volumetric form (Pinkas et al. 1971). The numbers are those of mass; only the names change.</li>
+<code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> reshapes ASV/OTU tables, counts of prey remains and mixing-model outputs into the long format; <code><a href="../reference/dv_parse_lineage.html">dv_parse_lineage()</a></code> splits pipeline lineage strings into rank columns.</li>
 <li>
-<code>weight_type = "estimated"</code>: diet contributions estimated upstream by a stable-isotope or fatty-acid mixing model (MixSIAR, QFASA…), one row per consumer (or group) and source. They are checked as proportions. Mixing models give every source a contribution above 0 (down to 1e-11 in <code><a href="https://rdrr.io/pkg/QFASA/man/p.QFASA.html" class="external-link">QFASA::p.QFASA()</a></code> on real seal biopsies), so whether a source is “present” would rest on an arbitrary threshold, and results that rest on prey presence are not computed: <code><a href="../reference/dv_composition.html">dv_composition()</a></code> reports <code>pct_estimated</code> only (no %FO, %records, IRI, %PSIRI), <code><a href="../reference/dv_diversity.html">dv_diversity()</a></code> drops richness, <code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code> keeps the weighted metrics, and <code><a href="../reference/dv_accumulation.html">dv_accumulation()</a></code>, <code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>, the Jaccard overlap and the currencies “records” and “fo” stop with a message. Shares, diversity, Morisita-Horn, Schoener and Pianka overlap and selectivity remain. Mixing models stay outside DietView, and their uncertainty is not carried over. A QFASA table (consumers x prey) enters through <code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code>. The trees and the dashboard still show %FO, which is 100% for every source with this kind of data: read the shares only. Checked on the QFASA diet estimates <code>bal.diet.data</code> (100 diets, 11 sources) and <code>unbal.diet.data</code> (96 diets, unbalanced repeated measures): every contribution is above 0 (down to 1e-12) and each diet sums to 1, as expected; the shares equal the mean contribution per year. A test reads <code>bal.diet.data</code> when QFASA is installed. Raw fatty-acid or isotope signatures stay outside DietView.</li>
-<li>Run on real open data from around the world:
-<ul><li>volume: 425 <em>Herichthys minckleyi</em> from 11 lakes of Cuatro Cienegas, Mexico (Magalhaes et al. 2015, shipped in dietr): %V matches a hand calculation to 1e-10; a test reads it when dietr is installed;</li>
-<li>fatty acids: 14 cladocerans from Finnish lakes (Galloway et al. 2014) and isotopes: 66 wolves in 8 packs of British Columbia (Semmens et al. 2009), both fitted with MixSIAR 3.1 (<code>run = "short"</code>), posterior means per consumer or pack entered as <code>"estimated"</code>; contributions sum to 1 and stay above 0 (min 4e-4 and 0.05);</li>
-<li>fatty acids: 10 grey seal biopsies fitted with <code><a href="https://rdrr.io/pkg/QFASA/man/p.QFASA.html" class="external-link">QFASA::p.QFASA()</a></code> on the package’s prey library: every one of the 110 contributions is above 0 (min 5e-11), which is why presence is not used.</li>
-</ul></li>
-<li>A grouping column with no value at all now stops with a clear message (it crashed); the denominators and network weights name the currency (volume, reads, estimated contributions) instead of “weight”.</li>
-<li>Bootstrap provenance names the unit of the data (<code>unit_label</code>), not always “stomach”.</li>
+<code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code> cleans reads in a fixed, logged order (negative controls, host DNA and contaminants, unassigned reads, shallow samples, rare taxa, low-abundance records).</li>
+<li>
+<code><a href="../reference/dv_compare_methods.html">dv_compare_methods()</a></code> compares two methods applied to the same units (visual and DNA diets of the same stomachs), with paired bootstrap intervals.</li>
+<li>
+<code>dv_prepare(taxonomy = "gbif")</code> resolves prey against the GBIF Backbone Taxonomy (terrestrial and freshwater prey), with the same log and cache as WoRMS. Prey names are cleaned before they are sent to WoRMS or GBIF (“sp.”, all-capital names, notes in brackets, two taxa in one label), and a fuzzy match is kept only when it is the same kind of name.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="scientific-hardening-december-final-0-1-0-9000">Scientific hardening (10 December, final)<a class="anchor" aria-label="anchor" href="#scientific-hardening-december-final-0-1-0-9000"></a></h3>
-<p>An external read-only audit of <code>fbf7989</code> raised seven points; each was checked by running R, and these were confirmed and fixed:</p>
+<h3 id="breaking-changes-0-1-0-9000">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-1-0-9000"></a></h3>
 <ul><li>
-<code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>: the partition of <code>beta_wn</code> now follows Fruend (2021) by default (<code>partition = "commondenom"</code>): rewiring and species turnover share the denominator of <code>beta_wn</code>, add up to it and are both in [0, 1]. The former split (<code>partition = "poisot"</code>) remains available; its <code>beta_os</code> overstates rewiring (sGSL periods, family level: 0.53 of 0.68, against 0.37 with the common denominator). Both agree with <code><a href="https://rdrr.io/pkg/bipartite/man/betalinkr.html" class="external-link">bipartite::betalinkr()</a></code> to 1e-10. (The audit’s negative <code>beta_st</code> cannot occur with this binary Sorensen form, but the scale problem is real.) Predators and prey are now distinct nodes, so a name that is a predator in one network and a prey in the other is not a shared species. Networks with no link left after <code>min_fo</code> no longer crash. <code>ci = TRUE</code> gives no interval and says why: resampled networks miss rare links, and the interval of <code>beta_wn</code> lay above the estimate on the sGSL data.</li>
+<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>, <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>: a prey never weighed (or counted) in a group now has a share of <code>NA</code>, not 0, and the shares of the other prey are shares of the measured material.</li>
 <li>
-<code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code>: a group that ate none of the prey of the availability table got Ivlev and Jacobs of -1 (false avoidance); its indices are now <code>NA</code>, with a warning. <code>available = 0</code> (absent) and <code>NA</code> (unknown, left out) are distinguished; infinite values are refused; groups without availability are reported; a prey eaten but recorded as absent makes Chesson’s alpha <code>NA</code>. Intervals are stated to cover the diet only.</li>
-<li>Molecular data: with <code>weight_type = "reads"</code>, <code>"rra"</code> or <code>"proportion"</code>, <code><a href="../reference/dv_composition.html">dv_composition()</a></code> reports <code>pct_reads</code>, <code>pct_rra</code> or <code>pct_proportion</code>, never <code>pct_weight</code>, and leaves out IRI, %IRI and %PSIRI. The provenance of every metric names reads or RRA as such, and <code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code> warns.</li>
+<code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> stops on records without a predator (they were silently left out of every metric).</li>
 <li>
-<code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: new <code>weighting = "diet"</code> (default), where each predator’s links are its diet shares, so a predator sampled 1,000 times weighs no more than one sampled 50 times; <code>weighting = "pooled"</code> keeps the summed totals (the bipartite web of raw sums).</li>
+<code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code>: <code>pct_w</code> is <code>NA</code> for a node none of whose records has a weight.</li>
 <li>
-<code><a href="../reference/dv_prey_size.html">dv_prey_size()</a></code>: new <code>pct_measured</code> (share of the group’s food records that are measured); infinite sizes are left out with a warning; the help documents <code>rank</code> (default <code>NULL</code>), the unit requirement and that each record counts once.</li>
+<code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> fills a missing ancestor from the other records of the same taxon when they agree, so a taxon is no longer split in two; tables and sunbursts can show fewer, merged taxa.</li>
 <li>
-<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code>: the help says that Jaccard intervals tend to sit low.</li>
+<code><a href="../reference/dv_spec.html">dv_spec()</a></code> refuses duplicated ranks and one column given two roles.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="final-checks-before-freezing-dev-december-0-1-0-9000">Final checks before freezing dev (10 December)<a class="anchor" aria-label="anchor" href="#final-checks-before-freezing-dev-december-0-1-0-9000"></a></h3>
-<p>Every metric was run on the ten datasets of the stress tests (tuna, harp seal, larval fish, dottyback 18S and COI, shrimp 12S and COI, Arctic spiders, Salish Sea seals, DAPSTOM, sGSL, ICES), with checks of their invariants: shares that add up to 100, indices within their bounds, <code>beta_os + beta_st = beta_wn</code>, Chesson’s alpha adding up to 1. Fixes:</p>
-<ul><li>
-<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> no longer stop on data without prey weights: the default currency is weight if the spec has it, otherwise counts, otherwise records (as in the other metrics).</li>
-<li>The new metrics no longer fail on column names with spaces (<code>"Fish species"</code>): the group columns keep their names.</li>
-<li>A grouping column that varies within a stomach (a length class that changes inside a DAPSTOM pooled sample) is now reported with a warning; such stomachs are counted in each group, and the bootstrap refuses them.</li>
-<li>
-<code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: a prey linked to a predator but never weighed no longer turns weighted vulnerability into <code>NA</code>; connectance, links per species and weighted generality and vulnerability are checked against bipartite (Suggests) in the tests.</li>
-<li>
-<code>dv_spec(n_pooled = )</code>: a pool size that changes within a sample is now an error, not a warning that kept the largest value: DietView does not choose for the user.</li>
-<li>
-<code><a href="../reference/dv_compare_methods.html">dv_compare_methods()</a></code>: the help says what <code>metric</code> does (the axis of the plot only) next to <code>currency</code> (the unit of the shares).</li>
+<h3 id="documentation-0-1-0-9000">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-1-0-9000"></a></h3>
+<ul><li>New article “Diet metrics and their uncertainty”.</li>
+<li>README, DESCRIPTION and the articles describe the kinds of data DietView reads, including mixing-model outputs, and what it does not do.</li>
+<li>The help of the metrics gives their formulas, references and denominators, and, where simulations showed one, their small-sample bias.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="lot-d-network-structure-prey-size-and-selectivity-0-1-0-9000">Lot D: network structure, prey size and selectivity<a class="anchor" aria-label="anchor" href="#lot-d-network-structure-prey-size-and-selectivity-0-1-0-9000"></a></h3>
-<ul><li>New <code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>: size, connectance, link density, generality and vulnerability of the predator-prey network, plain and weighted by the diet shares (Bersier et al. 2002), per level of <code>by</code>, with node degrees in <code>attr(, "nodes")</code>. <code>min_fo</code> keeps only the links above a %FO. On the sGSL data at family level: 637 links and connectance 0.19 in 2004-2006, 602 and 0.16 in 2018-2019 (with fewer stomachs).</li>
-<li>
-<code><a href="../reference/dv_spec.html">dv_spec()</a></code> gains <code>prey_size</code> (size of each prey item) and <code>prey_stage</code> (life stage), both checked by <code><a href="../reference/dv_validate.html">dv_validate()</a></code> and written by <code>dv_script()</code>.</li>
-<li>New <code><a href="../reference/dv_prey_size.html">dv_prey_size()</a></code>: prey size against predator size, per predator and <code>by</code> group (made descriptive only by the recentering above).</li>
-<li>
-<code>dv_composition(by_stage = TRUE)</code> splits each prey taxon by life stage; the denominators do not change.</li>
-<li>New <code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code>: Ivlev, Jacobs, Chesson (Manly’s alpha) and Strauss indices from a table of prey availability, on the prey of that table, with <code>diet_matched</code>, the share of the diet it covers (a warning below 80%).</li>
-<li>Bootstrap intervals are no longer given for counts of taxa or links (richness in <code><a href="../reference/dv_diversity.html">dv_diversity()</a></code>, the unweighted metrics of <code><a href="../reference/dv_network_metrics.html">dv_network_metrics()</a></code>): a bootstrap sample misses the rare prey, so those intervals sat below the estimate. On the sGSL data, Thorny skate had 51 families and an interval of 38 to 48. Use Chao2 in <code><a href="../reference/dv_accumulation.html">dv_accumulation()</a></code>.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="lot-c-reorganisation-overlap-and-robustness-0-1-0-9000">Lot C: reorganisation, overlap and robustness<a class="anchor" aria-label="anchor" href="#lot-c-reorganisation-overlap-and-robustness-0-1-0-9000"></a></h3>
-<ul><li>New <code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>: one predator-prey network per level of <code>by</code> (period, area…), compared two by two with the decomposition of Poisot et al. (2012): species turnover (<code>beta_s</code>), whole-network dissimilarity (<code>beta_wn</code>), rewiring among shared species (<code>beta_os</code>) and the part due to species turnover (<code>beta_st</code>), with the links shared, lost, gained and rewired. Every link and its fate are in <code>attr(, "links")</code>. <code>min_fo</code> keeps only the links above a %FO, and <code>ci = TRUE</code> shows how much turnover the sampling alone can produce. On the sGSL data at family level, 2004-2006 vs 2018-2019: <code>beta_wn</code> 0.69, of which 0.52 is rewiring.</li>
-<li>New <code><a href="../reference/dv_rank_sensitivity.html">dv_rank_sensitivity()</a></code>: runs any metric that returns a <code>dv_result</code> at several ranks and stacks the results with their coverage, to check that a result seen at family level holds at order or class level.</li>
-<li>
-<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> gains the Morisita-Horn and Jaccard indices, and <code>format = "long"</code>: one row per pair of diets, a <code>dv_result</code> with the stomachs and coverage of both, and bootstrap intervals (<code>ci = TRUE</code>). The default matrix output is unchanged. Schoener, Morisita-Horn and Jaccard are checked against <code><a href="https://vegandevs.github.io/vegan/reference/vegdist.html" class="external-link">vegan::vegdist()</a></code>.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="lot-b-composition-diversity-and-sample-adequacy-0-1-0-9000">Lot B: composition, diversity and sample adequacy<a class="anchor" aria-label="anchor" href="#lot-b-composition-diversity-and-sample-adequacy-0-1-0-9000"></a></h3>
-<ul><li>New <code><a href="../reference/dv_composition.html">dv_composition()</a></code>: %FO, %N, %W, %records, IRI and %IRI (Pinkas et al.
-<ol start="1971" style="list-style-type: decimal"><li>and %PSIRI (Brown et al. 2012) in one long table per predator, <code>by</code> group and prey, with <code>coverage</code> and bootstrap intervals on request. %N, %W and %records are shares of the prey identified at the rank, as in the rest of DietView; %FO is over all stomachs with food.</li>
-</ol></li>
-<li>New <code><a href="../reference/dv_diversity.html">dv_diversity()</a></code>: richness, Shannon, Simpson, inverse Simpson, Hill numbers of order 1 and 2, Pielou evenness, Levins breadth and its standardised form, from the shares in weight, number, records or %FO. Checked against <code><a href="https://vegandevs.github.io/vegan/reference/diversity.html" class="external-link">vegan::diversity()</a></code>.</li>
-<li>New <code><a href="../reference/dv_accumulation.html">dv_accumulation()</a></code>: exact sample-based rarefaction curve of prey taxa against stomachs, Chao2 richness and completeness, sample coverage for incidence data (Chao &amp; Jost 2012) and the slope at the end of the curve. Checked against <code>vegan::specaccum(method = "exact")</code> and <code><a href="https://vegandevs.github.io/vegan/reference/specpool.html" class="external-link">vegan::specpool()</a></code>.</li>
-<li>All three return a <code>dv_result</code>, take <code>by</code>, <code>include_na</code>, <code>min_stomachs</code>, <code>ci</code>, <code>n_boot</code>, <code>conf</code>, <code>seed</code> and <code>boot_unit</code> (to resample sets instead of stomachs), and share a vectorised core: on the full sGSL data (15,733 stomachs, 26 predators) a bootstrap replicate takes about 0.08 s.</li>
-<li>
-<code>vegan</code> is added to Suggests, for the tests only.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="lot-a-foundations-for-the-predator-prey-metrics-0-1-0-9000">Lot A: foundations for the predator-prey metrics<a class="anchor" aria-label="anchor" href="#lot-a-foundations-for-the-predator-prey-metrics-0-1-0-9000"></a></h3>
-<ul><li>New result format <code>dv_result</code>: the metrics added from now on return a data.frame with <code>metric</code>, <code>estimate</code>, <code>lo</code>, <code>hi</code>, <code>n_stomachs</code> and <code>coverage</code>, and record how they were computed (method, reference, denominator, rank, currency, filters, seed, version), printed as a header and read with <code><a href="../reference/dv_result.html">dv_provenance()</a></code>. It stays a data.frame when subset.</li>
-<li>An internal bootstrap engine, shared by the coming metrics: stomachs (or sets, for a cluster bootstrap) are drawn with replacement within each group, a stomach drawn twice counts twice, percentile intervals, a <code>seed</code> that leaves the user’s random stream untouched.</li>
-<li>
-<code>dv_prepare(exclude = )</code> takes out what is not food before any share or RRA is computed: stones, bait, “gut everted”, or parasites named by taxon (“Trematoda”). The removed records are counted in <code>prep$excluded</code>; a stomach left with nothing is tracked as excluded-only, with <code>reason = "only excluded items"</code>.</li>
-<li>
-<code>dv_spec(n_pooled = )</code> declares samples that pool several stomachs (the DAPSTOM export pools up to 277). The pool stays the sampling unit, so %FO is a share of samples; <code><a href="../reference/dv_summary.html">dv_summary()</a></code> adds <code>n_individuals</code>, the stomachs the samples hold.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="api-changes-before-0-1-0-9000">API changes before 0.2.0<a class="anchor" aria-label="anchor" href="#api-changes-before-0-1-0-9000"></a></h3>
-<ul><li><p>Clearer function names, before any CRAN release (no aliases are kept): <code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> (was <code>dv_build_html()</code>), <code><a href="../reference/dv_diet_matrix.html">dv_diet_matrix()</a></code> (<code>dv_matrix()</code>), <code><a href="../reference/dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code> (<code>dv_aggregate_threshold()</code>), <code><a href="../reference/dv_check_lineage.html">dv_check_lineage()</a></code> (<code>dv_lineage_check()</code>), <code><a href="../reference/dv_clear_cache.html">dv_clear_cache()</a></code> (<code>dv_cache_clear()</code>), and for the DNA functions <code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> (<code>dv_from_wide()</code>) and <code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code> (<code>dv_read_filter()</code>). The rule: a function that does something starts with a verb, a function that returns a result is named after it.</p></li>
-<li><p>Argument names now follow one pattern across the DNA functions: a bare column name, as in <code>dv_filter_reads(sample = , reads = , taxon = )</code>. <code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> gains <code>sample</code>, <code>value</code> and <code>taxon</code> (formerly <code>sample_col</code>, <code>value_col</code>, <code>taxon_col</code>); <code><a href="../reference/dv_parse_lineage.html">dv_parse_lineage()</a></code> gains <code>taxon</code> (formerly <code>name_col</code>). The old names still work and give a deprecation warning; they will be removed in a later release.</p></li>
-<li><p>A test now checks the argument names of the DNA functions, so that a rename cannot slip into a release by accident.</p></li>
-</ul></div>
-<div class="section level3">
-<h3 id="tested-on-nine-open-diet-datasets-0-1-0-9000">Tested on nine open diet datasets<a class="anchor" aria-label="anchor" href="#tested-on-nine-open-diet-datasets-0-1-0-9000"></a></h3>
-<p>DietView was run on DFO bluefin tuna and harp seal stomachs, Conception Bay larval fish, Cefas DAPSTOM cod stomachs, Salish Sea seal hard parts, reef-fish 18S/COI and brown-shrimp 12S/COI metabarcoding, and Arctic wolf-spider DNA detections. What broke or misled is fixed here and covered by <code>tests/testthat/test-stress-cases.R</code>.</p>
-<ul><li>Empty stomachs: <code>dv_prepare(empty = )</code> takes the label of an empty stomach (e.g. <code>"Empty"</code>) or a logical column. Those rows are set aside in <code>prep$empty</code> instead of being read as an unidentified prey, the shares and %FO use the stomachs that held food, and <code><a href="../reference/dv_summary.html">dv_summary()</a></code> adds <code>n_empty</code> and <code>pct_empty</code>. A prey name that reads “empty” without <code>empty =</code> gives a warning. (In the harp seal data, 1,180 of 2,132 stomachs are empty.)</li>
-<li>Safer WoRMS and GBIF name matching. The name sent to the service is cleaned, without changing the label shown: “sp.”/“spp.”/“cf.” cut to the genus, all-capital names, trailing notes such as “(female)”, bracketed subgenera or former genera, “Copepoda-Calanoida”, anglicised families (“Cyclopterid spp.” -&gt; Cyclopteridae), and “unident. Pleuronectidae”. A label naming two taxa (“Gadus morhua or G. ogac”) goes to their shared genus or stays unresolved, with a warning; it was matched to <em>Gadus macrocephalus</em> before. Unidentified material (“Digested remains”, “Rock/stones”) is never sent to a fuzzy matcher. A fuzzy hit is kept only when it is the same kind of name (word count, family-group ending, one edit in four characters, at least six characters): “Pholididae” no longer becomes a bivalve, nor “Mud” a polychaete. Cached name lookups from earlier versions are not reused.</li>
-<li>
-<code>dv_prepare(taxonomy = "worms")</code> warns when more than a quarter of the names are not in WoRMS and points to <code>taxonomy = "gbif"</code>.</li>
-<li>
-<code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code> no longer drops records under one “read” when the column holds shares or percentages: the default then keeps every non-zero record, and <code>min_reads</code>/<code>min_sample_reads</code> are an error (use <code>min_rra</code>). With a percentage table, the old default removed 87% of the records.</li>
-<li>
-<code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> warns when the taxon key repeats (a table stacking stomach and sediment samples under the same column names), reports the samples left with no record in the attributes <code>empty_samples</code> and <code>missing_samples</code>, and with <code>collapse_by</code> keeps the columns that hold one value per group (the rank columns) instead of dropping them.</li>
-<li>
-<code>dv_merge_markers()</code>, added here, was removed again by the recentering.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="diet-data-beyond-stomach-contents-0-1-0-9000">Diet data beyond stomach contents<a class="anchor" aria-label="anchor" href="#diet-data-beyond-stomach-contents-0-1-0-9000"></a></h3>
-<ul><li><p>Brings in the fixes of the stable version: stomach IDs shared by two predators stop the validation; a prey_id that is not a whole number is not truncated; a predator or size class without any weight is <code>NA</code>, not a diet of zeros; <code><a href="../reference/dv_summary.html">dv_summary()</a></code> reports <code>weight_coverage</code> and <code>count_coverage</code>; <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> reports the identified <code>"coverage"</code> behind each index.</p></li>
-<li><p><code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code>: a blank is subtracted once per sample and taxon (several ASVs of one taxon in a sample no longer receive it several times), and negative or infinite read counts are an error.</p></li>
-<li><p><code><a href="../reference/dv_compare_methods.html">dv_compare_methods()</a></code>: a bootstrap resample in which an estimator is undefined is left out of its interval instead of being read as a diet of zeros; the summary reports the valid resamples of each estimator (<code>n_boot_valid_share_a</code>, <code>_share_b</code>, <code>_schoener</code>, <code>_jaccard</code>, and their minimum <code>n_boot_valid</code>). A method with no quantity at all has <code>NA</code> shares. The help says when a pooled read share equals the mean of the units’ compositions.</p></li>
-<li><p><code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code>: a taxon’s count in a blank is its total over the rows of that blank (several ASVs add up) before the largest blank is taken; records without a sample id are an error.</p></li>
-<li><p>New <code><a href="../reference/dv_filter_reads.html">dv_filter_reads()</a></code>: cleans a long table of reads in a fixed order and logs the records and reads each step removed: negative controls (<code>blanks</code>; the largest count of each taxon in a blank is subtracted everywhere), the predator’s own DNA, parasites and contaminants (<code>exclude</code>, by name or by rank), unassigned reads, shallow samples (<code>min_sample_reads</code>), taxa rare over the whole dataset (<code>min_taxon_share</code>) and low-abundance records (<code>min_reads</code>, <code>min_rra</code>). Exclusion comes before the thresholds, so they apply to the prey reads.</p></li>
-<li><p>New <code><a href="../reference/dv_compare_methods.html">dv_compare_methods()</a></code>: compares two methods applied to the same sampling units (visual examination and DNA metabarcoding of the same stomachs, hard parts and DNA of the same scats) at one rank: frequency of occurrence in each, units where both, only one or the other detect each prey, shares of the diet, Schoener overlap and mean per-unit Jaccard similarity; <code>by =</code> repeats it within strata (size classes, areas); <code>ci = TRUE</code> adds paired bootstrap intervals for every frequency, share and difference; <code>plot = TRUE</code> draws one method against the other, with the intervals as error bars. Labels are built from both datasets together, so a homonym is qualified the same way in both.</p></li>
-<li><p>New <code>weight_type = "proportion"</code> in <code><a href="../reference/dv_spec.html">dv_spec()</a></code>: diet proportions made by the user (for example their own combination of two DNA markers) are taken as they are and only checked, never rescaled. The new <code>merge_note</code> argument says how they were made; it is printed with the prepared data and shown in the dashboard and the Shiny app.</p></li>
-<li><p>New data <code>gsl_redfish_sca</code>, <code>gsl_redfish_dna</code> and <code>gsl_redfish_lineage</code>: 185 beaked redfish stomachs from the estuary and northern Gulf of St. Lawrence, examined by eye and by COI metabarcoding (Brown-Vuillemin et al. 2025, CC0), with nothing filtered from the reads.</p></li>
-<li><p>New articles “Two methods, the same stomachs” (the redfish case study, with a sensitivity to the read threshold, bootstrap intervals, the comparison by size class and a comparison with the published analysis) and “Which diet question, which DietView tool” (the needs documented in published diet studies, how to bring in a combination of several DNA markers, and what DietView does not do).</p></li>
-<li><p><code><a href="../reference/dv_taxonomy_worms.html">dv_taxonomy_worms()</a></code>: when a name has several accepted WoRMS records and one is an animal, the animal is kept (<code>"Rossia"</code> is a bobtail squid and a diatom); the record stays flagged as a homonym. A species written with its subgenus (<code>"Boreomysis (Boreomysis) arctica"</code>) is labelled without it. When the WoRMS batch name service fails, the names are looked up one by one before being reported as failed.</p></li>
+<h3 id="validation-0-1-0-9000">Validation<a class="anchor" aria-label="anchor" href="#validation-0-1-0-9000"></a></h3>
+<ul><li>Every metric was checked on simulated diets with a known truth, against <code>vegan</code> and <code>bipartite</code> where they compute the same quantity, on the bundled data, and on open data from other studies (volumetric diets of <em>Herichthys minckleyi</em>, Magalhaes et al. 2015; MixSIAR fits of cladocerans and wolves; QFASA example estimates, which are mock data made for that package).</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="dietview-010">DietView 0.1.0<a class="anchor" aria-label="anchor" href="#dietview-010"></a></h2>
-<ul><li>Initial CRAN release.</li>
-</ul><div class="section level3">
-<h3 id="focus-predator-prey-relationships-0-1-0">Focus: predator-prey relationships<a class="anchor" aria-label="anchor" href="#focus-predator-prey-relationships-0-1-0"></a></h3>
-<ul><li>New <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>: the predator x prey food web at any rank, as a long table or a matrix, with frequency of occurrence and the shares of records, individuals and weight side by side.</li>
-<li>New <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code>: diet overlap between predators, or between strata of one predator (periods, size classes), with Schoener’s or Pianka’s index; unidentified material is left out by default.</li>
-<li>New <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>: diet composition by predator size class, as a table or as stacked bars, one panel per predator.</li>
-<li>New article “Predator-prey relationships: food web, overlap and size”.</li>
-<li>One flat color per taxon is the only palette of <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code>, <code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> and <code><a href="../reference/run_dietview.html">run_dietview()</a></code> (<code><a href="../reference/dv_palette.html">dv_palette()</a></code>, which now sorts the labels so a taxon’s color does not depend on their order). <code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> takes <code>colors</code>, as <code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code> does.</li>
-<li>Removed <code>dv_deploy()</code>: give <code>dv_export_dashboard(output = )</code> a path in the folder you serve.</li>
-<li>Removed the survey-catch and benthic-community case studies, and the mentions of catch and community data: DietView describes predator diets, from stomachs, scat DNA or prey remains.</li>
-</ul></div>
+<p>First release. DietView describes predator diets from stomach-content records, one row per prey record.</p>
 <div class="section level3">
-<h3 id="pruned-what-does-not-describe-a-diet-0-1-0">Pruned: what does not describe a diet<a class="anchor" aria-label="anchor" href="#pruned-what-does-not-describe-a-diet-0-1-0"></a></h3>
-<ul><li>Removed the empty-stomach (vacuity) machinery: the <code>stomachs</code> and <code>empty_col</code> arguments of <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code>, the vacuity columns of <code><a href="../reference/dv_summary.html">dv_summary()</a></code>, <code>dv_fo_table(denominator = "examined")</code>, <code>dv_diet_matrix(include_empty = )</code> and the <code>ices_stomachs</code> dataset. Vacuity describes feeding activity, not diet; %FO is over the stomachs holding prey.</li>
-<li>Removed <code>dv_fo_table()</code>: <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> gives %FO (<code>pct_fo</code>) next to the other currencies, and the Shiny app’s frequency-of-occurrence tab uses it.</li>
-<li>Removed <code>dv_prey_accumulation()</code>: sampling sufficiency is outside the description of a diet.</li>
-<li>Removed <code>dv_iri()</code> (%IRI, %PSIRI): composite indices that mix currencies; <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> reports %FO, %N and %W side by side.</li>
-<li>Dashboard cards now show the predator’s Latin name. <code>knitr</code> moves to Suggests (photos are embedded without it).</li>
-<li>Removed <code>dv_palette_tree()</code>, <code>dv_threshold_sweep()</code> (a loop over <code><a href="../reference/dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code>), and <code>dv_add_period()</code> and <code>dv_size_bins()</code> (use <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>).</li>
-<li>
-<code>dv_script()</code> is internal: it writes the script of the Shiny app’s Reproduce tab.</li>
-<li>Documentation: the articles “A guided tour”, “Exploring and aggregating”, “Covariate stratification”, “Adapting DietView”, “Within-rank importance”, “Species identification cards” and “The interactive Shiny explorer” are folded into the remaining vignettes (the cards and the app now have sections of the dashboard vignette).</li>
-</ul></div>
-<div class="section level3">
-<h3 id="fixes-0-1-0">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-1-0"></a></h3>
+<h3 id="taxonomy-0-1-0">Taxonomy<a class="anchor" aria-label="anchor" href="#taxonomy-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> leaves out, with a warning, a group with nothing in the chosen currency (e.g. no weight recorded). It used to give it an all-zero diet, hence a Schoener index of 0.5 and a Pianka index of NaN against every other group.</li>
+<code><a href="../reference/dv_spec.html">dv_spec()</a></code> declares the column roles once; <code><a href="../reference/dv_validate.html">dv_validate()</a></code> checks a table against it (missing columns, negative or zero counts, non-numeric weights, covariates that change within a stomach) and stops on stomach IDs shared by two predators, which would merge two stomachs. A prey_id that is not a positive whole number is ignored and the record is matched by name, never truncated to another AphiaID.</li>
 <li>
-<code><a href="../reference/dv_validate.html">dv_validate()</a></code> warns on counts of 0: a prey record holds at least one individual, so an uncounted prey counts as 1.</li>
-<li>
-<code>sgsl_diet$prey_count</code> is 1, no longer 0, for the 2,469 records whose prey were not counted in the source: a prey present is at least one individual.</li>
-<li>
-<code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> colors each prey as the sunburst and the dashboard do (the palette of every taxon of <code>prep</code>), no longer from the prey shown only; two prey drawn together never share a color.</li>
-<li>The sunburst of “Getting started” is drawn on the website only, so the installed package stays under 5 MB.</li>
+<code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> attaches the taxonomic lineage from rank columns already in the data, from a frozen lineage table, or from WoRMS through ‘worrms’ (<code><a href="../reference/dv_taxonomy_worms.html">dv_taxonomy_worms()</a></code>: AphiaID first, then exact and fuzzy names, with unaccepted names followed to the valid taxon, cached and logged). <code><a href="../reference/dv_taxonomy_report.html">dv_taxonomy_report()</a></code> lists the matches to review, <code><a href="../reference/dv_check_lineage.html">dv_check_lineage()</a></code> flags inconsistent lineages and <code><a href="../reference/dv_clear_cache.html">dv_clear_cache()</a></code> empties the cache. When a name has several accepted WoRMS records and one is an animal, the animal is kept (<code>"Rossia"</code> is a bobtail squid and a diatom) and the record stays flagged as a homonym; a species written with its subgenus is labelled without it; when the batch name service fails, the names are looked up one by one before being reported as failed.</li>
+<li>A rank absent from the reference taxonomy between two identified ranks is labeled <code>"&lt;parent&gt; (no &lt;rank&gt;)"</code> instead of being shown as unidentified.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="example-data-0-1-0">Example data<a class="anchor" aria-label="anchor" href="#example-data-0-1-0"></a></h3>
-<ul><li>New datasets <code>sgsl_diet</code> and <code>sgsl_lineage</code>: 42,126 prey records from 15,854 stomachs of 40 fish species from the September bottom-trawl survey of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019), with their frozen WoRMS lineage. The vignettes “Getting started”, “Identification depth and digestion” and “Building a self-contained diet dashboard” now use them. The ICES data stay for the ICES case study.</li>
-<li>New article “Rebuilding the CADI diet explorer with DietView”: five commercial fish of the survey, shown as two explorers published with the pkgdown site, the dashboard <code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> writes in one call and the diet explorer website DietView grew out of, now computed by DietView.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="beyond-stomach-contents-0-1-0">Beyond stomach contents<a class="anchor" aria-label="anchor" href="#beyond-stomach-contents-0-1-0"></a></h3>
+<h3 id="diet-composition-0-1-0">Diet composition<a class="anchor" aria-label="anchor" href="#diet-composition-0-1-0"></a></h3>
 <ul><li>
-<code>dv_prepare(taxonomy = "gbif")</code> and the new <code><a href="../reference/dv_taxonomy_gbif.html">dv_taxonomy_gbif()</a></code> resolve prey against the GBIF Backbone Taxonomy (all kingdoms), for terrestrial and freshwater diets. Same rules as WoRMS: key, exact name, then fuzzy name, a per-prey provenance log, an on-disk cache and <code><a href="../reference/dv_taxonomy_report.html">dv_taxonomy_report()</a></code>. GBIF adds two review flags: <code>"higherrank"</code> matches and <code>low_confidence</code>. No new dependency.</li>
+<code><a href="../reference/dv_tree.html">dv_tree()</a></code> and <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> build the multi-rank tree: every record reaches every rank, unidentified material is an explicit <code>"NA"</code> category, and each rank sums to 100% in records (or individuals) and in weight. <code><a href="../reference/dv_rank_table.html">dv_rank_table()</a></code> gives the table of one rank.</li>
 <li>
-<code><a href="../reference/dv_parse_lineage.html">dv_parse_lineage()</a></code> splits lineage strings from metabarcoding pipelines (QIIME 2, DADA2, SILVA, MIDORI, BOLD, BLAST) into rank columns, so the reference taxonomy used for assignment (NCBI, SILVA, BOLD…) can be kept with <code>taxonomy = "columns"</code>.</li>
+<code><a href="../reference/dv_sunburst.html">dv_sunburst()</a></code> draws the tree, with one flat color per taxon (<code><a href="../reference/dv_palette.html">dv_palette()</a></code>), the same in every panel.</li>
 <li>
-<code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> reshapes wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains) into the long format and joins sample metadata.</li>
+<code><a href="../reference/dv_resolution.html">dv_resolution()</a></code> and <code><a href="../reference/dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code> report how deep the identification goes, overall, by any grouping and by digestion stage.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="predator-prey-relationships-0-1-0">Predator-prey relationships<a class="anchor" aria-label="anchor" href="#predator-prey-relationships-0-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>: predator x prey at any rank, with the frequency of occurrence and the shares of records, individuals and weight side by side, as a long table or a matrix. In the matrix, 0 means a prey that was not eaten and a row of <code>NA</code> a predator for which the currency was not recorded.</li>
 <li>
-<code>dv_spec(weight_type = )</code>: <code>"mass"</code> (default), <code>"reads"</code> (pooled read share) or <code>"rra"</code> (relative read abundance, the mean over samples of per-sample read proportions). Labels of the weight views follow.</li>
+<code><a href="../reference/dv_overlap.html">dv_overlap()</a></code>: Schoener’s or Pianka’s diet overlap between predators, or between strata of one predator. A group with nothing in the chosen currency is left out, with a warning. The attribute <code>"coverage"</code> gives the share of each diet identified at the rank, the material the index rests on.</li>
 <li>
-<code><a href="../reference/dv_resolution.html">dv_resolution()</a></code>: the finest rank each record reaches, by any grouping, without needing a digestion column (the identification-resolution diagnostic for DNA data); <code><a href="../reference/dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code> now builds on it, and the Shiny app shows a “Resolution” tab when there is no digestion column.</li>
+<code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>: diet by predator size class, as a table or as stacked bars; a size class with nothing recorded in the currency is left out of the figure, with a warning. The prey keep the colors of the sunburst, except that two prey drawn together never share one.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="description-aggregation-and-outputs-0-1-0">Description, aggregation and outputs<a class="anchor" aria-label="anchor" href="#description-aggregation-and-outputs-0-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/dv_summary.html">dv_summary()</a></code> describes the sample of each predator, with the share of records that have a measured weight or count (<code>weight_coverage</code>, <code>count_coverage</code>): weight and number shares are shares of what was measured; <code><a href="../reference/dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code> merges rare prey up their lineage until every category reaches a stated number of stomachs; <code><a href="../reference/dv_diet_matrix.html">dv_diet_matrix()</a></code> exports a stomach x prey matrix for multivariate analysis.</li>
 <li>
-<code>dv_spec(unit_label = )</code>: names the sampling unit (“scat”, “pellet”, “sample”…) in messages, printouts, the dashboard and the Shiny app. Argument and column names are unchanged.</li>
-<li>New example data: <code>salish_seal_dna</code> and <code>salish_seal_lineage</code>, the DNA metabarcoding diet of 4,625 Salish Sea harbour seal scats (Thomas et al. 2022, CC0).</li>
+<code><a href="../reference/dv_export_dashboard.html">dv_export_dashboard()</a></code> writes a self-contained HTML dashboard with searchable predator cards; <code><a href="../reference/dv_species_card_assets.html">dv_species_card_assets()</a></code> gives each card a photo from a local file, iNaturalist or Wikimedia Commons, credited with its author and license. <code><a href="../reference/run_dietview.html">run_dietview()</a></code> opens a Shiny explorer whose Reproduce tab writes an R script that rebuilds the view on screen.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="data-0-1-0">Data<a class="anchor" aria-label="anchor" href="#data-0-1-0"></a></h3>
+<ul><li>
+<code>sgsl_diet</code> and <code>sgsl_lineage</code>: 42,126 prey records from 15,854 stomachs of 40 fish species, September bottom-trawl survey of the southern Gulf of St. Lawrence (Fisheries and Oceans Canada, 2004-2006 and 2018-2019). The 2,469 prey not counted in the source count as one individual.</li>
 <li>
-<code><a href="../reference/dv_clear_cache.html">dv_clear_cache()</a></code> gains <code>source = c("all", "worms", "gbif")</code>.</li>
-<li>WoRMS ranks with a qualifier, such as <code>"Phylum (Division)"</code> for plants and algae, are now read: Chlorophyta and other plant taxa keep their phylum. Run <code><a href="../reference/dv_clear_cache.html">dv_clear_cache()</a></code> once if lineages were cached by an earlier build.</li>
-<li>A WoRMS or GBIF cache written by an earlier build, with time stamps in another format, no longer stops <code><a href="../reference/dv_taxonomy_worms.html">dv_taxonomy_worms()</a></code>, <code><a href="../reference/dv_taxonomy_gbif.html">dv_taxonomy_gbif()</a></code> or <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code>: such entries are treated as expired and looked up again.</li>
-<li>New article: “Beyond stomachs: diets from scat DNA and prey remains”.</li>
-<li>
-<code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> gains <code>marine_only</code>, passed to <code><a href="../reference/dv_taxonomy_worms.html">dv_taxonomy_worms()</a></code>: set it to <code>FALSE</code> to match freshwater or terrestrial prey names in WoRMS.</li>
-<li>
-<code>dv_digestion_diagnostic(by = )</code> names the split column after the covariate (e.g. <code>period</code>) instead of <code>by</code>.</li>
-<li>Lineage gaps are described in the hover text as absent from “the reference taxonomy”, not from WoRMS, since they also arise with GBIF and lineage tables.</li>
-<li>
-<code>taxonomy = "table"</code> matches numeric prey keys whatever their storage type (a double <code>100000</code> now matches an integer <code>100000</code>).</li>
-<li>Messages about sampling units follow <code>unit_label</code> (“scat”, “sample”…).</li>
+<code>ices_diet</code>, <code>ices_lineage</code> and <code>ices_lineage_raw</code>: a public extract of the ICES Stomach Content Database (North Sea, Skagerrak-Kattegat and Baltic Sea, 2020-2024).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="scope-0-1-0">Scope<a class="anchor" aria-label="anchor" href="#scope-0-1-0"></a></h3>
+<ul><li>Diets read from scat DNA and prey remains, the GBIF backbone and wide sample-by-taxon tables are developed in the <code>DietView_dev</code> branch.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -28,6 +28,8 @@
   contract](https://sosthenea.github.io/DietView/dev/articles/data-model.md):
 - [Which diet question, which DietView tool: the documented
   needs](https://sosthenea.github.io/DietView/dev/articles/diet-methods-needs.md):
+- [Diet metrics and their
+  uncertainty](https://sosthenea.github.io/DietView/dev/articles/diet-metrics.md):
 - [Identification depth and
   digestion](https://sosthenea.github.io/DietView/dev/articles/digestion.md):
 - [Getting started with

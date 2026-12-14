@@ -78,15 +78,16 @@ three sum to 100 within a predator. `pct_weight` is a share in the unit
 of `weight`: volume, reads, RRA or proportions when `weight_type` says
 so (see
 [`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.md)).
-With `weight_type = "estimated"`, `pct_fo` and `pct_records` are `NA`:
+With `weight_type = "estimated"`, only the contributions are given
+(`weight`, `pct_weight`); the columns of observed prey (`n_stomachs`,
+`n_records`, `number`, `pct_fo`, `pct_records`, `pct_number`) are `NA`:
 every source has an estimated contribution above 0, so presence means
 nothing.
 
-Weight and count shares use measured values only: missing measurements
-contribute zero to sums, not evidence of biological absence. Consult
-[`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)
-for measurement coverage. An empty long result indicates no identified
-prey; a matrix request then reports an error.
+A missing weight or count is "not measured", not 0: shares are shares of
+the measured records, and a prey never weighed (or counted) in a group
+gets `NA`. A long table with no row means that no prey is identified at
+`rank`; the matrix then stops with a message.
 
 Unlike the metrics added in 0.2.0, `include_na` is `TRUE` by default
 here, as in DietView 0.1.0.

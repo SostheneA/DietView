@@ -52,12 +52,21 @@ absence.
 ``` r
 
 c <- dv_composition(prep, rank="family", include_na=FALSE)
+```
+
+    ## Warning: 203 identified record(s) have no count: the count shares are shares of
+    ## the measured records, and 6 prey never measured in a group get NA; 14
+    ## identified record(s) have no weight: the weight shares are shares of the
+    ## measured records.
+
+``` r
+
 head(c[c$metric %in% c("pct_fo","pct_weight","pct_number"), ])
 ```
 
     ## <dv_result> Diet composition (%FO, %N, %W, IRI, %PSIRI)
     ##   rank: family | currency: all | denominator: %FO: stomachs with food in each group; other shares: prey identified at rank
-    ##   filters: records not identified at rank left out of the shares
+    ##   filters: records not identified at rank left out of the shares; count missing on 203 of 2506 identified records (8.1%): shares are of the measured records; 6 group x prey never measured are NA; weight missing on 14 of 2506 identified records (0.6%): shares are of the measured records
     ##   ref: Pinkas et al. 1971; Brown et al. 2012
     ##    predator_common         prey metric estimate n_stomachs n_with_prey coverage
     ## 68    Atlantic cod  Crangonidae pct_fo   16.250        991         161     60.6
@@ -95,34 +104,34 @@ dv_diversity(prep, rank="family", currency="weight")
     ##   filters: records not identified at rank left out
     ##   ref: Hill 1973; Levins 1968; Hurlbert 1978
     ##      predator_common     metric estimate n_stomachs coverage
-    ## 1            Whiting   richness 39.00000        892     30.7
-    ## 2            Whiting    shannon  1.77900        892     30.7
-    ## 3            Whiting    simpson  0.72800        892     30.7
-    ## 4            Whiting     hill_1  5.92200        892     30.7
-    ## 5            Whiting     hill_2  3.67600        892     30.7
-    ## 6            Whiting     pielou  0.48550        892     30.7
-    ## 7            Whiting levins_std  0.07043        892     30.7
-    ## 8       Atlantic cod   richness 67.00000        991     60.6
-    ## 9       Atlantic cod    shannon  1.97300        991     60.6
-    ## 10      Atlantic cod    simpson  0.70070        991     60.6
-    ## 11      Atlantic cod     hill_1  7.19300        991     60.6
-    ## 12      Atlantic cod     hill_2  3.34100        991     60.6
-    ## 13      Atlantic cod     pielou  0.46930        991     60.6
-    ## 14      Atlantic cod levins_std  0.03546        991     60.6
-    ## 15 Atlantic mackerel   richness  3.00000       1048     21.8
-    ## 16 Atlantic mackerel    shannon  0.48750       1048     21.8
-    ## 17 Atlantic mackerel    simpson  0.25230       1048     21.8
-    ## 18 Atlantic mackerel     hill_1  1.62800       1048     21.8
-    ## 19 Atlantic mackerel     hill_2  1.33700       1048     21.8
-    ## 20 Atlantic mackerel     pielou  0.44380       1048     21.8
-    ## 21 Atlantic mackerel levins_std  0.16870       1048     21.8
-    ## 22   European plaice   richness 37.00000        729     14.3
-    ## 23   European plaice    shannon  2.62000        729     14.3
-    ## 24   European plaice    simpson  0.87770        729     14.3
-    ## 25   European plaice     hill_1 13.73000        729     14.3
-    ## 26   European plaice     hill_2  8.17600        729     14.3
-    ## 27   European plaice     pielou  0.72550        729     14.3
-    ## 28   European plaice levins_std  0.19930        729     14.3
+    ## 1       Atlantic cod   richness 67.00000        991     60.6
+    ## 2       Atlantic cod    shannon  1.97300        991     60.6
+    ## 3       Atlantic cod    simpson  0.70070        991     60.6
+    ## 4       Atlantic cod     hill_1  7.19300        991     60.6
+    ## 5       Atlantic cod     hill_2  3.34100        991     60.6
+    ## 6       Atlantic cod     pielou  0.46930        991     60.6
+    ## 7       Atlantic cod levins_std  0.03546        991     60.6
+    ## 8  Atlantic mackerel   richness  3.00000       1048     21.8
+    ## 9  Atlantic mackerel    shannon  0.48750       1048     21.8
+    ## 10 Atlantic mackerel    simpson  0.25230       1048     21.8
+    ## 11 Atlantic mackerel     hill_1  1.62800       1048     21.8
+    ## 12 Atlantic mackerel     hill_2  1.33700       1048     21.8
+    ## 13 Atlantic mackerel     pielou  0.44380       1048     21.8
+    ## 14 Atlantic mackerel levins_std  0.16870       1048     21.8
+    ## 15   European plaice   richness 37.00000        729     14.3
+    ## 16   European plaice    shannon  2.62000        729     14.3
+    ## 17   European plaice    simpson  0.87770        729     14.3
+    ## 18   European plaice     hill_1 13.73000        729     14.3
+    ## 19   European plaice     hill_2  8.17600        729     14.3
+    ## 20   European plaice     pielou  0.72550        729     14.3
+    ## 21   European plaice levins_std  0.19930        729     14.3
+    ## 22           Whiting   richness 39.00000        892     30.7
+    ## 23           Whiting    shannon  1.77900        892     30.7
+    ## 24           Whiting    simpson  0.72800        892     30.7
+    ## 25           Whiting     hill_1  5.92200        892     30.7
+    ## 26           Whiting     hill_2  3.67600        892     30.7
+    ## 27           Whiting     pielou  0.48550        892     30.7
+    ## 28           Whiting levins_std  0.07043        892     30.7
 
 ``` r
 

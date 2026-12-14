@@ -138,24 +138,28 @@ dv_prepare(
   "Nematoda", "Hirudinella")... Each value is matched, without regard to
   case, against the prey name and every rank column once the taxonomy is
   attached, so a whole class or phylum can be named. The removed records
-  are counted in `prep$excluded`; a stomach left with nothing is tracked
-  separately from observed empty stomachs (`prep$empty`, with
-  `reason = "only excluded items"`). Exclusion comes before the reads
-  are turned into RRA.
+  are counted in `prep$excluded`; a stomach left with nothing is kept
+  apart from the stomachs observed empty (`prep$empty`, with
+  `reason = "only excluded items"`; see
+  [`dv_summary()`](https://sosthenea.github.io/DietView/dev/reference/dv_summary.md)).
+  Exclusion comes before the reads are turned into RRA.
 
 ## Value
 
 An object of class `dietview_prep`: a list with `data`, `spec` (minus
 any dropped covariates), `ranks`, `taxonomy_source` (the taxonomy path
-actually used), `taxonomy_log`, `empty` (the empty stomachs, or `NULL`)
-and `excluded` (the records removed by `exclude`, per matched value, or
-`NULL`). When `taxonomy = "worms"` or `"gbif"`, `taxonomy_log` is the
-per-prey provenance table, with the attributes `retrieved` (time of the
-run), `source` (`"WoRMS"` or `"GBIF Backbone"`) and, for WoRMS,
-`worrms_version`; otherwise it is `NULL`. Its ID column is `aphia_used`
-for WoRMS and `gbif_key` for GBIF. The attribute `lineage_gaps` is a
-named integer vector: the number of records whose rank was filled as a
-lineage gap, per rank.
+actually used), `taxonomy_log`, `empty` (the empty stomachs, or `NULL`),
+`excluded` (the records removed by `exclude`, per matched value, or
+`NULL`) and `zero_removed` (the rows with reads or proportions of 0
+removed as non-detections). When `taxonomy = "worms"` or `"gbif"`,
+`taxonomy_log` is the per-prey provenance table, with the attributes
+`retrieved` (time of the run), `source` (`"WoRMS"` or `"GBIF Backbone"`)
+and, for WoRMS, `worrms_version`; otherwise it is `NULL`. Its ID column
+is `aphia_used` for WoRMS and `gbif_key` for GBIF. The attribute
+`lineage_gaps` is a named integer vector: the number of records whose
+rank was filled as a lineage gap, per rank, and `lineage_completed` the
+number of missing ancestors filled from the other records of the same
+taxon, per rank.
 
 ## Details
 
@@ -182,6 +186,32 @@ With `taxonomy = "table"`, the lineage table must hold each key once (a
 duplicated key is an error), and prey keys absent from the table are
 reported with a warning before their records are treated as fully
 unidentified.
+
+One taxon keeps one lineage: when a record names a taxon (say the family
+Gadidae) but lacks one of its ancestors (the phylum), and every other
+record of that taxon that has this rank agrees on one value, the missing
+ancestor is filled with it, so the taxon is not split into two in tables
+and figures. A taxon whose records disagree (a true homonym, or an error
+to check with
+[`dv_check_lineage()`](https://sosthenea.github.io/DietView/dev/reference/dv_check_lineage.md))
+is left as it is. The number of cells filled per rank is stored in the
+attribute `lineage_completed`.
+
+## Zeros and missing values
+
+A missing weight or count (`NA`) means "not measured", never 0: every
+share in weight or number is a share of the measured records, and a prey
+never measured in a group gets `NA`, not 0 (see
+[`dv_composition()`](https://sosthenea.github.io/DietView/dev/reference/dv_composition.md)).
+With `weight_type = "reads"`, `"rra"` or `"proportion"`, a value of 0 is
+a taxon that was not detected in the sample: those rows are removed
+before anything is computed (`prep$zero_removed` counts them), so they
+do not count as detections in %FO, links or overlaps, and a sample left
+with no detection is set aside in `prep$empty`
+(`reason = "no detection"`). With `weight_type = "estimated"`, zeros are
+kept (a source the model rejected), a missing contribution or a consumer
+whose contributions are all 0 is an error, and a consumer whose
+contributions sum to less than 0.99 gets a warning.
 
 ## Examples
 

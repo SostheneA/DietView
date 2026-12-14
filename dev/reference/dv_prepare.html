@@ -50,6 +50,7 @@ unidentified category below the deepest identified rank – never dropped."><met
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -210,8 +211,9 @@ computed: stones, plastic, bait, "Gut everted", parasites ("Trematoda",
 "Nematoda", "Hirudinella")... Each value is matched, without regard to
 case, against the prey name and every rank column once the taxonomy is
 attached, so a whole class or phylum can be named. The removed records are
-counted in <code>prep$excluded</code>; a stomach left with nothing is tracked separately from observed empty stomachs
-(<code>prep$empty</code>, with <code>reason = "only excluded items"</code>). Exclusion comes before
+counted in <code>prep$excluded</code>; a stomach left with nothing is kept apart from
+the stomachs observed empty (<code>prep$empty</code>, with
+<code>reason = "only excluded items"</code>; see <code><a href="dv_summary.html">dv_summary()</a></code>). Exclusion comes before
 the reads are turned into RRA.</p></dd>
 
 </dl></div>
@@ -220,14 +222,17 @@ the reads are turned into RRA.</p></dd>
     <p>An object of class <code>dietview_prep</code>: a list with <code>data</code>, <code>spec</code> (minus
 any dropped covariates), <code>ranks</code>, <code>taxonomy_source</code> (the taxonomy path
 actually used), <code>taxonomy_log</code>, <code>empty</code> (the empty stomachs, or
-<code>NULL</code>) and <code>excluded</code> (the records removed by <code>exclude</code>, per matched value,
-or <code>NULL</code>). When <code>taxonomy = "worms"</code> or <code>"gbif"</code>,
+<code>NULL</code>), <code>excluded</code> (the records removed by <code>exclude</code>, per matched value,
+or <code>NULL</code>) and <code>zero_removed</code> (the rows with reads or proportions of 0
+removed as non-detections). When <code>taxonomy = "worms"</code> or <code>"gbif"</code>,
 <code>taxonomy_log</code> is the per-prey provenance table, with the attributes
 <code>retrieved</code> (time of the run), <code>source</code> (<code>"WoRMS"</code> or <code>"GBIF Backbone"</code>)
 and, for WoRMS, <code>worrms_version</code>; otherwise it is <code>NULL</code>. Its ID column is
 <code>aphia_used</code> for WoRMS and <code>gbif_key</code> for GBIF.
 The attribute <code>lineage_gaps</code> is a named integer vector: the number of
-records whose rank was filled as a lineage gap, per rank.</p>
+records whose rank was filled as a lineage gap, per rank, and
+<code>lineage_completed</code> the number of missing ancestors filled from the other
+records of the same taxon, per rank.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -249,6 +254,30 @@ per rank is stored in the attribute <code>lineage_gaps</code>.</p>
 <p>With <code>taxonomy = "table"</code>, the lineage table must hold each key once (a
 duplicated key is an error), and prey keys absent from the table are reported
 with a warning before their records are treated as fully unidentified.</p>
+<p>One taxon keeps one lineage: when a record names a taxon (say the family
+Gadidae) but lacks one of its ancestors (the phylum), and every other
+record of that taxon that has this rank agrees on one value, the missing
+ancestor is filled with it, so the taxon is not split into two in tables
+and figures. A taxon whose records disagree (a true homonym, or an error to
+check with <code><a href="dv_check_lineage.html">dv_check_lineage()</a></code>) is left as it is. The number of cells
+filled per rank is stored in the attribute <code>lineage_completed</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="zeros-and-missing-values">Zeros and missing values<a class="anchor" aria-label="anchor" href="#zeros-and-missing-values"></a></h2>
+
+
+<p>A missing weight or count (<code>NA</code>) means "not measured", never 0: every
+share in weight or number is a share of the measured records, and a prey
+never measured in a group gets <code>NA</code>, not 0 (see <code><a href="dv_composition.html">dv_composition()</a></code>).
+With <code>weight_type = "reads"</code>, <code>"rra"</code> or <code>"proportion"</code>, a value of 0 is a
+taxon that was not detected in the sample: those rows are removed before
+anything is computed (<code>prep$zero_removed</code> counts them), so they do not
+count as detections in %FO, links or overlaps, and a sample left with no
+detection is set aside in <code>prep$empty</code> (<code>reason = "no detection"</code>). With
+<code>weight_type = "estimated"</code>, zeros are kept (a source the model rejected),
+a missing contribution or a consumer whose contributions are all 0 is an
+error, and a consumer whose contributions sum to less than 0.99 gets a
+warning.</p>
     </div>
 
     <div class="section level2">

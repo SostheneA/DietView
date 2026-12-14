@@ -49,8 +49,9 @@ dv_diet_matrix(
 
 - currency:
 
-  `"weight"` (summed mass), `"occurrence"` (record counts), or `"fo"`
-  (presence/absence, one per unit).
+  `"weight"` (summed mass, or the quantity of `weight_type`),
+  `"occurrence"` (record counts), or `"fo"` (presence/absence, one per
+  unit). With `weight_type = "estimated"`, only `"weight"` is allowed.
 
 - include_na:
 

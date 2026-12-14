@@ -38,6 +38,7 @@ dv_prepare()."><meta property="og:image" content="https://sosthenea.github.io/Di
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -173,7 +174,10 @@ long table.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Records with a zero or missing value are dropped (<code>drop_zero = TRUE</code>), as
-a prey absent from a sample is not a prey record. With <code>collapse_by</code>, the
+a prey absent from a sample is not a prey record. Values stored as text or
+factors are read by their labels; negative or infinite values are an
+error, and so are duplicated column names and output names (<code>sample</code>,
+<code>taxon</code>, <code>value</code>) that would overwrite an input column. With <code>collapse_by</code>, the
 values of the rows that share a sample and the same <code>collapse_by</code> columns
 (e.g. several ASVs assigned to the same species) are summed into one
 record, so that shares of prey records and %FO count a taxon once per

@@ -32,12 +32,7 @@ the change due to rewiring (Fruend 2021): on the sGSL periods at family
 level, 0.53 of a beta_wn of 0.68 with &quot;poisot&quot;, against 0.37 with
 &quot;commondenom&quot;. Both partitions agree with bipartite::betalinkr().
 A name that is a predator in one network and a prey in the other is not a
-shared species: predators and prey are distinct nodes.
-with the counts of links in each network, shared, lost, gained, and
-rewired. The table of every link and its fate is in the attribute
-&quot;links&quot;: shared, or lost/gained because a predator or prey is
-absent from the other network (species turnover) or while both are
-present (rewiring)."><meta property="og:description" content="Do predators eat the same prey from one period (or area, season...) to the
+shared species: predators and prey are distinct nodes."><meta property="og:description" content="Do predators eat the same prey from one period (or area, season...) to the
 next? dv_turnover() builds one predator-prey network per level of by
 (a link when a predator's stomachs hold the prey, at rank) and compares
 the networks two by two (Poisot et al. 2012), with the additive partition
@@ -70,12 +65,7 @@ the change due to rewiring (Fruend 2021): on the sGSL periods at family
 level, 0.53 of a beta_wn of 0.68 with &quot;poisot&quot;, against 0.37 with
 &quot;commondenom&quot;. Both partitions agree with bipartite::betalinkr().
 A name that is a predator in one network and a prey in the other is not a
-shared species: predators and prey are distinct nodes.
-with the counts of links in each network, shared, lost, gained, and
-rewired. The table of every link and its fate is in the attribute
-&quot;links&quot;: shared, or lost/gained because a predator or prey is
-absent from the other network (species turnover) or while both are
-present (rewiring)."><meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png"><meta name="robots" content="noindex"></head><body>
+shared species: predators and prey are distinct nodes."><meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -104,6 +94,7 @@ present (rewiring)."><meta property="og:image" content="https://sosthenea.github
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -176,12 +167,7 @@ the change due to rewiring (Fruend 2021): on the sGSL periods at family
 level, 0.53 of a <code>beta_wn</code> of 0.68 with <code>"poisot"</code>, against 0.37 with
 <code>"commondenom"</code>. Both partitions agree with <code><a href="https://rdrr.io/pkg/bipartite/man/betalinkr.html" class="external-link">bipartite::betalinkr()</a></code>.
 A name that is a predator in one network and a prey in the other is not a
-shared species: predators and prey are distinct nodes.
-with the counts of links in each network, shared, lost, gained, and
-rewired. The table of every link and its fate is in the attribute
-<code>"links"</code>: <code>shared</code>, or <code>lost</code>/<code>gained</code> because a predator or prey is
-absent from the other network (<code>species turnover</code>) or while both are
-present (<code>rewiring</code>).</p>
+shared species: predators and prey are distinct nodes.</p>
     </div>
 
     <div class="section level2">
@@ -221,8 +207,8 @@ present (<code>rewiring</code>).</p>
 
 <dt id="arg-pairs">pairs<a class="anchor" aria-label="anchor" href="#arg-pairs"></a></dt>
 <dd><p><code>"consecutive"</code> (default: each level against the next, in the
-order of the factor levels or sorted), <code>"all"</code> pairs, or <code>"first"</code> (each
-level against the first).</p></dd>
+order of the factor levels, of the numbers, or alphabetical), <code>"all"</code>
+pairs, or <code>"first"</code> (each level against the first).</p></dd>
 
 
 <dt id="arg-min-fo">min_fo<a class="anchor" aria-label="anchor" href="#arg-min-fo"></a></dt>
@@ -268,7 +254,12 @@ are not independent.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>A link is a presence in the stomachs, so rare prey make links as easily
+    <p>The result also gives, for each pair, the counts of links in each network
+(<code>n_links_a</code>, <code>n_links_b</code>) and of links shared, lost, gained and rewired. The table of every link and its fate is in the attribute
+<code>"links"</code>: <code>shared</code>, or <code>lost</code>/<code>gained</code> because a predator or prey is
+absent from the other network (<code>species turnover</code>) or while both are
+present (<code>rewiring</code>).</p>
+<p>A link is a presence in the stomachs, so rare prey make links as easily
 as main prey: <code>min_fo</code> keeps only the links seen in at least that
 percentage of the predator's stomachs. Networks sampled with fewer
 stomachs have fewer links, which inflates the dissimilarity: compare

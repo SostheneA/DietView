@@ -38,6 +38,7 @@ tools that do."><meta property="og:image" content="https://sosthenea.github.io/D
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
+    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -127,8 +128,10 @@ then the taxa at that rank, plus the unidentified column (<code>"NA"</code>) whe
 
 
 <dt id="arg-currency">currency<a class="anchor" aria-label="anchor" href="#arg-currency"></a></dt>
-<dd><p><code>"weight"</code> (summed mass), <code>"occurrence"</code> (record counts), or
-<code>"fo"</code> (presence/absence, one per unit).</p></dd>
+<dd><p><code>"weight"</code> (summed mass, or the quantity of
+<code>weight_type</code>), <code>"occurrence"</code> (record counts), or <code>"fo"</code>
+(presence/absence, one per unit). With <code>weight_type = "estimated"</code>, only
+<code>"weight"</code> is allowed.</p></dd>
 
 
 <dt id="arg-include-na">include_na<a class="anchor" aria-label="anchor" href="#arg-include-na"></a></dt>

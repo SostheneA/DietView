@@ -38,11 +38,7 @@ periods at family level, 0.53 of a `beta_wn` of 0.68 with `"poisot"`,
 against 0.37 with `"commondenom"`. Both partitions agree with
 [`bipartite::betalinkr()`](https://rdrr.io/pkg/bipartite/man/betalinkr.html).
 A name that is a predator in one network and a prey in the other is not
-a shared species: predators and prey are distinct nodes. with the counts
-of links in each network, shared, lost, gained, and rewired. The table
-of every link and its fate is in the attribute `"links"`: `shared`, or
-`lost`/`gained` because a predator or prey is absent from the other
-network (`species turnover`) or while both are present (`rewiring`).
+a shared species: predators and prey are distinct nodes.
 
 ## Usage
 
@@ -82,8 +78,8 @@ dv_turnover(
 - pairs:
 
   `"consecutive"` (default: each level against the next, in the order of
-  the factor levels or sorted), `"all"` pairs, or `"first"` (each level
-  against the first).
+  the factor levels, of the numbers, or alphabetical), `"all"` pairs, or
+  `"first"` (each level against the first).
 
 - min_fo:
 
@@ -129,6 +125,13 @@ A
 `n_stomachs_b`; attribute `"links"`.
 
 ## Details
+
+The result also gives, for each pair, the counts of links in each
+network (`n_links_a`, `n_links_b`) and of links shared, lost, gained and
+rewired. The table of every link and its fate is in the attribute
+`"links"`: `shared`, or `lost`/`gained` because a predator or prey is
+absent from the other network (`species turnover`) or while both are
+present (`rewiring`).
 
 A link is a presence in the stomachs, so rare prey make links as easily
 as main prey: `min_fo` keeps only the links seen in at least that

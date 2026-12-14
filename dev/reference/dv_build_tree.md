@@ -40,11 +40,12 @@ dv_build_tree(
 - weight_type:
 
   What `weight_col` measures (`"mass"`, `"reads"`, `"rra"`,
-  `"proportion"`, `"volume"`, or `"estimated"`; see
+  `"proportion"`, `"volume"` or `"estimated"`; see
   [`dv_spec()`](https://sosthenea.github.io/DietView/dev/reference/dv_spec.md)).
-  For estimated contributions, occurrence and item fields are NA;
-  otherwise it changes the labels of the weight views and is stored as
-  the attribute `weight_type`.
+  It changes the labels of the weight views and is stored as the
+  attribute `weight_type`. With `"estimated"`, `value_item`, `value_occ`
+  and `pct_occ` are `NA`: every consumer has a row for every source, so
+  a count or share of rows says nothing of the diet.
 
 ## Value
 
@@ -64,7 +65,7 @@ Three quantities are carried through the tree:
   `count_col` is given, the summed number of individuals (records with
   an empty count then contribute 0).
 
-- `value_w`: summed weight.
+- `value_w`: summed weight (a record without a weight adds nothing).
 
 Aggregation is done at the finest rank and rolled up, so a parent's
 value equals the sum of its children. Every record reaches every rank,
@@ -72,8 +73,10 @@ under a taxon or under the unidentified (`"NA"`) node, so the
 denominator is the same at every rank: all records (or individuals) and
 all weight. The columns `pct_occ` (share of prey records, or numerical
 share %N with `count_col`) and `pct_w` (weight share %W) therefore sum
-to 100% within each rank, the unidentified node included. Within each
-parent, unidentified nodes are placed last.
+to 100% within each rank, the unidentified node included. `pct_w` is a
+share of the measured weight: a node none of whose records has a weight
+gets `NA`, not 0. Within each parent, unidentified nodes are placed
+last.
 
 To build the tree from a prepared dataset with the columns of its spec,
 use
@@ -119,7 +122,7 @@ head(tree)
 #> 6 Animalia|Arthropoda Arthropoda Animalia  Phylum         97      2779
 #>      value_w     pct_occ        pct_w
 #> 1 20782.9124 81.77022274 9.490663e+01
-#> 2     0.0000  0.01172333 0.000000e+00
+#> 2     0.0000  0.01172333           NA
 #> 3     0.1480  0.01172333 6.758524e-04
 #> 4  1115.2120 18.20633060 5.092694e+00
 #> 5   600.6392  9.20281360 2.742861e+00

@@ -92,11 +92,14 @@ long table.
 ## Details
 
 Records with a zero or missing value are dropped (`drop_zero = TRUE`),
-as a prey absent from a sample is not a prey record. With `collapse_by`,
-the values of the rows that share a sample and the same `collapse_by`
-columns (e.g. several ASVs assigned to the same species) are summed into
-one record, so that shares of prey records and %FO count a taxon once
-per sample.
+as a prey absent from a sample is not a prey record. Values stored as
+text or factors are read by their labels; negative or infinite values
+are an error, and so are duplicated column names and output names
+(`sample`, `taxon`, `value`) that would overwrite an input column. With
+`collapse_by`, the values of the rows that share a sample and the same
+`collapse_by` columns (e.g. several ASVs assigned to the same species)
+are summed into one record, so that shares of prey records and %FO count
+a taxon once per sample.
 
 ## See also
 

@@ -26,9 +26,9 @@ level of `by`) and each prey taxon at `rank`, in one long table:
   mean, over the group's stomachs, of the prey's share within each
   stomach, `(%N_ij + %W_ij) / 2`, among the stomach's prey identified at
   `rank`. With only counts or only weights the available share is used;
-  with neither, the share of records. Its sum over prey is the
-  percentage of stomachs with at least one prey identified at `rank`
-  (100 with `include_na = TRUE`).
+  with neither, it is not given. Its sum over prey is the percentage of
+  stomachs with at least one prey identified at `rank` (100 with
+  `include_na = TRUE`) when every prey is measured.
 
 ## Usage
 
@@ -103,8 +103,9 @@ A
 [dv_result](https://sosthenea.github.io/DietView/dev/reference/dv_result.md):
 the group columns, `prey`, `metric`, `estimate` (in %, or the raw IRI),
 `lo`, `hi` with `ci = TRUE`, `n_stomachs` (the group's stomachs),
-`n_with_prey` and `coverage` (the percentage of the group's records
-identified at `rank`).
+`n_with_prey` (the stomachs holding the prey; `NA` for estimated
+contributions, which are not observed presences) and `coverage` (the
+percentage of the group's records identified at `rank`).
 
 ## Details
 
@@ -121,14 +122,22 @@ reported: %FO, %records, IRI and %PSIRI rest on prey presence, which a
 mixing model does not give.
 
 %N, %W and %records are shares of the prey identified at `rank`, as in
-the rest of DietView: they add up to 100. %FO is over all the group's
-stomachs with food, including those whose prey are not identified at
-`rank`; `coverage` gives the percentage of the group's records
-identified at `rank`. With `include_na = TRUE` the unidentified records
-become one prey called `"NA"`. Empty stomachs set aside with
-`dv_prepare(empty = )` are not counted. When one row of the stomach
-column is a pooled sample (`dv_spec(n_pooled = )`), %FO is the share of
-samples, not of fish.
+the rest of DietView: they add up to 100. A missing count or weight is
+"not measured", not 0: %N and %W are shares of the measured records, a
+prey never counted (or weighed) in a group gets `NA`, and the provenance
+and a warning say how many records were not measured. %PSIRI (Brown et
+al. 2012) needs counts or weights: it is not given when the spec has
+neither. Within a stomach it uses the measures known for every
+identified prey of that stomach (both, or the one that is complete); a
+stomach where neither is complete adds nothing to it. If nothing is
+identified at `rank` in the groups asked for, the function stops with a
+message. %FO is over all the group's stomachs with food, including those
+whose prey are not identified at `rank`; `coverage` gives the percentage
+of the group's records identified at `rank`. With `include_na = TRUE`
+the unidentified records become one prey called `"NA"`. Empty stomachs
+set aside with `dv_prepare(empty = )` are not counted. When one row of
+the stomach column is a pooled sample (`dv_spec(n_pooled = )`), %FO is
+the share of samples, not of fish.
 
 ## References
 
