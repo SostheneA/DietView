@@ -2,19 +2,19 @@
 
 <div class="dv-home">
 
+<div class="dv-ocean-strip" role="img" aria-label="Illustration of Atlantic cod and a school of forage fish"></div>
+
 <section class="dv-welcome">
 
-<p class="dv-label">Development version</p>
+<h2>Predator diet analysis in R</h2>
 
-<h2>Describe and compare predator diets</h2>
-
-<p class="dv-lead">An R package for summarising prey composition, comparing diets and reporting how precisely prey were identified.</p>
+<p class="dv-lead">Use DietView to summarise what predators eat, compare diets and see how often prey could be identified to species, genus or another rank.</p>
 
 <div class="dv-navlinks">
 <a class="btn btn-primary" href="articles/getting-started.html">Get started</a>
-<a class="btn btn-outline-primary" href="articles/stomach-content-case-studies.html">Case studies</a>
-<a class="btn btn-outline-primary" href="#explore-diets">Dashboards</a>
-<a class="btn btn-outline-primary" href="articles/training.html">Training</a>
+<a class="dv-plain-link" href="articles/stomach-content-case-studies.html">Case studies</a>
+<a class="dv-plain-link" href="#explore-diets">Dashboards</a>
+<a class="dv-plain-link" href="articles/training.html">Training</a>
 </div>
 
 <pre><code>pak::pak("SostheneA/DietView@DietView_dev")</code></pre>
@@ -23,7 +23,7 @@
 
 <section class="dv-home-section">
 
-<h2>Choose a workflow for your data</h2>
+<h2>Work with your data</h2>
 
 <p>Work with stomach contents, prey remains, assigned DNA reads or diet proportions estimated by a mixing model. The case studies show which measures each input supports.</p>
 
@@ -52,7 +52,7 @@
 
 <section class="dv-home-section">
 
-<h2>Learn and cite DietView</h2>
+<h2>Training and citation</h2>
 
 <p>Work through the <a href="https://sosthenea.github.io/DietView-training-2026/">hands-on training course</a>, check the <a href="articles/stomach-content-validation.html">ICES numerical benchmark</a> or read about <a href="articles/science.html">scientific scope and validation</a>.</p>
 
