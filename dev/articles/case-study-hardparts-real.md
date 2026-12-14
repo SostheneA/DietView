@@ -7,7 +7,7 @@ Published Salish Sea seal scat identifications
 [← All scientific case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
 
-*Understanding predator diets through recovered prey remains*
+*What prey remains tell us about harbour seal diets*
 
 [All case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)

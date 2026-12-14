@@ -28,7 +28,6 @@
     <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
     <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
     <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/diet-metrics.html">Diet metrics and their uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
@@ -51,6 +50,8 @@
     <li><a class="dropdown-item" href="../articles/case-study-redfish-methods.html">06 — Multi-method Diet Analysis</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/training.html">Training</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/science.html">Science</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -164,7 +165,7 @@
       </dl></div><div class="section level2">
       <h2 id="-declare-and-validate-your-data">1 · Declare and validate your data<a class="anchor" aria-label="anchor" href="#-declare-and-validate-your-data"></a></h2>
 
-      <div class="section-desc"><p>Describe once how your columns map to DietView’s roles, including what the quantity of each record is (<code>weight_type</code>: mass, volume, reads, RRA, proportions or contributions estimated upstream). Nothing is hard-coded; every other function reads this spec.</p></div>
+      <div class="section-desc"><p>Describe once how your columns map to DietView’s roles. Nothing is hard-coded; every other function reads this spec.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -185,9 +186,9 @@
         </dt>
         <dd>Check a long diet table against a spec before any work is done</dd>
       </dl></div><div class="section level2">
-      <h2 id="-bring-other-data-shapes">2 · Bring other data shapes<a class="anchor" aria-label="anchor" href="#-bring-other-data-shapes"></a></h2>
+      <h2 id="-b-bring-other-data-shapes">1b · Bring other data shapes<a class="anchor" aria-label="anchor" href="#-b-bring-other-data-shapes"></a></h2>
 
-      <div class="section-desc"><p>Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains, mixing-model outputs) into the long format, and split pipeline lineage strings into rank columns.</p></div>
+      <div class="section-desc"><p>Reshape wide sample-by-taxon tables (ASV/OTU tables, counts of prey remains) into the long format, and split pipeline lineage strings into rank columns.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -208,7 +209,129 @@
         </dt>
         <dd>Split a lineage string into rank columns</dd>
       </dl></div><div class="section level2">
-      <h2 id="-attach-and-harmonize-taxonomy">3 · Attach and harmonize taxonomy<a class="anchor" aria-label="anchor" href="#-attach-and-harmonize-taxonomy"></a></h2>
+      <h2 id="-c-clean-reads-and-compare-methods">1c · Clean reads and compare methods<a class="anchor" aria-label="anchor" href="#-c-clean-reads-and-compare-methods"></a></h2>
+
+      <div class="section-desc"><p>Remove host DNA, contaminants and low-abundance reads in a fixed, logged order; then compare two methods applied to the same stomachs or scats (visual examination and DNA, hard parts and DNA, two markers), or merge two markers into one diet per sample.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_filter_reads.html">dv_filter_reads()</a></code>
+
+        </dt>
+        <dd>Clean sequence reads before summarizing a DNA diet</dd>
+
+        <dt>
+
+          <code><a href="dv_compare_methods.html">dv_compare_methods()</a></code>
+
+        </dt>
+        <dd>Compare two diet methods applied to the same sampling units</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-b-composition-diversity-and-sample-adequacy">3b · Composition, diversity and sample adequacy<a class="anchor" aria-label="anchor" href="#-b-composition-diversity-and-sample-adequacy"></a></h2>
+
+      <div class="section-desc"><p>The standard diet indices in one table, diet breadth, and whether enough stomachs were examined. Each returns a dv_result, with bootstrap intervals on request.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_composition.html">dv_composition()</a></code>
+
+        </dt>
+        <dd>Diet composition: %FO, %N, %W, IRI and %PSIRI in one table</dd>
+
+        <dt>
+
+          <code><a href="dv_diversity.html">dv_diversity()</a></code>
+
+        </dt>
+        <dd>Diet diversity and niche breadth</dd>
+
+        <dt>
+
+          <code><a href="dv_accumulation.html">dv_accumulation()</a></code>
+
+        </dt>
+        <dd>Prey accumulation and sample adequacy</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-b-reorganisation-and-robustness">5b · Reorganisation and robustness<a class="anchor" aria-label="anchor" href="#-b-reorganisation-and-robustness"></a></h2>
+
+      <div class="section-desc"><p>How predator-prey links change between periods or areas, and whether a result holds at another taxonomic rank.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_turnover.html">dv_turnover()</a></code>
+
+        </dt>
+        <dd>Reorganisation of predator-prey links between periods, areas or groups</dd>
+
+        <dt>
+
+          <code><a href="dv_rank_sensitivity.html">dv_rank_sensitivity()</a></code>
+
+        </dt>
+        <dd>Does a result hold at another taxonomic rank?</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-c-network-structure-prey-size-and-selectivity">5c · Network structure, prey size and selectivity<a class="anchor" aria-label="anchor" href="#-c-network-structure-prey-size-and-selectivity"></a></h2>
+
+      <div class="section-desc"><p>The shape of the predator-prey network, how large the prey are against the predator, and which prey are eaten more than their availability.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_network_metrics.html">dv_network_metrics()</a></code>
+
+        </dt>
+        <dd>Structure of predator-prey networks</dd>
+
+        <dt>
+
+          <code><a href="dv_prey_size.html">dv_prey_size()</a></code>
+
+        </dt>
+        <dd>Prey size against predator size</dd>
+
+        <dt>
+
+          <code><a href="dv_selectivity.html">dv_selectivity()</a></code>
+
+        </dt>
+        <dd>Prey selectivity: diet against what is available</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-d-results">1d · Results<a class="anchor" aria-label="anchor" href="#-d-results"></a></h2>
+
+      <div class="section-desc"><p>The metrics return a dv_result: a data.frame with the estimate, its interval, the stomachs behind it and a record of how it was computed.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_result.html">print(<i>&lt;dv_result&gt;</i>)</a></code> <code><a href="dv_result.html">dv_provenance()</a></code>
+
+        </dt>
+        <dd>DietView results</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-attach-and-harmonize-taxonomy">2 · Attach and harmonize taxonomy<a class="anchor" aria-label="anchor" href="#-attach-and-harmonize-taxonomy"></a></h2>
 
       <div class="section-desc"><p>Resolve prey to the WoRMS classification (marine), the GBIF Backbone (all kingdoms), or join your own lineage table, keeping unresolved prey as an explicit unidentified category, logging every match for review and checking the lineages for inconsistencies.</p></div>
 
@@ -259,187 +382,9 @@
         </dt>
         <dd>Delete the WoRMS and GBIF lookup caches</dd>
       </dl></div><div class="section level2">
-      <h2 id="-clean-reads-and-compare-methods">4 · Clean reads and compare methods<a class="anchor" aria-label="anchor" href="#-clean-reads-and-compare-methods"></a></h2>
+      <h2 id="-compute-within-rank-importance">3 · Compute within-rank importance<a class="anchor" aria-label="anchor" href="#-compute-within-rank-importance"></a></h2>
 
-      <div class="section-desc"><p>Remove host DNA, contaminants and low-abundance reads in a fixed, logged order; then compare two methods applied to the same stomachs or scats.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dv_filter_reads.html">dv_filter_reads()</a></code>
-
-        </dt>
-        <dd>Clean sequence reads before summarizing a DNA diet</dd>
-
-        <dt>
-
-          <code><a href="dv_compare_methods.html">dv_compare_methods()</a></code>
-
-        </dt>
-        <dd>Compare two diet methods applied to the same sampling units</dd>
-      </dl></div><div class="section level2">
-      <h2 id="-describe-the-sample">5 · Describe the sample<a class="anchor" aria-label="anchor" href="#-describe-the-sample"></a></h2>
-
-      <div class="section-desc"><p>How many stomachs, records and taxa; how deep identification goes, by any grouping and by digestion stage; rare prey aggregated to a stated threshold; the stomach by prey matrix for multivariate analysis.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dv_summary.html">dv_summary()</a></code>
-
-        </dt>
-        <dd>Describe the sampled diet dataset</dd>
-
-        <dt>
-
-          <code><a href="dv_resolution.html">dv_resolution()</a></code>
-
-        </dt>
-        <dd>Identification resolution: the finest rank each record reaches</dd>
-
-        <dt>
-
-          <code><a href="dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code>
-
-        </dt>
-        <dd>Identification resolution versus digestion level</dd>
-
-        <dt>
-
-          <code><a href="dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code>
-
-        </dt>
-        <dd>Aggregate rare prey upward to a stomach-frequency threshold</dd>
-
-        <dt>
-
-          <code><a href="dv_diet_matrix.html">dv_diet_matrix()</a></code>
-
-        </dt>
-        <dd>Build a sampling-unit by prey-category matrix</dd>
-      </dl></div><div class="section level2">
-      <h2 id="-composition-diversity-and-sample-adequacy">6 · Composition, diversity and sample adequacy<a class="anchor" aria-label="anchor" href="#-composition-diversity-and-sample-adequacy"></a></h2>
-
-      <div class="section-desc"><p>The standard diet indices in one table, diet breadth, and whether enough stomachs were examined. Each metric returns a dv_result, with its provenance and bootstrap intervals on request.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dv_composition.html">dv_composition()</a></code>
-
-        </dt>
-        <dd>Diet composition: %FO, %N, %W, IRI and %PSIRI in one table</dd>
-
-        <dt>
-
-          <code><a href="dv_diversity.html">dv_diversity()</a></code>
-
-        </dt>
-        <dd>Diet diversity and niche breadth</dd>
-
-        <dt>
-
-          <code><a href="dv_accumulation.html">dv_accumulation()</a></code>
-
-        </dt>
-        <dd>Prey accumulation and sample adequacy</dd>
-
-        <dt>
-
-          <code><a href="dv_result.html">print(<i>&lt;dv_result&gt;</i>)</a></code> <code><a href="dv_result.html">dv_provenance()</a></code>
-
-        </dt>
-        <dd>DietView results</dd>
-      </dl></div><div class="section level2">
-      <h2 id="-predator-prey-relationships">7 · Predator-prey relationships<a class="anchor" aria-label="anchor" href="#-predator-prey-relationships"></a></h2>
-
-      <div class="section-desc"><p>Who eats whom, how much two diets overlap, how a diet changes as the predator grows, how large the prey are, and which prey are eaten more than their availability.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dv_foodweb.html">dv_foodweb()</a></code>
-
-        </dt>
-        <dd>Predator x prey food web at one taxonomic rank</dd>
-
-        <dt>
-
-          <code><a href="dv_overlap.html">dv_overlap()</a></code>
-
-        </dt>
-        <dd>Diet overlap between predators, or between strata of one predator</dd>
-
-        <dt>
-
-          <code><a href="dv_size_diet.html">dv_size_diet()</a></code>
-
-        </dt>
-        <dd>Diet by predator size class</dd>
-
-        <dt>
-
-          <code><a href="dv_prey_size.html">dv_prey_size()</a></code>
-
-        </dt>
-        <dd>Prey size against predator size</dd>
-
-        <dt>
-
-          <code><a href="dv_selectivity.html">dv_selectivity()</a></code>
-
-        </dt>
-        <dd>Prey selectivity: diet against what is available</dd>
-      </dl></div><div class="section level2">
-      <h2 id="-networks-turnover-and-robustness">8 · Networks, turnover and robustness<a class="anchor" aria-label="anchor" href="#-networks-turnover-and-robustness"></a></h2>
-
-      <div class="section-desc"><p>The structure of the predator-prey network, how its links change between periods or areas, and whether a result holds at another taxonomic rank.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="dv_network_metrics.html">dv_network_metrics()</a></code>
-
-        </dt>
-        <dd>Structure of predator-prey networks</dd>
-
-        <dt>
-
-          <code><a href="dv_turnover.html">dv_turnover()</a></code>
-
-        </dt>
-        <dd>Reorganisation of predator-prey links between periods, areas or groups</dd>
-
-        <dt>
-
-          <code><a href="dv_rank_sensitivity.html">dv_rank_sensitivity()</a></code>
-
-        </dt>
-        <dd>Does a result hold at another taxonomic rank?</dd>
-      </dl></div><div class="section level2">
-      <h2 id="-trees-and-figures">9 · Trees and figures<a class="anchor" aria-label="anchor" href="#-trees-and-figures"></a></h2>
-
-      <div class="section-desc"><p>The multi-rank tree where each rank sums to 100 percent, unidentified records included, and the sunburst drawn from it, one flat color per taxon.</p></div>
+      <div class="section-desc"><p>Aggregate records into a multi-rank tree where each rank sums to 100 percent, unidentified records included, by prey records (or numbers) and by weight.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -466,8 +411,17 @@
 
         </dt>
         <dd>Importance table for one rank</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-draw-figures">4 · Draw figures<a class="anchor" aria-label="anchor" href="#-draw-figures"></a></h2>
 
-        <dt>
+      <div class="section-desc"><p>Render the multi-rank sunburst, one flat color per taxon.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
 
           <code><a href="dv_sunburst.html">dv_sunburst()</a></code>
 
@@ -481,7 +435,60 @@
         </dt>
         <dd>Build a color dictionary for taxon labels</dd>
       </dl></div><div class="section level2">
-      <h2 id="-share-a-dashboard-or-explore-interactively">10 · Share a dashboard or explore interactively<a class="anchor" aria-label="anchor" href="#-share-a-dashboard-or-explore-interactively"></a></h2>
+      <h2 id="-predator-prey-relationships">5 · Predator-prey relationships<a class="anchor" aria-label="anchor" href="#-predator-prey-relationships"></a></h2>
+
+      <div class="section-desc"><p>Who eats whom, how much two diets overlap, and how a diet changes as the predator grows.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_foodweb.html">dv_foodweb()</a></code>
+
+        </dt>
+        <dd>Predator x prey food web at one taxonomic rank</dd>
+
+        <dt>
+
+          <code><a href="dv_overlap.html">dv_overlap()</a></code>
+
+        </dt>
+        <dd>Diet overlap between predators, or between strata of one predator</dd>
+
+        <dt>
+
+          <code><a href="dv_size_diet.html">dv_size_diet()</a></code>
+
+        </dt>
+        <dd>Diet by predator size class</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-identification-resolution-and-the-digestion-bias">6 · Identification resolution and the digestion bias<a class="anchor" aria-label="anchor" href="#-identification-resolution-and-the-digestion-bias"></a></h2>
+
+      <div class="section-desc"><p>The finest rank each record reaches, overall or by any grouping (predator, method, year), and split by digestion stage.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_resolution.html">dv_resolution()</a></code>
+
+        </dt>
+        <dd>Identification resolution: the finest rank each record reaches</dd>
+
+        <dt>
+
+          <code><a href="dv_digestion_diagnostic.html">dv_digestion_diagnostic()</a></code>
+
+        </dt>
+        <dd>Identification resolution versus digestion level</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-share-a-dashboard-or-explore-interactively">7 · Share a dashboard or explore interactively<a class="anchor" aria-label="anchor" href="#-share-a-dashboard-or-explore-interactively"></a></h2>
 
       <div class="section-desc"><p>A self-contained HTML dashboard to share, and a Shiny explorer that also writes an R script reproducing the view on screen.</p></div>
 
@@ -510,6 +517,36 @@
 
         </dt>
         <dd>Launch the interactive DietView app</dd>
+      </dl></div><div class="section level2">
+      <h2 id="-describe-the-sample-aggregate-export">8 · Describe the sample, aggregate, export<a class="anchor" aria-label="anchor" href="#-describe-the-sample-aggregate-export"></a></h2>
+
+      <div class="section-desc"><p>Describe the sample, aggregate rare prey upward to a reproducible threshold, and export the stomach by prey matrix for multivariate analysis.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="dv_summary.html">dv_summary()</a></code>
+
+        </dt>
+        <dd>Describe the sampled diet dataset</dd>
+
+        <dt>
+
+          <code><a href="dv_aggregate_rare_prey.html">dv_aggregate_rare_prey()</a></code>
+
+        </dt>
+        <dd>Aggregate rare prey upward to a stomach-frequency threshold</dd>
+
+        <dt>
+
+          <code><a href="dv_diet_matrix.html">dv_diet_matrix()</a></code>
+
+        </dt>
+        <dd>Build a sampling-unit by prey-category matrix</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

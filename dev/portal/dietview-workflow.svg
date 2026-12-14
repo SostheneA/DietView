@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 378" role="img" aria-labelledby="title desc">
+<title id="title">DietView data landscape</title><desc id="desc">Four input types converge on a common diet table and three families of outputs.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102b40"/><stop offset="1" stop-color="#19485a"/></linearGradient></defs>
+<rect width="720" height="378" rx="18" fill="url(#bg)"/>
+<g font-family="system-ui, sans-serif">
+<text x="24" y="34" fill="#b3d6da" font-size="12" font-weight="700" letter-spacing="2">DIETVIEW · DATA LANDSCAPE</text>
+<g font-size="14" fill="#fff" stroke="#71b4b2" stroke-width="1">
+<rect x="24" y="58" width="155" height="74" rx="9" fill="#1b4e54"/><rect x="24" y="142" width="155" height="74" rx="9" fill="#1b4e54"/>
+<rect x="24" y="226" width="155" height="62" rx="9" fill="#234d70"/><rect x="24" y="298" width="155" height="56" rx="9" fill="#75543a"/>
+</g>
+<g fill="#fff" font-size="14" font-weight="600"><text x="37" y="84">Stomach contents</text><text x="37" y="167">Prey remains</text><text x="37" y="253">DNA metabarcoding</text><text x="37" y="322">Model estimates</text></g>
+<g fill="#d2e8e8" font-size="11"><text x="37" y="105">Mass · count · volume</text><text x="37" y="188">Records · occurrence</text><text x="37" y="267">reads · detections · RRA</text><text x="37" y="339">isotopes · fatty acids</text></g>
+<g fill="none" stroke="#83b8c3" stroke-width="2"><path d="M179 95H203V196H227"/><path d="M179 179H203"/><path d="M179 257H203V196"/><path d="M179 326H203V196"/><path d="M463 196H488V109H512"/><path d="M488 196H512"/><path d="M488 196V284H512"/></g>
+<rect x="227" y="121" width="236" height="150" rx="14" fill="#e4f3ee"/><g fill="#153a40"><text x="345" y="151" text-anchor="middle" font-size="14" font-weight="700">COMMON DIET TABLE</text><text x="345" y="174" text-anchor="middle" font-size="13">Sample × prey × measure</text><path d="M255 186H435" stroke="#96bdb5"/><text x="345" y="211" text-anchor="middle" font-size="12">Validate • harmonize taxonomy</text><text x="345" y="232" text-anchor="middle" font-size="12">Retain measurement meaning</text><text x="345" y="252" text-anchor="middle" font-size="12">Keep uncertainty explicit</text></g>
+<g fill="#19465a" stroke="#82b4bf"><rect x="512" y="73" width="184" height="74" rx="9"/><rect x="512" y="159" width="184" height="74" rx="9"/><rect x="512" y="245" width="184" height="74" rx="9"/></g>
+<g fill="#fff" font-size="14" font-weight="700"><text x="525" y="100">Describe</text><text x="525" y="186">Compare</text><text x="525" y="272">Explore &amp; share</text></g><g fill="#d2e8e8" font-size="11"><text x="525" y="119">Composition · diversity</text><text x="525" y="205">Overlap · networks</text><text x="525" y="291">Figures · dashboards</text></g>
+<text x="360" y="366" fill="#b3d6da" font-size="10" text-anchor="middle">Compatible indicators depend on the data type; observations and estimates are not interchangeable.</text>
+</g></svg>

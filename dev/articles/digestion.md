@@ -117,10 +117,7 @@ barplot(w_plot, col = cols, xlim = c(0, 7.8), legend.text = TRUE,
         xlab = "Digestion level", ylab = "% of records", cex.names = 0.75)
 ```
 
-![Stacked bars, one per digestion level: the share of records whose
-finest identification is each rank, from kingdom to species, and the
-records whose digestion was not
-recorded.](digestion_files/figure-html/plot-1.png)
+![](digestion_files/figure-html/plot-1.png)
 
 ## Predator by predator
 

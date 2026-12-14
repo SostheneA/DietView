@@ -2,14 +2,13 @@
 
 ## Start with the *observation*, not the plotting function
 
-Choosing the appropriate DietView workflow begins with the observation.
-A stomach record, a DNA detection in a scat and an otolith in a pellet
-all describe what a predator ate, but they measure different things,
-even when they can be organised in the same taxonomic table. Define the
-sampling unit, measured quantity, treatment of missing observations and
-scientific question before choosing a summary or figure. Descriptive
-composition alone does not estimate consumed biomass or a population
-total.
+Start by asking what was measured. A stomach record, a DNA detection in
+a scat and an otolith in a pellet all describe what a predator ate, but
+they measure different things, even when they can be organised in the
+same taxonomic table. Define the sampling unit, measured quantity,
+treatment of missing observations and scientific question before
+choosing a summary or figure. Descriptive composition alone does not
+estimate consumed biomass or a population total.
 
 The case studies below show these decisions in practice, from sample
 inventories and taxonomic assignments to measures, figures, exports and

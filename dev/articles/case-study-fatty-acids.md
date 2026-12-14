@@ -7,7 +7,7 @@ Balanced repeatability example from QFASA
 [← All scientific case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
 
-*Exploring QFASA-estimated dietary contributions*
+*Comparing diet proportions estimated with QFASA*
 
 [All case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)

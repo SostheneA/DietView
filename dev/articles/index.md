@@ -42,6 +42,8 @@
   size](https://sosthenea.github.io/DietView/dev/articles/predator-prey.md):
 - [Choosing a DietView workflow: data types, estimands and
   reporting](https://sosthenea.github.io/DietView/dev/articles/reporting-by-data-type.md):
+- [Science, validation and
+  citation](https://sosthenea.github.io/DietView/dev/articles/science.md):
 - [Case study 01 — Stomach Content
   Analysis](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md):
 - [Scientific case
@@ -54,3 +56,5 @@
   WoRMS](https://sosthenea.github.io/DietView/dev/articles/taxonomy-worms.md):
 - [DietView technical
   reference](https://sosthenea.github.io/DietView/dev/articles/technical-reference.md):
+- [Training and learning
+  resources](https://sosthenea.github.io/DietView/dev/articles/training.md):

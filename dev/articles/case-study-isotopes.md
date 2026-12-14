@@ -7,8 +7,7 @@ Wolf diets from the published MixSIAR example output
 [← All scientific case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
 
-*Explore model-estimated dietary contributions without refitting the
-model*
+*Using published mixing-model estimates in DietView*
 
 [All case
 studies](https://sosthenea.github.io/DietView/dev/articles/stomach-content-case-studies.md)
