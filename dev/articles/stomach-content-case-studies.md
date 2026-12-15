@@ -1,44 +1,40 @@
 # Scientific case studies
 
-Choose the example closest to your data. Each case shows how to prepare
-the records, run an analysis and interpret the results.
+If you have stomach records, start with the first study. If you are
+deciding how to combine two methods, go straight to the redfish
+comparison.
 
 ## [Stomach contents](https://sosthenea.github.io/DietView/dev/articles/stomach-content-analysis.md)
 
-Southern Gulf of St. Lawrence and ICES
-
-Summarise prey composition, diversity and overlap from stomach records.
+Which prey turn up most often, and which contribute the most mass?
+Explore fish from the southern Gulf of St. Lawrence, then repeat the
+calculations on ICES survey data.
 
 ## [Prey remains](https://sosthenea.github.io/DietView/dev/articles/case-study-hardparts-real.md)
 
-Salish Sea harbour seals
-
-Calculate how often identified prey remains occur in scats.
+What can a seal scat tell us about a meal? Count how often researchers
+found identifiable prey remains in Salish Sea harbour seal scats.
 
 ## [DNA metabarcoding](https://sosthenea.github.io/DietView/dev/articles/case-study-dna-seals.md)
 
-Salish Sea harbour seals
-
-Summarise assigned prey DNA using detections and relative read
-abundance.
+Does the prey with the most DNA reads also appear in the most samples?
+Compare both rankings for Salish Sea harbour seals.
 
 ## [Stable isotopes](https://sosthenea.github.io/DietView/dev/articles/case-study-isotopes.md)
 
-Published MixSIAR example
-
-Compare estimated dietary contributions among regions.
+How do estimated diets vary among regions? Read the posterior means
+alongside their intervals in a fitted MixSIAR example.
 
 ## [Fatty acids](https://sosthenea.github.io/DietView/dev/articles/case-study-fatty-acids.md)
 
-QFASA example
+Start with a QFASA table in which each row describes one seal. Compare
+how much each prey source contributes to the estimated diets.
 
-Describe source proportions estimated from fatty-acid signatures.
+## [Two methods, the same fish](https://sosthenea.github.io/DietView/dev/articles/case-study-redfish-methods.md)
 
-## [Visual and DNA methods](https://sosthenea.github.io/DietView/dev/articles/case-study-redfish-methods.md)
-
-Gulf of St. Lawrence redfish
-
-Compare visual examination and COI results from the same stomachs.
+Researchers examined redfish stomachs from the Gulf of St. Lawrence by
+eye and with DNA metabarcoding. Where did the two methods agree, and
+which prey did only one detect?
 
 ## Related exercises and guidance
 

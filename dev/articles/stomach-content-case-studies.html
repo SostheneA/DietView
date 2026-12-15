@@ -37,44 +37,14 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/getting-started.html">Get Started</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-core-concepts" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Core Concepts</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-core-concepts">
-<li><h6 class="dropdown-header" data-toc-skip>Get started</h6></li>
-    <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with DietView</a></li>
-    <li><a class="dropdown-item" href="../articles/data-model.html">The DietView data model and input contract</a></li>
-    <li><a class="dropdown-item" href="../articles/reporting-by-data-type.html">Choose a complete workflow (data types, metrics and reporting)</a></li>
-    <li><a class="dropdown-item" href="../articles/diet-methods-needs.html">Which diet question, which DietView tool (documented needs)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Predator diets</h6></li>
-    <li><a class="dropdown-item" href="../articles/predator-prey.html">Predator-prey relationships: food web, overlap, size</a></li>
-    <li><a class="dropdown-item" href="../articles/digestion.html">The digestion identification bias</a></li>
-    <li><a class="dropdown-item" href="../articles/known-diet.html">A known diet: what keeping or dropping unidentified prey does</a></li>
-    <li><a class="dropdown-item" href="../articles/taxonomy-worms.html">Resolving prey taxonomy with WoRMS</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Supplementary workflows</h6></li>
-    <li><a class="dropdown-item" href="../articles/case-study-asv-pipeline.html">ASV / OTU simulated read counts</a></li>
-    <li><a class="dropdown-item" href="../articles/case-study-morphological-remains.html">Simulated morphological remains</a></li>
-    <li><a class="dropdown-item" href="../articles/other-data.html">Beyond stomachs</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Outputs</h6></li>
-    <li><a class="dropdown-item" href="../articles/dashboard.html">Building a self-contained diet dashboard (and the Shiny app)</a></li>
-    <li><a class="dropdown-item" href="../articles/technical-reference.html">Technical reference (package companion)</a></li>
-  </ul>
-</li>
-<li class="active nav-item"><a class="nav-link" href="../articles/stomach-content-case-studies.html">Case Studies</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/explore-diets.html">Dashboards</a></li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="active nav-item"><a class="nav-link" href="../articles/stomach-content-case-studies.html">Case studies</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/training.html">Training</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/science.html">Science</a></li>
-<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="nav-link" href="https://sosthenea.github.io/DietView/">Software</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="nav-link" href="https://sosthenea.github.io/DietView/">Stable version</a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/SostheneA/DietView/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
@@ -97,74 +67,64 @@
 
     
     
-<p>Choose the example closest to your data. Each case shows how to
-prepare the records, run an analysis and interpret the results.</p>
+<p>If you have stomach records, start with the first study. If you are
+deciding how to combine two methods, go straight to the redfish
+comparison.</p>
 <div class="dv-study-list">
 <div class="dv-study">
 <h2>
 <a href="stomach-content-analysis.html">Stomach contents</a>
 </h2>
-<p class="dv-label">
-Southern Gulf of St. Lawrence and ICES
-</p>
 <p>
-Summarise prey composition, diversity and overlap from stomach records.
+Which prey turn up most often, and which contribute the most mass?
+Explore fish from the southern Gulf of St. Lawrence, then repeat the
+calculations on ICES survey data.
 </p>
 </div>
 <div class="dv-study">
 <h2>
 <a href="case-study-hardparts-real.html">Prey remains</a>
 </h2>
-<p class="dv-label">
-Salish Sea harbour seals
-</p>
 <p>
-Calculate how often identified prey remains occur in scats.
+What can a seal scat tell us about a meal? Count how often researchers
+found identifiable prey remains in Salish Sea harbour seal scats.
 </p>
 </div>
 <div class="dv-study">
 <h2>
 <a href="case-study-dna-seals.html">DNA metabarcoding</a>
 </h2>
-<p class="dv-label">
-Salish Sea harbour seals
-</p>
 <p>
-Summarise assigned prey DNA using detections and relative read
-abundance.
+Does the prey with the most DNA reads also appear in the most samples?
+Compare both rankings for Salish Sea harbour seals.
 </p>
 </div>
 <div class="dv-study">
 <h2>
 <a href="case-study-isotopes.html">Stable isotopes</a>
 </h2>
-<p class="dv-label">
-Published MixSIAR example
-</p>
 <p>
-Compare estimated dietary contributions among regions.
+How do estimated diets vary among regions? Read the posterior means
+alongside their intervals in a fitted MixSIAR example.
 </p>
 </div>
 <div class="dv-study">
 <h2>
 <a href="case-study-fatty-acids.html">Fatty acids</a>
 </h2>
-<p class="dv-label">
-QFASA example
-</p>
 <p>
-Describe source proportions estimated from fatty-acid signatures.
+Start with a QFASA table in which each row describes one seal. Compare
+how much each prey source contributes to the estimated diets.
 </p>
 </div>
 <div class="dv-study">
 <h2>
-<a href="case-study-redfish-methods.html">Visual and DNA methods</a>
+<a href="case-study-redfish-methods.html">Two methods, the same fish</a>
 </h2>
-<p class="dv-label">
-Gulf of St. Lawrence redfish
-</p>
 <p>
-Compare visual examination and COI results from the same stomachs.
+Researchers examined redfish stomachs from the Gulf of St. Lawrence by
+eye and with DNA metabarcoding. Where did the two methods agree, and
+which prey did only one detect?
 </p>
 </div>
 </div>
