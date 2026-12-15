@@ -53,59 +53,32 @@ a.dv-case-card:hover,a.dv-case-card:focus-visible { border-color:#238b83; outlin
 .dv-case-grid > p { display: contents; }
 
 
-/* Home and case-study index share the pkgdown type scale and theme colors. */
-.dv-home p, .dv-home li, .dv-study p { text-align: left; hyphens: manual; }
-.dv-welcome { background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius-lg, .5rem); padding: clamp(1rem, 4vw, 2rem); }
-.dv-label { color: var(--bs-secondary-color); font-size: .9rem; margin-bottom: .4rem; }
-.dv-welcome h2 { margin: 0 0 .65rem; }
-.dv-lead { max-width: 62ch; }
-.dv-navlinks { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
-.dv-navlinks > p { display: contents; }
-.dv-welcome pre { margin-bottom: 0; overflow-x: auto; }
-.dv-home-section { padding: 1.5rem 0; }
-.dv-home-section + .dv-home-section { border-top: 1px solid var(--bs-border-color); }
-.dv-home-section :is(h2,h3) { margin-top: 0; }
-.dv-workflow-list { padding-left: 1.4rem; }
-.dv-workflow-list li + li { margin-top: .35rem; }
-.dv-study-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: .9rem; margin: 1.2rem 0 1.6rem; }
-.dv-study { padding: 1rem; border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius-lg, .5rem); background: var(--bs-body-bg); }
-.dv-study h2 { font-size: 1.15rem; margin: 0 0 .4rem; padding: 0; border: 0; }
-.dv-study p:last-child { margin-bottom: 0; }
-@media (max-width: 640px) { .dv-study-list { grid-template-columns: 1fr; } }
 
-
-/* Editorial layout using the site’s existing pkgdown typography. */
-.dv-ocean-strip {
-  aspect-ratio: 3 / 1;
-  background: #092e3c url("portal/dietview-ocean.webp") center right / cover;
-  border-radius: .35rem;
+/* Centre the home article when pkgdown leaves its sidebar empty. */
+main#main:has(.dv-intro) {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 49rem;
+  margin-inline: auto;
 }
-.dv-welcome { background: none; border: 0; padding: 1.4rem 0 .25rem; }
-.dv-navlinks { align-items: center; gap: .6rem 1rem; }
-.dv-plain-link { text-underline-offset: .17em; }
-.dv-study-list { grid-template-columns: minmax(0,1fr); gap: 0; }
-.dv-study { border: 0; border-top: 1px solid var(--bs-border-color); border-radius: 0; padding: .85rem 0; }
-.dv-study:last-child { border-bottom: 1px solid var(--bs-border-color); }
-.dv-study h2 { font-size: 1.1rem; }
-@media (max-width: 640px) {
-  .dv-ocean-strip { aspect-ratio: 2 / 1; }
+main:has(.dv-intro) + aside:empty { display: none; }
+.dv-intro { padding: clamp(1rem,3vw,2rem) 0 1.5rem; }
+.dv-intro h1 { font-size: clamp(2.35rem,5vw,3.25rem); margin: 0 0 .85rem; }
+.dv-intro h2 { margin: 1.5rem 0 .55rem; font-size: 1.42rem; }
+.dv-intro p, .dv-intro li, .dv-study p {
+  text-align: left;
+  hyphens: manual;
+  font-family: var(--bs-body-font-family);
+  line-height: 1.55;
 }
-
-/* Compact overview of the analysis, using the pkgdown theme. */
-.dv-analysis-strip {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 1.25rem 0; border-block: 1px solid var(--bs-border-color);
-}
-.dv-analysis-strip > div { padding: .9rem 1rem; min-width: 0; }
-.dv-analysis-strip > div:first-child { padding-left: 0; }
-.dv-analysis-strip > div + div { border-inline-start: 1px solid var(--bs-border-color); }
-.dv-analysis-strip dt { margin-bottom: .25rem; }
-.dv-analysis-strip dd { margin: 0; text-align: left; hyphens: manual; }
-@media (max-width: 650px) {
-  .dv-analysis-strip { grid-template-columns: 1fr; }
-  .dv-analysis-strip > div { padding: .65rem 0; }
-  .dv-analysis-strip > div + div { border-inline-start: 0; border-top: 1px solid var(--bs-border-color); }
-}
+.dv-intro ol { padding-left: 1.4rem; }
+.dv-intro li { margin-bottom: .55rem; padding-left: .25rem; }
+.dv-intro li::marker { color: var(--bs-primary); font-weight: 600; }
+.dv-intro a, .dv-study a { text-underline-offset: .17em; }
+.dv-study { padding: 1rem 0; border-top: 1px solid var(--bs-border-color); }
+.dv-study h2 { margin: 0; font-size: 1.25rem; }
+.dv-study p { margin: .3rem 0 0; }
+.dv-study .dv-label { color: var(--bs-secondary-color); font-size: .94rem; }
+.dv-intro details { margin: .4rem 0 .85rem; }
+.dv-intro summary { color: var(--bs-link-color); }
+.dv-intro pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .5rem; }

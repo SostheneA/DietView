@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>DietView — From diet data to predator–prey insights • DietView</title>
+<title>DietView: describe and compare predator diets • DietView</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -17,10 +17,10 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
-<meta property="og:title" content="DietView — From diet data to predator–prey insights">
-<meta name="description" content="Open-source R framework for reproducible, resolution-aware predator diet analysis, visualization and comparison across compatible data types.
+<meta property="og:title" content="DietView: describe and compare predator diets">
+<meta name="description" content="Describe predator diets in R, compare prey composition and explore six case studies with DietView.
 ">
-<meta property="og:description" content="Open-source R framework for reproducible, resolution-aware predator diet analysis, visualization and comparison across compatible data types.
+<meta property="og:description" content="Describe predator diets in R, compare prey composition and explore six case studies with DietView.
 ">
 <meta property="og:image" content="https://sosthenea.github.io/DietView/logo.png">
 <meta name="robots" content="noindex">
@@ -90,50 +90,46 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
 
-<div class="dv-home">
-<section class="dv-welcome"><h2>
-Predator diet analysis in R
+<div class="dv-intro">
+<h1>
+DietView
+</h1>
+<p>
+DietView is an open-source R package for studying what predators eat. You can use it to describe a diet, compare predators and see how much of the picture changes when you group prey by family instead of species.
+</p>
+<h2>
+What can you learn from a diet sample?
 </h2>
-<p class="dv-lead">
-DietView helps you summarise what predators eat, compare diets and report the taxonomic resolution of prey records. It works with stomach contents, prey remains, metabarcoding results and diet estimates from mixing models.
-</p>
-<dl class="dv-analysis-strip" aria-label="From diet records to results">
-<div>
-<dt>
-Your data
-</dt>
-<dd>
-Predator, sample and prey records, with a measure such as prey mass, counts or DNA reads.
-</dd>
-</div>
-<div>
-<dt>
-In DietView
-</dt>
-<dd>
-Check the records, set the taxonomic rank and choose a measure supported by the data.
-</dd>
-</div>
-<div>
-<dt>
-Your results
-</dt>
-<dd>
-A diet composition table, comparisons across groups, or an interactive dashboard.
-</dd>
-</div>
-</dl>
+<ol>
+<li>
+<strong>Which prey are most common?</strong> A prey species may turn up in many stomachs yet account for little of the total mass. Compare both measures in the <a href="articles/stomach-content-analysis.html">stomach content study</a>.
+</li>
+<li>
+<strong>How similar are two diets?</strong> Choose a taxonomic rank and a measure that both groups share, then <a href="reference/dv_overlap.html">calculate diet overlap</a>.
+</li>
+<li>
+<strong>What does each method pick up?</strong> See what researchers found when they examined the same <a href="articles/case-study-redfish-methods.html">redfish stomachs by eye and with DNA metabarcoding</a>.
+</li>
+</ol>
 <p>
-<a class="btn btn-primary" href="articles/getting-started.html">Get started</a>
+The <a href="articles/stomach-content-case-studies.html">six case studies</a> also cover prey remains and diet estimates from stable isotope and fatty acid models. The <a href="articles/reporting-by-data-type.html">guide to measurements</a> explains which comparisons each data type supports.
 </p>
-<h3>
-Install the development version
-</h3>
-<pre><code><span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"SostheneA/DietView@DietView_dev"</span><span class="op">)</span></span></code></pre>
+<h2>
+Getting started
+</h2>
+<details><summary>
+Install the development version in R
+</summary><pre><code><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"pak"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pak"</span><span class="op">)</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"SostheneA/DietView@DietView_dev"</span><span class="op">)</span></span></code></pre>
+</details><p>
+Try <a href="articles/getting-started.html">your first analysis</a> with stomach records from the southern Gulf of St. Lawrence or explore the <a href="articles/explore-diets.html">interactive dashboards</a> without opening R. For hands-on practice, the <a href="articles/training.html">DietView course</a> includes exercises and worked solutions.
+</p>
+<h2>
+Using DietView in your research
+</h2>
 <p>
-<a href="authors.html#citation">Cite DietView</a> · <a href="https://github.com/SostheneA/DietView" class="external-link">Source code</a>
+Read about the <a href="articles/science.html">methods and validation</a> and <a href="authors.html#citation">cite the version you used</a>. If a result looks wrong, please <a href="https://github.com/SostheneA/DietView/issues" class="external-link">open an issue on GitHub</a> with a small example we can run.
 </p>
-</section>
 </div>
 </div>
   </main><aside class="col-md-3"></aside>
