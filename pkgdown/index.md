@@ -1,24 +1,40 @@
 # DietView
 
-<div class="dv-intro">
+<div class="dv-front">
+<div class="dv-cover">
+<div class="dv-heading">
 <h1>DietView</h1>
-<p>DietView is an open-source R package for studying what predators eat. You can use it to describe a diet, compare predators and see how much of the picture changes when you group prey by family instead of species.</p>
-
-<h2>What can you learn from a diet sample?</h2>
-<ol>
-<li><strong>Which prey are most common?</strong> A prey species may turn up in many stomachs yet account for little of the total mass. Compare both measures in the <a href="articles/stomach-content-analysis.html">stomach content study</a>.</li>
-<li><strong>How similar are two diets?</strong> Choose a taxonomic rank and a measure that both groups share, then <a href="reference/dv_overlap.html">calculate diet overlap</a>.</li>
-<li><strong>What does each method pick up?</strong> See what researchers found when they examined the same <a href="articles/case-study-redfish-methods.html">redfish stomachs by eye and with DNA metabarcoding</a>.</li>
-</ol>
-<p>The <a href="articles/stomach-content-case-studies.html">six case studies</a> also cover prey remains and diet estimates from stable isotope and fatty acid models. The <a href="articles/reporting-by-data-type.html">guide to measurements</a> explains which comparisons each data type supports.</p>
-
-<h2>Getting started</h2>
-<details><summary>Install the development version in R</summary>
+<p>Predator diet analysis in R</p>
+<a href="articles/getting-started.html">Get started</a> &nbsp; · &nbsp; <a href="articles/stomach-content-case-studies.html">Case studies</a>
+</div>
+<a class="dv-wheel" href="portal/cod.html" aria-label="Explore Atlantic cod diet by prey mass in an interactive sunburst"><img src="portal/cod-diet.svg" alt="Atlantic cod diet by wet mass. Chordata account for 50.3% and Arthropoda for 40.8%." width="600" height="600"></a>
+</div>
+<div class="dv-body">
+<div class="dv-story">
+<p>DietView is an open-source R package for studying what predators eat. Use it to describe prey composition, compare diets and see how your results change when you group prey by family or species.</p>
+<h2>Where to begin</h2>
+<p>Follow a <a href="articles/getting-started.html">first analysis</a> using fish collected in the southern Gulf of St. Lawrence. You can also <a href="articles/explore-diets.html">explore diets in a dashboard</a> before opening R.</p>
+<p>Working with seal scats, DNA detections or estimates from a mixing model? Choose the <a href="articles/stomach-content-case-studies.html">case study</a> closest to your data.</p>
+</div>
+<div class="dv-links">
+<h2>Using DietView</h2>
+<a href="https://sosthenea.github.io/DietView/">Stable R package</a>
+<a href="reference/index.html">Function reference</a>
+<a href="articles/index.html">Guides and tutorials</a>
+<a href="articles/training.html">Course materials</a>
+<a href="authors.html#citation">Cite DietView</a>
+<a href="news/index.html">Release notes</a>
+<a href="https://github.com/SostheneA/DietView/issues">Ask a question</a>
+</div>
+</div>
+<details class="dv-install"><summary>Install the development version</summary>
 <pre><code>if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
 pak::pak("SostheneA/DietView@DietView_dev")</code></pre>
 </details>
-<p>Try <a href="articles/getting-started.html">your first analysis</a> with stomach records from the southern Gulf of St. Lawrence or explore the <a href="articles/explore-diets.html">interactive dashboards</a> without opening R. For hands-on practice, the <a href="articles/training.html">DietView course</a> includes exercises and worked solutions.</p>
-
-<h2>Using DietView in your research</h2>
-<p>Read about the <a href="articles/science.html">methods and validation</a> and <a href="authors.html#citation">cite the version you used</a>. If a result looks wrong, please <a href="https://github.com/SostheneA/DietView/issues">open an issue on GitHub</a> with a small example we can run.</p>
+<div class="dv-reading">
+<h2>Methods and further reading</h2>
+<p>Which prey matters most? In the <a href="reference/sgsl_diet.html">Gulf of St. Lawrence survey</a>, researchers found mysid shrimp in 941 cod stomachs and Atlantic herring in just 31. Yet the herring accounted for more than three times as much prey mass. The <a href="articles/diet-metrics.html">guide to diet measures</a> explains how to choose between occurrence and mass.</p>
+<p>For DNA data, see <a href="https://doi.org/10.1111/mec.14734">Deagle et al. (2019)</a> on interpreting read counts and the <a href="articles/case-study-redfish-methods.html">redfish study</a> comparing DNA and visual identification. For other methods, check <a href="articles/reporting-by-data-type.html">which measures your data support</a>.</p>
+<p>To verify a calculation, follow the <a href="articles/stomach-content-validation.html">ICES benchmark</a>. When reporting your analysis, cite the original data and <a href="authors.html#citation">the version of DietView you used</a>.</p>
+</div>
 </div>

@@ -24,63 +24,18 @@ home:
 
 navbar:
   structure:
-    left:  [get_started, articles, case_studies, dashboards, reference, training, science, news]
-    right: [search, other_version, github]
+    left: [studies, training, software]
+    right: [search, github]
   components:
+    studies:
+      text: Case studies
+      href: articles/stomach-content-case-studies.html
     training:
       text: Training
       href: articles/training.html
-    science:
-      text: Science
-      href: articles/science.html
-    get_started:
-      text: Get Started
-      href: articles/getting-started.html
-    case_studies:
-      text: Case Studies
-      href: articles/stomach-content-case-studies.html
-    dashboards:
-      text: Dashboards
-      href: articles/explore-diets.html
-    other_version:
-      text: "Stable version"
+    software:
+      text: Software
       href: https://sosthenea.github.io/DietView/
-    articles:
-      text: Core Concepts
-      menu:
-      - text: "Get started"
-      - text: Getting started with DietView
-        href: articles/getting-started.html
-      - text: The DietView data model and input contract
-        href: articles/data-model.html
-      - text: "Choose a complete workflow (data types, metrics and reporting)"
-        href: articles/reporting-by-data-type.html
-      - text: "Which diet question, which DietView tool (documented needs)"
-        href: articles/diet-methods-needs.html
-      - text: "-------"
-      - text: "Predator diets"
-      - text: "Predator-prey relationships: food web, overlap, size"
-        href: articles/predator-prey.html
-      - text: The digestion identification bias
-        href: articles/digestion.html
-      - text: "A known diet: what keeping or dropping unidentified prey does"
-        href: articles/known-diet.html
-      - text: Resolving prey taxonomy with WoRMS
-        href: articles/taxonomy-worms.html
-      - text: "-------"
-      - text: "Supplementary workflows"
-      - text: "ASV / OTU simulated read counts"
-        href: articles/case-study-asv-pipeline.html
-      - text: "Simulated morphological remains"
-        href: articles/case-study-morphological-remains.html
-      - text: "Beyond stomachs"
-        href: articles/other-data.html
-      - text: "-------"
-      - text: "Outputs"
-      - text: "Building a self-contained diet dashboard (and the Shiny app)"
-        href: articles/dashboard.html
-      - text: Technical reference (package companion)
-        href: articles/technical-reference.html
 
 reference:
 - title: Package overview
