@@ -15,10 +15,10 @@ template:
     code_font: {google: "Source Code Pro"}
 
 home:
-  title: DietView — From diet data to predator–prey insights
+  title: "DietView: describe and compare predator diets"
   description: >
-    Open-source R framework for reproducible, resolution-aware predator diet analysis,
-    visualization and comparison across compatible data types.
+    Describe predator diets in R, compare prey composition and explore
+    six case studies with DietView.
   sidebar: false
   strip_header: true
 
