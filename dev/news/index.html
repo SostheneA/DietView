@@ -132,7 +132,13 @@
 <div class="section level3">
 <h3 id="maintenance-fixes-0-1-0">Maintenance fixes<a class="anchor" aria-label="anchor" href="#maintenance-fixes-0-1-0"></a></h3>
 <p>Found by the independent audits of December 2026; the same fixes are in the development version.</p>
-<ul><li>A missing weight or count is “not measured”, not 0: in <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>, <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> the shares are shares of the measured records, and a prey never weighed (or counted) in a group gets <code>NA</code>. <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> gives <code>pct_w = NA</code> to a node none of whose records has a weight.</li>
+<ul><li>
+<code>dv_foodweb(format = "matrix")</code>: a prey recorded but never weighed (or counted) has a missing cell, not 0; absent prey stay at 0.</li>
+<li>
+<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>, <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> refuse a grouping column named like one of their output columns, and <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> refuses a <code>min_stomachs</code> that is not a positive whole number.</li>
+<li>
+<code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> chooses its currency as <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> does (weight, else counts, else records), so it works on data without weights.</li>
+<li>A missing weight or count is “not measured”, not 0: in <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>, <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> the shares are shares of the measured records, and a prey never weighed (or counted) in a group gets <code>NA</code>. <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> gives <code>pct_w = NA</code> to a node none of whose records has a weight.</li>
 <li>A taxon keeps one lineage: <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> fills a missing ancestor from the other records of the same taxon when they agree (Gadidae with an unknown phylum was a second Gadidae), and a label is qualified as a homonym only when its lineages contradict each other.</li>
 <li>
 <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> and <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> default to counts or records when the data have no weight, instead of stopping; a table with no identified prey returns no row (the matrix stops with a message).</li>
