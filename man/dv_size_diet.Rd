@@ -23,7 +23,8 @@ dv_size_diet(
 \item{rank}{The rank of the prey (one of \code{prep$ranks}, e.g. \code{"family"};
 case-insensitive).}
 
-\item{currency}{\code{"weight"} (default), \code{"records"} or \code{"number"}.}
+\item{currency}{\code{"weight"}, \code{"records"} or \code{"number"}. Default: weight if
+the spec has it, otherwise counts, otherwise records.}
 
 \item{top}{Number of prey kept in the figure (default 8).}
 

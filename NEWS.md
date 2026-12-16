@@ -5,6 +5,13 @@
 Found by the independent audits of December 2026; the same fixes are in the
 development version.
 
+* `dv_foodweb(format = "matrix")`: a prey recorded but never weighed (or
+  counted) has a missing cell, not 0; absent prey stay at 0.
+* `dv_foodweb()`, `dv_overlap()` and `dv_size_diet()` refuse a grouping column
+  named like one of their output columns, and `dv_overlap()` refuses a
+  `min_stomachs` that is not a positive whole number.
+* `dv_size_diet()` chooses its currency as `dv_foodweb()` does (weight, else
+  counts, else records), so it works on data without weights.
 * A missing weight or count is "not measured", not 0: in `dv_foodweb()`,
   `dv_overlap()` and `dv_size_diet()` the shares are shares of the measured
   records, and a prey never weighed (or counted) in a group gets `NA`.

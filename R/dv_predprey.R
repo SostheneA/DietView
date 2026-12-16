@@ -13,6 +13,11 @@
   stopifnot(inherits(prep, "dietview_prep"))
   d <- prep$data
   rank <- .dv_match_rank(rank, prep$ranks)
+  reserved <- intersect(groups, c(".key", "taxon", "n_stomachs", "n_total", "n_records",
+                                  "number", "weight", "pct_fo", "pct_weight", "pct_number", "pct_records"))
+  if (length(reserved))
+    stop("Grouping columns conflict with output columns: ", paste(reserved, collapse = ", "),
+         ". Rename them before preparing the data.", call. = FALSE)
   miss <- setdiff(groups, names(d))
   if (length(miss)) stop("column(s) not found in the data: ",
                          paste(miss, collapse = ", "), call. = FALSE)
@@ -120,6 +125,7 @@
 #'   prey was not observed in the predator's stomachs (which is not proof
 #'   that it was never eaten), and `NA` across a whole row when the
 #'   currency was not recorded for that predator, for example no weights).
+#'   A recorded prey also has a missing cell if none of its values were measured.
 #' @param currency For `format = "matrix"`: `"weight"` (default), `"records"`,
 #'   `"number"` or `"fo"`.
 #' @return With `format = "long"`, a data.frame with the predator column, the
@@ -159,11 +165,11 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
            call. = FALSE)
     col <- .dv_pp_currency(currency, tb)
     rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
-    m <- tapply(tb[[col]], list(rows, tb$taxon), sum)
+    # Fill only absent combinations. A present but unmeasured prey stays NA.
+    m <- tapply(tb[[col]], list(rows, tb$taxon), sum, default = 0)
     # 0 = prey not observed; a whole row of NA = the currency was not recorded for
     # that predator (no weight, no count), which is not a diet of zeros
     undefined <- tapply(tb[[col]], rows, function(v) all(is.na(v)))[rownames(m)]
-    m[is.na(m)] <- 0
     m[undefined %in% TRUE, ] <- NA
     if (any(undefined %in% TRUE))
       warning(sum(undefined), " row(s) have no ", currency, " recorded at this rank ",
@@ -254,6 +260,9 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   currency <- if (missing(currency)) .dv_default_currency(prep) else match.arg(currency)
   index <- match.arg(index)
   if (is.null(group)) group <- prep$spec$predator
+  if (!is.numeric(min_stomachs) || length(min_stomachs) != 1L ||
+      !is.finite(min_stomachs) || min_stomachs < 1 || min_stomachs != floor(min_stomachs))
+    stop("min_stomachs must be a positive whole number.", call. = FALSE)
   tb <- .dv_pp_shares(.dv_pp_table(prep, rank, group, include_na))
   col <- .dv_pp_currency(currency, tb)
   tb <- tb[tb$n_total >= min_stomachs, , drop = FALSE]
@@ -327,7 +336,8 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 #'
 #' @inheritParams dv_foodweb
 #' @param size The size column, for example `"size_bin"` or `"size_class"`.
-#' @param currency `"weight"` (default), `"records"` or `"number"`.
+#' @param currency `"weight"`, `"records"` or `"number"`. Default: weight if
+#'   the spec has it, otherwise counts, otherwise records.
 #' @param top Number of prey kept in the figure (default 8).
 #' @param plot `TRUE` (default) for a plotly figure, `FALSE` for the table.
 #' @param colors Optional label-keyed palette (as from [dv_palette()]).
@@ -356,7 +366,8 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 dv_size_diet <- function(prep, size, rank = "class",
                          currency = c("weight", "records", "number"),
                          top = 8, include_na = TRUE, plot = TRUE, colors = NULL) {
-  currency <- match.arg(currency)
+  # default as in dv_foodweb(): weight if the spec has it, else counts, else records
+  currency <- if (missing(currency)) .dv_default_currency(prep) else match.arg(currency)
   if (missing(size) || !is.character(size) || length(size) != 1L)
     stop("Name the size column: `size = \"size_bin\"`.", call. = FALSE)
   if (!size %in% names(prep$data)) stop("`size` column not found: ", size, call. = FALSE)

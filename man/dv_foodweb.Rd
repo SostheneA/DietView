@@ -28,7 +28,8 @@ example \code{"period"}).}
 (predators in rows, prey in columns, cells in \code{currency}, 0 where the
 prey was not observed in the predator's stomachs (which is not proof
 that it was never eaten), and \code{NA} across a whole row when the
-currency was not recorded for that predator, for example no weights).}
+currency was not recorded for that predator, for example no weights).
+A recorded prey also has a missing cell if none of its values were measured.}
 
 \item{currency}{For \code{format = "matrix"}: \code{"weight"} (default), \code{"records"},
 \code{"number"} or \code{"fo"}.}
