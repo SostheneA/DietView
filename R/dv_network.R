@@ -345,7 +345,9 @@ dv_prey_size <- function(prep, predator_size, rank = NULL, by = NULL,
 #' at the same rank. Only the prey present in the availability table are
 #' compared, and both `r` and `p` are rescaled to them; the share of the
 #' diet left out is reported as `diet_matched`. Prey absent from the diet
-#' get a diet share of 0.
+#' get a diet share of 0. A prey recorded in the stomachs but never measured
+#' in `currency` (no weight or count) is not absent from the diet: its
+#' indices are `NA`, with a warning, as in [dv_composition()].
 #'
 #' A group that ate none of the prey of the table gets `NA` for every index
 #' (its diet shares over the table are undefined), not -1: absence from the
@@ -443,6 +445,9 @@ dv_selectivity <- function(prep, availability, rank = "family", by = NULL, curre
       p <- AV[[k]]
       if (!length(p)) return(NULL)
       x <- if (is.null(a)) numeric(0) else stats::setNames(a[[col]][a$.key == k], a$taxon[a$.key == k])
+      # a prey recorded but never measured in this currency is not a diet
+      # share of 0: its indices are NA, not avoidance
+      unmeasured <- names(x)[is.na(x)]
       x[is.na(x)] <- 0
       tot <- sum(x)
       r <- x[names(p)]; r[is.na(r)] <- 0
@@ -464,6 +469,11 @@ dv_selectivity <- function(prep, availability, rank = "family", by = NULL, curre
                   chesson = ch,
                   strauss = r - pp)
       }
+      um <- names(p) %in% unmeasured
+      if (any(um)) {
+        m <- lapply(m, function(v) { v[um] <- NA_real_; v })
+        r[um] <- NA_real_
+      }
       do.call(rbind, lapply(names(m), function(nm)
         data.frame(.key = k, prey = names(p), metric = nm, estimate = as.numeric(m[[nm]]),
                    r = as.numeric(r), p = as.numeric(pp), diet_matched = matched,
@@ -477,7 +487,11 @@ dv_selectivity <- function(prep, availability, rank = "family", by = NULL, curre
   est <- core(d0)
   if (is.null(est) || !nrow(est) || all(is.na(est$estimate)))
     stop("No prey of the availability table matches the diet at this rank.", call. = FALSE)
-  none <- unique(est$.key[is.na(est$r)])
+  none <- names(which(tapply(is.na(est$r), est$.key, all)))
+  unm <- unique(est$prey[is.na(est$r) & !est$.key %in% none])
+  if (length(unm))
+    warning("Prey recorded but never measured in this currency have NA indices, not ",
+            "avoidance: ", paste(utils::head(unm, 5), collapse = ", "), call. = FALSE)
   if (length(none))
     warning(length(none), " group(s) ate none of the prey of the availability table: ",
             "their indices are NA, not avoidance: ",

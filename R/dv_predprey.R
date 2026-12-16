@@ -478,7 +478,8 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 #'
 #' @inheritParams dv_foodweb
 #' @param size The size column, for example `"size_bin"` or `"size_class"`.
-#' @param currency `"weight"` (default), `"records"` or `"number"`.
+#' @param currency `"weight"`, `"records"` or `"number"`. Default: weight if
+#'   the spec has it, otherwise counts, otherwise records.
 #' @param top Number of prey kept in the figure (default 8).
 #' @param plot `TRUE` (default) for a plotly figure, `FALSE` for the table.
 #' @param colors Optional label-keyed palette (as from [dv_palette()]).
@@ -507,8 +508,11 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 dv_size_diet <- function(prep, size, rank = "class",
                          currency = c("weight", "records", "number"),
                          top = 8, include_na = TRUE, plot = TRUE, colors = NULL) {
-  # .dv_pick_currency() refuses records and counts for estimated contributions
-  currency <- .dv_pick_currency(prep, match.arg(currency))
+  # default as in dv_foodweb(): weight if the spec has it, else counts, else
+  # records; .dv_pick_currency() refuses records and counts for estimated
+  # contributions
+  currency <- if (missing(currency)) .dv_pick_currency(prep, NULL) else
+    .dv_pick_currency(prep, match.arg(currency))
   if (missing(size) || !is.character(size) || length(size) != 1L)
     stop("Name the size column: `size = \"size_bin\"`.", call. = FALSE)
   if (!size %in% names(prep$data)) stop("`size` column not found: ", size, call. = FALSE)

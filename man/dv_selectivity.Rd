@@ -80,7 +80,9 @@ sample the prey the predator can reach, at the same place and time, and
 at the same rank. Only the prey present in the availability table are
 compared, and both \code{r} and \code{p} are rescaled to them; the share of the
 diet left out is reported as \code{diet_matched}. Prey absent from the diet
-get a diet share of 0.
+get a diet share of 0. A prey recorded in the stomachs but never measured
+in \code{currency} (no weight or count) is not absent from the diet: its
+indices are \code{NA}, with a warning, as in \code{\link[=dv_composition]{dv_composition()}}.
 
 A group that ate none of the prey of the table gets \code{NA} for every index
 (its diet shares over the table are undefined), not -1: absence from the
