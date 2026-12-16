@@ -179,7 +179,9 @@ sample the prey the predator can reach, at the same place and time, and
 at the same rank. Only the prey present in the availability table are
 compared, and both <code>r</code> and <code>p</code> are rescaled to them; the share of the
 diet left out is reported as <code>diet_matched</code>. Prey absent from the diet
-get a diet share of 0.</p>
+get a diet share of 0. A prey recorded in the stomachs but never measured
+in <code>currency</code> (no weight or count) is not absent from the diet: its
+indices are <code>NA</code>, with a warning, as in <code><a href="dv_composition.html">dv_composition()</a></code>.</p>
 <p>A group that ate none of the prey of the table gets <code>NA</code> for every index
 (its diet shares over the table are undefined), not -1: absence from the
 stomachs is not shown to be avoidance. A prey eaten but recorded with

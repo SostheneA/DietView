@@ -40,6 +40,10 @@
 <ul><li>Food-web matrices retain missing values for prey recorded without a measurement. Absent prey have zero share in measured diets.</li>
 <li>Jaccard overlap uses recorded prey even when their mass or count is missing. Its coverage is the fraction of records identified at the chosen rank.</li>
 <li>Invalid group labels that would overwrite food-web outputs and invalid sample-size thresholds for overlap now produce explicit errors.</li>
+<li>
+<code><a href="../reference/dv_selectivity.html">dv_selectivity()</a></code>: a prey recorded in the stomachs but never weighed (or counted) gets <code>NA</code> indices, with a warning, instead of a diet share of 0 read as avoidance.</li>
+<li>
+<code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> chooses its currency as <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> does (weight, else counts, else records), so it works on data without weights.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="diet-metrics-0-2-0">Diet metrics<a class="anchor" aria-label="anchor" href="#diet-metrics-0-2-0"></a></h3>

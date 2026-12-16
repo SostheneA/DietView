@@ -18,6 +18,15 @@ outside the data.
   chosen rank.
 - Invalid group labels that would overwrite food-web outputs and invalid
   sample-size thresholds for overlap now produce explicit errors.
+- [`dv_selectivity()`](https://sosthenea.github.io/DietView/dev/reference/dv_selectivity.md):
+  a prey recorded in the stomachs but never weighed (or counted) gets
+  `NA` indices, with a warning, instead of a diet share of 0 read as
+  avoidance.
+- [`dv_size_diet()`](https://sosthenea.github.io/DietView/dev/reference/dv_size_diet.md)
+  chooses its currency as
+  [`dv_foodweb()`](https://sosthenea.github.io/DietView/dev/reference/dv_foodweb.md)
+  does (weight, else counts, else records), so it works on data without
+  weights.
 
 ### Diet metrics
 
