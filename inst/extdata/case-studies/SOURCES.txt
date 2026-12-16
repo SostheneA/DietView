@@ -1,6 +1,7 @@
 Harbour_Seal_Hardparts_Diet_Data.csv: Thomas et al. (2022), DOI
-10.6084/m9.figshare.16606634.v1, CC0 1.0. Original file, MD5
-b99e37a0dc7fa1ad27522354b7d9c52e.
+10.6084/m9.figshare.16606634.v1, CC0 1.0. MD5 with CRLF line endings:
+b99e37a0dc7fa1ad27522354b7d9c52e. MD5 with LF line endings:
+70b38b681136a57128ce5dc1516145d3. The data are identical.
 
 qfasa-balanced.csv: exported unchanged numerically from QFASA 1.2.1
 bal.diet.data, DOI 10.32614/CRAN.package.QFASA. MIT license.

@@ -14,6 +14,11 @@
   stopifnot(inherits(prep, "dietview_prep"))
   d <- prep$data
   rank <- .dv_match_rank(rank, prep$ranks)
+  reserved <- intersect(groups, c(".key", "taxon", "n_stomachs", "n_total", "n_records",
+                                  "number", "weight", "pct_fo", "pct_weight", "pct_number", "pct_records"))
+  if (length(reserved))
+    stop("Grouping columns conflict with output columns: ", paste(reserved, collapse = ", "),
+         ". Rename them before preparing the data.", call. = FALSE)
   miss <- setdiff(groups, names(d))
   if (length(miss)) stop("column(s) not found in the data: ",
                          paste(miss, collapse = ", "), call. = FALSE)
@@ -124,6 +129,7 @@
 #'   prey was not observed in the predator's stomachs (which is not proof
 #'   that it was never eaten), and `NA` across a whole row when the
 #'   currency was not recorded for that predator, for example no weights).
+#'   A recorded prey also has a missing cell if none of its values were measured.
 #' @param currency For `format = "matrix"`: `"weight"`, `"records"`,
 #'   `"number"` or `"fo"`. Default: weight if the spec has it, otherwise
 #'   counts, otherwise records.
@@ -165,11 +171,11 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
            call. = FALSE)
     col <- .dv_pp_currency(currency, tb)
     rows <- gsub("\r", " | ", tb$.key, fixed = TRUE)
-    m <- tapply(tb[[col]], list(rows, tb$taxon), sum)
+    # Fill only absent combinations. A present but unmeasured prey stays NA.
+    m <- tapply(tb[[col]], list(rows, tb$taxon), sum, default = 0)
     # 0 = prey not observed; a whole row of NA = the currency was not recorded for
     # that predator (no weight, no count), which is not a diet of zeros
     undefined <- tapply(tb[[col]], rows, function(v) all(is.na(v)))[rownames(m)]
-    m[is.na(m)] <- 0
     m[undefined %in% TRUE, ] <- NA
     if (any(undefined %in% TRUE))
       warning(sum(undefined), " row(s) have no ", currency, " recorded at this rank ",
@@ -235,7 +241,9 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #'   the shares). Pianka's is the cosine of the two share vectors.
 #'   Morisita-Horn, `2 * sum(p_a p_b) / (sum p_a^2 + sum p_b^2)`, weighs the
 #'   dominant prey and is little affected by the number of prey. Jaccard uses
-#'   presence only: prey shared over prey eaten by either.
+#'   presence only: prey shared over prey eaten by either. Presence follows the
+#'   retained records, even if mass or count is missing. Coverage for this
+#'   index is based on records regardless of the selected currency.
 #' @param min_stomachs Groups with fewer stomachs are left out (default 1).
 #' @param format `"matrix"` (default) or `"long"`: one row per pair of groups,
 #'   a [dv_result] with the stomachs and coverage of both groups.
@@ -299,9 +307,15 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   currency <- if (missing(currency)) .dv_pick_currency(prep, NULL) else
     .dv_pick_currency(prep, match.arg(currency))
   index <- match.arg(index)
-  if (index == "jaccard") .dv_refuse_estimated(prep, "The Jaccard overlap")
+  if (index == "jaccard") {
+    .dv_refuse_estimated(prep, "The Jaccard overlap")
+    currency <- "records"
+  }
   format <- match.arg(format)
   if (is.null(group)) group <- prep$spec$predator
+  if (!is.numeric(min_stomachs) || length(min_stomachs) != 1L ||
+      !is.finite(min_stomachs) || min_stomachs < 1 || min_stomachs != floor(min_stomachs))
+    stop("min_stomachs must be a positive whole number.", call. = FALSE)
   if (isTRUE(ci) && format == "matrix")
     stop("Intervals come in the long format: use format = \"long\" with ci = TRUE.",
          call. = FALSE)
@@ -413,7 +427,9 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
   ref <- switch(index, schoener = "Schoener 1970", pianka = "Pianka 1973",
                 morisita_horn = "Horn 1966", jaccard = "Jaccard 1912")
   .dv_result(out, method = paste("Diet overlap:", index),
-             reference = ref, denominator = paste("prey shares by", .dv_currency_label(prep, currency),
+             reference = ref, denominator = if (index == "jaccard")
+               "distinct prey recorded in either group at the chosen rank" else
+               paste("prey shares by", .dv_currency_label(prep, currency),
                                                   "identified at rank in each group"),
              rank = rank, currency = .dv_currency_label(prep, currency),
              filters = c(if (!isTRUE(include_na)) "records not identified at rank left out",

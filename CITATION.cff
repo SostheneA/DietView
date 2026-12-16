@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use DietView, please cite it as below."
 title: "DietView: An R package for reproducible, resolution-aware analysis of predator stomach-content data"
-version: 0.1.0.9000
+version: 0.2.0
 abstract: >-
   DietView describes predator diets from a long table of diet records
   (stomach contents, scats, pellets, DNA metabarcoding reads, volumes, or

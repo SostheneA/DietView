@@ -1,4 +1,4 @@
-# DietView 0.1.0.9000
+# DietView 0.2.0
 
 DietView describes predator diets from stomach contents, scats, pellets, DNA
 metabarcoding, volumes or the outputs of mixing models, one row per prey
@@ -6,6 +6,15 @@ record. This version adds the standard diet metrics, each with its
 uncertainty and its provenance, and a single data contract shared by every
 function. It fits no model that needs biological parameters from outside the
 data.
+
+## Interpretation of missing measurements
+
+* Food-web matrices retain missing values for prey recorded without a
+  measurement. Absent prey have zero share in measured diets.
+* Jaccard overlap uses recorded prey even when their mass or count is
+  missing. Its coverage is the fraction of records identified at the chosen rank.
+* Invalid group labels that would overwrite food-web outputs and invalid
+  sample-size thresholds for overlap now produce explicit errors.
 
 ## Diet metrics
 
@@ -140,6 +149,38 @@ stomachs (the pool stays the unit of %FO).
   for that package).
 
 # DietView 0.1.0
+
+## Maintenance fixes
+
+Found by the independent audits of December 2026; the same fixes are in the
+development version.
+
+* A missing weight or count is "not measured", not 0: in `dv_foodweb()`,
+  `dv_overlap()` and `dv_size_diet()` the shares are shares of the measured
+  records, and a prey never weighed (or counted) in a group gets `NA`.
+  `dv_build_tree()` gives `pct_w = NA` to a node none of whose records has a
+  weight.
+* A taxon keeps one lineage: `dv_prepare()` fills a missing ancestor from the
+  other records of the same taxon when they agree (Gadidae with an unknown
+  phylum was a second Gadidae), and a label is qualified as a homonym only
+  when its lineages contradict each other.
+* `dv_foodweb()` and `dv_overlap()` default to counts or records when the
+  data have no weight, instead of stopping; a table with no identified prey
+  returns no row (the matrix stops with a message).
+* Refused with a clear message: records without a predator (they were left
+  out of every summary), duplicated ranks, one column with two roles,
+  negative or infinite weights or counts in `dv_build_tree()`, a `by`
+  column of `dv_resolution()` named like an output column, an invalid
+  `max_dist` in `dv_check_lineage()`.
+* An AphiaID stored as a factor or as text is read by its label (it was
+  sent to WoRMS as the factor's level code); a key table without a name or
+  id column is accepted.
+* Strata (sunburst facets, dashboard bands, the reproduction script) follow
+  the natural order of their levels: factor levels, numbers 1, 2, 10.
+* The help of `ices_diet` says that only the 4,231 stomachs with food (of
+  8,886 in the ICES export) are shipped.
+
+## Original release
 
 First release. DietView describes predator diets from stomach-content records,
 one row per prey record.
