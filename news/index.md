@@ -7,6 +7,20 @@
 Found by the independent audits of December 2026; the same fixes are in
 the development version.
 
+- `dv_foodweb(format = "matrix")`: a prey recorded but never weighed (or
+  counted) has a missing cell, not 0; absent prey stay at 0.
+- [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md),
+  [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)
+  and
+  [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
+  refuse a grouping column named like one of their output columns, and
+  [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)
+  refuses a `min_stomachs` that is not a positive whole number.
+- [`dv_size_diet()`](https://sosthenea.github.io/DietView/reference/dv_size_diet.md)
+  chooses its currency as
+  [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md)
+  does (weight, else counts, else records), so it works on data without
+  weights.
 - A missing weight or count is “not measured”, not 0: in
   [`dv_foodweb()`](https://sosthenea.github.io/DietView/reference/dv_foodweb.md),
   [`dv_overlap()`](https://sosthenea.github.io/DietView/reference/dv_overlap.md)
