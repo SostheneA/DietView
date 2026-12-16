@@ -58,7 +58,9 @@ dv_overlap(
   is the cosine of the two share vectors. Morisita-Horn,
   `2 * sum(p_a p_b) / (sum p_a^2 + sum p_b^2)`, weighs the dominant prey
   and is little affected by the number of prey. Jaccard uses presence
-  only: prey shared over prey eaten by either.
+  only: prey shared over prey eaten by either. Presence follows the
+  retained records, even if mass or count is missing. Coverage for this
+  index is based on records regardless of the selected currency.
 
 - include_na:
 

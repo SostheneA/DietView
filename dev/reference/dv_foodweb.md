@@ -48,6 +48,8 @@ dv_foodweb(
   prey was not observed in the predator's stomachs (which is not proof
   that it was never eaten), and `NA` across a whole row when the
   currency was not recorded for that predator, for example no weights).
+  A recorded prey also has a missing cell if none of its values were
+  measured.
 
 - currency:
 

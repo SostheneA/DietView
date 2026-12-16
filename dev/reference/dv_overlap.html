@@ -11,7 +11,7 @@ classes or the periods of one predator."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">DietView</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,7 +95,9 @@ accepted.</p></dd>
 the shares). Pianka's is the cosine of the two share vectors.
 Morisita-Horn, <code>2 * sum(p_a p_b) / (sum p_a^2 + sum p_b^2)</code>, weighs the
 dominant prey and is little affected by the number of prey. Jaccard uses
-presence only: prey shared over prey eaten by either.</p></dd>
+presence only: prey shared over prey eaten by either. Presence follows the
+retained records, even if mass or count is missing. Coverage for this
+index is based on records regardless of the selected currency.</p></dd>
 
 
 <dt id="arg-include-na">include_na<a class="anchor" aria-label="anchor" href="#arg-include-na"></a></dt>

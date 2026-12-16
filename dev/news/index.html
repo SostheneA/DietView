@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DietView</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,10 +33,16 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.0.9000" id="dietview-0109000">DietView 0.1.0.9000<a class="anchor" aria-label="anchor" href="#dietview-0109000"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="dietview-020">DietView 0.2.0<a class="anchor" aria-label="anchor" href="#dietview-020"></a></h2>
 <p>DietView describes predator diets from stomach contents, scats, pellets, DNA metabarcoding, volumes or the outputs of mixing models, one row per prey record. This version adds the standard diet metrics, each with its uncertainty and its provenance, and a single data contract shared by every function. It fits no model that needs biological parameters from outside the data.</p>
 <div class="section level3">
-<h3 id="diet-metrics-0-1-0-9000">Diet metrics<a class="anchor" aria-label="anchor" href="#diet-metrics-0-1-0-9000"></a></h3>
+<h3 id="interpretation-of-missing-measurements-0-2-0">Interpretation of missing measurements<a class="anchor" aria-label="anchor" href="#interpretation-of-missing-measurements-0-2-0"></a></h3>
+<ul><li>Food-web matrices retain missing values for prey recorded without a measurement. Absent prey have zero share in measured diets.</li>
+<li>Jaccard overlap uses recorded prey even when their mass or count is missing. Its coverage is the fraction of records identified at the chosen rank.</li>
+<li>Invalid group labels that would overwrite food-web outputs and invalid sample-size thresholds for overlap now produce explicit errors.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="diet-metrics-0-2-0">Diet metrics<a class="anchor" aria-label="anchor" href="#diet-metrics-0-2-0"></a></h3>
 <p>Every metric returns a <code>dv_result</code>: a data.frame with the group columns, <code>metric</code>, <code>estimate</code>, <code>n_stomachs</code> and <code>coverage</code>, percentile bootstrap intervals <code>lo</code>, <code>hi</code> on request (stomachs, or the sets of <code>boot_unit</code>, resampled within each group), and a record of how it was computed, printed as a header and returned by <code><a href="../reference/dv_result.html">dv_provenance()</a></code> (as a list, or as a table to write next to a CSV file).</p>
 <ul><li>
 <code><a href="../reference/dv_composition.html">dv_composition()</a></code>: %FO, %N, %W, %records, IRI and %IRI (Pinkas et al.
@@ -61,7 +67,7 @@
 </ul><p>No interval is given where the bootstrap is biased: counts of taxa or links (richness, the unweighted network metrics, <code><a href="../reference/dv_accumulation.html">dv_accumulation()</a></code>) and <code><a href="../reference/dv_turnover.html">dv_turnover()</a></code>, because a resample misses the rare prey. The help of each metric gives the small-sample bias and the coverage of its intervals measured by simulation on diets of known composition.</p>
 </div>
 <div class="section level3">
-<h3 id="kinds-of-diet-data-0-1-0-9000">Kinds of diet data<a class="anchor" aria-label="anchor" href="#kinds-of-diet-data-0-1-0-9000"></a></h3>
+<h3 id="kinds-of-diet-data-0-2-0">Kinds of diet data<a class="anchor" aria-label="anchor" href="#kinds-of-diet-data-0-2-0"></a></h3>
 <p><code>dv_spec(weight_type = )</code> declares once what the quantity of each record is, and each result is computed only where it is meaningful for it:</p>
 <ul><li>
 <code>"mass"</code> (default) and <code>"volume"</code> (%V; IRI in its volumetric form);</li>
@@ -74,7 +80,7 @@
 </ul><p><code>unit_label</code> names the sampling unit (“scat”, “pellet”) in every message, figure and dashboard, and <code>n_pooled</code> declares samples that pool several stomachs (the pool stays the unit of %FO).</p>
 </div>
 <div class="section level3">
-<h3 id="data-contract-0-1-0-9000">Data contract<a class="anchor" aria-label="anchor" href="#data-contract-0-1-0-9000"></a></h3>
+<h3 id="data-contract-0-2-0">Data contract<a class="anchor" aria-label="anchor" href="#data-contract-0-2-0"></a></h3>
 <ul><li>A missing weight or count is “not measured”, never 0: shares are shares of the measured records, a prey never measured in a group is <code>NA</code>, and the results say how many records were not measured.</li>
 <li>A taxon keeps one lineage: a missing ancestor is filled from the other records of the same taxon when they agree, and a label is a homonym only when its lineages contradict each other.</li>
 <li>A stomach split over two groups (a covariate that varies within it) counts once in each group’s denominator.</li>
@@ -83,7 +89,7 @@
 <li>Refused with a clear message: records without a predator, a declared quantity whose column is absent, duplicated ranks, one column with two roles, estimated contributions that are missing or all 0, negative or infinite weights, an empty or missing bootstrap unit, <code>n_boot</code>, <code>conf</code> or <code>seed</code> that are not single valid numbers.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-data-shapes-and-dna-0-1-0-9000">Other data shapes and DNA<a class="anchor" aria-label="anchor" href="#other-data-shapes-and-dna-0-1-0-9000"></a></h3>
+<h3 id="other-data-shapes-and-dna-0-2-0">Other data shapes and DNA<a class="anchor" aria-label="anchor" href="#other-data-shapes-and-dna-0-2-0"></a></h3>
 <ul><li>
 <code><a href="../reference/dv_wide_to_long.html">dv_wide_to_long()</a></code> reshapes ASV/OTU tables, counts of prey remains and mixing-model outputs into the long format; <code><a href="../reference/dv_parse_lineage.html">dv_parse_lineage()</a></code> splits pipeline lineage strings into rank columns.</li>
 <li>
@@ -94,7 +100,7 @@
 <code>dv_prepare(taxonomy = "gbif")</code> resolves prey against the GBIF Backbone Taxonomy (terrestrial and freshwater prey), with the same log and cache as WoRMS. Prey names are cleaned before they are sent to WoRMS or GBIF (“sp.”, all-capital names, notes in brackets, two taxa in one label), and a fuzzy match is kept only when it is the same kind of name.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="breaking-changes-0-1-0-9000">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-1-0-9000"></a></h3>
+<h3 id="breaking-changes-0-2-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-2-0"></a></h3>
 <ul><li>
 <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>, <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code>: a prey never weighed (or counted) in a group now has a share of <code>NA</code>, not 0, and the shares of the other prey are shares of the measured material.</li>
 <li>
@@ -107,19 +113,34 @@
 <code><a href="../reference/dv_spec.html">dv_spec()</a></code> refuses duplicated ranks and one column given two roles.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="documentation-0-1-0-9000">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-1-0-9000"></a></h3>
+<h3 id="documentation-0-2-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-2-0"></a></h3>
 <ul><li>New article “Diet metrics and their uncertainty”.</li>
 <li>README, DESCRIPTION and the articles describe the kinds of data DietView reads, including mixing-model outputs, and what it does not do.</li>
 <li>The help of the metrics gives their formulas, references and denominators, and, where simulations showed one, their small-sample bias.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="validation-0-1-0-9000">Validation<a class="anchor" aria-label="anchor" href="#validation-0-1-0-9000"></a></h3>
+<h3 id="validation-0-2-0">Validation<a class="anchor" aria-label="anchor" href="#validation-0-2-0"></a></h3>
 <ul><li>Every metric was checked on simulated diets with a known truth, against <code>vegan</code> and <code>bipartite</code> where they compute the same quantity, on the bundled data, and on open data from other studies (volumetric diets of <em>Herichthys minckleyi</em>, Magalhaes et al. 2015; MixSIAR fits of cladocerans and wolves; QFASA example estimates, which are mock data made for that package).</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="dietview-010">DietView 0.1.0<a class="anchor" aria-label="anchor" href="#dietview-010"></a></h2>
+<div class="section level3">
+<h3 id="maintenance-fixes-0-1-0">Maintenance fixes<a class="anchor" aria-label="anchor" href="#maintenance-fixes-0-1-0"></a></h3>
+<p>Found by the independent audits of December 2026; the same fixes are in the development version.</p>
+<ul><li>A missing weight or count is “not measured”, not 0: in <code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code>, <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> and <code><a href="../reference/dv_size_diet.html">dv_size_diet()</a></code> the shares are shares of the measured records, and a prey never weighed (or counted) in a group gets <code>NA</code>. <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code> gives <code>pct_w = NA</code> to a node none of whose records has a weight.</li>
+<li>A taxon keeps one lineage: <code><a href="../reference/dv_prepare.html">dv_prepare()</a></code> fills a missing ancestor from the other records of the same taxon when they agree (Gadidae with an unknown phylum was a second Gadidae), and a label is qualified as a homonym only when its lineages contradict each other.</li>
+<li>
+<code><a href="../reference/dv_foodweb.html">dv_foodweb()</a></code> and <code><a href="../reference/dv_overlap.html">dv_overlap()</a></code> default to counts or records when the data have no weight, instead of stopping; a table with no identified prey returns no row (the matrix stops with a message).</li>
+<li>Refused with a clear message: records without a predator (they were left out of every summary), duplicated ranks, one column with two roles, negative or infinite weights or counts in <code><a href="../reference/dv_build_tree.html">dv_build_tree()</a></code>, a <code>by</code> column of <code><a href="../reference/dv_resolution.html">dv_resolution()</a></code> named like an output column, an invalid <code>max_dist</code> in <code><a href="../reference/dv_check_lineage.html">dv_check_lineage()</a></code>.</li>
+<li>An AphiaID stored as a factor or as text is read by its label (it was sent to WoRMS as the factor’s level code); a key table without a name or id column is accepted.</li>
+<li>Strata (sunburst facets, dashboard bands, the reproduction script) follow the natural order of their levels: factor levels, numbers 1, 2, 10.</li>
+<li>The help of <code>ices_diet</code> says that only the 4,231 stomachs with food (of 8,886 in the ICES export) are shipped.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="original-release-0-1-0">Original release<a class="anchor" aria-label="anchor" href="#original-release-0-1-0"></a></h3>
 <p>First release. DietView describes predator diets from stomach-content records, one row per prey record.</p>
+</div>
 <div class="section level3">
 <h3 id="taxonomy-0-1-0">Taxonomy<a class="anchor" aria-label="anchor" href="#taxonomy-0-1-0"></a></h3>
 <ul><li>

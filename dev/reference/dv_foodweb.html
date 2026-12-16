@@ -17,7 +17,7 @@ of the identifications; it is not a model of energy flow through a food web."><m
 
     <a class="navbar-brand me-2" href="../index.html">DietView</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,7 +91,8 @@ example <code>"period"</code>).</p></dd>
 (predators in rows, prey in columns, cells in <code>currency</code>, 0 where the
 prey was not observed in the predator's stomachs (which is not proof
 that it was never eaten), and <code>NA</code> across a whole row when the
-currency was not recorded for that predator, for example no weights).</p></dd>
+currency was not recorded for that predator, for example no weights).
+A recorded prey also has a missing cell if none of its values were measured.</p></dd>
 
 
 <dt id="arg-currency">currency<a class="anchor" aria-label="anchor" href="#arg-currency"></a></dt>
