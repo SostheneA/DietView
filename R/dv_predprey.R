@@ -1,3 +1,21 @@
+# Preserve existing labels when unambiguous. Never aggregate distinct
+# groups under one display label (e.g. "A | B", "C" vs "A", "B | C").
+.dv_pp_guard <- function(d, groups) {
+  if (!length(groups) || !all(groups %in% names(d))) return(invisible(NULL))
+  parts <- lapply(groups, function(g) as.character(d[[g]]))
+  ok <- Reduce(`&`, lapply(parts, function(x) !is.na(x) & nzchar(x)))
+  parts <- lapply(parts, function(x) x[ok])
+  if (any(vapply(parts, function(x) any(grepl("[\r\t]", x)), logical(1))))
+    stop("Control character in a grouping value.", call. = FALSE)
+  if (length(groups) > 1L) {
+    keys <- do.call(paste, c(parts, sep = "\r"))
+    if (anyDuplicated(gsub("\r", " | ", unique(keys), fixed = TRUE)))
+      stop("Ambiguous group labels: rename grouping values containing ' | '.",
+           call. = FALSE)
+  }
+  invisible(NULL)
+}
+
 # ---- Predator-prey relationships ---------------------------------------------
 # dv_foodweb(): predator x prey shares at one rank, in every currency
 # dv_overlap(): diet overlap (Schoener, Pianka, Morisita-Horn, Jaccard) between
@@ -22,6 +40,7 @@
   miss <- setdiff(groups, names(d))
   if (length(miss)) stop("column(s) not found in the data: ",
                          paste(miss, collapse = ", "), call. = FALSE)
+  .dv_pp_guard(d, groups)
   sid <- as.character(d[[prep$spec$stomach]])
   key <- if (length(groups) == 1L) as.character(d[[groups]])
          else do.call(paste, c(lapply(groups, function(g) as.character(d[[g]])), sep = "\r"))
@@ -373,6 +392,7 @@ dv_overlap <- function(prep, rank = "family", group = NULL,
 .dv_overlap_long <- function(prep, rank, group, currency, index, include_na,
                              min_stomachs, ci, n_boot, conf, seed, boot_unit) {
   rank <- .dv_match_rank(rank, prep$ranks)
+  .dv_pp_guard(prep$data, group)
   d0 <- .dv_with_keys(prep, rank, group, include_na, extra = boot_unit)
   has_n <- !is.null(d0$.n); has_w <- !is.null(d0$.w)
   if (currency == "weight" && !has_w)
