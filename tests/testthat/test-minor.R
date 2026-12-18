@@ -136,11 +136,11 @@ test_that("expired and undated cache entries are removed from the file", {
                undated = c(kingdom = NA_character_)),
           cache_path(dir))
   run_worms(no_keys, dir, cache_max_age = 180)
-  expect_equal(names(readRDS(cache_path(dir))), "fresh")
+  expect_named(readRDS(cache_path(dir)), "fresh")
   # Inf trusts every dated entry
   saveRDS(list(old = list(v = 1, t = now - 2000 * 86400)), cache_path(dir))
   run_worms(no_keys, dir, cache_max_age = Inf)
-  expect_equal(names(readRDS(cache_path(dir))), "old")
+  expect_named(readRDS(cache_path(dir)), "old")
 })
 
 test_that("the cache file is not rewritten when nothing changed", {

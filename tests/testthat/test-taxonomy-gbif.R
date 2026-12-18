@@ -183,3 +183,37 @@ test_that("a GBIF key stored as a factor or as text is read by its label", {
   expect_equal(out$gbif_key, 8084280L)
   expect_equal(out$family, "Gadidae")
 })
+
+test_that("GBIF follows a checklist key and caches the backbone result", {
+  answers <- gbif_answers
+  answers[["species/123"]] <- list(key = 123L, datasetKey = "checklist",
+                                   nubKey = 8084280L)
+  calls <- new.env()
+  calls$n <- 0L
+  local_gbif(answers = answers, calls = calls)
+  path <- tempfile()
+  on.exit(unlink(path, recursive = TRUE), add = TRUE)
+  lookup <- function() {
+    dv_taxonomy_gbif(data.frame(prey_id = 123L), cache_dir = path, verbose = FALSE)
+  }
+  a <- lookup()
+  expect_equal(calls$n, 2)
+  expect_equal(a$gbif_key, 8084280L)
+  expect_equal(a$family, "Gadidae")
+  b <- lookup()
+  expect_equal(b$gbif_key, a$gbif_key)
+  expect_equal(calls$n, 2)
+})
+
+test_that("GBIF does not retry a missing record but retries a service failure", {
+  calls <- new.env()
+  calls$n <- 0L
+  local_gbif(fail = "species/500", calls = calls)
+  query <- function(id) {
+    DietView:::.dv_gbif_try(paste0("https://example.invalid/v1/species/", id), 2L)
+  }
+  expect_true(query(404)$not_found)
+  expect_equal(calls$n, 1)
+  expect_true(query(500)$failed)
+  expect_equal(calls$n, 4)
+})
