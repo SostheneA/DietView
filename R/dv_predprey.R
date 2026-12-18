@@ -313,8 +313,9 @@ dv_foodweb <- function(prep, rank = "family", by = NULL, include_na = TRUE,
 #' round(dv_overlap(cod, rank = "family", group = "period"), 2)
 #' # pairs with intervals
 #' \donttest{
+#' # Small demonstration only. Use more replicates for inference.
 #' dv_overlap(prep, rank = "family", index = "morisita_horn", format = "long",
-#'            ci = TRUE, n_boot = 199, seed = 1)
+#'            ci = TRUE, n_boot = 19, seed = 1)
 #' }
 #' @export
 dv_overlap <- function(prep, rank = "family", group = NULL,

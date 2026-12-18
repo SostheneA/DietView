@@ -39,6 +39,13 @@
 #' @param ... Passed to the data.frame print method.
 #' @return `print()` returns `x` invisibly; `dv_provenance()` returns a named
 #'   list, or a data.frame with `format = "table"`.
+#' @examples
+#' d <- data.frame(pred = "cod", id = c("a", "b", "c"),
+#'                 family = c("Gadidae", "Gadidae", "Clupeidae"), w = c(2, 1, 3))
+#' s <- dv_spec("pred", "id", prey_name = "family", ranks = "family", weight = "w")
+#' p <- dv_prepare(d, s, taxonomy = "columns", verbose = FALSE)
+#' r <- dv_composition(p, rank = "family")
+#' dv_provenance(r, "table")
 #' @name dv_result
 NULL
 

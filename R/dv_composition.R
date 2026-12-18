@@ -15,7 +15,14 @@
 .dv_records <- function(prep, rank, groups, include_na) {
   d <- prep$data
   rank <- .dv_match_rank(rank, prep$ranks)
-  key <- do.call(paste, c(lapply(groups, function(g) as.character(d[[g]])), sep = "\r"))
+  # Group keys are decoded by splitting on a carriage return.
+  fields <- unname(lapply(groups, function(g) as.character(d[[g]])))
+  for (i in seq_along(fields)) {
+    if (any(grepl("\r", fields[[i]], fixed = TRUE))) {
+      stop("Carriage return in grouping column: ", groups[i], call. = FALSE)
+    }
+  }
+  key <- do.call(paste, c(fields, sep = "\r"))
   ok <- rep(TRUE, nrow(d))
   for (g in groups) ok <- ok & !is.na(d[[g]]) & as.character(d[[g]]) != ""
   lab <- .dv_taxon_label(d, prep$ranks, rank)
@@ -113,7 +120,6 @@
 .dv_with_keys <- function(prep, rank, groups, include_na, extra = NULL) {
   r <- .dv_records(prep, rank, groups, include_na)
   d <- prep$data
-  key <- do.call(paste, c(lapply(groups, function(g) as.character(d[[g]])), sep = "\r"))
   ok <- rep(TRUE, nrow(d))
   for (g in groups) ok <- ok & !is.na(d[[g]]) & as.character(d[[g]]) != ""
   miss <- setdiff(extra, names(d))
@@ -281,8 +287,9 @@
 #' comp[comp$metric == "pct_psiri" & comp$estimate > 10, ]
 #' # with intervals, by period (resampling stomachs)
 #' \donttest{
+#' # Small demonstration only. Use more replicates for inference.
 #' ci <- dv_composition(prep, rank = "class", by = "period", ci = TRUE,
-#'                      n_boot = 199, seed = 1)
+#'                      n_boot = 19, seed = 1)
 #' ci[ci$metric == "pct_fo", ]
 #' }
 #' @export

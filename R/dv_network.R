@@ -74,7 +74,6 @@ dv_network_metrics <- function(prep, rank = "family", by = NULL, currency = NULL
   stopifnot(inherits(prep, "dietview_prep"))
   weighting <- match.arg(weighting)
   if (!is.null(by) && length(by) != 1L) stop("`by` must name one column.", call. = FALSE)
-  pred <- prep$spec$predator
   groups <- .dv_metric_groups(prep, by)
   rank <- .dv_match_rank(rank, prep$ranks)
   currency <- .dv_pick_currency(prep, currency)

@@ -1,7 +1,7 @@
 url: https://sosthenea.github.io/DietView/
 
 # main (x.y.z) builds the released site at the root; DietView_dev
-# (x.y.z.9000) builds the development site under dev/
+# uses explicit devel mode to publish 0.2.0 under dev/.
 development:
   mode: devel
 

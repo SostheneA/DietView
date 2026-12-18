@@ -120,8 +120,9 @@ cod <- prep; cod$data <- cod$data[cod$data$predator_common == "Atlantic cod", ]
 round(dv_overlap(cod, rank = "family", group = "period"), 2)
 # pairs with intervals
 \donttest{
+# Small demonstration only. Use more replicates for inference.
 dv_overlap(prep, rank = "family", index = "morisita_horn", format = "long",
-           ci = TRUE, n_boot = 199, seed = 1)
+           ci = TRUE, n_boot = 19, seed = 1)
 }
 }
 \references{

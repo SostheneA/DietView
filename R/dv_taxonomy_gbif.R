@@ -329,7 +329,7 @@ dv_taxonomy_gbif <- function(keys,
 .dv_gbif_get <- function(u) {
   con <- url(u, headers = c("User-Agent" = paste0("DietView/",
                                                   utils::packageVersion("DietView"))))
-  on.exit(close(con))
+  on.exit(close(con), add = TRUE)
   txt <- paste(readLines(con, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
   jsonlite::fromJSON(txt, simplifyVector = FALSE)
 }

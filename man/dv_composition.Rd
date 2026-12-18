@@ -120,8 +120,9 @@ comp <- dv_composition(prep, rank = "family")
 comp[comp$metric == "pct_psiri" & comp$estimate > 10, ]
 # with intervals, by period (resampling stomachs)
 \donttest{
+# Small demonstration only. Use more replicates for inference.
 ci <- dv_composition(prep, rank = "class", by = "period", ci = TRUE,
-                     n_boot = 199, seed = 1)
+                     n_boot = 19, seed = 1)
 ci[ci$metric == "pct_fo", ]
 }
 }

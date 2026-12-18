@@ -50,3 +50,11 @@ attributes: write the provenance next to it with
 \code{write.csv(dv_provenance(r, "table"), "r_provenance.csv")}, or keep the
 whole object with \code{saveRDS(r, "r.rds")}.
 }
+\examples{
+d <- data.frame(pred = "cod", id = c("a", "b", "c"),
+                family = c("Gadidae", "Gadidae", "Clupeidae"), w = c(2, 1, 3))
+s <- dv_spec("pred", "id", prey_name = "family", ranks = "family", weight = "w")
+p <- dv_prepare(d, s, taxonomy = "columns", verbose = FALSE)
+r <- dv_composition(p, rank = "family")
+dv_provenance(r, "table")
+}
