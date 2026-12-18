@@ -36,7 +36,7 @@ test_that("Polychaeta (no order) holds the polychaete families without an order"
   expect_gt(n_expected, 0)
   expect_equal(node$value_occ, n_expected)
   gaps <- attr(P$label, "lineage_gaps")
-  expect_equal(names(gaps), P$label$ranks)
+  expect_named(gaps, P$label$ranks)
   expect_equal(unname(gaps["order"]),
                sum(.dv_is_gap(P$label$data$order)))
 })

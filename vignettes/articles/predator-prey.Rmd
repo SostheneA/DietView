@@ -118,7 +118,7 @@ depends on the rank, so always report the rank with the index:
 
 ```{r overlap-rank}
 cod_hake <- function(r) dv_overlap(prep, rank = r)["Atlantic cod", "White hake"]
-round(sapply(c("class", "order", "family", "species"), cod_hake), 2)
+round(vapply(c("class", "order", "family", "species"), cod_hake, numeric(1)), 2)
 ```
 
 The same function compares strata of one predator. Here cod in its two

@@ -260,7 +260,7 @@ dv_tree <- function(prep, currency = c("records", "numbers")) {
     stop("currency = 'numbers' but the count column `", cc, "` is not in the data.",
          call. = FALSE)
   v <- .dv_as_num(data[[cc]])
-  if (any(is.na(v)))
+  if (anyNA(v))
     warning(sum(is.na(v)), " record(s) have no count and contribute 0 to the ",
             "numbers currency; unidentified material usually has no count, so ",
             "it will not appear in this view.", call. = FALSE)

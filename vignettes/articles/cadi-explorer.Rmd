@@ -289,12 +289,12 @@ source("data-raw/cadi_explorer/build_package.R")
 source("data-raw/cadi_explorer/build.R")
 ```
 
-```bash
+````bash
 # explorer 2: the browser engine against DietView (needs Node.js)
 node data-raw/cadi_explorer/check_engine.mjs pkgdown/assets/cadi-explorer data-raw/cadi_explorer/r_reference.json
 # preview
 python3 -m http.server -d pkgdown/assets/cadi-explorer 8000
-```
+````
 
 pkgdown copies both folders to the root of the site. To publish them
 elsewhere, copy them to any web server, GitLab or GitHub Pages, or an intranet

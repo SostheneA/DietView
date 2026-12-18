@@ -207,8 +207,8 @@ test_that("cache entries with an unreadable time stamp are dropped, not fatal", 
     old     = list(v = 5, t = now - 400 * 86400),
     notlist = "x")
   kept <- DietView:::.dv_cache_prune(cache, now, 180)
-  expect_equal(names(kept), "ok")
-  expect_equal(names(DietView:::.dv_cache_prune(cache, now, Inf)), c("ok", "old"))
+  expect_named(kept, "ok")
+  expect_named(DietView:::.dv_cache_prune(cache, now, Inf), c("ok", "old"))
   expect_true(is.na(DietView:::.dv_cache_age(cache$text, now)))
 })
 

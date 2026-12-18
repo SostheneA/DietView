@@ -77,7 +77,7 @@ lineage table for a fully offline run.
 
 ## Architecture and data flow
 
-```
+````
   raw long table  +  dv_spec()                 -> dietview_spec
         |
         v
@@ -92,7 +92,7 @@ lineage table for a fully offline run.
   dv_sunburst()      dv_rank_table()   dv_resolution() / dv_digestion_diagnostic()
   dv_export_dashboard() / run_dietview()
   dv_foodweb() / dv_overlap() / dv_size_diet()
-```
+````
 
 Column roles are declared with `dv_spec()` and checked with `dv_validate()`.
 `dv_prepare()` attaches taxonomy; WoRMS, matching reports and lineage checks
@@ -182,7 +182,7 @@ filled with the explicit "NA" string so they become real nodes. Records are
 summarized at the finest rank into leaves, then the function loops from the
 coarsest rank inward, grouping leaves by the prefix of ranks and summing:
 
-```r
+````r
 lvl <- lapply(seq_along(ranks), function(i) {
   cols_i <- ranks[seq_len(i)]
   g <- summarise(group_by(leaves, across(all_of(cols_i))),
@@ -194,7 +194,7 @@ lvl <- lapply(seq_along(ranks), function(i) {
   g$rank   <- rank_labels[i]
   g
 })
-```
+````
 
 Because each level is a roll-up of the same leaves, a parent's value equals the
 sum of its children (the total invariant). Within each rank, the occurrence and
@@ -203,13 +203,13 @@ share within its rank.
 
 ### The sunburst call
 
-```r
+````r
 plot_ly(tree, ids = ~id, labels = ~label, parents = ~parent, values = size_vals,
         type = 'sunburst', branchvalues = 'remainder', sort = FALSE, rotation = rotation,
         textinfo = 'text', text = ~text,   # blank on unidentified ("NA") wedges
         hovertext = ~hovertext, hovertemplate = '%{hovertext}<extra></extra>',
         marker = list(colors = ~color))
-```
+````
 
 `branchvalues = "remainder"` reflects the implemented **leaf-only** plotting
 strategy: the non-zero values are supplied at terminal nodes, while the
@@ -259,7 +259,7 @@ Only stomachs with at least one prey were kept, so these data have no empty
 stomachs. The standard set-up drops plants, algae and foraminifera, and
 nematodes:
 
-```r
+````r
 phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_aphia_id)]
 dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum %in% "Nematoda", ]
 spec <- dv_spec(predator = "predator_common", predator_latin = "predator_latin",
@@ -269,7 +269,7 @@ spec <- dv_spec(predator = "predator_common", predator_latin = "predator_latin",
                 covariates = c("period", "size_class", "area"))
 prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
-```
+````
 
 **The ICES datasets** (`data/`, lazy-loaded; documented in `?ices_diet`), the
 data of the ICES case study. They are a public extract of the
@@ -288,7 +288,7 @@ and digestion stage missing for many records. The digestion labels are
 inferred from the older ICES format. The standard set-up used throughout the
 ICES examples drops non-food items and nematodes:
 
-```r
+````r
 phylum <- ices_lineage$phylum[match(ices_diet$prey_aphia_id, ices_lineage$prey_aphia_id)]
 dat <- ices_diet[ices_diet$item_type != "non_food" & !phylum %in% "Nematoda", ]
 spec <- dv_spec(predator = "predator_common", predator_latin = "predator_latin",
@@ -298,7 +298,7 @@ spec <- dv_spec(predator = "predator_common", predator_latin = "predator_latin",
                 covariates = c("region", "year", "quarter"))
 prep <- dv_prepare(dat, spec, taxonomy = "table", lineage = ices_lineage,
                    verbose = FALSE)
-```
+````
 
 **The small example** (`inst/extdata/dietview_example.csv`, 24 invented
 records, with `dietview_example_lineage.csv` and a data dictionary) stays for
