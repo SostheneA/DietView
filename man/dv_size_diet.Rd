@@ -61,7 +61,7 @@ phylum <- sgsl_lineage$phylum[match(sgsl_diet$prey_aphia_id, sgsl_lineage$prey_a
 dat <- sgsl_diet[sgsl_diet$item_type != "plants_algae" & !phylum \%in\% "Nematoda", ]
 cod <- dat[dat$predator_common == "Atlantic cod", ]
 # Keep complete stomachs for this small illustration.
-ids <- head(unique(cod$stomach_id), 100L)
+ids <- head(unique(cod$stomach_id), 40L)
 cod <- cod[as.character(cod$stomach_id) \%in\% as.character(ids), ]
 cod$size_bin <- cut(cod$length_cm, c(0, 10, 20, 30, 40, 50, 60, 70, 100), right = FALSE)
 spec <- dv_spec(predator = "predator_common", stomach = "stomach_id",
@@ -72,5 +72,5 @@ prep <- dv_prepare(cod, spec, taxonomy = "table", lineage = sgsl_lineage,
                    verbose = FALSE)
 tb <- dv_size_diet(prep, size = "size_bin", rank = "class", plot = FALSE)
 head(tb[, c("size_bin", "taxon", "n_total", "pct_weight")])
-dv_size_diet(prep, size = "size_bin", rank = "order")
+# For a figure, use plot = TRUE in the call above.
 }

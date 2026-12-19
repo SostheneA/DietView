@@ -25,8 +25,8 @@ ices_standard_prep <- function(dat = ices_standard_data()) {
 test_that("the ICES datasets have the documented dimensions", {
   expect_s3_class(ices_diet, "data.frame")
   expect_equal(dim(ices_diet), c(9639L, 28L))
-  expect_equal(length(unique(ices_diet$stomach_id)), 4231L)
-  expect_equal(length(unique(ices_diet$predator_common)), 22L)
+  expect_length(unique(ices_diet$stomach_id), 4231L)
+  expect_length(unique(ices_diet$predator_common), 22L)
   expect_false(anyDuplicated(ices_lineage$prey_aphia_id) > 0)
   expect_true(all(c("prey_aphia_id", "kingdom", "phylum", "class", "order",
                     "family", "genus", "species") %in% names(ices_lineage)))
@@ -79,7 +79,7 @@ test_that("units are sane after the corrections", {
 test_that("the standard set-up prepares 22 predators and closed trees", {
   prep <- ices_standard_prep()
   expect_s3_class(prep, "dietview_prep")
-  expect_equal(length(unique(prep$data$predator_common)), 22L)
+  expect_length(unique(prep$data$predator_common), 22L)
   expect_false(any(prep$data$item_type == "non_food"))
   expect_false(any(prep$data$phylum %in% "Nematoda"))
 
