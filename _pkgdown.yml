@@ -26,12 +26,15 @@ home:
 
 navbar:
   structure:
-    left:  [get_started, articles, case_studies, reference, news]
+    left:  [get_started, articles, case_studies, training, reference, news]
     right: [search, other_version, github]
   components:
     get_started:
       text: Get Started
       href: articles/getting-started.html
+    training:
+      text: Training
+      href: https://sosthenea.github.io/DietView-training-2026/
     case_studies:
       text: Case Studies
       menu:

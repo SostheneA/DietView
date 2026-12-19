@@ -284,8 +284,11 @@ paired comparison of two methods applied to the same stomachs. It is
 installed with `pak::pak("SostheneA/DietView@DietView_dev")` and documented
 at <https://sosthenea.github.io/DietView/dev/>; its interface may change
 before it joins a release.
-Biomarker methods such as stable isotopes or fatty acids estimate source
-contributions rather than identify prey, and are out of scope.
+
+DietView 0.2.0 (`DietView_dev`) also accepts source contributions estimated
+from stable isotope or fatty acid data by external models such as MixSIAR
+or QFASA. Use `weight_type = "estimated"` for these contributions.
+DietView does not fit the mixing models.
 
 ## Getting help
 
