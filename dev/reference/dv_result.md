@@ -58,3 +58,34 @@ CSV or passed to ggplot2 as it is. A CSV file keeps the columns, not the
 attributes: write the provenance next to it with
 `write.csv(dv_provenance(r, "table"), "r_provenance.csv")`, or keep the
 whole object with `saveRDS(r, "r.rds")`.
+
+## Examples
+
+``` r
+d <- data.frame(pred = "cod", id = c("a", "b", "c"),
+                family = c("Gadidae", "Gadidae", "Clupeidae"), w = c(2, 1, 3))
+s <- dv_spec("pred", "id", prey_name = "family", ranks = "family", weight = "w")
+p <- dv_prepare(d, s, taxonomy = "columns", verbose = FALSE)
+r <- dv_composition(p, rank = "family")
+dv_provenance(r, "table")
+#>         field
+#> 1      method
+#> 2   reference
+#> 3 denominator
+#> 4        rank
+#> 5    currency
+#> 6     filters
+#> 7          ci
+#> 8        seed
+#> 9     version
+#>                                                                          value
+#> 1                                  Diet composition (%FO, %N, %W, IRI, %PSIRI)
+#> 2                                        Pinkas et al. 1971; Brown et al. 2012
+#> 3 %FO: stomachs with food in each group; other shares: prey identified at rank
+#> 4                                                                       family
+#> 5                                                                          all
+#> 6                        records not identified at rank left out of the shares
+#> 7                                                                         <NA>
+#> 8                                                                         <NA>
+#> 9                                                                        0.2.0
+```

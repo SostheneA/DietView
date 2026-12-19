@@ -239,10 +239,10 @@ literature; empty stomachs are not diet records.
 
 ``` r
 
-na_share <- sapply(prep$ranks, function(r) {
+na_share <- vapply(prep$ranks, function(r) {
   tb <- dv_rank_table(tree, tools::toTitleCase(r))
   round(sum(tb$pct_occ[tb$label == "NA"]), 1)
-})
+}, numeric(1))
 na_share
 #> kingdom  phylum   class   order  family   genus species 
 #>     0.2     0.2     8.8    34.5    55.0    78.1    84.5
@@ -276,7 +276,7 @@ prey-consumption estimates. When comparing strata, build a shared
 palette from the pooled data and pass it to every panel (see the
 dashboard vignette). For guidance on other sample types and
 denominators, see the [reporting
-guide](https://sosthenea.github.io/DietView/articles/reporting-by-data-type.html).
+guide](https://sosthenea.github.io/DietView/dev/articles/reporting-by-data-type.html).
 
 ## 7. Digestion
 

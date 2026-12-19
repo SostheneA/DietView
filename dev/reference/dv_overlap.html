@@ -222,16 +222,17 @@ Jaccard, P. (1912). The distribution of the flora in the alpine zone.
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "family"</span>
 <span class="r-in"><span><span class="co"># pairs with intervals</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="co"># Small demonstration only. Use more replicates for inference.</span></span></span>
 <span class="r-in"><span><span class="fu">dv_overlap</span><span class="op">(</span><span class="va">prep</span>, rank <span class="op">=</span> <span class="st">"family"</span>, index <span class="op">=</span> <span class="st">"morisita_horn"</span>, format <span class="op">=</span> <span class="st">"long"</span>,</span></span>
-<span class="r-in"><span>           ci <span class="op">=</span> <span class="cn">TRUE</span>, n_boot <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>           ci <span class="op">=</span> <span class="cn">TRUE</span>, n_boot <span class="op">=</span> <span class="fl">19</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;dv_result&gt; Diet overlap: morisita_horn</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   rank: family | currency: weight | 95% bootstrap percentile interval, 199 replicates, unit: stomach | denominator: prey shares by weight identified at rank in each group</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   rank: family | currency: weight | 95% bootstrap percentile interval, 19 replicates, unit: stomach | denominator: prey shares by weight identified at rank in each group</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   filters: records not identified at rank left out</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ref: Horn 1966</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           group_a      group_b        metric estimate     lo     hi n_boot_ok</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 American plaice Atlantic cod morisita_horn   0.4378 0.2922 0.5585       199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 American plaice   White hake morisita_horn   0.3177 0.1663 0.4262       199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    Atlantic cod   White hake morisita_horn   0.5378 0.3008 0.7076       199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 American plaice Atlantic cod morisita_horn   0.4378 0.3300 0.4997        19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 American plaice   White hake morisita_horn   0.3177 0.1932 0.4966        19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    Atlantic cod   White hake morisita_horn   0.5378 0.3012 0.6989        19</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_stomachs_a n_stomachs_b coverage_a coverage_b</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1         1389         2539       37.9       68.6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2         1389          478       37.9       76.3</span>

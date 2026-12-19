@@ -188,16 +188,17 @@ round(dv_overlap(cod, rank = "family", group = "period"), 2)
 #> [1] "family"
 # pairs with intervals
 # \donttest{
+# Small demonstration only. Use more replicates for inference.
 dv_overlap(prep, rank = "family", index = "morisita_horn", format = "long",
-           ci = TRUE, n_boot = 199, seed = 1)
+           ci = TRUE, n_boot = 19, seed = 1)
 #> <dv_result> Diet overlap: morisita_horn
-#>   rank: family | currency: weight | 95% bootstrap percentile interval, 199 replicates, unit: stomach | denominator: prey shares by weight identified at rank in each group
+#>   rank: family | currency: weight | 95% bootstrap percentile interval, 19 replicates, unit: stomach | denominator: prey shares by weight identified at rank in each group
 #>   filters: records not identified at rank left out
 #>   ref: Horn 1966
 #>           group_a      group_b        metric estimate     lo     hi n_boot_ok
-#> 1 American plaice Atlantic cod morisita_horn   0.4378 0.2922 0.5585       199
-#> 2 American plaice   White hake morisita_horn   0.3177 0.1663 0.4262       199
-#> 3    Atlantic cod   White hake morisita_horn   0.5378 0.3008 0.7076       199
+#> 1 American plaice Atlantic cod morisita_horn   0.4378 0.3300 0.4997        19
+#> 2 American plaice   White hake morisita_horn   0.3177 0.1932 0.4966        19
+#> 3    Atlantic cod   White hake morisita_horn   0.5378 0.3012 0.6989        19
 #>   n_stomachs_a n_stomachs_b coverage_a coverage_b
 #> 1         1389         2539       37.9       68.6
 #> 2         1389          478       37.9       76.3

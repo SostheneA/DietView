@@ -696,7 +696,7 @@ compare <- function(col) {
     r <- dv_rank_table(dv_tree(p), "Class"); tapply(r$pct_occ, r$label, sum) })
   tx <- head(names(sort(-tapply(unlist(sh), names(unlist(sh)), sum))), 6)
   out <- sapply(sh, function(s) round(ifelse(is.na(s[tx]), 0, s[tx]), 1))
-  out <- rbind(out, stomachs = sapply(ps, function(p) length(unique(p$data$stomach_id))))
+  out <- rbind(out, stomachs = vapply(ps, function(p) length(unique(p$data$stomach_id)), integer(1)))
   dimnames(out) <- list(c(tx, "stomachs"), lv); out
 }
 (cod_region <- compare("region"))
@@ -953,7 +953,7 @@ dv_export_dashboard(prep4, output = out,
 c(MB = round(file.size(out) / 1e6, 1),
   seconds = round(as.numeric(Sys.time() - t0, units = "secs")))
 #>      MB seconds 
-#>     3.9     3.0
+#>     3.9     2.0
 ```
 
 The file is written to
@@ -1026,4 +1026,4 @@ The limits are those of the data, and they bound every sentence above:
   and take percentile intervals of `pct_occ` and `pct_w`), or over hauls
   when fish from one haul share a meal.
 
-*This article ran in about 9 seconds.*
+*This article ran in about 7 seconds.*
