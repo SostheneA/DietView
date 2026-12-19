@@ -154,7 +154,7 @@ also depends on the rank, so always report the rank with the index:
 ``` r
 
 cod_hake <- function(r) dv_overlap(prep, rank = r)["Atlantic cod", "White hake"]
-round(sapply(c("class", "order", "family", "species"), cod_hake), 2)
+round(vapply(c("class", "order", "family", "species"), cod_hake, numeric(1)), 2)
 #>   class   order  family species 
 #>    0.84    0.75    0.42    0.38
 ```
