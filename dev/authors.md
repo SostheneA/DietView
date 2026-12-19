@@ -15,11 +15,11 @@ Source:
 [`inst/CITATION`](https://github.com/SostheneA/DietView/blob/DietView_dev/inst/CITATION)
 
 Akia SAV (2026). *DietView: An R package for reproducible,
-resolution-aware analysis of predator stomach-content data*. R package
-version 0.2.0, <https://sosthenea.github.io/DietView/>.
+resolution-aware analysis of predator diets across data types*. R
+package version 0.2.0, <https://sosthenea.github.io/DietView/>.
 
     @Manual{,
-      title = {{DietView}: An {R} package for reproducible, resolution-aware analysis of predator stomach-content data},
+      title = {{DietView}: An {R} package for reproducible, resolution-aware analysis of predator diets across data types},
       author = {Sosthène A. V. Akia},
       year = {2026},
       note = {R package version 0.2.0},
