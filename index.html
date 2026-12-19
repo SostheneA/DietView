@@ -69,6 +69,7 @@
     <li><a class="dropdown-item" href="articles/case-study-hardparts-real.html">02. Morphological prey remains</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="https://sosthenea.github.io/DietView-training-2026/">Training</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
@@ -420,7 +421,8 @@
 <div class="section level2">
 <h2 id="scope">Scope<a class="anchor" aria-label="anchor" href="#scope"></a>
 </h2>
-<p>DietView 0.1.0 describes predator diets from stomach contents. A development version, in the <code>DietView_dev</code> branch, extends the same framework to other diet data: DNA metabarcoding of stomachs and scats (read cleaning with a logged filter, relative read abundance, several markers), prey remains in scats and pellets, the GBIF backbone, wide sample-by-taxon tables, and the paired comparison of two methods applied to the same stomachs. It is installed with <code>pak::pak("SostheneA/DietView@DietView_dev")</code> and documented at <a href="https://sosthenea.github.io/DietView/dev/" class="uri">https://sosthenea.github.io/DietView/dev/</a>; its interface may change before it joins a release. Biomarker methods such as stable isotopes or fatty acids estimate source contributions rather than identify prey, and are out of scope.</p>
+<p>DietView 0.1.0 describes predator diets from stomach contents. A development version, in the <code>DietView_dev</code> branch, extends the same framework to other diet data: DNA metabarcoding of stomachs and scats (read cleaning with a logged filter, relative read abundance, several markers), prey remains in scats and pellets, the GBIF backbone, wide sample-by-taxon tables, and the paired comparison of two methods applied to the same stomachs. It is installed with <code>pak::pak("SostheneA/DietView@DietView_dev")</code> and documented at <a href="https://sosthenea.github.io/DietView/dev/" class="uri">https://sosthenea.github.io/DietView/dev/</a>; its interface may change before it joins a release.</p>
+<p>DietView 0.2.0 (<code>DietView_dev</code>) also accepts source contributions estimated from stable isotope or fatty acid data by external models such as MixSIAR or QFASA. Use <code>weight_type = "estimated"</code> for these contributions. DietView does not fit the mixing models.</p>
 </div>
 <div class="section level2">
 <h2 id="getting-help">Getting help<a class="anchor" aria-label="anchor" href="#getting-help"></a>
