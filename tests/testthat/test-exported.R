@@ -9,7 +9,7 @@ test_that("dv_sunburst() draws a plotly sunburst from a tree or from raw records
   }
   b <- plotly::plotly_build(dv_sunburst(tree))
   expect_equal(b$x$data[[1]]$type, "sunburst")
-  expect_equal(length(b$x$data[[1]]$ids), nrow(tree))
+  expect_length(b$x$data[[1]]$ids, nrow(tree))
 
   raw <- dv_sunburst(prep$data, ranks = prep$ranks, weight_col = prep$spec$weight)
   expect_s3_class(raw, "plotly")

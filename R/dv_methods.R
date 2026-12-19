@@ -430,15 +430,15 @@ dv_filter_reads <- function(data, sample, reads, exclude = NULL,
 #'                   prey_name = "prey_name", weight = "reads",
 #'                   weight_type = "rra", covariates = "size_class")
 #' dna <- dv_prepare(d, spec_d, taxonomy = "columns", verbose = FALSE)
+#' # Use 59 resamples for speed here. For analysis, start with the default 999.
 #' cmp <- dv_compare_methods(vis, dna, rank = "order", labels = c("Visual", "DNA"),
-#'                           ci = TRUE, n_boot = 199, seed = 1)
+#'                           ci = TRUE, n_boot = 59, seed = 1)
 #' head(cmp[, c("taxon", "fo_a", "fo_b", "fo_diff_lo", "fo_diff_hi")])
 #' attr(cmp, "summary")
 #' # within size classes
 #' by_size <- dv_compare_methods(vis, dna, rank = "order", by = "size_class")
 #' attr(by_size, "summary")
-#' dv_compare_methods(vis, dna, rank = "order", labels = c("Visual", "DNA"),
-#'                    plot = TRUE)
+#' # To draw the overall comparison, set plot = TRUE in a separate call.
 #' @export
 dv_compare_methods <- function(a, b, rank = "family", labels = c("A", "B"),
                                currency = c("weight", "records"), by = NULL,

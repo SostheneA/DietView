@@ -20,3 +20,11 @@ test_that("WoRMS distinguishes no content from server errors", {
   expect_true(DietView:::.dv_worms_try(function() stop(empty))$no_match)
   expect_true(DietView:::.dv_worms_try(function() stop(server))$failed)
 })
+
+test_that("the default operator replaces only NULL", {
+  fallback <- getFromNamespace("%||%", "DietView")
+  expect_identical(fallback(NULL, 7L), 7L)
+  for (x in list(FALSE, 0L, "", NA_real_, character())) {
+    expect_identical(fallback(x, stop("unexpected evaluation")), x)
+  }
+})
